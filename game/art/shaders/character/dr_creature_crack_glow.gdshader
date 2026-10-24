@@ -83,6 +83,6 @@ void fragment() {
 	// Never sinks into what stands behind or beside it (dr_sprite_depth).
 	DEPTH = ground_depth
 		? dr_sprite_depth_grounded(VERTEX, NODE_POSITION_WORLD, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, depth_radius, 0.0 + depth_bias,
-			dr_column_rows(frame_texture, UV, texel_size, column_scan) * texel_world)
+			(frame_reader ? dr_frame_column_rows(frame_texture, UV, column_scan) : dr_column_rows(frame_texture, UV, texel_size, column_scan)) * texel_world)
 		: dr_sprite_depth(VERTEX, NODE_POSITION_WORLD, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, depth_radius, 0.0);
 }

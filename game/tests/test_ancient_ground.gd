@@ -76,6 +76,13 @@ func _look(root: String, entry: Dictionary) -> AncientFigure:
 func root_node() -> Node:
 	return root
 
+## Whether `material` was handed `shown` (a strip's cell on its canvas, read
+## through the one texel reader: its page and its cell).
+static func _handed(material: ShaderMaterial, shown: Texture2D) -> bool:
+	var cell := shown as SheetFrame
+	return cell!=null and material.get_shader_parameter("frame_reader")==true and material.get_shader_parameter("frame_texture")==cell.page \
+		and material.get_shader_parameter("frame_cell")==Vector4i(cell.at.x,cell.at.y,cell.region.size.x,cell.region.size.y)
+
 ## The first pose whose body cell is empty: [clip, direction, pose], or [].
 static func _empty_body_pose(data: Dictionary) -> Array:
 	for clip: String in data.body:
@@ -122,12 +129,12 @@ func run() -> void:
 	look.present(CLIP,FACING,POSE,true,1.0,0.0)
 	var shown: Texture2D = (look.fx_visual.sprite_frames as SpriteFrames).get_frame_texture(CLIP+"_"+FACING,POSE)
 	check(look.ground_set=="stone" and look.fx_visual.sprite_frames==stone_frames and look.fx_visual.animation==CLIP+"_"+FACING and look.fx_visual.frame==POSE
-		and look.fx_look.passes[0].get_shader_parameter("frame_texture")==shown,"present changes the set with its pose and texture in one step")
+		and _handed(look.fx_look.passes[0],shown),"present changes the set with its pose and texture in one step")
 	# Released while worn: still shown, never an empty frame.
 	CreatureLibraries.release(key)
 	look.present(CLIP,FACING,POSE+1,true,1.0,0.0)
 	var after: Texture2D = (look.fx_visual.sprite_frames as SpriteFrames).get_frame_texture(CLIP+"_"+FACING,POSE+1)
-	check(not look.held_set("stone") and look.fx_visual.sprite_frames==stone_frames and after!=null and (after as AtlasTexture).atlas!=null,"a set released while worn is still shown")
+	check(not look.held_set("stone") and look.fx_visual.sprite_frames==stone_frames and after is SheetFrame and (after as SheetFrame).page!=null,"a set released while worn is still shown")
 	# Two figures of one library, two grounds.
 	Creature.adopt_library(key,stone)
 	var other := _look(library_root,entry)

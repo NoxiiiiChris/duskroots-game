@@ -28,6 +28,9 @@ uniform float depth_bias = 0.0;
 uniform float texel_world = 0.0;
 uniform int column_scan = 0;
 uniform vec2 texel_size = vec2(0.01);   // 1 / strip size, set per frame
+// With the reader on: the strip texel its canvas began on (LookContract effect_origin), so the noise
+// counts the texels it counted on the strip (user 2026-10-16; creature-architecture.md 6.6.1, 13.2).
+uniform ivec2 effect_origin = ivec2(0);
 uniform vec3 crack_colour = vec3(238.0, 182.0, 116.0);   // sRGB 0..255
 uniform float crack_white : hint_range(0.0, 1.0) = 0.35;
 uniform float crack_glow : hint_range(0.0, 4.0) = 1.4;
@@ -52,6 +55,12 @@ float cell_noise(vec2 cell) {
 // Its rim heats are see-through, drawn by the fringe pass (user 2026-10-15; dr_fire_heat).
 uniform bool fire_fringe = false;
 
+// The texel the fire's noise counts: the strip's (the sampler, as the flame impact of the spells is
+// handed it), or through the reader the canvas texel moved by the frame's effect coordinates.
+vec2 dr_creature_heat_texel(vec2 uv) {
+	return frame_reader ? floor(uv * frame_canvas) + vec2(effect_origin) : floor(uv / texel_size);
+}
+
 // The heat of a texel of the frame: -1 none, 0 the rim .. fire_count - 1 the heart, moved by the
 // living fire's noise while `fire_alive`.
 int dr_creature_heat(vec4 c, vec2 uv, float time) {
@@ -64,7 +73,7 @@ int dr_creature_heat(vec4 c, vec2 uv, float time) {
 		}
 	}
 	if (heat >= 0 && fire_alive) {
-		vec2 px = floor(uv / texel_size);
+		vec2 px = dr_creature_heat_texel(uv);
 		float n = cell_noise(floor(vec2(px.x, px.y + floor(time / BEAT_S) * RISE_PX) / CELL_PX));
 		heat = clamp(heat + (n < COOLER_SHARE ? -1 : (n > 1.0 - HOTTER_SHARE ? 1 : 0)), min(heat, 1), fire_count - 1);
 	}
@@ -75,6 +84,6 @@ float dr_creature_depth(vec3 vertex, vec3 node, mat4 view, mat4 inv_view, mat4 p
 	if (flat_depth) return dr_sprite_depth_flat(vertex, node, view, projection, depth_bias);
 	return ground_depth
 		? dr_sprite_depth_grounded(vertex, node, view, inv_view, projection, depth_radius, 0.0 + depth_bias,
-			dr_column_rows(frame_texture, uv, texel_size, column_scan) * texel_world)
+			(frame_reader ? dr_frame_column_rows(frame_texture, uv, column_scan) : dr_column_rows(frame_texture, uv, texel_size, column_scan)) * texel_world)
 		: dr_sprite_depth(vertex, node, view, inv_view, projection, depth_radius, 0.0);
 }

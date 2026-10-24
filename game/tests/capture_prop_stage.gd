@@ -290,7 +290,7 @@ func _creature(kind: String, variant: String) -> Dictionary:
 			break
 	visual.pause()
 	visual.frame = 0
-	var used := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame).get_image().get_used_rect()
+	var used := _used_rect(visual.sprite_frames.get_frame_texture(visual.animation,visual.frame))
 	var root_path: String = CREATURES[kind] if not (kind=="fadenfuchs" and variant=="juvenile") else Fadenfuchs.JUVENILE_DATA_ROOT
 	var library := _json(root_path+"library.json")
 	var profile := _json(PROFILES+str(library.get("profile",""))+".json")
@@ -299,6 +299,14 @@ func _creature(kind: String, variant: String) -> Dictionary:
 	return {"name":kind+(" "+variant if variant!="" else ""),"kind":kind,"node":node,"shadow":node.contact_shadow,"model_m":-1.0,
 		"width_m":used.size.x*visual.pixel_size,"screen_m":used.size.y*visual.pixel_size*visual.scale.y*cos_e,"below_m":0.0,
 		"true_m":used.size.y/render_px_per_m,"elevation":deg_to_rad(float(profile.get("camera_elevation_deg",35.264)))}
+
+## The opaque part of a creature frame on its canvas: a frame of its own, or
+## a sheet's (or a strip's) SheetFrame, which has no image of its own.
+static func _used_rect(texture: Texture2D) -> Rect2i:
+	var sheet := texture as SheetFrame
+	if sheet==null: return texture.get_image().get_used_rect()
+	var used := sheet.page.get_image().get_region(sheet.region).get_used_rect()
+	return Rect2i(used.position+sheet.at,used.size)
 
 ## An Ancient as its stage builds it (AncientActor), in its rest pose facing south.
 func _ancient(id: String) -> Dictionary:
@@ -313,7 +321,7 @@ func _ancient(id: String) -> Dictionary:
 	actor._physics_process(0.0)
 	actor._process(0.0)
 	var visual := actor.visual
-	var used := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame).get_image().get_used_rect()
+	var used := _used_rect(visual.sprite_frames.get_frame_texture(visual.animation,visual.frame))
 	var library := _json(AncientActor.data_root(id)+"library.json")
 	var profile := _json(PROFILES+str(library.get("profile",""))+".json")
 	# The master stands at the game texel density: its render texels are game texels.
@@ -368,7 +376,7 @@ func _add_player(row: int) -> Dictionary:
 	var visual: AnimatedSprite3D = reference.visual
 	visual.pause()
 	visual.frame = 0
-	var used := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame).get_image().get_used_rect()
+	var used := _used_rect(visual.sprite_frames.get_frame_texture(visual.animation,visual.frame))
 	var entry := {"name":"player","node":reference,"shadow":reference.contact_shadow,"width_m":used.size.x*visual.pixel_size,
 		"screen_m":used.size.y*visual.pixel_size,"below_m":0.0}
 	players.append(entry)

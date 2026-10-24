@@ -388,8 +388,12 @@ func _layered() -> void:
 	var built := CreatureLibraryBuilder.build_library_from("r/",data,LookContract.Backend.FRAMES,_strip)
 	check(LookContract.loaded(built),"the one builder shows it (%s)" % ", ".join(built.errors))
 	if not LookContract.loaded(built): return
-	var east := (built.frames as SpriteFrames).get_frame_texture("idle_east",1) as AtlasTexture
-	check(east!=null and east.atlas==textures["r/idle/east.png"] and east.region==Rect2(14,0,3,3) and east.margin==Rect2(2,2,5,3),"a cell is its strip's region with the margin that restores the canvas")
+	var east := (built.frames as SpriteFrames).get_frame_texture("idle_east",1) as SheetFrame
+	check(east!=null and east.page==textures["r/idle/east.png"] and east.region==Rect2i(14,0,3,3) and east.at==Vector2i(2,2) and east.canvas==CANVAS,
+		"a cell is a frame on the whole canvas: its strip's region at its place (package 7b)")
+	var origins: Array = built.effects.get(LookContract.BODY,{}).get("idle_east",[])
+	check(origins.size()==2 and origins[0]==Vector2i(5,0) and origins[1]==Vector2i(12,-2) and (built.effects[LookContract.BODY].idle_south as Array)[1]==null,
+		"each cell carries the strip texel its canvas began on, an empty pose none (%s)" % str(origins))
 	check((built.frames as SpriteFrames).get_frame_texture("idle_south",1)==null,"an empty cell shows nothing")
 	check((built.channel_frames.fx as SpriteFrames).has_animation("blow_east") and (built.channel_frames.hand_l as SpriteFrames).get_animation_names()==PackedStringArray(["blow_south"]),"every channel built")
 	var lacking_body := _layered_fixture()
@@ -408,8 +412,8 @@ func _layered() -> void:
 		"channels":[{"name":"body","role":"body","canvas":[CANVAS.x,CANVAS.y],"pivot":[4,6],"ground":"own",
 			"poses":{"a":{"south":[{LookContract.STRIP:"s/a.png",LookContract.CELL:[3,1,1,4,4]}]},"b":{"south":[{"source":["a",0]}]}}}]}
 	var played := CreatureLibraryBuilder.build_library_from("",sourced,LookContract.Backend.FRAMES,_strip)
-	var cell := (played.frames as SpriteFrames).get_frame_texture("b_south",0) as AtlasTexture if LookContract.loaded(played) else null
-	check(cell!=null and cell.region==Rect2(3,0,4,4) and cell.margin==Rect2(1,1,4,2),"a source that names a strip's cell plays that cell")
+	var cell := (played.frames as SpriteFrames).get_frame_texture("b_south",0) as SheetFrame if LookContract.loaded(played) else null
+	check(cell!=null and cell.region==Rect2i(3,0,4,4) and cell.at==Vector2i(1,1),"a source that names a strip's cell plays that cell")
 	# A look of the effects channel: its frames, its canvas and pivot; its pass values each present.
 	var owner := Node3D.new()
 	root.add_child(owner)

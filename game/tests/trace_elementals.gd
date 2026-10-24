@@ -374,7 +374,7 @@ func _sprite_line(sprite: AnimatedSprite3D) -> String:
 			if FrameReader.takes(material.shader,key): values.append("%s=%s" % [key,str(_effective(material,key))])
 			# A shader without the texel reader samples its frame as the reader does when off.
 			elif key==FrameReader.READER_UNIFORM: values.append("%s=false" % key)
-		values.append("frame=%s" % _frame_id(material.get_shader_parameter("frame_texture")))
+		values.append("frame=%s" % _handed_id(material))
 		passes.append(" ".join(values))
 		material = material.next_pass as ShaderMaterial
 	var text := " | ".join(passes)
@@ -389,20 +389,37 @@ func _twin_line(sprite: AnimatedSprite3D) -> String:
 		if twin==null or twin.source!=sprite: continue
 		var material := twin.material_override as ShaderMaterial
 		# What it casts: its own frame, or what its reader hands its pass.
-		var casts: Variant = material.get_shader_parameter("frame_texture") if material!=null else FrameReader.shown_by(twin)
+		var casts := _handed_id(material) if material!=null else _frame_id(FrameReader.shown_by(twin))
 		return "anim=%s frame=%d visible=%s xf=%s rect=%s cast=%d casts=%s" % [twin.animation,twin.frame,str(twin.visible),str(twin.global_transform),str(twin.get_item_rect()),
-			twin.cast_shadow,"-" if _frame_id(FrameReader.shown_by(twin))=="empty" else _frame_id(casts)]
+			twin.cast_shadow,"-" if _frame_id(FrameReader.shown_by(twin))=="empty" else casts]
 	return "-"
 
-## A frame by what it shows: a strip's cell (its strip, region and margin), a
-## frame of its own (its path) or nothing.
+## A frame by what it shows: a strip's cell (its strip, region and margin;
+## a cropped AtlasTexture before package 7b, a SheetFrame on the strip since,
+## written alike), a frame of its own (its path) or nothing.
 static func _frame_id(texture: Variant) -> String:
 	if texture==null or not texture is Texture2D: return "empty"
 	var atlas := texture as AtlasTexture
 	if atlas!=null:
 		if atlas.atlas==null: return "empty"
 		return "%s%s%s" % [atlas.atlas.resource_path.trim_prefix(RUNTIME_ROOT),str(atlas.region),str(atlas.margin)]
+	var sheet := texture as SheetFrame
+	if sheet!=null: return _cell_id(sheet.page,Rect2(sheet.region),Vector2(sheet.at),Vector2(sheet.canvas))
 	return (texture as Texture2D).resource_path.trim_prefix(RUNTIME_ROOT)
+
+## A strip's cell as a cropped AtlasTexture wrote it: its strip, region and margin.
+static func _cell_id(page: Texture2D, region: Rect2, at: Vector2, canvas: Vector2) -> String:
+	return "%s%s%s" % [page.resource_path.trim_prefix(RUNTIME_ROOT),str(region),str(Rect2(at,canvas-region.size))]
+
+## The frame a pass was handed: the sampler's (its frame), or through the
+## reader the cell its uniforms name on its page, written as _frame_id does.
+static func _handed_id(material: ShaderMaterial) -> String:
+	var texture: Variant = material.get_shader_parameter("frame_texture")
+	if material.get_shader_parameter("frame_reader")!=true or not texture is Texture2D: return _frame_id(texture)
+	var cell: Vector4i = material.get_shader_parameter("frame_cell")
+	var origin: Vector2i = material.get_shader_parameter("frame_page_origin")
+	var at := Vector2(cell.x,cell.y)
+	return _cell_id(texture,Rect2(Vector2(origin)+at,Vector2(cell.z,cell.w)),at,material.get_shader_parameter("frame_canvas"))
 
 ## Its value, or the default its shader's own code gives it (as written there).
 static func _effective(material: ShaderMaterial, key: String) -> Variant:

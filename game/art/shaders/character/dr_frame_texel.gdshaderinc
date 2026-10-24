@@ -27,3 +27,20 @@ vec4 dr_frame_texel(sampler2D tex, vec2 uv) {
 vec4 dr_frame_read(sampler2D tex, vec2 uv) {
 	return frame_reader ? dr_frame_texel(tex, uv) : texture(tex, uv);
 }
+
+// Opaque texels below `uv` in the same canvas column, up to `max_rows` (the foot of an effect part,
+// dr_sprite_depth_grounded): dr_column_rows of dr_sprite_depth.gdshaderinc read through the reader,
+// row by row down the canvas, a texel outside the cell transparent as the gap below a strip's cell
+// was (creature-architecture.md 13.2, package 7b). Its callers take it with the reader on, the
+// sampler's scan with it off: `frame_reader ? dr_frame_column_rows(...) : dr_column_rows(...)`.
+float dr_frame_column_rows(sampler2D tex, vec2 uv, int max_rows) {
+	ivec2 at = ivec2(floor(uv * frame_canvas));
+	float rows = 0.0;
+	for (int i = 1; i <= max_rows; i++) {
+		ivec2 below = at + ivec2(0, i);
+		if (any(lessThan(below, frame_cell.xy)) || any(greaterThanEqual(below, frame_cell.xy + frame_cell.zw))) break;
+		if (texelFetch(tex, below + frame_page_origin, 0).a < 0.5) break;
+		rows += 1.0;
+	}
+	return rows;
+}

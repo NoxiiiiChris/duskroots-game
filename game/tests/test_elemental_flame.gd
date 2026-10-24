@@ -134,6 +134,15 @@ func _wakes() -> void:
 	while last.next_pass!=null: last = last.next_pass as ShaderMaterial
 	check(lit.shader==CreatureLookProfile.FIRE_SHADER and last.shader==CreatureLookProfile.FIRE_FRINGE_SHADER and bool(last.get_shader_parameter("fire_fringe")),
 		"its body's rim heats are see-through, in a last pass of their own")
+	# Its strips' cells drawn on the canvas (package 7b): each fire pass reads
+	# the frame through the reader and counts the noise's texels from the
+	# strip texel its canvas began on.
+	var shown := FrameReader.shown_by(actor.visual) as SheetFrame
+	var origin := (shown.region.position-shown.at) if shown!=null else Vector2i(-1,-1)
+	var counted := shown!=null
+	for material: ShaderMaterial in [lit,last]:
+		counted = counted and material.get_shader_parameter("frame_reader")==true and material.get_shader_parameter("effect_origin")==origin
+	check(counted,"its fire passes count the strip's texels from the frame's place (%s)" % str(origin))
 
 func _choice() -> void:
 	for band: Array in [[1.5,"trail",["slam","blow"]],[4.0,"ember_rain",["blow","rush"]],[8.0,"ember_rain",["throw","rush"]]]:

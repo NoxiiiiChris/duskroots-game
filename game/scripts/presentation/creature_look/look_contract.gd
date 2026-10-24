@@ -168,10 +168,13 @@ static func set_of_key(key: String) -> String:
 static func unit_channel(key: String) -> String:
 	return BODY if set_of_key(key).is_empty() else FX
 
-## A clip's poses by direction from its strips' cells (null: an empty pose).
-## A direction it must have (`required`: the body's and the effects' every
-## direction) and does not is a row of no poses, which the channel check
-## refuses: a missing clip fails closed (a layer shows only some directions).
+## A clip's poses by direction from its strips' cells (null: an empty pose),
+## each with its old effect coordinates: the strip texel its canvas began on
+## (x - at_x, -at_y), so a fire counts the texels it counted on the strip
+## (6.6.1, 13.2 package 7b). A direction it must have (`required`: the body's
+## and the effects' every direction) and does not is a row of no poses, which
+## the channel check refuses: a missing clip fails closed (a layer shows only
+## some directions).
 static func _strip_poses(cells: Variant, directions: Array, prefix: String, required: bool) -> Dictionary:
 	var by_direction := {}
 	for direction: Variant in directions:
@@ -180,7 +183,8 @@ static func _strip_poses(cells: Variant, directions: Array, prefix: String, requ
 			if required: by_direction[str(direction)] = []
 			continue
 		var path := prefix+str(direction)+".png"
-		by_direction[str(direction)] = (row as Array).map(func(cell: Variant) -> Dictionary: return {EMPTY:true} if cell==null else {STRIP:path,CELL:cell})
+		by_direction[str(direction)] = (row as Array).map(func(cell: Variant) -> Dictionary: return {EMPTY:true} if cell==null else {STRIP:path,CELL:cell,
+			EFFECT_ORIGIN:[int(cell[0])-int(cell[1]),-int(cell[2])] if cell is Array and (cell as Array).size()==5 else null})
 	return by_direction
 
 ## The animations a library of today plays, by name: each clip whole, or a

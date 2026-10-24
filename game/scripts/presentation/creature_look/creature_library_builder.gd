@@ -141,10 +141,13 @@ static func _frame(path: String, canvas: Vector2, loader: Callable, loaded: Dict
 	loaded[path] = texture
 	return texture
 
-## A cell of a strip as the layered exports were always drawn
-## (AncientLook._add_strip before package 7): an AtlasTexture of its region whose margin
-## restores the canvas; the strip loaded once per build. A strip that is
-## missing, or a cell outside its strip or its canvas, is an error.
+## A cell of a strip on its canvas (package 7b): a SheetFrame whose page is
+## the strip, its region the cell and its place the cell's on the canvas, so
+## it is drawn on the whole canvas and read through the one texel reader like
+## every other kind's frame (creature-architecture.md 13.2; the cropped
+## AtlasTexture it was before drew a quad of its region only). The strip is
+## loaded once per build. A strip that is missing, or a cell outside its
+## strip or its canvas, is an error.
 static func _cell(entry: Dictionary, canvas: Vector2, loader: Callable, loaded: Dictionary, errors: PackedStringArray) -> Texture2D:
 	var path := LookContract.pose_path(entry)
 	if not loaded.has(path):
@@ -157,7 +160,7 @@ static func _cell(entry: Dictionary, canvas: Vector2, loader: Callable, loaded: 
 	if region.end.x>float(strip.get_width()) or region.end.y>float(strip.get_height()) or at.x+region.size.x>canvas.x or at.y+region.size.y>canvas.y:
 		errors.append("a cell of %s at %s is outside its strip or its canvas %s" % [path,str(region),str(canvas)])
 		return null
-	return SpriteAnimationSystem.cropped_frame(strip,region,at,canvas)
+	return SheetFrame.new(strip,Rect2i(region),Vector2i(at),Vector2i(canvas))
 
 static func _load(path: String) -> Texture2D:
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
