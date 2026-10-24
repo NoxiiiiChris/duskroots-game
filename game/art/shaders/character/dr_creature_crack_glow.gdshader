@@ -9,6 +9,8 @@ render_mode cull_disabled, depth_prepass_alpha, specular_disabled;
 
 #include "res://art/shaders/lighting/dr_lighting_sprite_world.gdshaderinc"
 #include "res://art/shaders/character/dr_sprite_depth.gdshaderinc"
+#include "res://art/shaders/character/dr_frame_texel.gdshaderinc"
+#include "res://art/shaders/world/cutaway.gdshaderinc"
 
 // The exact crack colour is matched both on the sampled values and after
 // linear_to_srgb: depending on the renderer the source_color sampler returns the
@@ -49,7 +51,12 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 c = texture(frame_texture, UV);
+	// It goes with the Riss-Sog's raster at its place; its cut is its root's
+	// (CutawayPieces: the sprite stands lifted off the ground).
+	if (!IN_SHADOW_PASS && sog_discards(NODE_POSITION_WORLD, FRAGCOORD.xy)) discard;
+	// The frame through the one texel reader (dr_frame_texel: on for a kind whose look is CreatureLook,
+	// a frame of its own or a sheet's cell; off it is the sampler as before).
+	vec4 c = dr_frame_read(frame_texture, UV);
 	vec3 s = vec3(linear_to_srgb(c.r), linear_to_srgb(c.g), linear_to_srgb(c.b)) * 255.0;
 	float crack = max(step(distance(s, crack_colour), 2.5), step(distance(c.rgb * 255.0, crack_colour), 2.5)) * step(0.5, c.a);
 	vec3 core = mix(element_tint.rgb, vec3(1.0), crack_white);
@@ -76,6 +83,6 @@ void fragment() {
 	// Never sinks into what stands behind or beside it (dr_sprite_depth).
 	DEPTH = ground_depth
 		? dr_sprite_depth_grounded(VERTEX, NODE_POSITION_WORLD, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, depth_radius, 0.0 + depth_bias,
-			dr_column_rows(frame_texture, UV, texel_size, column_scan) * texel_world)
+			(frame_reader ? dr_frame_column_rows(frame_texture, UV, column_scan) : dr_column_rows(frame_texture, UV, texel_size, column_scan)) * texel_world)
 		: dr_sprite_depth(VERTEX, NODE_POSITION_WORLD, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, depth_radius, 0.0);
 }

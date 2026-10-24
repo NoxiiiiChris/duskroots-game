@@ -32,6 +32,8 @@ var app: Node
 var actor: ElementalActor
 var states: Array[String] = []
 var blows: Array = []
+## The sound events it was heard by (its cues), in order.
+var heard: Array[StringName] = []
 var gains := {}
 
 func _initialize() -> void:
@@ -60,24 +62,29 @@ func run() -> void:
 
 func _library() -> void:
 	var root := ElementalActor.data_root("earth")
-	var data: Dictionary = AncientLook.library(root,ElementalActor.SCHEMA).data
+	var library := Creature.library_of(root)
+	var data: Dictionary = library.data
 	check(not data.is_empty(),"the layered library loads")
 	if data.is_empty(): return
+	check(LookContract.loaded(library) and Array(["body","fx"]+data.layers.names).all(func(channel: String) -> bool: return library.channel_frames.get(channel) is SpriteFrames),
+		"the one builder shows it: the body, its effects and each hand (%s)" % ", ".join(library.get("errors",PackedStringArray())))
 	check(data.layers.names==["hand_l","hand_r"],"both hands are layers")
 	check(data.only_fx==["column","splinter"],"columns and splinters are effects of their own")
 	var missing := 0
 	var spots := 0
+	# Its strips lie in its source version (library.json `strips`, package 7c).
+	var strips := LookContract.strips_of(root,data)
 	for clip: String in data.body:
 		var count: int = data.timing_ms[clip].size()
 		for layer: String in data.layers.names:
 			if not data.hands_m.get(clip,{}).has(layer) or data.hands_m[clip][layer].size()!=count: spots += 1
 			if not data.layers.frames.get(clip,{}).has(layer): missing += 1
 		for direction: String in data.directions:
-			if (data.body[clip][direction] as Array).any(func(cell: Variant) -> bool: return cell!=null) and not ResourceLoader.exists(root+clip+"/"+direction+".png"): missing += 1
+			if (data.body[clip][direction] as Array).any(func(cell: Variant) -> bool: return cell!=null) and not ResourceLoader.exists(strips+clip+"/"+direction+".png"): missing += 1
 	for clip: String in data.layers.frames:
 		for layer: String in data.layers.frames[clip]:
 			for direction: String in data.directions:
-				if (data.layers.frames[clip][layer][direction] as Array).any(func(cell: Variant) -> bool: return cell!=null) and not ResourceLoader.exists(root+"layers/"+layer+"/"+clip+"/"+direction+".png"): missing += 1
+				if (data.layers.frames[clip][layer][direction] as Array).any(func(cell: Variant) -> bool: return cell!=null) and not ResourceLoader.exists(strips+"layers/"+layer+"/"+clip+"/"+direction+".png"): missing += 1
 	check(spots==0,"every body clip carries each hand's spot per pose")
 	check(missing==0,"every body and layer strip is there")
 	for side: String in ["l","r"]:
@@ -107,6 +114,7 @@ func _open() -> void:
 	if actor==null: return
 	actor.state_changed.connect(func(next: String) -> void: states.append(next))
 	actor.struck.connect(func(blow: Dictionary, report: Dictionary) -> void: blows.append({"blow":blow,"report":report}))
+	actor.cue.connect(func(id: String, _at: Vector3) -> void: heard.append(StringName(id)))
 	actor.defeated.connect(func(_who: ElementalActor, drops: Dictionary) -> void: gains = drops)
 
 ## Sets the player `ahead` m in front of the elemental (`side` m to its left).
@@ -204,8 +212,8 @@ func _attacks() -> void:
 		most[0] = maxi(most[0],_splinters())
 		return actor.state=="ready" and _splinters()==0)
 	check(most[0]==ElementalFight.SPLINTERS,"three splinters fly")
-	var chips := _dealt("splinter",from)
-	check(_hits(chips)>=1 and float(chips[0].blow.damage)==16.0,"a splinter hits the player with 16")
+	# A mob's projectile now (package 6): its blow its spec's 16, its hit heard as its thrower's voice.
+	check(int(heard.count(ElementalVoice.id("earth","splinter_hit")))>=1 and is_equal_approx(ProjectileSpec.of(ElementalFight.SPLINTER_SPEC).damage,16.0),"a splinter hits the player with 16")
 	from = blows.size()
 	_home()
 	_put(3.0)
@@ -315,7 +323,10 @@ func _home() -> void:
 	actor.contact.reset()
 
 func _columns() -> int:
-	return app.world_root.get_children().filter(func(node: Node) -> bool: return node is ElementalColumn).size()
+	return app.world_root.get_children().filter(_is_column).size()
+
+func _is_column(node: Node) -> bool:
+	return node is GroundEffect and (node as GroundEffect).spec.id==ElementalArtsEarth.COLUMN_EFFECT and not node.is_queued_for_deletion()
 
 ## The most columns of one row that wanted their light at once (EffectLights),
 ## from its first column until the last has crumbled.
@@ -324,14 +335,19 @@ func _column_lights() -> int:
 	await _until(func() -> bool: return arts.row_left>0)
 	var most := 0
 	for frame in range(LIMIT):
-		var wanting: int = app.world_root.get_children().filter(func(node: Node) -> bool: return node is ElementalColumn and EffectLights._wishes.has((node as ElementalColumn).piece.light.get_instance_id())).size()
+		var wanting: int = app.world_root.get_children().filter(func(node: Node) -> bool: return _is_column(node) and EffectLights._wishes.has(((node as GroundEffect).look as GroundFramesLook).piece.light.get_instance_id())).size()
 		most = maxi(most,wanting)
 		if arts.row_left==0 and _columns()==0: break
 		await physics_frame
 	return most
 
 func _splinters() -> int:
-	return app.world_root.get_children().filter(func(node: Node) -> bool: return node is ElementalSplinter).size()
+	return app.world_root.get_children().filter(_is_splinter).size()
+
+## A splinter in flight: a mob's projectile of the Elemental's splinter spec.
+static func _is_splinter(node: Node) -> bool:
+	var thing := node as MobProjectile
+	return thing!=null and not thing.is_queued_for_deletion() and thing.spec!=null and thing.spec.id==ElementalFight.SPLINTER_SPEC
 
 func _flat(offset: Vector3) -> Vector3:
 	return Vector3(offset.x,0.0,offset.z)

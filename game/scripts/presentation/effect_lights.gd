@@ -6,7 +6,9 @@ extends Node
 ## and the engine kept the first 8 in its own pairing order). An effect says
 ## how bright its light wants to be (`want`); once a frame the budget shows
 ## the MAX_LIGHTS newest of them and keeps the rest dark (their pixels still
-## glow in their own colour). Presentation only: no simulation reads it.
+## glow in their own colour). A light the views hide (CutawayPieces: no render
+## layer) lights nothing and gives its place up (user 2026-10-23).
+## Presentation only: no simulation reads it.
 
 const MAX_LIGHTS := 6
 const NODE_NAME := "EffectLights"
@@ -50,9 +52,11 @@ func _process(_delta: float) -> void:
 		if (_wishes[id].light as WeakRef).get_ref()==null: _wishes.erase(id)
 	var ids: Array = _wishes.keys()
 	ids.sort_custom(func(a: int, b: int) -> bool: return int(_wishes[a].order)>int(_wishes[b].order))
-	for index in range(ids.size()):
-		var light := (_wishes[ids[index]].light as WeakRef).get_ref() as OmniLight3D
-		light.visible = index<MAX_LIGHTS
+	var shown_now := 0
+	for id: int in ids:
+		var light := (_wishes[id].light as WeakRef).get_ref() as OmniLight3D
+		light.visible = light.layers!=0 and shown_now<MAX_LIGHTS
+		if light.visible: shown_now += 1
 
 func _exit_tree() -> void:
 	if _budget==self: _budget = null

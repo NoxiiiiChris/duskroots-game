@@ -345,6 +345,7 @@ commands = [
     # Performance package 6s: every Slime frame read from its sheet is the
     # single frame pixel for pixel, on the same canvas.
     ('creature-sheet-tests', ['--headless', '--script', 'res://tests/test_creature_sheets.gd']),
+    ('frame-reader-tests', ['--headless', '--script', 'res://tests/test_frame_reader.gd']),
     # The terrain's shadow walls: one under each rim of the flat tops, and
     # the thinned rims of the fast step within their slack.
     ('terrain-shadow-mesh-tests', ['--headless', '--script', 'res://tests/test_terrain_shadow_mesh.gd']),
@@ -438,6 +439,9 @@ commands = [
     # swarm led outside a world (paces against their gait tables, only planned
     # clips, their minds, attacks, the thread, the swarm), the key ramps.
     ('cave-creature-tests', ['--headless', '--script', 'res://tests/test_cave_creatures.gd']),
+    # Things flung as data (creature architecture package 2): every projectile
+    # spec read and refused whole when broken, the kinds' traits, the one throw path.
+    ('projectile-spec-tests', ['--headless', '--script', 'res://tests/test_projectile_spec.gd']),
     # Spawn place (regression 2026-10-14): every kind the fragment spawner
     # knows, spawned away from the world origin, stands at its spawn point
     # and home when its first state is entered; its first goals are taken

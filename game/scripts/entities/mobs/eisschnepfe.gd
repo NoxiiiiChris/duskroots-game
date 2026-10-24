@@ -24,8 +24,9 @@ extends FragmentMob
 ## (library.json height_px is its negative), so altitude alone is the height.
 
 ## It flings its Eissplitter-Salve: the shards fly from `from` to each of
-## `targets` (the spawner sets them flying, IceShard).
-signal shards_flung(mob: Eisschnepfe, from: Vector3, targets: Array[Vector3])
+## Its salvo's shards are the projectile spec `ice_shard` (Creature.fling;
+## the spawner sets them flying).
+const SHARD_SPEC := "ice_shard"
 
 const DATA_ROOT := "res://assets/runtime/creatures/eisschnepfe/v2/"
 const PIXEL_SIZE := 0.0079
@@ -415,7 +416,7 @@ func _tick_stalk(delta: float) -> void:
 		return
 	# From a distance it stops in the air and flings its shards.
 	var in_range := to.length()>=SALVO_RANGE.x and to.length()<=SALVO_RANGE.y
-	if not salvo_chosen and in_range and salvo_cooldown<=0.0 and flight.beat and IceShard.available() and roll()<SALVO_CHANCE: salvo_chosen = true
+	if not salvo_chosen and in_range and salvo_cooldown<=0.0 and flight.beat and ProjectileSpec.of(SHARD_SPEC)!=null and ProjectileSpec.of(SHARD_SPEC).available() and roll()<SALVO_CHANCE: salvo_chosen = true
 	if salvo_chosen and not in_range: salvo_chosen = false
 	if salvo_chosen:
 		if ready and flight.mode==HOVER: set_state("eissplitter")
@@ -489,7 +490,8 @@ func _tick_eissplitter(delta: float) -> void:
 		for i in range(SALVO_SHARDS):
 			var angle := deg_to_rad(SALVO_FAN_DEG)*(float(i)-float(SALVO_SHARDS-1)*0.5)
 			targets.append(global_position+to.rotated(Vector3.UP,angle))
-		shards_flung.emit(self,from,targets)
+		fling(ProjectileLaunch.make(SHARD_SPEC,self,from,targets,SHARD_DAMAGE*size_factor,
+			[{"id":"chilled","duration":SHARD_CHILL_SECONDS,"magnitude":CHILL_SLOW}],str(entity.archetype_id),size_factor))
 	if clip_done(attack_clip):
 		attacks_left -= 1
 		salvo_cooldown = SALVO_COOLDOWN

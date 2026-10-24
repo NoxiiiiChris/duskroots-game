@@ -168,16 +168,16 @@ func _settle() -> void:
 
 func _drops() -> void:
 	for element: String in Entity.BASE_ELEMENTS+Entity.SPECIAL_ELEMENTS:
-		var core := ElementalActor.DROP_CORE % element
+		var core := ElementalDrops.CORE % element
 		check(MaterialRegistry.valid(core) and not core in MaterialRegistry.BUILDABLE,"the Wirbelkern of %s is an ingredient" % element)
 	for tier: int in CaveChamber.TIER_NAMES:
-		check(MaterialRegistry.valid(str(ElementalActor.DROP_ORE.get(CaveChamber.TIER_NAMES[tier],""))),"the warden's ore of tier %d is matter" % tier)
-	check(ElementalActor.DROP_ORE=={"medium":"silver","hard":"dusk_ore"},"medium silver, hard Dämmererz (user 2026-10-16)")
+		check(MaterialRegistry.valid(str(ElementalDrops.ORE.get(CaveChamber.TIER_NAMES[tier],""))),"the warden's ore of tier %d is matter" % tier)
+	check(ElementalDrops.ORE=={"medium":"silver","hard":"dusk_ore"},"medium silver, hard Dämmererz (user 2026-10-16)")
 	for element: String in ElementalActor.VERSIONS:
 		for tier: int in CaveChamber.TIER_NAMES:
-			var gains := ElementalActor.drops(element,str(CaveChamber.TIER_NAMES[tier]),7)
+			var gains := ElementalDrops.of(element,str(CaveChamber.TIER_NAMES[tier]),7)
 			check(gains.keys().all(func(id: String) -> bool: return MaterialRegistry.valid(id)),"a %s warden of tier %d leaves matter only %s" % [element,tier,str(gains)])
-			check(int(gains.get(str(ElementalActor.DROP_ORE[CaveChamber.TIER_NAMES[tier]]),0))>=4,"and the ore of its tier %s" % str(gains))
+			check(int(gains.get(str(ElementalDrops.ORE[CaveChamber.TIER_NAMES[tier]]),0))>=4,"and the ore of its tier %s" % str(gains))
 
 func _retire() -> void:
 	var edits := TerrainEdits.new()

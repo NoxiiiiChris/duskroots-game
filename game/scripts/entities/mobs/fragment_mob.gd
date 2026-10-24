@@ -1,11 +1,14 @@
 class_name FragmentMob
-extends CharacterBody3D
+extends Creature
 ## Shared body of the fragment creatures (Glutkaefer, Eisschnepfe, Kiesel-Molch;
 ## user decisions 2026-09-29, Documentation/domains/entities/fragment-mobs-brief.md).
 ## Blender-pipeline sprite set (library.json, eight OctantFacing directions),
 ## lit like the ground with a glowing band (dr_creature_crack_glow + halo in
 ## the fixed element tint), ground footing, health through the Entity record,
 ## a small state machine and clip events. The subclasses hold only their AI.
+## The first child of the thin Creature base (creature-architecture.md 7,
+## user 2026-10-17): body, facing, its kind's traits and its parts' accessors
+## (look, contact, record) are the base's; all of the above stays its own.
 ##
 ## Authority: a mob never touches the world state. Its attacks are blows it
 ## hands to WorldImpacts (damage and status effects on the player through
@@ -14,8 +17,6 @@ extends CharacterBody3D
 
 signal defeated(mob: FragmentMob)
 
-const CRACK_SHADER := preload("res://art/shaders/character/dr_creature_crack_glow.gdshader")
-const HALO_SHADER := preload("res://art/shaders/character/dr_creature_crack_halo.gdshader")
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
 const ACCELERATION := 10.0
 ## Ground clips play at the rate that keeps the feet planted (library.json
@@ -71,17 +72,11 @@ var glow_colour := Vector3.ZERO
 var glow_strength := 1.4
 ## Clips whose playback follows the ground speed -> their rate cap.
 var ground_clips: Dictionary = {}
-## library.json and SpriteFrames per creature, shared by every individual.
-static var _libraries: Dictionary = {}
 
-var entity: Entity
 var player: CharacterBody3D
 var home := Vector3.ZERO
 ## (x, z, from_y) -> Dictionary: MobFooting ground (MobDirector.ground).
 var ground_probe: Callable
-## Its ground, steps, water and lava (the rule of every mob); a creature that
-## burns in lava does not walk in.
-var contact: ActorContact
 ## (point) -> bool: ground a hostile creature keeps out of (A4.5: plots and
 ## 4 m around lights, as MobDirector gives the slimes); unset = none.
 var avoid: Callable
@@ -90,11 +85,12 @@ var rng_state := 1
 var size_factor := 1.0
 var data: Dictionary
 var visual := AnimatedSprite3D.new()
-var crack_material := ShaderMaterial.new()
-var halo_material := ShaderMaterial.new()
+## Its look's body pass and contact shadow (the base's creature_look:
+## crack glow + halo, the shadow twin, the contact shadow).
+var crack_material: ShaderMaterial
 var contact_shadow: ContactShadow
-var sun_shadow: SpriteSunShadow
-var facing := "south"
+## What it tells its look each frame (CreatureLook.present).
+var _look_state := CreatureLookState.new()
 ## Sprite lift above the body (m), for fliers (the body stays on the ground).
 var altitude := 0.0
 ## Sounds (A8), set by the subclass in _init: state sounds, steps and idle
@@ -138,8 +134,6 @@ var _backwards := false
 var _tick := Callable()
 ## The corpse reported `defeated` (once; queue_free lands at the frame end).
 var _reported := false
-var _shown_texture: Texture2D
-var _shown_tint := Color.TRANSPARENT
 
 ## `at`: where it stands in the world, its home. A spawner places it there
 ## before add_child (FragmentSpawner._spawn); _ready places it there before
@@ -166,7 +160,7 @@ func _ready() -> void:
 	add_to_group(GroundCoverField.ACTOR_GROUP)
 	collision_layer = PhysicsLayers.MOBS
 	collision_mask = PhysicsLayers.MOB_MASK
-	var library := _library(data_root)
+	var library := Creature.library_of(data_root)
 	data = library.data
 	if data.is_empty():
 		# Fails closed without its runtime export (the spawner checks first).
@@ -174,34 +168,28 @@ func _ready() -> void:
 		set_physics_process(false)
 		set_process(false)
 		return
-	visual.sprite_frames = library.frames
+	# Its kind's traits (game/data/creatures/kinds.json); a kind not known there
+	# fails closed like one without its export.
+	take_spec(str(data.get("character","")))
+	if spec==null:
+		set_physics_process(false)
+		set_process(false)
+		return
 	pixel_size *= size_factor
 	body_radius *= size_factor
 	body_height *= size_factor
 	contact_shadow_size *= size_factor
 	push_radius *= size_factor
-	visual.pixel_size = pixel_size
-	visual.scale = CardinalFacing.UPRIGHT_SCALE
-	visual.centered = false
-	visual.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	visual.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	# Lit like the ground it stands on; only the glow band shines, in the
-	# creature's element tint (lit pass + additive pixel halo).
-	crack_material.shader = CRACK_SHADER
-	halo_material.shader = HALO_SHADER
-	for material: ShaderMaterial in [crack_material,halo_material]:
-		material.set_shader_parameter("crack_colour",glow_colour)
-		material.set_shader_parameter("depth_radius",body_radius)
-	crack_material.set_shader_parameter("crack_glow",glow_strength)
-	halo_material.set_shader_parameter("texel_size",Vector2(1.0/float(data.frame_size[0]),1.0/float(data.frame_size[1])))
-	halo_material.set_shader_parameter("halo_radius",HALO_RADIUS)
-	crack_material.next_pass = halo_material
-	visual.material_override = crack_material
-	add_child(visual)
-	sun_shadow = SpriteSunShadow.attach(visual)
-	contact_shadow = ContactShadow.create(contact_shadow_size)
-	add_child(contact_shadow)
+	# creature's element tint (lit pass + additive pixel halo), its look part.
+	creature_look = CreatureLook.new(CreatureLookProfile.crack_halo(glow_colour,glow_strength,HALO_RADIUS))
+	if not creature_look.bind(self,visual,library,pixel_size,body_radius,contact_shadow_size):
+		# Fails closed: a library that cannot be shown leaves an inert body.
+		set_physics_process(false)
+		set_process(false)
+		return
+	crack_material = creature_look.passes[0]
+	contact_shadow = creature_look.contact_shadow
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = body_radius
@@ -221,54 +209,12 @@ func _ready() -> void:
 		walker = stride.walker
 	set_state(_first_state())
 
-## Whether the runtime export of a creature exists (the spawner fails closed).
-static func library_exists(root: String) -> bool:
-	return FileAccess.file_exists(root+"library.json")
-
-static func _library(root: String) -> Dictionary:
-	if not _libraries.has(root):
-		CreatureFrameLoader.built_on_use(root)
-		_libraries[root] = build_library(root)
-		CreatureLibraries.on_release(root,Callable(FragmentMob,"_drop"))
-	return _libraries[root]
-
-## The library of `root` is no longer owned (CreatureLibraries): dropped.
-static func _drop(root: String) -> void:
-	_libraries.erase(root)
-
-## The library of `root` from its files: touches no shared state, so
-## CreatureFrameLoader builds it on a worker and hands it to adopt_library.
-## Its frames are read from the export's sheets where it has them
-## (CreatureSheets), else from its single frames.
-static func build_library(root: String) -> Dictionary:
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+"library.json")) if library_exists(root) else null
-	var loaded: Dictionary = parsed if parsed is Dictionary else {}
-	var entry := {"data":loaded,"frames":null,"cycle_seconds":{}}
-	if not loaded.is_empty():
-		var clips := {}
-		var paths := {}
-		var sheet := CreatureSheets.table(root,loaded)
-		var cells := {}
-		for clip: String in loaded.timing_ms:
-			var durations: Array = loaded.timing_ms[clip]
-			entry.cycle_seconds[clip] = durations.reduce(func(sum: float, ms: Variant) -> float: return sum+float(ms)/1000.0,0.0)
-			for direction: String in loaded.directions:
-				var key := clip+"_"+direction
-				clips[key] = {"fps":CLIP_FPS,"loop":bool(loaded.loop.get(clip,true)),"frame_durations_ms":durations}
-				paths[key] = range(durations.size()).map(func(i: int) -> String: return root+clip+"/"+direction+"/frame_%02d.png" % i)
-				cells[key] = CreatureSheets.cells(sheet,clip,direction)
-		var frame_size := Vector2(loaded.frame_size[0],loaded.frame_size[1])
-		if not sheet.is_empty():
-			entry.frames = SpriteAnimationSystem.build_sheet_sequences(clips,cells,CreatureSheets.pages(root,sheet),frame_size)
-			if entry.frames==null: push_warning("FragmentMob: the sheets of %s do not fit its library; its single frames are read" % root)
-		if entry.frames==null: entry.frames = SpriteAnimationSystem.build_image_sequences(clips,paths,frame_size)
-	return entry
-
-## Main thread: takes a library built ahead, unless one is held already.
-static func adopt_library(root: String, entry: Variant) -> void:
-	if entry is Dictionary and not _libraries.has(root):
-		_libraries[root] = entry
-		CreatureLibraries.on_release(root,Callable(FragmentMob,"_drop"))
+## Wears `creature`'s key ramp `variant` (KeyRamp; through its look's style
+## when it has one, applied whole).
+func dress_key(creature: String, variant: String, glow: float = 0.0) -> void:
+	if creature_look==null: return
+	creature_look.style.key_variant(creature,variant,glow)
+	creature_look.restyle()
 
 # --- to override -----------------------------------------------------------------
 
@@ -579,8 +525,7 @@ func shown_clip() -> String:
 
 ## The feet stand on the ground in every direction (library.json pivot_by_direction).
 func _apply_pivot() -> void:
-	var pivot: Array = data.get("pivot_by_direction",{}).get(facing,data.pivot)
-	visual.offset = Vector2(-float(pivot[0]),-(float(data.frame_size[1])-float(pivot[1])))
+	if creature_look!=null: creature_look.pivot(facing)
 
 # --- clips -----------------------------------------------------------------------
 
@@ -589,7 +534,7 @@ func _apply_pivot() -> void:
 func play_loop(clip: String, ground_speed: float = -1.0) -> void:
 	if _clip!=clip or not visual.is_playing(): _start(clip)
 	if ground_speed>=0.0 and ground_clips.has(clip):
-		var cycle_seconds := float(_library(data_root).cycle_seconds.get(clip,0.0))
+		var cycle_seconds := float(Creature.library_of(data_root).cycle_seconds.get(clip,0.0))
 		var metres := float(data.get("ground_cycle_m",{}).get(clip,0.0))*size_factor
 		visual.speed_scale = clampf(ground_speed/(metres/maxf(MIN_CYCLE_SECONDS,cycle_seconds)),MIN_ANIMATION_RATE,float(ground_clips[clip])) if metres>0.0 else 1.0
 	else:
@@ -638,17 +583,8 @@ func _process(_delta: float) -> void:
 	var heights: Array = data.get("height_px",{}).get(_clip,[])
 	var frame := visual.frame
 	var lift := CardinalFacing.upright_metres(float(heights[frame]),visual.pixel_size) if frame<heights.size() else 0.0
-	visual.position.y = lift+altitude+contact.lift()
-	if sun_shadow!=null: sun_shadow.sync()
-	if contact_shadow!=null: contact_shadow.follow(maxf(0.0,visual.position.y))
-	# The glow shaders read the current frame; parameters change only on change.
-	var texture := visual.sprite_frames.get_frame_texture(visual.animation,frame)
-	if texture!=_shown_texture:
-		_shown_texture = texture
-		crack_material.set_shader_parameter("frame_texture",texture)
-		halo_material.set_shader_parameter("frame_texture",texture)
-	var tint: Color = Entity.ELEMENT_TINTS.get(entity.primary_element if entity!=null else "",Color.WHITE)
-	if tint!=_shown_tint:
-		_shown_tint = tint
-		crack_material.set_shader_parameter("element_tint",tint)
-		halo_material.set_shader_parameter("element_tint",tint)
+	# Lift -> sprite -> twin -> contact shadow, the tint when it changes; the
+	# frame reaches its shaders on the sprite's own signal (FrameReader).
+	_look_state.lift = lift+altitude+contact.lift()
+	_look_state.tint = Entity.ELEMENT_TINTS.get(entity.primary_element if entity!=null else "",Color.WHITE)
+	creature_look.present(_look_state)

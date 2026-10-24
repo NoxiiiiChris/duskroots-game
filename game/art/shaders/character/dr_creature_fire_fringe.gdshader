@@ -17,7 +17,7 @@ void fragment() {
 	// It goes with the Riss-Sog's raster at its place; its cut is its root's
 	// (CutawayPieces: the sprite stands lifted off the ground).
 	if (!IN_SHADOW_PASS && sog_discards(NODE_POSITION_WORLD, FRAGCOORD.xy)) discard;
-	vec4 c = texture(frame_texture, UV);
+	vec4 c = dr_frame_read(frame_texture, UV);
 	int heat = dr_creature_heat(c, UV, TIME);
 	if (!fire_fringe || !dr_fire_fringe(heat)) discard;
 	vec3 burning = srgb_to_linear(fire_heats[heat] / 255.0);

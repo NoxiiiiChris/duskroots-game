@@ -1,7 +1,8 @@
 class_name BoltSpell
 extends InstantSpell
 ## A bolt (the element bolt, spells.md §2): a fast single projectile of the
-## cast's element, flown by an ElementBolt from the caster's pool. Its look is
+## cast's element, a thing flung of the spec `element_bolt` (game/data/
+## projectiles; creature-architecture.md 7) from the caster's pool. Its look is
 ## the element's core, a runtime export of its own: without it the spell is
 ## refused (art fails closed); its library is asked for ahead, owned by the
 ## caster's tool, and a bolt flies only once it is loaded and one of the pool
@@ -23,6 +24,8 @@ const LIBRARY_ROLE := "spell_bolt"
 ## breaks) and who owns it.
 const IMPACT_ROOT := "res://assets/runtime/spells/impact_%s/v1/"
 const IMPACT_ROLE := "spell_impact"
+## The bolt's projectile spec.
+const BOLT_SPEC := "element_bolt"
 ## Its sounds per element: leaving the hand (its whoosh and, under it, its
 ## muzzle bang; spells improvement plan, package 4a) and breaking.
 const CAST_SOUND := "sfx_spl_bolt_%s_cast"
@@ -45,21 +48,50 @@ func impact_point(queries: SpellQueries, from: Vector3, _target: Vector3, headin
 	var ground := queries.ground_under(to,GROUND_ABOVE_M,GROUND_BELOW_M)
 	return Vector3(to.x,ground,to.z) if is_finite(ground) else null
 
+## The bolt's spec (null: refused, said by ProjectileSpec).
+static func bolt_spec() -> ProjectileSpec:
+	return ProjectileSpec.of(BOLT_SPEC)
+
+## Whether the core of `element_id` exists as a runtime export.
+static func available(element_id: String) -> bool:
+	var bolt := bolt_spec()
+	return bolt!=null and bolt.available_for(element_id)
+
+## The runtime export root of `element_id`'s core.
+static func root_of(element_id: String) -> String:
+	var bolt := bolt_spec()
+	return bolt.root_for(element_id) if bolt!=null else ""
+
+## The shot of a bolt `spell` cast by `by` from `from` along `heading` in
+## `cast_element`: the spell's speed, range, reach, height, damage, riders
+## and push (spells.md §2, SpellSpec).
+static func launch_for(spell: SpellSpec, by: Node3D, from: Vector3, heading: Vector3, cast_element: String) -> ProjectileLaunch:
+	var none: Array[Vector3] = []
+	var shot := ProjectileLaunch.make(BOLT_SPEC,by,from,none,spell.value("damage"),spell.riders_for(cast_element),spell.id,1.0)
+	shot.element = cast_element
+	shot.heading = heading
+	shot.range_m = spell.value("range_m")
+	shot.speed = spell.value("speed_mps")
+	shot.hit_reach = spell.value("hit_reach_m")
+	shot.hit_height = spell.value("hit_height_m")
+	shot.push = spell.push_for(cast_element)
+	return shot
+
 func blocked(_magic: RiftToolMagic, element: String) -> String:
-	return "" if ElementBolt.available(spec.element_for(element)) else DuskrootLocale.t("SPELL_NO_ART")
+	return "" if available(spec.element_for(element)) else DuskrootLocale.t("SPELL_NO_ART")
 
 func ready(magic: RiftToolMagic, element: String) -> bool:
 	return unready(magic,element).is_empty()
 
 func unready(magic: RiftToolMagic, element: String) -> String:
-	if magic.bolts.is_empty() or not magic.library_ready(LIBRARY_ROLE,ElementBolt.root_of(spec.element_for(element))): return UNREADY_LOADING
-	return "" if magic.bolts.any(func(bolt: ElementBolt) -> bool: return is_instance_valid(bolt) and not bolt.visible) else UNREADY_IN_FLIGHT
+	if magic.bolts.is_empty() or not magic.library_ready(LIBRARY_ROLE,root_of(spec.element_for(element))): return UNREADY_LOADING
+	return "" if magic.bolts.any(func(bolt: MobProjectile) -> bool: return is_instance_valid(bolt) and not bolt.visible) else UNREADY_IN_FLIGHT
 
 func prepare(magic: RiftToolMagic, element: String) -> void:
 	var element_id := spec.element_for(element)
-	if not ElementBolt.available(element_id): return
+	if not available(element_id): return
 	if magic.bolts.size()<POOL or not is_instance_valid(magic.bolts[0]): _fill_pool(magic)
-	magic.own_library(LIBRARY_ROLE,ElementBolt.root_of(element_id))
+	magic.own_library(LIBRARY_ROLE,root_of(element_id))
 	magic.own_library(IMPACT_ROLE,IMPACT_ROOT % element_id)
 
 ## Its wind-up: a ring draws in round the casting hand (drawn in front of the
@@ -75,15 +107,15 @@ func ended(magic: RiftToolMagic, cast: Dictionary, _how: End) -> void:
 	magic.fx.bolt_cancel(int(cast.id))
 
 func release(magic: RiftToolMagic, cast: Dictionary, release: Dictionary) -> void:
-	for bolt: ElementBolt in magic.bolts:
+	for bolt: MobProjectile in magic.bolts:
 		if is_instance_valid(bolt) and not bolt.visible:
 			var element := str(release.element)
-			bolt.fire(magic.tool.app.player,release.from,release.heading,spec,element)
+			bolt.fly(launch_for(spec,magic.tool.app.player,release.from,release.heading,element))
 			sound(magic,StringName(CAST_SOUND % element),release.from)
 			sound(magic,StringName(MUZZLE_SOUND % element),release.from)
-			bolt.retired.connect(func(which: ElementBolt) -> void: sound(magic,StringName(HIT_SOUND % element),which.global_position),CONNECT_ONE_SHOT)
+			bolt.retired.connect(func(which: MobProjectile) -> void: sound(magic,StringName(HIT_SOUND % element),which.global_position),CONNECT_ONE_SHOT)
 			var sprites := magic.sprites()
-			if sprites!=null: sprites.follow(bolt,ElementBolt.root_of(element),IMPACT_ROOT % element,release.heading)
+			if sprites!=null: sprites.follow(bolt,root_of(element),IMPACT_ROOT % element,release.heading)
 			# Its launch at the hand, only for a bolt that really leaves (Codex 2026-10-23).
 			var ground_at := func(at: Vector3) -> float:
 				return sprites.ground_at(at,GROUND_ABOVE_M,BoltLaunchFx.GROUND_BELOW_M) if sprites!=null else NAN
@@ -97,10 +129,10 @@ func release(magic: RiftToolMagic, cast: Dictionary, release: Dictionary) -> voi
 ## The pool's bolts, hidden and still, under the tool's world (again after a
 ## world change freed them).
 func _fill_pool(magic: RiftToolMagic) -> void:
-	magic.bolts = magic.bolts.filter(func(bolt: ElementBolt) -> bool: return is_instance_valid(bolt))
-	if magic.tool.world==null: return
+	magic.bolts = magic.bolts.filter(func(bolt: MobProjectile) -> bool: return is_instance_valid(bolt))
+	if magic.tool.world==null or bolt_spec()==null: return
 	while magic.bolts.size()<POOL:
-		var fresh := ElementBolt.new()
+		var fresh := MobProjectile.made(bolt_spec())
 		fresh.name = "ElementBolt"
 		fresh.top_level = true
 		magic.tool.world.add_child(fresh)

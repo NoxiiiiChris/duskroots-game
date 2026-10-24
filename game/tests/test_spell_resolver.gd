@@ -170,9 +170,9 @@ func _check_names_and_reasons() -> void:
 	var magic := LoadedMagic.new()
 	var bolt := SpellKinds.of(SpellBook.spec("element_bolt"))
 	check(bolt.unready(magic,"flame")==Spell.UNREADY_LOADING,"a bolt without its pool still loads")
-	var flying := ElementBolt.new()
+	var flying := MobProjectile.made(BoltSpell.bolt_spec())
 	flying.visible = true
-	magic.bolts = [flying] as Array[ElementBolt]
+	magic.bolts = [flying] as Array[MobProjectile]
 	check(bolt.unready(magic,"flame")==Spell.UNREADY_IN_FLIGHT and not bolt.ready(magic,"flame"),"every bolt of the pool in flight")
 	flying.visible = false
 	check(bolt.unready(magic,"flame").is_empty() and bolt.ready(magic,"flame"),"a free bolt is ready")

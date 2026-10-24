@@ -27,6 +27,11 @@ static func of(element: String, owner_actor: ElementalActor, owner_fight: Elemen
 		arts.fight = owner_fight
 	return arts
 
+## The id of the group of ground effects an attack lays (GroundEffectGroup):
+## its owner, the attack and the fight's count of attacks, the same on every host.
+func group_id(attack: String) -> String:
+	return "%s/%s/%d" % [actor.entity.entity_id,attack,fight.attacks_done]
+
 ## The element attack when the player stands near, and otherwise.
 func near() -> String:
 	return ""

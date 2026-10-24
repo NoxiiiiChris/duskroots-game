@@ -31,7 +31,7 @@ func ground_under(at: Vector3, above: float, below: float) -> float:
 	return float((hit.position as Vector3).y) if not hit.is_empty() else NAN
 
 ## The level bolt's first stop: its own solid mask, then the same swept
-## creature selection and centre projection used in ElementBolt's flight.
+## creature selection and centre projection used in the bolt's flight (MobProjectile).
 func bolt_end(from: Vector3, heading: Vector3, spec: SpellSpec) -> Vector3:
 	var flat := Vector3(heading.x,0.0,heading.z).normalized()
 	var to := from+flat*spec.value("range_m")
@@ -52,7 +52,7 @@ func bolt_end(from: Vector3, heading: Vector3, spec: SpellSpec) -> Vector3:
 		flown = minf(flown+step,reach)
 		var next := from+flat*flown
 		var body := MobProjectile.first_creature_in(_tree,caster,before,next,spec.value("hit_reach_m"),spec.value("hit_height_m"))
-		if body!=null: return before.lerp(next,ElementBolt.share_to(before,next,body))
+		if body!=null: return before.lerp(next,MobProjectile.share_to(before,next,body))
 		if age>=MobProjectile.MAX_SECONDS: return next
 		before = next
 	return stop

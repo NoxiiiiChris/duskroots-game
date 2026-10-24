@@ -1,0 +1,19 @@
+{
+	"schema_version": 1,
+	"id": "element_bolt",
+	"note": "The element bolt of spells v1 (Documentation/plan/spells.md §2, §5, §7.1): the cast element's own core, flying level along its heading; the spell gives its speed, range, reach, height, damage, riders and push at the throw. Pooled by its caster (BoltSpell): it retires, it is not freed.",
+	"root": "res://assets/runtime/spells/bolt_{element}/v1/",
+	"pixel_size": 0.0079,
+	"look": {"shading": "unlit", "depth_radius": 0.0},
+	"forms": ["fly"],
+	"flight": {"model": "level_sweep"},
+	"hits": "creatures",
+	"pooled": true,
+	"ground_query": "none",
+	"trail": {"particle": {"flame": "embers", "frost": "rime", "water": "splash", "earth": "dust", "nature": "sparkle", "sun": "sparkle", "moon": "sparkle", "star": "sparkle", "fallback": "sparkle"}, "every": 0.04, "colours": "element_style"},
+	"break": {"weight": 0.3, "reach": 0.3, "scale": 3.0, "strength": 2.5, "sound": ""},
+	"light": {"range": 2.4, "energy": 0.9},
+	"colouring": "fixed",
+	"element": "thrower",
+	"hit": {"damage": 0.0, "status": []}
+}

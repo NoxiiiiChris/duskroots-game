@@ -13,7 +13,9 @@ extends FragmentMob
 ## It walks by its gaits (FragmentStride): creep and scuttle, no step sound
 ## of its own. All values are test values (user 2026-10-10).
 
-signal lump_thrown(mob: Hohlspinne, from: Vector3, target: Vector3)
+## Its web lump is the projectile spec `web_lump` (Creature.fling; the
+## spawner sets it flying), its blow and its hold the spec's.
+const LUMP_SPEC := "web_lump"
 
 const DATA_ROOT := "res://assets/runtime/creatures/hohlspinne/v1/"
 const KIND := "hohlspinne"
@@ -114,10 +116,7 @@ func _init() -> void:
 ## It walks only by its gaits: without them in its export it fails closed.
 func _ready() -> void:
 	var mesh := BoxMesh.new()
-	var look := StandardMaterial3D.new()
-	look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	look.albedo_color = THREAD_COLOUR
-	mesh.material = look
+	mesh.material = thread_look()
 	thread.mesh = mesh
 	thread.visible = false
 	add_child(thread)
@@ -130,7 +129,7 @@ func _ready() -> void:
 		return
 	mesh.size = Vector3(pixel_size,THREAD_LENGTH,pixel_size)
 	stride.feet.step_gap_m = float(data.runtime.get("step_gap_m",0.0))*size_factor
-	KeyRamp.dress(crack_material,KIND,entity.primary_element)
+	dress_key(KIND,entity.primary_element)
 
 func _first_state() -> String:
 	match lurk:
@@ -173,6 +172,14 @@ func _in_light(point: Vector3) -> bool:
 
 func _sees_player() -> bool:
 	return player_distance()<=SIGHT_RADIUS and _player_level()
+
+## Its thread's look: unshaded silk that goes with the Riss-Sog's raster
+## (A4.8, user 2026-10-16: everything drawn in the world); its cave cut is
+## the spider's own, CutawayPieces hides it with its root (WorldPieces).
+static func thread_look() -> ShaderMaterial:
+	var look := WorldPieces.material(null,false,THREAD_COLOUR)
+	look.set_shader_parameter(&"sog_only",true)
+	return look
 
 ## The thread from its spinnerets upward, while it hangs on it.
 func _draw_thread() -> void:
@@ -293,7 +300,11 @@ func _enter_web() -> void:
 
 func _tick_web(delta: float) -> void:
 	drive(Vector3.ZERO,0.0,delta)
-	if event_now("impact_ms"): lump_thrown.emit(self,stride.marker(MARKER_SPINNERETS),web_at)
+	if event_now("impact_ms"):
+		var lump := ProjectileSpec.of(LUMP_SPEC)
+		if lump!=null:
+			var at: Array[Vector3] = [web_at]
+			fling(ProjectileLaunch.make(LUMP_SPEC,self,stride.marker(MARKER_SPINNERETS),at,lump.damage*size_factor,lump.status.duplicate(true),str(entity.archetype_id),size_factor))
 	if clip_done("web_throw"):
 		web_cooldown = WEB_COOLDOWN
 		set_state("hunt")

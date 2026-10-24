@@ -84,7 +84,7 @@ func _mob(at: Vector3, kind: GDScript = null) -> CharacterBody3D:
 
 func _clear() -> void:
 	for node: Node in root.get_children():
-		if node is CharacterBody3D or node is ElementBolt or node is StaticBody3D: node.free()
+		if node is CharacterBody3D or node is MobProjectile or node is StaticBody3D: node.free()
 	await physics_frame
 
 func _check_mob_side() -> void:
@@ -104,19 +104,19 @@ func _check_mob_projectiles() -> void:
 	impacts.player = hero
 	impacts.authority = world
 	var thrower: FakeMob = _mob(Vector3(-1.0,0.0,0.0))
-	var kinds := {"IceShard":IceShard,"GelLump":GelLump,"RockSplinter":RockSplinter,"WebLump":WebLump}
+	# Each mob projectile spec (game/data/projectiles), the thing flung made from it.
+	var kinds := {"IceShard":"ice_shard","GelLump":"gel_lump","RockSplinter":"rock_splinter","WebLump":"web_lump"}
 	var chill := [{"id":"chilled","duration":1.0,"magnitude":0.3}]
 	for label: String in kinds:
-		var kind: GDScript = kinds[label]
-		check(kind.available(),"%s: its runtime export exists" % label)
+		var kind := ProjectileSpec.of(str(kinds[label]))
+		check(kind!=null and kind.available(),"%s: its runtime export exists" % label)
 		for aim: Vector3 in [hero.global_position,Vector3(-4.0,0.0,3.0)]:
 			var bystander: FakeMob = _mob(Vector3(2.0,0.0,0.0) if aim==hero.global_position else Vector3(-2.0,0.0,1.5))
 			world.effects["local"].clear()
 			var vitals := world.player_vitals("local")
 			vitals.health = vitals.health_max
 			var before := vitals.health
-			var projectile: MobProjectile = kind.new()
-			if projectile is RockSplinter: (projectile as RockSplinter).form(0)
+			var projectile := MobProjectile.made(kind,0)
 			root.add_child(projectile)
 			projectile.launch(thrower,Vector3(0.0,1.0,0.0),aim,5.0,chill,"test")
 			projectile.set_physics_process(false)
@@ -164,14 +164,14 @@ func _check_sweep() -> void:
 
 func _check_bolt() -> void:
 	var spec := SpellBook.spec("element_bolt")
-	check(not ElementBolt.available("void") and ElementBolt.root_of("frost")=="res://assets/runtime/spells/bolt_frost/v1/","the bolt's look is per element and an unknown one is not there")
+	check(not BoltSpell.available("void") and BoltSpell.root_of("frost")=="res://assets/runtime/spells/bolt_frost/v1/","the bolt's look is per element and an unknown one is not there")
 	var caster: FakeMob = _mob(Vector3.ZERO)
 	var target: FakeMob = _mob(Vector3(5.0,0.0,0.0))
-	var bolt := ElementBolt.new()
+	var bolt := MobProjectile.made(BoltSpell.bolt_spec())
 	root.add_child(bolt)
 	var retired: Array = []
-	bolt.retired.connect(func(which: ElementBolt) -> void: retired.append(which))
-	bolt.fire(caster,Vector3(0.0,0.55,0.0),Vector3(1.0,0.0,0.0),spec,"flame")
+	bolt.retired.connect(func(which: MobProjectile) -> void: retired.append(which))
+	bolt.fly(BoltSpell.launch_for(spec,caster,Vector3(0.0,0.55,0.0),Vector3(1.0,0.0,0.0),"flame"))
 	bolt.set_physics_process(false)
 	check(bolt.hits==MobProjectile.Hits.CREATURES and bolt.element=="flame" and bolt.damage==spec.value("damage") and bolt.effects.size()==1,
 		"a fired bolt strikes creatures with the spell's damage and its element's rider")
@@ -197,7 +197,7 @@ func _check_bolt() -> void:
 	wall.global_position = Vector3(-3.0,0.0,0.0)
 	await physics_frame
 	await physics_frame
-	bolt.fire(caster,Vector3(0.0,0.55,0.0),Vector3(-1.0,0.0,0.0),spec,"frost")
+	bolt.fly(BoltSpell.launch_for(spec,caster,Vector3(0.0,0.55,0.0),Vector3(-1.0,0.0,0.0),"frost"))
 	bolt.set_physics_process(false)
 	check(bolt.age==0.0 and bolt.flown==0.0 and bolt.element=="frost","a pooled bolt flies again from the start")
 	ticks = 0
@@ -206,7 +206,7 @@ func _check_bolt() -> void:
 		ticks += 1
 	check(not bolt.visible and bolt.global_position.x>-3.0 and bolt.global_position.x<-2.5,"what is solid stops it")
 	# Nothing in its way: it breaks at its range.
-	bolt.fire(caster,Vector3(0.0,0.55,0.0),Vector3(0.0,0.0,1.0),spec,"water")
+	bolt.fly(BoltSpell.launch_for(spec,caster,Vector3(0.0,0.55,0.0),Vector3(0.0,0.0,1.0),"water"))
 	bolt.set_physics_process(false)
 	ticks = 0
 	while bolt.visible and ticks<240:
@@ -338,7 +338,7 @@ func _check_reflect() -> void:
 		check(raised.ok,"the shield is raised (%s)" % answer)
 		if answer==SpellAuthority.GUARD_BLOCK:
 			for tick in range(ceili(1.0/FRAME)): world.spells.tick("local",FRAME)
-		var shard := IceShard.new()
+		var shard := MobProjectile.made(ProjectileSpec.of("ice_shard"))
 		root.add_child(shard)
 		shard.launch(thrower,Vector3(0.0,1.0,0.0),hero.global_position,5.0,[],"test")
 		shard.set_physics_process(false)

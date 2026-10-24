@@ -28,7 +28,7 @@ const FUSION_RESULTS_PER_POOL := 75.0
 ## Cave creatures (user 2026-10-10) append the Glimmfalter's glow dust and the
 ## Hohlspinne's spider silk, ingredients too. The cave wardens (user
 ## 2026-10-16) append their Wirbelkern, one per element, in Entity's order
-## (ElementalActor.DROP_CORE): ingredients whose use is decided later.
+## (ElementalDrops.CORE): ingredients whose use is decided later.
 ## The build rework (A4.8 part 8, user 2026-10-18, build-rework.md §2.13)
 ## appends a block per ore, buildable: the copper, iron and silver block
 ## from two of their ore each, the Dämmerstein from Dämmererz and crystal

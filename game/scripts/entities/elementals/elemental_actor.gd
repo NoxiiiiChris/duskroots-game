@@ -1,5 +1,5 @@
 class_name ElementalActor
-extends CharacterBody3D
+extends Creature
 ## An elemental, the mini boss that guards its chamber (user 2026-10-09/10;
 ## earth: the Geröllwächter / Rubble Warden). It rests as a heap, puts itself
 ## together when the player enters its chamber, fights until the player
@@ -10,14 +10,16 @@ extends CharacterBody3D
 ## Simulation: a stepped clock on the physics step plays its clips at the
 ## world's 100 ms beat, a small state machine (one _enter_/_tick_/_end_ method
 ## per state, as FragmentMob) leads it and ElementalFight picks and deals its
-## attacks; the state is plain data (as_data). It floats: it glides evenly
-## and keeps to its level (user 2026-10-10: water, snow and swamp do not slow
-## it, a step or drop of ActorContact.STEP_MIN or more is a wall for it). The
-## body stands in the world through ActorContact, its whirl's contact is
-## seen and heard through Footfalls, every attack is a blow through
-## WorldImpacts. Its hands are actors of their own (ElementalHands).
-## Presentation: AncientLook shows the body, its effects, the glow and the
-## amber light at its core; an ElementalPiece shows each hand.
+## attacks; the state is plain data (as_data). ElementalWay leads its way
+## through its chamber (it floats on its level; its whirl's contact is seen
+## and heard through Footfalls). The body stands in the world through
+## ActorContact, every attack is a blow through WorldImpacts. Its hands are
+## actors of their own (ElementalHands).
+## A Creature of the kind `elemental` (game/data/creatures/kinds.json):
+## its record, contact and facing are the base's.
+## Presentation: ElementalFigure shows the body, its effects, the glow and the
+## light at its core (a CreatureLook a channel of its layered export, from the
+## one library store); an ElementalPiece shows each hand.
 
 ## One of its blows was resolved (WorldImpacts: its data and what it met).
 signal struck(blow: Dictionary, report: Dictionary)
@@ -30,9 +32,9 @@ signal cue(id: String, at: Vector3)
 
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
 const DATA_ROOT := "res://assets/runtime/creatures/elemental_%s/%s/"
-## The runtime export each element is shown from (one without is not in the game yet).
-const VERSIONS := {"earth":"v1","flame":"v1"}
-const SCHEMA := 3
+## The runtime export each element is shown from (none: not in the game yet; on pages, strips in v1).
+const VERSIONS := {"earth":"v2","flame":"v2"}
+const KIND := "elemental"
 ## The role under which a figure keeps its own library while it exists (CreatureLibraries).
 const BASE_ROLE := "figure"
 const PHASE_TWO := "p2_"
@@ -43,15 +45,12 @@ const MAX_HEALTH := {"earth":640.0,"flame":640.0}
 const PHASE_TWO_SHARE := 0.5
 const GLIDE_SPEED := {1:1.6,2:2.3}
 ## Its chamber: the player within CHAMBER_M of its home wakes it, beyond
-## LEASH_M more it lets go. It closes in to APPROACH_M and stops a glide
-## STOP_LEAD_M before its goal; home counts as reached within HOME_M.
+## ElementalWay.LEASH_M more it lets go. It closes in to APPROACH_M and stops
+## a glide STOP_LEAD_M before its goal; home counts as reached within HOME_M.
 const CHAMBER_M := 7.0
-## The player counts as in its chamber within this height of its home (m).
-const CHAMBER_RISE_M := 3.0
 ## An elemental without a spawn id is named by its element and spawn point.
 const ID_BY_PLACE := "elemental_%s_%d_%d_%d"
 const CENTIMETRES := 100.0
-const LEASH_M := 1.0
 const APPROACH_M := 3.2
 const STOP_LEAD_M := 0.35
 const HOME_M := 0.6
@@ -69,40 +68,14 @@ const PLAIN_ATTACKS := ["slam","throw"]
 ## States whose clip ends in the hover.
 const HOVER_AFTER := ["assemble","hit","catch"]
 const QUIET_STATES := ["rest","dead"]
-## The whirl's contact with the ground: a footfall every WHIRL_STEP_M of its
-## way (Footfalls weights: gliding, rushing), under the whirl's foot.
-const WHIRL_STEP_M := 0.8
+## The weight of its whirl's footfalls (ElementalWay) gliding and rushing.
 const WHIRL_WEIGHT := 0.6
 const RUSH_WEIGHT := 2.0
-const WHIRL_RADIUS_M := 0.45
 ## Life clips whose stones meet the ground: clip -> the poses a footfall
 ## falls on and its weight.
 const GROUND_POSES := {"assemble":[[2,6,10],1.0],"fall_apart":[[4,8,12],1.5],"death":[[7,10,13],3.0]}
-## Glow (user rule: what glows emits real light, stepped where it lives):
-## the breath of eyes, core and light from pose to pose, its strength as a
-## heap, slain and in the second phase, and the flash of a burst over the
-## poses after it (clip -> its first pose).
-const BREATH := [1.0,1.06,1.12,1.06,1.0,0.94,0.88,0.94]
-const REST_GLOW := 0.35
-const DEAD_GLOW := 0.15
-const PHASE_TWO_GLOW := 1.35
-const FLASH := [1.0,0.6,0.3,0.1]
-const FLASH_POSES := {"phase_change":7,"death":1,"slam":6}
-## Drops (user 2026-10-10): always a Wirbelkern of its element, 10-14 of its
-## matter (flame: ember stone and basalt mixed), 4-8 ore by the rift's tier.
-const DROP_CORE := "whirl_core_%s"
-const DROP_MATTER := {"earth":["stone"],"flame":["ember_stone","basalt"]}
-const DROP_MATTER_RANGE := [10,14]
-## The ore by the rift's tier (user 2026-10-16: a warden stands in medium and
-## hard caves only).
-const DROP_ORE := {"medium":"silver","hard":"dusk_ore"}
-const DROP_ORE_RANGE := [4,8]
 ## A spawn probes the ground from this far above the given point (m).
 const SPAWN_PROBE_M := 40.0
-## How far ahead of its edge it looks for a step that is a wall for it (m).
-const STEP_LOOK_M := 0.3
-## Sliding round something counts as moving while it keeps this share of its way.
-const MIN_SLIDE_SHARE := 0.2
 
 var element := "earth"
 ## Its individual's id (a cave's warden: from its chamber, the same on every
@@ -111,19 +84,18 @@ var spawn_id := ""
 ## The rift's tier it guards (its ore drop).
 var tier := "medium"
 var root := ""
-var entry: Dictionary
+## Its library (the one builder's load result: its channels' frames) and its library.json.
+var library: Dictionary
 var data: Dictionary
 var runtime: Dictionary
-var look: AncientLook
+var look: ElementalFigure
 var visual: AnimatedSprite3D
-var contact: ActorContact
-var entity: Entity
 var fight: ElementalFight
 var player: CharacterBody3D
 var hands: ElementalHands
+var way := ElementalWay.new(self)
 var home := Vector3.ZERO
 var chamber_m := CHAMBER_M
-var facing := "south"
 var state := ""
 var state_time := 0.0
 var phase := 1
@@ -136,7 +108,6 @@ var _flinch_wait := 0.0
 var _leaving := false
 var _stop_wanted := false
 var _turn_way := 0
-var _whirl_way := 0.0
 
 static func data_root(of_element: String) -> String:
 	return DATA_ROOT % [of_element,VERSIONS[of_element]] if VERSIONS.has(of_element) else ""
@@ -151,9 +122,7 @@ static func when_loaded(app: Node, of_element: String, then: Callable, owner: Ob
 	if library_root.is_empty():
 		then.call()
 		return
-	var loader := CreatureFrameLoader.of(app)
-	AncientLook.announce(loader,library_root,SCHEMA)
-	loader.request([library_root] as Array[String],then,owner,role)
+	CreatureFrameLoader.of(app).request([library_root] as Array[String],then,owner,role)
 
 ## Adds the elemental to the world as a heap at `at` (ground snapped), its
 ## home; null when its runtime export is missing (fails closed).
@@ -166,12 +135,14 @@ static func spawn(app: Node, of_element: String, at: Vector3, face: String = "so
 	actor.player = app.player
 	actor.facing = face if face in OctantFacing.DIRECTIONS else "south"
 	actor.name = "Elemental_"+of_element
+	# Its throws go the one way (Flinging), under where it stands: the spawner's part.
+	actor.flung.connect(func(launch: ProjectileLaunch) -> void: Flinging.throw(actor.get_parent(),app.world_root as GeneratedWorld,launch))
 	# Its body enters at the spawn point; the snap to the ground below moves it up or down only.
 	ActorContact.enter(app.world_root,actor,Vector3(at.x,maxf(at.y,0.0),at.z))
 	if actor.data.is_empty():
 		actor.queue_free()
 		return null
-	var hit := actor._probe(at.x,at.z,maxf(at.y,0.0)+SPAWN_PROBE_M)
+	var hit := actor.way.probe(at.x,at.z,maxf(at.y,0.0)+SPAWN_PROBE_M)
 	actor.global_position = Vector3(at.x,float(hit.position.y) if hit.has("position") else at.y,at.z)
 	actor.home = actor.global_position
 	actor.contact.reset()
@@ -181,22 +152,22 @@ func _ready() -> void:
 	collision_layer = PhysicsLayers.MOBS
 	collision_mask = PhysicsLayers.MOB_MASK
 	root = data_root(element)
-	entry = AncientLook.library(root,SCHEMA)
+	take_spec(KIND)
+	library = Creature.library_of(root)
 	# The figure keeps its library while it exists, whoever asked for it: the
-	# pieces it shows (hands, embers, burning ground) are built from it.
+	# pieces it shows (hands, columns, splinters) are shown from it.
 	CreatureLibraries.own(root,self,BASE_ROLE)
-	data = entry.data
-	if data.is_empty() or not data.has("layers"):
+	data = library.data
+	look = ElementalFigure.new()
+	add_child(look)
+	# Fails closed: a kind it does not know or a library it cannot show leaves it inert.
+	if spec==null or not LookContract.loaded(library) or not data.has("layers") or not look.configure(library):
 		push_warning("ElementalActor: no layered library for "+element)
 		data = {}
 		set_process(false)
 		set_physics_process(false)
 		return
 	runtime = data.runtime
-	look = AncientLook.new()
-	add_child(look)
-	look.configure(root,entry)
-	look.wear_ground("")
 	visual = look.visual
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
@@ -205,7 +176,7 @@ func _ready() -> void:
 	shape.shape = capsule
 	shape.position.y = capsule.height*0.5
 	add_child(shape)
-	contact = ActorContact.new(self,capsule.radius,_probe)
+	contact = ActorContact.new(self,capsule.radius,way.probe)
 	Footfalls.follow(self,contact,float(runtime.footfall_weight))
 	set_meta(GroundCoverField.DEPTH_RADIUS_META,capsule.radius)
 	set_meta(GroundCoverField.PUSH_RADIUS_META,float(runtime.push_radius_m))
@@ -287,6 +258,10 @@ func _somebody_in(impacts: WorldImpacts, blow: Dictionary) -> bool:
 		if absf(offset.y)<=MobFooting.CLIMB and Vector2(offset.x,offset.z).length()<=float(blow.reach)+PlayerScript.BODY_RADIUS: return true
 	return not impacts.bystanders(blow).is_empty()
 
+## The clock its ground effects' crossings count on (its fight's; GroundEffect).
+func effect_clock() -> float:
+	return fight.clock
+
 ## Plays a sound event of its element where it happens (ElementalVoice).
 func sound(event: String, at: Vector3) -> void:
 	cue.emit(String(ElementalVoice.play(self,event,at)),at)
@@ -341,18 +316,9 @@ func _process(_delta: float) -> void:
 	if data.is_empty() or clip.is_empty(): return
 	var lift := contact.lift()
 	look.position.y = lift
-	var glow := _glow()
-	look.present(clip,facing,pose,true,glow,_flash())
+	var glow := ElementalFigure.glow_of(self)
+	look.present(clip,facing,pose,true,glow,ElementalFigure.flash_of(self))
 	hands.present(lift,glow)
-
-func _glow() -> float:
-	if state=="dead": return DEAD_GLOW
-	var breath: float = BREATH[pose%BREATH.size()] if state!="rest" else BREATH[int(state_time*1000.0/(BEAT_MS*4.0))%BREATH.size()]
-	return breath*(REST_GLOW if state=="rest" else (PHASE_TWO_GLOW if phase==2 else 1.0))
-
-func _flash() -> float:
-	var since: int = pose-int(FLASH_POSES.get(plain(),fight.arts.flash_poses().get(plain(),pose+1)))
-	return float(FLASH[since]) if since>=0 and since<FLASH.size() else 0.0
 
 func set_state(next: String) -> void:
 	state = next
@@ -397,7 +363,7 @@ func _step_clip(delta: float) -> void:
 func _on_pose() -> void:
 	if state in ATTACKS or state in fight.arts.plain() or state in fight.arts.led(): fight.on_pose(state,plain(),pose)
 	var ground: Array = GROUND_POSES.get(plain(),[])
-	if not ground.is_empty() and pose in ground[0]: _footfall(float(ground[1]))
+	if not ground.is_empty() and pose in ground[0]: way.footfall(float(ground[1]))
 
 # --- states ------------------------------------------------------------------------
 
@@ -405,7 +371,7 @@ func _enter_rest() -> void:
 	play("rest")
 
 func _tick_rest(_delta: float) -> void:
-	if _player_inside(false): set_state("assemble")
+	if way.player_inside(false): set_state("assemble")
 
 func _enter_assemble() -> void:
 	play("assemble")
@@ -421,14 +387,14 @@ func _tick_ready(_delta: float) -> void:
 	if hands.waiting()!=null:
 		set_state("catch")
 		return
-	if not _player_inside(true):
+	if not way.player_inside(true):
 		# It lets go only with both hands at its body.
 		if not hands.home(): return
 		_leaving = true
-		set_state("glide" if _flat(home-global_position).length()>HOME_M else "fall_apart")
+		set_state("glide" if ElementalWay.flat(home-global_position).length()>HOME_M else "fall_apart")
 		return
 	_leaving = false
-	var to := _flat(target_point()-global_position)
+	var to := ElementalWay.flat(target_point()-global_position)
 	if OctantFacing.from_world(to,facing)!=facing:
 		set_state("turn")
 		return
@@ -439,7 +405,7 @@ func _tick_ready(_delta: float) -> void:
 	elif to.length()>APPROACH_M: set_state("glide")
 
 func _enter_turn() -> void:
-	_turn_way = signi(OctantFacing.steps(facing,OctantFacing.from_world(_flat(target_point()-global_position),facing)))
+	_turn_way = signi(OctantFacing.steps(facing,OctantFacing.from_world(ElementalWay.flat(target_point()-global_position),facing)))
 	play("turn_right" if _turn_way>0 else "turn_left")
 
 func _end_turn() -> void:
@@ -451,8 +417,8 @@ func _enter_glide() -> void:
 	play("glide_start")
 
 func _tick_glide(delta: float) -> void:
-	var to := _flat((home if _leaving else target_point())-global_position)
-	var inside := _player_inside(true)
+	var to := ElementalWay.flat((home if _leaving else target_point())-global_position)
+	var inside := way.player_inside(true)
 	var part := plain()
 	if part!="glide_stop" and not _stop_wanted:
 		var near := to.length()<=(STOP_LEAD_M if _leaving else APPROACH_M-STOP_LEAD_M)
@@ -463,7 +429,7 @@ func _tick_glide(delta: float) -> void:
 	var share := 1.0
 	if part=="glide_start": share = (float(pose)+1.0)/count
 	elif part=="glide_stop": share = maxf(0.0,1.0-(float(pose)+1.0)/count)
-	if not move(to.normalized()*float(GLIDE_SPEED[phase])*share*delta,WHIRL_WEIGHT): _stop_wanted = true
+	if not way.move(to.normalized()*float(GLIDE_SPEED[phase])*share*delta,WHIRL_WEIGHT): _stop_wanted = true
 	facing = OctantFacing.from_world(to,facing)
 
 func _end_glide() -> void:
@@ -526,8 +492,8 @@ func _enter_rush() -> void:
 func _tick_rush(delta: float) -> void:
 	if plain()!="rush": return
 	var before := global_position
-	var free := move(fight.rush_along*ElementalFight.RUSH_SPEED*delta,RUSH_WEIGHT,false)
-	fight.rush_left -= _flat(global_position-before).length()
+	var free := way.move(fight.rush_along*ElementalFight.RUSH_SPEED*delta,RUSH_WEIGHT,false)
+	fight.rush_left -= ElementalWay.flat(global_position-before).length()
 	# The way is run, or a pillar ends it.
 	if not free or fight.rush_left<=0.0: play("rush_stop")
 
@@ -550,73 +516,15 @@ func _enter_death() -> void:
 	contact.leave()
 	play("death")
 	sound("death",global_position)
-	var gains := drops(element,tier,hash(entity.entity_id))
-	var known := {}
-	for id: String in gains:
-		if id in MaterialRegistry.IDS: known[id] = gains[id]
-	var impacts := WorldImpacts.of(self)
-	if impacts!=null and impacts.authority!=null and is_instance_valid(player) and not known.is_empty(): impacts.authority.credit_matter(str(player.actor_id),known)
+	# What it leaves (ElementalDrops), rolled from its record's id.
+	var gains := ElementalDrops.of(element,tier,hash(entity.entity_id))
+	ElementalDrops.credit(self,player,gains)
 	defeated.emit(self,gains)
 
 func _end_death() -> void:
 	set_state("dead")
 
-## What an elemental of `of_element` guarding a rift of `rift_tier` leaves;
-## `roll_seed` makes it the same on every host.
-static func drops(of_element: String, rift_tier: String, roll_seed: int) -> Dictionary:
-	var random := RandomNumberGenerator.new()
-	random.seed = roll_seed
-	var gains := {DROP_CORE % of_element:1}
-	# Its matter in equal shares (the first kinds take what is left over).
-	var kinds: Array = DROP_MATTER[of_element]
-	var matter := random.randi_range(int(DROP_MATTER_RANGE[0]),int(DROP_MATTER_RANGE[1]))
-	for index in range(kinds.size()):
-		gains[str(kinds[index])] = matter/kinds.size()+int(index<matter%kinds.size())
-	var ore := random.randi_range(int(DROP_ORE_RANGE[0]),int(DROP_ORE_RANGE[1]))
-	if DROP_ORE.has(rift_tier): gains[str(DROP_ORE[rift_tier])] = ore
-	return gains
-
 # --- body --------------------------------------------------------------------------
-
-func _flat(offset: Vector3) -> Vector3:
-	return Vector3(offset.x,0.0,offset.z)
-
-## The player stands in its chamber (`leashed`: with the leash it keeps hold
-## by), on its level: in a cave a player on another storey above or beside
-## the chamber never wakes it (user 2026-10-16).
-func _player_inside(leashed: bool) -> bool:
-	if not is_instance_valid(player) or absf(player.global_position.y-home.y)>CHAMBER_RISE_M: return false
-	return _flat(player.global_position-home).length()<=chamber_m+(LEASH_M if leashed else 0.0)
-
-## Moves it along the ground on its level and inside its chamber; false when
-## a step, the chamber's edge or something solid stopped it (`slides`: it
-## slides round what is solid first). Its whirl's foot
-## is seen and heard along the way.
-func move(motion: Vector3, weight: float, slides: bool = true) -> bool:
-	# A slow or a stagger it took from a spell (ActorContact.status_pace).
-	motion *= contact.status_pace()
-	var before := global_position
-	var along := motion.normalized()
-	var probe := before+along*(body_radius()+STEP_LOOK_M)
-	if absf(contact.ground_y(probe.x,probe.z)-before.y)>=ActorContact.STEP_MIN: return false
-	var next := before+motion
-	if _flat(next-home).length()>chamber_m-body_radius() and _flat(next-home).length()>_flat(before-home).length(): return false
-	var stopped := move_and_collide(motion)
-	# Gliding, it slides round what stands in its way (a pillar); a rush ends there.
-	if stopped!=null and slides: move_and_collide(stopped.get_remainder().slide(stopped.get_normal()))
-	_whirl_way += _flat(global_position-before).length()
-	if _whirl_way>=WHIRL_STEP_M:
-		_whirl_way = 0.0
-		_footfall(weight,along)
-	return stopped==null or (slides and _flat(global_position-before).length()>motion.length()*MIN_SLIDE_SHARE)
-
-func _footfall(weight: float, heading: Vector3 = Vector3.ZERO) -> void:
-	var footfalls := Footfalls.of(self)
-	# Dust, cover and tremor only: its own sounds are heard, not the ground's step sound.
-	if footfalls!=null: footfalls.land(global_position,weight,WHIRL_RADIUS_M,heading,0.0,1.0,null,true)
-
-func _probe(x: float, z: float, from_y: float) -> Dictionary:
-	return MobFooting.probe(get_world_3d().direct_space_state,x,z,from_y,[get_rid()]) if is_inside_tree() else {}
 
 func _exit_tree() -> void:
 	ElementalVoice.loop(self,false)

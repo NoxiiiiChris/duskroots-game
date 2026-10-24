@@ -203,7 +203,7 @@ func _tick_scratch(delta: float) -> void:
 ## A pause: one or two breaths of its idle, then one idle variant.
 func _enter_pause() -> void:
 	pause_clip = ""
-	var breath := float(_library(data_root).cycle_seconds.get("idle",1.0))
+	var breath := float(Creature.library_of(data_root).cycle_seconds.get("idle",1.0))
 	pause_until = breath*float(1+int(roll()*float(PAUSE_BREATHS)))
 	play_loop("idle")
 
