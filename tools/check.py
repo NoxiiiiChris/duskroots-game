@@ -434,6 +434,10 @@ commands = [
     ('mob-bar-tests', ['--headless', '--script', 'res://tests/test_mob_bars.gd']),
     # Animals take a blow's damage but are never defeated: exhaustion, recovery, a spared companion.
     ('enduring-vitals-tests', ['--headless', '--script', 'res://tests/test_enduring_vitals.gd']),
+    # The world's one wind (2026-10-23, A8.5 item 7 pulled forward): the
+    # globals' start values, determinism from seed and minute, the weather's
+    # strengths and easing, no shader with a gust uniform of its own.
+    ('world-wind-tests', ['--headless', '--script', 'res://tests/test_world_wind.gd']),
 ]
 check_duskroot_naming()
 check_roadmap()

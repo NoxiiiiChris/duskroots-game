@@ -112,7 +112,7 @@ void vertex() {
 	float wave = 0.65 * sin(stepped * 1.3 + phase) + 0.35 * sin(stepped * 2.9 + phase * 1.7);
 	// A gust band passes: its front travels with the wind, its edge frayed
 	// by noise across it, so it never reads as a straight line.
-	vec2 along = normalize(gust_dir);
+	vec2 along = wind_along();
 	float fray = terrain_value_noise(vec2(dot(origin.xz, vec2(-along.y, along.x)), stepped * 0.3) / 3.0) * 0.35;
 	gust = wind_gust(origin.xz, stepped, fray) * min(wind_px, 1.0);
 	float with_wind = wind_side(right);
