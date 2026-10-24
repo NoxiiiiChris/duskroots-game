@@ -14,10 +14,13 @@ const SIT := &"sit"
 var move := Vector2.ZERO
 ## The sprint key is held.
 var sprint := false
+## The jump key is held (the glide, PlayerGlide).
+var jump_held := false
 ## The presses of this tick (JUMP, SIT), oldest first.
 var actions: Array[StringName] = []
 
-func _init(move_input: Vector2 = Vector2.ZERO, sprint_held: bool = false, pressed: Array[StringName] = []) -> void:
+func _init(move_input: Vector2 = Vector2.ZERO, sprint_held: bool = false, pressed: Array[StringName] = [], jump_down: bool = false) -> void:
 	move = move_input
 	sprint = sprint_held
 	actions = pressed
+	jump_held = jump_down

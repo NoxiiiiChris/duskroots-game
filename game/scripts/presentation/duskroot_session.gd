@@ -29,6 +29,8 @@ const SOLO_ACTOR := "local"
 var actor_id := SOLO_ACTOR
 ## The climate whose water and open air chill (TerracedWorldGenerator.BIOMES).
 const COLD_CLIMATE := "snow"
+## The notes for an edge the pull-up did not grab (PlayerLedge.refused).
+const LEDGE_NOTES := {PlayerLedge.NO_ROOM:"LEDGE_NO_ROOM",PlayerLedge.TOO_HIGH:"LEDGE_TOO_HIGH",PlayerLedge.NO_ENERGY:"TOOL_NO_ENERGY"}
 ## The wind shown here (WorldWind): eased towards what the authority's seed,
 ## minute and weather ask for; scripts that move with the air read it here.
 var wind := WorldWind.new()
@@ -177,6 +179,15 @@ func _physics_process(delta: float) -> void:
 		return
 	if app.player.stamina_spender.is_null():
 		app.player.stamina_spender = func(cost: float) -> bool: return world.spend_stamina(actor_id,cost)
+	if app.player.rift_spender.is_null():
+		# The pull-up and the glide spend rift energy through the authority;
+		# until A6 only the test switch unlocks them (MovementUnlocks).
+		app.player.rift_spender = func(cost: float) -> bool: return world.spend_rift_energy(actor_id,cost)
+		app.player.rift_reader = func() -> float:
+			var vitals := world.player_vitals(actor_id)
+			return vitals.rift_energy if vitals!=null else 0.0
+		app.player.unlocks = MovementUnlocks.from_switch()
+		app.player.ledge.refused.connect(_on_ledge_refused)
 	if not app.player.fell.is_connected(_on_player_fell): app.player.fell.connect(_on_player_fell)
 	if not world.player_hurt.is_connected(_on_player_hurt):
 		world.player_hurt.connect(_on_player_hurt)
@@ -228,6 +239,13 @@ func _on_player_fell(height: float) -> void:
 func _on_player_hurt(player_id: String, amount: float, element: String, steady: bool) -> void:
 	var numbers := DamageNumbers.of(app)
 	if player_id==actor_id and numbers!=null: numbers.hurt(app.player,HEAD_METRES,amount,element,true,steady)
+	# A blow (not damage over time) makes a body at an edge let go.
+	if player_id==actor_id and not steady and app.player!=null: app.player.ledge.hit()
+
+## The pull-up did not grab an edge: the note the rift tool shows.
+func _on_ledge_refused(reason: StringName) -> void:
+	if app.tool==null: return
+	app.tool.say(DuskrootLocale.t(LEDGE_NOTES.get(reason,"LEDGE_NO_ROOM")))
 
 func _on_player_healed(player_id: String, amount: float) -> void:
 	var numbers := DamageNumbers.of(app)

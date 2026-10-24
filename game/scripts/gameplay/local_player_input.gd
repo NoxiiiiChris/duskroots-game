@@ -9,8 +9,8 @@ extends Node
 ##      in their order; nothing is dropped or merged, as two presses between
 ##      two ticks were two calls before.
 ##   2. At the start of a physics tick, before every other node, the held
-##      movement and sprint are sampled once into one PlayerIntent together
-##      with the queued presses.
+##      movement, the sprint and the held jump key are sampled once into one
+##      PlayerIntent together with the queued presses.
 ##   3. The body takes that intent (`receive_intent`): the presses act at
 ##      once, in their order, then the session's sprint charge and the
 ##      body's own tick read the same intent.
@@ -55,6 +55,6 @@ func jump_just_pressed() -> bool:
 	return Input.is_action_just_pressed(PlayerIntent.JUMP)
 
 func _physics_process(_delta: float) -> void:
-	var intent := PlayerIntent.new(move(),Input.is_action_pressed(SPRINT),_pressed)
+	var intent := PlayerIntent.new(move(),Input.is_action_pressed(SPRINT),_pressed,Input.is_action_pressed(PlayerIntent.JUMP))
 	_pressed = []
 	get_parent().call(&"receive_intent",intent)

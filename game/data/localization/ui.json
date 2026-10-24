@@ -1291,6 +1291,14 @@
   "en": "Not while swimming",
   "de": "Nicht beim Schwimmen"
  },
+ "LEDGE_NO_ROOM": {
+  "en": "No room up there",
+  "de": "Kein Platz"
+ },
+ "LEDGE_TOO_HIGH": {
+  "en": "Too high to pull up",
+  "de": "Zu hoch"
+ },
  "TOOL_NO_ROOF_UNDERGROUND": {
   "en": "No roofs underground",
   "de": "Unter Tage gibt es keine Dächer"
