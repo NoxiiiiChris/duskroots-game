@@ -89,7 +89,25 @@ The particle textures and the registry's particle entries are kept.
 7. **One shared wind** (global shader uniform: direction, strength, gusts)
    for props, particles, mist, cloud shadows and water, with visible gusts
    crossing the land. Replaces the unlinked wind concepts and the dead
-   `wind_strength`.
+   `wind_strength`. **Pulled forward as a foundation (user 2026-10-23),
+   picture unchanged:** `WorldWind` (`game/scripts/world/world_wind.gd`)
+   is the one source. `target(seed, minute, weather, in_cave)` is a pure
+   function of the authority's state, so every co-op client computes the
+   same wind and nothing about it is sent or saved; `follow()` eases the
+   shown wind (one unit per 4 s, a cave's still air at once); `publish()`
+   writes the global shader uniforms `world_wind_dir` (vec2, the direction
+   on the ground, normalised by the reader), `world_wind` (strength by
+   weather), `world_gust` (vec3: band spacing m, speed m/s, width share)
+   and `world_rain`, read through `wind_gusts.gdshaderinc` (`wind_along`,
+   `wind_gust`, `wind_side`); scripts read `DuskrootSession.wind`. The start
+   values are the old material defaults (0.94/0.33, 11 m, 2.4 m/s, 0.2), so
+   the cover, props and floating leaves look as before. Every later reader
+   (the waterfall spray in `WindParticles`, rain, mist, cloud shadows, water
+   ripples, the loose mass of world matter W5, the look probe's wind block)
+   reads this source and keeps no wind of its own; the wind's turning by
+   seed and minute, the air's drift and the cat's paws on water join it in
+   A8.5. `test_world_wind.gd` guards the start values, the determinism and
+   that no shader declares a gust uniform of its own again.
 8. ~~Stepped falloffs + ordered dithering~~, replaced 2026-10-18 (§16.11):
    **soft gradients** for light radii, mist, shafts, cones, glow, wet sheen,
    reflection streaks, rain curtains and the lightning's after-image; sprites

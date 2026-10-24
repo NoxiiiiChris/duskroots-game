@@ -128,3 +128,11 @@ world_rain={
 "type": "float",
 "value": 0.0
 }
+world_wind_dir={
+"type": "vec2",
+"value": Vector2(0.94, 0.33)
+}
+world_gust={
+"type": "vec3",
+"value": Vector3(11, 2.4, 0.2)
+}
