@@ -81,10 +81,12 @@ func note_save() -> void:
 ## (user 2026-10-11): `in_cold_water` is water of the snow climate and chills
 ## at once; `in_cold_air` is that climate's open air away from every
 ## shelter, which chills an actor who stayed in it for COLD_EXPOSURE_SECONDS
-## while it snows or is night (DuskrootWorld.cold_out).
+## while it snows or is night (DuskrootWorld.cold_out). `swimming`: the
+## sprint is the fast swim, which costs stamina (the local body tells it
+## today; a dedicated server derives it from the body's water at A5).
 func advance_actor(actor: String, delta: float, wants_sprint: bool, playing: bool, in_lava: bool, in_water: bool = false,
-		in_cold_water: bool = false, in_cold_air: bool = false) -> bool:
-	var allowed := world.exert(actor,delta,wants_sprint)
+		in_cold_water: bool = false, in_cold_air: bool = false, swimming: bool = false) -> bool:
+	var allowed := world.exert(actor,delta,wants_sprint,swimming)
 	if playing:
 		world.tick_effects(actor,delta)
 		if in_water: world.water_tick(actor)

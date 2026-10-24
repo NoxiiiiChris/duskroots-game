@@ -1219,6 +1219,10 @@
   "en": "No rift core underground",
   "de": "Unter Tage steht kein Risskern"
  },
+ "TOOL_SWIMMING": {
+  "en": "Not while swimming",
+  "de": "Nicht beim Schwimmen"
+ },
  "TOOL_NO_ROOF_UNDERGROUND": {
   "en": "No roofs underground",
   "de": "Unter Tage gibt es keine Dächer"

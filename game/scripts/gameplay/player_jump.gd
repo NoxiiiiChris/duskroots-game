@@ -11,9 +11,9 @@ extends RefCounted
 ## Writes: jump_phase, jump_state, jump_motion, the timers and the cooldown,
 ## the vertical speed (the impulse), the ground speed at a landing without
 ## input, the sprite's jump clip at the start.
-## Order: `start` acts with the tick's intent, before the tick; `wind_up`
-## runs after the shove and before gravity; `land` after the fall update
-## and before the fall is watched.
+## Order: `start` (and `kick`, out of deep water) acts with the tick's
+## intent, before the tick; `wind_up` runs after the shove and before
+## gravity; `land` after the fall update and before the fall is watched.
 
 const AssetCatalog := preload("res://scripts/assets/asset_loader.gd")
 const VELOCITY := 7.0
@@ -49,6 +49,22 @@ func start() -> bool:
 	player.jump_windup_elapsed = 0.0
 	if not player.jump_windup:
 		player.velocity.y = VELOCITY
+	player.play_directional_state(player.jump_state,1.0)
+	player.visual.pause()
+	return true
+
+## A push out of deep water onto a bank (PlayerSwim, user 2026-10-23): the
+## jump without its crouch, with the impulse `vertical` (m/s) that clears
+## the bank and the take-off `motion` (m/s) toward it.
+func kick(vertical: float, motion: Vector3) -> bool:
+	if not player.controls_enabled or player.action_locked or player.status.staggered or player.jump_active or player.jump_landing or player.jump_cooldown>0.0 or not player.has_directional_clip("jump"):
+		return false
+	player.jump_phase = PlayerPhases.Jump.AIR
+	player.jump_pose_elapsed = 0.0
+	player.jump_windup_elapsed = 0.0
+	player.jump_state = "jump"
+	player.jump_motion = motion
+	player.velocity.y = vertical
 	player.play_directional_state(player.jump_state,1.0)
 	player.visual.pause()
 	return true

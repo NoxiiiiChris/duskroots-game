@@ -117,9 +117,10 @@ func keep_travel(before: Vector3, motion: Vector3) -> bool:
 ## Before the move: the velocity a cliff's rail leaves the body
 ## (CliffRails.hold: it holds only from below, the body drops from every
 ## edge); over or onto a gap narrower than the body it stands on the rims'
-## level and no rail holds it.
+## level, and pushed out of deep water it is lifted by the water: no rail
+## holds it then.
 func rails(velocity: Vector3, delta: float) -> Vector3:
-	if player.bridged or narrow_gap_ahead(Vector3(velocity.x,0.0,velocity.z).normalized()*player.BODY_RADIUS): return velocity
+	if player.bridged or player.swim.pushing or narrow_gap_ahead(Vector3(velocity.x,0.0,velocity.z).normalized()*player.BODY_RADIUS): return velocity
 	return CliffRails.hold(player,velocity,delta)
 
 ## After the travel: whether the body stands over a gap narrower than itself

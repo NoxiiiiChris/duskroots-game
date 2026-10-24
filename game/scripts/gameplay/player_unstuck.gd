@@ -103,7 +103,7 @@ func fly(delta: float) -> void:
 
 func _may() -> bool:
 	return player.move_input and player.controls_enabled and not (player.action_locked or player.sitting or player.scripted
-		or player.status.staggered or player.jump_active or player.step_hop_active or player.fate.active())
+		or player.status.staggered or player.jump_active or player.step_hop_active or player.fate.active() or player.swim.active)
 
 ## The nearest free place on ground round the body: {"place": Vector3}, or
 ## empty. `up`: how much higher than the body it may lie (m); `railed`: a

@@ -20,8 +20,9 @@ const SIDES: Array[Vector3] = [Vector3.RIGHT,Vector3.LEFT,Vector3.BACK,Vector3.F
 ## A rail body's side (one of SIDES).
 const SIDE_META := "low_side"
 ## The mesher sorts a cell's rails into SETS face lists: one per side, then
-## at CLOSED the rails that hold from both sides (a drop into deep water;
-## they join the cliff walls).
+## at CLOSED the rails over a drop into deep water; they join deep water's
+## lids (PhysicsLayers.DEEP_WATER): they hold every mob from both sides, the
+## player drops into the water and swims (user 2026-10-23).
 const CLOSED := 4
 const SETS := 5
 ## Rail bodies read per step (the sides of the chunks round the body) and
