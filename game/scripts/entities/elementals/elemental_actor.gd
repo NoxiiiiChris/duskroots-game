@@ -10,12 +10,11 @@ extends Creature
 ## Simulation: a stepped clock on the physics step plays its clips at the
 ## world's 100 ms beat, a small state machine (one _enter_/_tick_/_end_ method
 ## per state, as FragmentMob) leads it and ElementalFight picks and deals its
-## attacks; the state is plain data (as_data). It floats: it glides evenly
-## and keeps to its level (user 2026-10-10: water, snow and swamp do not slow
-## it, a step or drop of ActorContact.STEP_MIN or more is a wall for it). The
-## body stands in the world through ActorContact, its whirl's contact is
-## seen and heard through Footfalls, every attack is a blow through
-## WorldImpacts. Its hands are actors of their own (ElementalHands).
+## attacks; the state is plain data (as_data). ElementalWay leads its way
+## through its chamber (it floats on its level; its whirl's contact is seen
+## and heard through Footfalls). The body stands in the world through
+## ActorContact, every attack is a blow through WorldImpacts. Its hands are
+## actors of their own (ElementalHands).
 ## A Creature of the kind `elemental` (game/data/creatures/kinds.json):
 ## its record, contact and facing are the base's.
 ## Presentation: ElementalFigure shows the body, its effects, the glow and the
@@ -46,15 +45,12 @@ const MAX_HEALTH := {"earth":640.0,"flame":640.0}
 const PHASE_TWO_SHARE := 0.5
 const GLIDE_SPEED := {1:1.6,2:2.3}
 ## Its chamber: the player within CHAMBER_M of its home wakes it, beyond
-## LEASH_M more it lets go. It closes in to APPROACH_M and stops a glide
-## STOP_LEAD_M before its goal; home counts as reached within HOME_M.
+## ElementalWay.LEASH_M more it lets go. It closes in to APPROACH_M and stops
+## a glide STOP_LEAD_M before its goal; home counts as reached within HOME_M.
 const CHAMBER_M := 7.0
-## The player counts as in its chamber within this height of its home (m).
-const CHAMBER_RISE_M := 3.0
 ## An elemental without a spawn id is named by its element and spawn point.
 const ID_BY_PLACE := "elemental_%s_%d_%d_%d"
 const CENTIMETRES := 100.0
-const LEASH_M := 1.0
 const APPROACH_M := 3.2
 const STOP_LEAD_M := 0.35
 const HOME_M := 0.6
@@ -72,21 +68,14 @@ const PLAIN_ATTACKS := ["slam","throw"]
 ## States whose clip ends in the hover.
 const HOVER_AFTER := ["assemble","hit","catch"]
 const QUIET_STATES := ["rest","dead"]
-## The whirl's contact with the ground: a footfall every WHIRL_STEP_M of its
-## way (Footfalls weights: gliding, rushing), under the whirl's foot.
-const WHIRL_STEP_M := 0.8
+## The weight of its whirl's footfalls (ElementalWay) gliding and rushing.
 const WHIRL_WEIGHT := 0.6
 const RUSH_WEIGHT := 2.0
-const WHIRL_RADIUS_M := 0.45
 ## Life clips whose stones meet the ground: clip -> the poses a footfall
 ## falls on and its weight.
 const GROUND_POSES := {"assemble":[[2,6,10],1.0],"fall_apart":[[4,8,12],1.5],"death":[[7,10,13],3.0]}
 ## A spawn probes the ground from this far above the given point (m).
 const SPAWN_PROBE_M := 40.0
-## How far ahead of its edge it looks for a step that is a wall for it (m).
-const STEP_LOOK_M := 0.3
-## Sliding round something counts as moving while it keeps this share of its way.
-const MIN_SLIDE_SHARE := 0.2
 
 var element := "earth"
 ## Its individual's id (a cave's warden: from its chamber, the same on every
@@ -104,6 +93,7 @@ var visual: AnimatedSprite3D
 var fight: ElementalFight
 var player: CharacterBody3D
 var hands: ElementalHands
+var way := ElementalWay.new(self)
 var home := Vector3.ZERO
 var chamber_m := CHAMBER_M
 var state := ""
@@ -118,7 +108,6 @@ var _flinch_wait := 0.0
 var _leaving := false
 var _stop_wanted := false
 var _turn_way := 0
-var _whirl_way := 0.0
 
 static func data_root(of_element: String) -> String:
 	return DATA_ROOT % [of_element,VERSIONS[of_element]] if VERSIONS.has(of_element) else ""
@@ -153,7 +142,7 @@ static func spawn(app: Node, of_element: String, at: Vector3, face: String = "so
 	if actor.data.is_empty():
 		actor.queue_free()
 		return null
-	var hit := actor._probe(at.x,at.z,maxf(at.y,0.0)+SPAWN_PROBE_M)
+	var hit := actor.way.probe(at.x,at.z,maxf(at.y,0.0)+SPAWN_PROBE_M)
 	actor.global_position = Vector3(at.x,float(hit.position.y) if hit.has("position") else at.y,at.z)
 	actor.home = actor.global_position
 	actor.contact.reset()
@@ -187,7 +176,7 @@ func _ready() -> void:
 	shape.shape = capsule
 	shape.position.y = capsule.height*0.5
 	add_child(shape)
-	contact = ActorContact.new(self,capsule.radius,_probe)
+	contact = ActorContact.new(self,capsule.radius,way.probe)
 	Footfalls.follow(self,contact,float(runtime.footfall_weight))
 	set_meta(GroundCoverField.DEPTH_RADIUS_META,capsule.radius)
 	set_meta(GroundCoverField.PUSH_RADIUS_META,float(runtime.push_radius_m))
@@ -374,7 +363,7 @@ func _step_clip(delta: float) -> void:
 func _on_pose() -> void:
 	if state in ATTACKS or state in fight.arts.plain() or state in fight.arts.led(): fight.on_pose(state,plain(),pose)
 	var ground: Array = GROUND_POSES.get(plain(),[])
-	if not ground.is_empty() and pose in ground[0]: _footfall(float(ground[1]))
+	if not ground.is_empty() and pose in ground[0]: way.footfall(float(ground[1]))
 
 # --- states ------------------------------------------------------------------------
 
@@ -382,7 +371,7 @@ func _enter_rest() -> void:
 	play("rest")
 
 func _tick_rest(_delta: float) -> void:
-	if _player_inside(false): set_state("assemble")
+	if way.player_inside(false): set_state("assemble")
 
 func _enter_assemble() -> void:
 	play("assemble")
@@ -398,14 +387,14 @@ func _tick_ready(_delta: float) -> void:
 	if hands.waiting()!=null:
 		set_state("catch")
 		return
-	if not _player_inside(true):
+	if not way.player_inside(true):
 		# It lets go only with both hands at its body.
 		if not hands.home(): return
 		_leaving = true
-		set_state("glide" if _flat(home-global_position).length()>HOME_M else "fall_apart")
+		set_state("glide" if ElementalWay.flat(home-global_position).length()>HOME_M else "fall_apart")
 		return
 	_leaving = false
-	var to := _flat(target_point()-global_position)
+	var to := ElementalWay.flat(target_point()-global_position)
 	if OctantFacing.from_world(to,facing)!=facing:
 		set_state("turn")
 		return
@@ -416,7 +405,7 @@ func _tick_ready(_delta: float) -> void:
 	elif to.length()>APPROACH_M: set_state("glide")
 
 func _enter_turn() -> void:
-	_turn_way = signi(OctantFacing.steps(facing,OctantFacing.from_world(_flat(target_point()-global_position),facing)))
+	_turn_way = signi(OctantFacing.steps(facing,OctantFacing.from_world(ElementalWay.flat(target_point()-global_position),facing)))
 	play("turn_right" if _turn_way>0 else "turn_left")
 
 func _end_turn() -> void:
@@ -428,8 +417,8 @@ func _enter_glide() -> void:
 	play("glide_start")
 
 func _tick_glide(delta: float) -> void:
-	var to := _flat((home if _leaving else target_point())-global_position)
-	var inside := _player_inside(true)
+	var to := ElementalWay.flat((home if _leaving else target_point())-global_position)
+	var inside := way.player_inside(true)
 	var part := plain()
 	if part!="glide_stop" and not _stop_wanted:
 		var near := to.length()<=(STOP_LEAD_M if _leaving else APPROACH_M-STOP_LEAD_M)
@@ -440,7 +429,7 @@ func _tick_glide(delta: float) -> void:
 	var share := 1.0
 	if part=="glide_start": share = (float(pose)+1.0)/count
 	elif part=="glide_stop": share = maxf(0.0,1.0-(float(pose)+1.0)/count)
-	if not move(to.normalized()*float(GLIDE_SPEED[phase])*share*delta,WHIRL_WEIGHT): _stop_wanted = true
+	if not way.move(to.normalized()*float(GLIDE_SPEED[phase])*share*delta,WHIRL_WEIGHT): _stop_wanted = true
 	facing = OctantFacing.from_world(to,facing)
 
 func _end_glide() -> void:
@@ -503,8 +492,8 @@ func _enter_rush() -> void:
 func _tick_rush(delta: float) -> void:
 	if plain()!="rush": return
 	var before := global_position
-	var free := move(fight.rush_along*ElementalFight.RUSH_SPEED*delta,RUSH_WEIGHT,false)
-	fight.rush_left -= _flat(global_position-before).length()
+	var free := way.move(fight.rush_along*ElementalFight.RUSH_SPEED*delta,RUSH_WEIGHT,false)
+	fight.rush_left -= ElementalWay.flat(global_position-before).length()
 	# The way is run, or a pillar ends it.
 	if not free or fight.rush_left<=0.0: play("rush_stop")
 
@@ -536,46 +525,6 @@ func _end_death() -> void:
 	set_state("dead")
 
 # --- body --------------------------------------------------------------------------
-
-func _flat(offset: Vector3) -> Vector3:
-	return Vector3(offset.x,0.0,offset.z)
-
-## The player stands in its chamber (`leashed`: with the leash it keeps hold
-## by), on its level: in a cave a player on another storey above or beside
-## the chamber never wakes it (user 2026-10-16).
-func _player_inside(leashed: bool) -> bool:
-	if not is_instance_valid(player) or absf(player.global_position.y-home.y)>CHAMBER_RISE_M: return false
-	return _flat(player.global_position-home).length()<=chamber_m+(LEASH_M if leashed else 0.0)
-
-## Moves it along the ground on its level and inside its chamber; false when
-## a step, the chamber's edge or something solid stopped it (`slides`: it
-## slides round what is solid first). Its whirl's foot
-## is seen and heard along the way.
-func move(motion: Vector3, weight: float, slides: bool = true) -> bool:
-	# A slow or a stagger it took from a spell (ActorContact.status_pace).
-	motion *= contact.status_pace()
-	var before := global_position
-	var along := motion.normalized()
-	var probe := before+along*(body_radius()+STEP_LOOK_M)
-	if absf(contact.ground_y(probe.x,probe.z)-before.y)>=ActorContact.STEP_MIN: return false
-	var next := before+motion
-	if _flat(next-home).length()>chamber_m-body_radius() and _flat(next-home).length()>_flat(before-home).length(): return false
-	var stopped := move_and_collide(motion)
-	# Gliding, it slides round what stands in its way (a pillar); a rush ends there.
-	if stopped!=null and slides: move_and_collide(stopped.get_remainder().slide(stopped.get_normal()))
-	_whirl_way += _flat(global_position-before).length()
-	if _whirl_way>=WHIRL_STEP_M:
-		_whirl_way = 0.0
-		_footfall(weight,along)
-	return stopped==null or (slides and _flat(global_position-before).length()>motion.length()*MIN_SLIDE_SHARE)
-
-func _footfall(weight: float, heading: Vector3 = Vector3.ZERO) -> void:
-	var footfalls := Footfalls.of(self)
-	# Dust, cover and tremor only: its own sounds are heard, not the ground's step sound.
-	if footfalls!=null: footfalls.land(global_position,weight,WHIRL_RADIUS_M,heading,0.0,1.0,null,true)
-
-func _probe(x: float, z: float, from_y: float) -> Dictionary:
-	return MobFooting.probe(get_world_3d().direct_space_state,x,z,from_y,[get_rid()]) if is_inside_tree() else {}
 
 func _exit_tree() -> void:
 	ElementalVoice.loop(self,false)

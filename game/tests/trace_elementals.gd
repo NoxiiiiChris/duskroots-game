@@ -277,6 +277,12 @@ func _wire(actor: ElementalActor) -> void:
 
 # --- what is logged ----------------------------------------------------------------
 
+## Its whirl's way since its last footfall: the actor's own before the split
+## of 2026-10-24, its ElementalWay's after (one trace for both commits).
+static func _whirl(actor: ElementalActor) -> Variant:
+	var way: Variant = actor.get("way")
+	return way.get("whirl_way") if way is Object else actor.get("_whirl_way")
+
 func _actor_lines(actor: ElementalActor, label: String) -> void:
 	var plain := actor.plain()
 	if plain=="glide_stop": _seen["glide_stop"] = true
@@ -288,7 +294,7 @@ func _actor_lines(actor: ElementalActor, label: String) -> void:
 	log.append("%s %s p=%s v=%s state=%s t=%s phase=%d clip=%s pose=%d pms=%s done=%s due=%s flinch=%s leaving=%s stop=%s turn=%d whirl=%s facing=%s hp=%s mask=%d air=%d lift=%s home=%s clock=%s fight=%s hands=%s" % [
 		label,actor.entity.entity_id,str(actor.global_position),str(actor.velocity),actor.state,str(actor.state_time),actor.phase,actor.clip,actor.pose,str(actor.get("_pose_ms")),
 		str(actor.get("_done")),str(actor.get("_phase_due")),str(actor.get("_flinch_wait")),str(actor.get("_leaving")),str(actor.get("_stop_wanted")),int(actor.get("_turn_way")),
-		str(actor.get("_whirl_way")),actor.facing,str(actor.entity.health),actor.collision_mask,actor.contact.air,str(actor.contact.lift()),str(actor.home),str(actor.fight.clock),
+		str(_whirl(actor)),actor.facing,str(actor.entity.health),actor.collision_mask,actor.contact.air,str(actor.contact.lift()),str(actor.home),str(actor.fight.clock),
 		str(actor.fight.as_data()),str(actor.hands.as_data())])
 	var figure: Node3D = actor.get("look")
 	log.append("%s look at=%s light=[%s]" % [label,str(figure.position),_light_line(figure.get("light"))])

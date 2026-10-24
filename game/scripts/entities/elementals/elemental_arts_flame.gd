@@ -130,7 +130,7 @@ func tick(_attack: String, delta: float) -> void:
 	var outward := (-1.0 if _dodge>0.0 else clampf(TRAIL_RADIUS_M-out.length(),-1.0,1.0))*TRAIL_OUT_SPEED
 	var motion := (along*TRAIL_SPEED+out.normalized()*outward)*delta
 	var before := actor.global_position
-	var free := actor.move(motion,TRAIL_WEIGHT)
+	var free := actor.way.move(motion,TRAIL_WEIGHT)
 	var gone := actor.global_position-before
 	gone.y = 0.0
 	actor.facing = OctantFacing.from_world(along,actor.facing)

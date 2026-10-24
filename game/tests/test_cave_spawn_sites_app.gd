@@ -93,9 +93,9 @@ func _earth(rift: Dictionary) -> void:
 		var stood: Vector3 = app.player.global_position
 		var home: Vector3 = warden.get("home")
 		app.player.global_position = home+Vector3(1.0,0.0,0.0)
-		check(bool(warden.call("_player_inside",false)),"a player beside it on its floor is in its chamber")
+		check(bool((warden.get("way") as ElementalWay).player_inside(false)),"a player beside it on its floor is in its chamber")
 		app.player.global_position = home+Vector3(1.0,CaveLayout.STEP*float(CaveLayout.WALL_STEPS)*4.0,0.0)
-		check(not bool(warden.call("_player_inside",false)),"a player on a storey above is not")
+		check(not bool((warden.get("way") as ElementalWay).player_inside(false)),"a player on a storey above is not")
 		app.player.global_position = stood
 	creatures += _check_shelter(cave)
 	await _check_slimes(cave)

@@ -2225,8 +2225,6 @@ texel coordinates once `dr_creature_heat` adds it. What the draft lacks:
 
 ### 13.10 Left
 
-- Codex's read of 7c (its second verdict waited for its usage limit; a
-  reviewer subagent read it on the user's word) and of 7d.
 - The spells chain moves `SpellSprites` onto the texel reader itself
   (12.1.3); the shaders' sampler branch goes then.
 - Found on the way, not package 7's: `test_spawn_place` fails for the
@@ -2234,3 +2232,20 @@ texel coordinates once `dr_creature_heat` adds it. What the draft lacks:
   `test_ground_effect` prints a deferred `_paint` error from
   `ground_slag_look.gd` (step 2).
 - S4: the merge into main, every kind through, on the user's word.
+
+### 13.11 After package 7 (2026-10-24)
+
+- Codex's owed read of 7c and 7d found one blocker: a layered release row
+  whose `tables` named only some of its units held, so a further ground
+  set's table loaded unpinned. `CreatureSheets.holds` now asks for every
+  unit the export's library names (`CreatureSheets.units`, the packer's
+  rule), and `table` refuses a unit the library does not name (4d8d44dda).
+  Its other point (pages and imports checked at run time) was withdrawn: the
+  sheet system checks them before a release and in the test, for every
+  export.
+- The split due (`elemental_actor.gd` 606 lines, user 2026-10-24): its way
+  through its chamber is `ElementalWay` (the move on its level with the
+  slide, the whirl's footfalls, the ground probe, whether the player is in
+  its chamber), as `AncientWalk` and `FragmentStride` are; the actor keeps
+  its states and the weights they move it by (555 lines). Golden trace
+  identical.
