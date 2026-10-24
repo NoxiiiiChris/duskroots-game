@@ -6,9 +6,10 @@ built ("Nur Vorarbeiten ohne Code"). The binding decisions are the user's of
 2026-10-17: [rift-tool.md §4.3](rift-tool.md) and the roadmap's A4.8 decision
 "Global build rework". The house kit (phase A4.85,
 [base-and-housing.md §7.3](base-and-housing.md)) appears here only where part
-8 must leave room for it. Packages 1 to 5c and 7 are built on
-`feature/a48-build-rework` (2026-10-20 to 2026-10-24, §3; not merged into
-`main`); package 6 waits until spells v1 and the ults are in `main`.
+8 must leave room for it. Packages 1 to 5c and 7 are built (2026-10-20 to
+2026-10-24 on `feature/a48-build-rework`, §3) and in `main` since 2026-10-24;
+package 6 follows on a branch from `main` once spells v1 and the ults are in
+it.
 
 Labels: **READ** (from the code at `fbbc63d3a`, with anchors under
 `game/scripts/`), **PROPOSED** (this design), **DECIDED** (the user's answers
@@ -619,8 +620,8 @@ records next to their presentation (Codex 2026-10-18, 17).
 
 Then the docs in one pass and the phase end's audio check.
 
-BUILT on `feature/a48-build-rework`, each with its tests in the suite and a
-Codex gate pass unless named (the user's order of 2026-10-23: 7 before 6, and
+BUILT on `feature/a48-build-rework` and in `main` since 2026-10-24, each with
+its tests in the suite and a Codex gate pass unless named (the user's order of 2026-10-23: 7 before 6, and
 6 only once `feature/spells-v1` and `feature/spells-ults` are in `main`, since
 both change `rift_tool.gd`, `rift_tool_wheel.gd`, `mode_wheel.gd` and
 `mode_wheel_hud.gd`):
@@ -636,6 +637,7 @@ both change `rift_tool.gd`, `rift_tool_wheel.gd`, `mode_wheel.gd` and
 | 5b Pieces and finds | `51f332566` | cores, echoes and pylons follow the cuts; finds and furniture take the memory grey |
 | 5c Jobs | `9e6455110` | structure chunks through `WorldJobs` (§2.9 BUILT) |
 | 7 Ores | `19c60ab3a`, `deda0cef5` | §2.13 BUILT; committed without a Codex verdict on the user's word, Codex's three majors and a minor fixed in the follow-up (Codex pass), the Dämmerstein a light island |
+| – Split before the merge | `33b864289` | `generated_world.gd`'s edit intents and reload into `WorldEditing` (§1.6 BUILT) |
 | 6 Input, band, previews | – | waits (above) |
 
 ## 4. Risks and what must hold
