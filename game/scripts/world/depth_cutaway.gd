@@ -1,15 +1,14 @@
 class_name DepthCutaway
 extends RefCounted
-## A4.8 depth view (user 2026-10-01: the gorge cutaway is dithered like the
-## cellar's; 2026-10-08: a band like the cellar's, in gorges, craters,
-## sinkholes and dug pits, not behind a wall or a cliff on open ground;
-## props dither with their ground): while the player stands in a depression
-## and the ground on the camera side, rising TRIGGER_METRES or more over
-## their floor, hides them, what stands in front of them is dithered (a hard
-## raster keeping one pixel in four, user 2026-10-08; the shader globals
-## cutaway_view_* of cutaway.gdshaderinc): in a band
-## SIDE_METRES either side of the view line through the feet, where it
-## stands more than CUT_METRES over the floor and above the view ray from it.
+## A4.8 depth view (user 2026-10-01: a cutaway for gorges; 2026-10-08: a
+## band in gorges, craters, sinkholes and dug pits, not behind a wall or a
+## cliff on open ground; props go with their ground; 2026-10-21: hidden with
+## a hard edge, no raster): while the player stands in a depression and the
+## ground on the camera side, rising TRIGGER_METRES or more over their floor,
+## hides them, what stands in front of them is hidden (the shader globals
+## cutaway_view_* of cutaway.gdshaderinc): in a band SIDE_METRES either side
+## of the view line through the feet, where it stands more than CUT_METRES
+## over the floor and above the view ray from it.
 ## Presentation only: collision, water and the world are untouched. Owned by
 ## StructurePresenter beside the housing cutaway (the rift tool's aim passes
 ## through both, `hides`); off while the player is in a home room (its own
@@ -22,12 +21,12 @@ const TRIGGER_METRES := 1.5
 ## limit's 16 m; the band reaches as far as the view ray takes to rise so
 ## high.
 const MAX_RISE := 16.0
-## Half width (m) of the dithered band across the view.
+## Half width (m) of the hidden band across the view.
 const SIDE_METRES := 2.5
 ## Columns either side of the view line through the feet whose ground can
 ## hide the body.
 const BODY_COLUMNS := 1
-## Dithered above the floor plus this (m) at least, as cutaway.gdshaderinc.
+## Hidden above the floor plus this (m) at least, as cutaway.gdshaderinc.
 const CUT_METRES := 1.0
 ## The depression: ground TRIGGER_METRES over the floor behind the player
 ## or on both sides across the view, within this share of the camera side's
@@ -54,11 +53,13 @@ const CAVE_OFF := 100000.0
 ## The tunnel view (A4.8 tunnels, user 2026-10-10: on the surface the cave
 ## view locally round a figure in a tunnel): a round window of TUNNEL_METRES
 ## round the feet, seen along the view line, in which everything more than
-## CAVE_CUT_METRES over the tunnel's floor is hidden; it thins out over
-## TUNNEL_RIM (m) and opens and closes in TUNNEL_SECONDS. The shader reads it
-## from the depth view's globals with a negative reach (cutaway.gdshaderinc).
-const TUNNEL_METRES := 6.0
-const TUNNEL_RIM := 1.0
+## CAVE_CUT_METRES over the tunnel's floor is hidden; it has a hard edge (user
+## 2026-10-21: no raster; the former window was hidden to 5 m and thinned out
+## to 6 m, its radius is that rim's middle, where pieces already went) and
+## opens and closes in TUNNEL_SECONDS. The shader reads it from the depth
+## view's globals with the reach TUNNEL_BAND (cutaway.gdshaderinc).
+const TUNNEL_METRES := 5.5
+const TUNNEL_BAND := -1.0
 const TUNNEL_SECONDS := 0.4
 const TUNNEL_LIGHT_SECONDS := 0.6
 
@@ -118,7 +119,7 @@ func _follow_tunnel(column: Vector2i, feet: Vector3, delta: float) -> bool:
 		CutawayGlobals.put("cutaway_view_band",Vector4.ZERO)
 		return false
 	_key = ""
-	view = {"floor":_tunnel_floor,"band":Vector4(_tunnel_feet.x,_tunnel_feet.y,TUNNEL_METRES*_tunnel,-(TUNNEL_RIM+1.0))}
+	view = {"floor":_tunnel_floor,"band":Vector4(_tunnel_feet.x,_tunnel_feet.y,TUNNEL_METRES*_tunnel,TUNNEL_BAND)}
 	CutawayGlobals.put("cave_cut",CAVE_OFF)
 	CutawayGlobals.put("cutaway_view_band",view.band)
 	CutawayGlobals.put("cutaway_view_floor",_tunnel_floor)
@@ -172,20 +173,27 @@ static func _rises(source: TerrainEditAuthority, column: Vector2i, direction: Ve
 		if float(source.height(column+direction*k))*STEP-floor>=TRIGGER_METRES: return true
 	return false
 
-## Whether `point` lies in the dithered ground (the rift tool's aim passes
-## through it, like the cellar's), as cutaway.gdshaderinc decides.
+## Whether `point` lies in the hidden ground (the rift tool's aim passes
+## through it, like the home's cut), as cutaway.gdshaderinc decides.
 func hides(point: Vector3) -> bool:
 	if view.is_empty(): return false
 	if view.has("cut"): return point.y>float(view.cut)
-	var band: Vector4 = view.band
-	if band.w<0.0:
-		var cut := float(view.floor)+CAVE_CUT_METRES
-		if point.y<=cut: return false
-		var at_cut := Vector2(point.x,point.z)-Vector2(TOWARD).normalized()*(point.y-cut)/VIEW_RISE
-		return at_cut.distance_to(Vector2(band.x,band.y))<band.z
-	var from_feet := Vector2(point.x-band.x,point.z-band.y)
+	return band_hides(view.band,float(view.floor),point)
+
+## Whether the depth view's band (a reach toward the camera) or the tunnel
+## view's window (TUNNEL_BAND) over `floor` (m) hides `point`, as
+## depth_view_hides and tunnel_view_hides of cutaway.gdshaderinc decide;
+## never while the band is off (no reach).
+static func band_hides(band: Vector4, floor: float, point: Vector3) -> bool:
 	var toward := Vector2(TOWARD).normalized()
+	if band.w<0.0:
+		var cut := floor+CAVE_CUT_METRES
+		if point.y<=cut: return false
+		var at_cut := Vector2(point.x,point.z)-toward*(point.y-cut)/VIEW_RISE
+		return at_cut.distance_to(Vector2(band.x,band.y))<band.z
+	if band.w==0.0: return false
+	var from_feet := Vector2(point.x-band.x,point.z-band.y)
 	var along := from_feet.dot(toward)
 	var across := from_feet.dot(Vector2(toward.x,-toward.y))
 	if along<0.0 or along>band.w or absf(across)>band.z: return false
-	return point.y>float(view.floor)+maxf(CUT_METRES,along*VIEW_RISE)
+	return point.y>floor+maxf(CUT_METRES,along*VIEW_RISE)

@@ -27,7 +27,7 @@ const STOCK := {"earth":40,"stone":12,"wood":7}
 ## The ability icons (tools/ability_icons): texels along a disc, the icons of
 ## version 1 and the colours an icon is painted in.
 const ICON_SIDE := 48
-const ICON_COUNT := 133
+const ICON_COUNT := 137
 const ICON_COLOURS: Array[String] = ["rift","nature","earth","water","flame","frost","sun","moon","star"]
 const OLD_COMBAT_SYMBOLS := "res://assets/runtime/ui/combat_symbols/v1/combat_symbols.png"
 ## Drawing the wheel: frames per state and where the test's rune disc stands.
@@ -282,6 +282,7 @@ func _tool(own_plot: bool) -> PlotTool:
 	tool.app = app
 	tool.dial.tool = tool
 	tool.fight.tool = tool
+	tool.magic.tool = tool
 	app.add_child(tool)
 	tool.set_process(false)
 	tool.set_process_input(false)
@@ -475,7 +476,8 @@ func _check_reach() -> void:
 		and AbilityIcons.parse_index("{\"size\":48,\"icons\":[\"a\"],\"colours\":[\"rift\"],\"bound\":{\"a\":\"flame\"}}").is_empty()
 		and AbilityIcons.parse_index("{\"size\":48,\"icons\":[\"a\"],\"colours\":[\"rift\"],\"bound\":{\"b\":\"rift\"}}").is_empty()
 		and not AbilityIcons.parse_index("{\"size\":48,\"icons\":[\"a\"],\"colours\":[\"rift\"]}").is_empty(),"a missing icon and a malformed index fail closed")
-	for list: String in ModeWheelHud.LAYER_KEYS: check(AbilityIcons.texture(ModeWheelHud.LAYER_DISC+list)!=null,"layer %s has a disc" % list)
+	# Magie's layers show a stand-in until their own discs come (spells.md §7).
+	for list: String in ModeWheelHud.LAYER_KEYS: check(AbilityIcons.texture(ModeWheelHud.layer_disc(list,"flame"))!=null,"layer %s has a disc" % list)
 	for part: String in [WheelChain.SOCKET,WheelChain.CHOSEN,WheelChain.HUB,WheelChain.SMALL]: check(WheelChain.part(part)!=null,"the chain has its %s" % part)
 	check(WheelChain.part("no such")==null,"a missing chain part fails closed")
 	# The chest's casket is stacked from its segments, a row of compartments per row of the chest.

@@ -12,7 +12,9 @@ extends FragmentMob
 ## It walks by its gaits (FragmentStride): the tripod walk and the charge.
 ## All values are test values (user 2026-10-10).
 
-signal splinters_flung(mob: Erzknacker, from: Vector3, targets: Array[Vector3])
+## Its slam's splinters are the projectile spec `rock_splinter` (Creature.fling;
+## the spawner sets them flying).
+const SPLINTER_SPEC := "rock_splinter"
 
 const DATA_ROOT := "res://assets/runtime/creatures/erzknacker/v1/"
 const KIND := "erzknacker"
@@ -149,7 +151,7 @@ func _ready() -> void:
 		return
 	# Its tread is heard by distance (library.json runtime.step_gap_m).
 	stride.feet.step_gap_m = float(data.runtime.get("step_gap_m",0.0))*size_factor
-	KeyRamp.dress(crack_material,KIND,str(ORE_VARIANTS.get(ore,"")),ORE_GLOW)
+	dress_key(KIND,str(ORE_VARIANTS.get(ore,"")),ORE_GLOW)
 
 func _first_state() -> String:
 	return "feed"
@@ -198,7 +200,7 @@ func _physics_process(delta: float) -> void:
 func _loop_event(key: String) -> bool:
 	var times: Variant = data.get("events",{}).get(shown_clip(),{}).get(key)
 	if times==null: return false
-	var cycle := float(_library(data_root).cycle_seconds.get(shown_clip(),0.0))*1000.0
+	var cycle := float(Creature.library_of(data_root).cycle_seconds.get(shown_clip(),0.0))*1000.0
 	if cycle<=0.0: return false
 	var before := fmod(_clip_ms_before,cycle)
 	var now := fmod(clip_ms,cycle)
@@ -414,7 +416,8 @@ func _fling() -> void:
 	for index in range(SPLINTERS):
 		var angle := turn+TAU*(float(index)+roll()*SPLINTER_STRAY)/float(SPLINTERS)
 		targets.append(global_position+Vector3(cos(angle),0.0,sin(angle))*lerpf(SPLINTER_RANGE.x,SPLINTER_RANGE.y,roll())*size_factor)
-	splinters_flung.emit(self,global_position+Vector3.UP*SPLINTER_LIFT*size_factor,targets)
+	fling(ProjectileLaunch.make(SPLINTER_SPEC,self,global_position+Vector3.UP*SPLINTER_LIFT*size_factor,targets,SPLINTER_DAMAGE*size_factor,[],
+		str(entity.archetype_id),size_factor))
 
 ## --- the shell ---
 

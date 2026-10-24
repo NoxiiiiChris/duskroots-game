@@ -37,6 +37,8 @@ const FADENFUCHS_CHANCE := 0.08
 const FADENFUCHS_JUVENILE_CHANCE := 0.3
 ## The marker of a slime's lunge on which it lands (its hit window's end).
 const SLIME_LANDING := "active_end"
+## The embers a flame slime's lunge leaves there (a ground effect, game/data/effects).
+const SLIME_EMBERS_EFFECT := "slime_embers"
 ## Two slimes of a group that were shifted onto one open cell stand this far
 ## apart in it (m).
 const SLIME_APART := 0.8
@@ -112,9 +114,8 @@ func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_a
 		residents.configure(self)
 		add_child(residents)
 	frame_loader.name = "FrameLoader"
-	frame_loader.builders[Moosling.DATA_ROOT] = [Moosling.build_library,Moosling.adopt_library]
-	for fox_root: String in [Fadenfuchs.DATA_ROOT,Fadenfuchs.JUVENILE_DATA_ROOT]:
-		frame_loader.builders[fox_root] = [Fadenfuchs.build_sprite_set,Fadenfuchs.adopt_sprite_set]
+	# The Moosling's and the fox's libraries come through the one builder
+	# (CreatureLibraryBuilder): checked before they are adopted, a failed one is FAILED.
 	add_child(frame_loader)
 	# What spawns in the tick it is called for is loaded from the mounting
 	# on: a cave's whole plan (WorldSpaces waits for it before the player is
@@ -290,12 +291,21 @@ static func ask_cave_libraries(owner_app: Node, plan: CavePlan, owner: Object, r
 ## The libraries a group of Slimes of these elements needs before it spawns
 ## (the plain Slime's is loaded): each form's, and that of the lump a Slime
 ## spits (FragmentSpawner.roots has the why).
+## The projectile a Slime spits (game/data/projectiles).
+const SPIT_SPEC := "gel_lump"
+
+## Whether a Slime's spit can be made (its spec read and its export there).
+static func can_spit() -> bool:
+	var lump := ProjectileSpec.of(SPIT_SPEC)
+	return lump!=null and lump.available()
+
 static func slime_roots(elements: Array[String]) -> Array[String]:
 	var roots: Array[String] = []
 	for element: String in elements:
 		var root := SlimeForm.root(SlimeMotion.DATA_ROOT,element)
 		if not roots.has(root): roots.append(root)
-	roots.append(GelLump.DATA_ROOT)
+	var lump := ProjectileSpec.of(SPIT_SPEC)
+	if lump!=null: roots.append(lump.root)
 	return roots
 
 ## slime_roots of the group of a Slime `site` whose spot lies in `biome`.
@@ -472,7 +482,10 @@ func _spawn_slime(key: String, spawn: Dictionary, stood: Array[Vector2]) -> Slim
 	var brain := SlimeBrain.new()
 	brain.name = "Brain"
 	slime.add_child(brain)
-	brain.configure(slime,entity,spawn.size,player,ground,spawn.rng)
+	# A body that cannot be dressed is not started (fails closed).
+	if not brain.configure(slime,entity,spawn.size,player,ground,spawn.rng):
+		slime.queue_free()
+		return null
 	# It keeps to the biome it was born in and lives by the day's clock.
 	brain.home_biome = biome_at(hit.position)
 	brain.biome_at = biome_at
@@ -483,7 +496,7 @@ func _spawn_slime(key: String, spawn: Dictionary, stood: Array[Vector2]) -> Slim
 	brain.faded.connect(_on_faded.bind(id))
 	MobBars.show_creature(entity,slime,SlimeMotion.BODY_HEIGHT*slime.body_scale,brain.fights_player)
 	slime.contact_hit.connect(_on_slime_contact.bind(brain))
-	slime.spat.connect(_on_slime_spat.bind(brain))
+	slime.flung.connect(_on_slime_flung)
 	slime.marker_reached.connect(_on_slime_marker.bind(brain))
 	brains[id] = brain
 	if not id in chunk_spawns.get(key,[]): chunk_spawns[key] = chunk_spawns.get(key,[])+[id]
@@ -549,32 +562,20 @@ func _on_slime_contact(target: Node3D, brain: SlimeBrain) -> void:
 		"effects":brain.touch_effects(),
 		"source":slime,"name":"slime","weight":SlimeMotion.WEIGHT*slime.body_scale,"ground":false})
 
-## A slime's spit left it: the lump flies to the spot its foe stands on
-## (GelLump; it hits only the player).
-func _on_slime_spat(from: Vector3, _direction: Vector3, brain: SlimeBrain) -> void:
-	if brain.state==SlimeBrain.State.DEAD or not is_instance_valid(player): return
-	var at := player.global_position
-	var hit := world.terrain_ray(at.x,at.z,RID(),at.y+MobFooting.HEADROOM)
-	var lump := GelLump.new()
-	lump.tint = brain.motion.element_tint
-	lump.element = brain.entity.primary_element
-	add_child(lump)
-	# It goes with the cave view and the Riss-Sog by its thrower's ground (CutawayPieces).
-	CutawayPieces.follow(lump,brain.motion)
-	lump.launch(brain.motion,from,hit.position if not hit.is_empty() else at,SlimeBrain.SPIT_DAMAGE*brain.reach(),brain.touch_effects(),"slime",brain.motion.body_scale)
+## A slime flung its spit (SlimeBrain._spit through Creature.fling): the lump
+## flies through the one throw path (Flinging; the spec `gel_lump` hits only
+## the player).
+func _on_slime_flung(launch: ProjectileLaunch) -> void:
+	Flinging.throw(self,world,launch)
 
 ## A flame slime's lunge landed (the marker its hit window ends on): it
-## leaves embers there for a moment (a small SlagPuddle).
+## leaves embers there for a moment (the ground effect `slime_embers`, its
+## reach by the slime's size).
 func _on_slime_marker(label: String, brain: SlimeBrain) -> void:
 	if label!=SLIME_LANDING or brain.state==SlimeBrain.State.DEAD or not brain.leaves_embers(): return
 	var slime := brain.motion
 	var hit := world.terrain_ray(slime.global_position.x,slime.global_position.z,RID(),slime.global_position.y+MobFooting.HEADROOM)
-	var embers := SlagPuddle.new()
-	embers.configure(player,authority,SlimeBrain.EMBER_REACH*slime.body_scale,SlimeBrain.EMBER_SECONDS,SlimeBrain.EMBER_BURN_SHARE)
-	add_child(embers)
-	embers.global_position = hit.position if not hit.is_empty() else slime.global_position
-	# It goes whole with the cave view and the Riss-Sog (CutawayPieces).
-	CutawayPieces.follow(embers)
+	GroundEffect.leave(slime,SLIME_EMBERS_EFFECT,hit.position if not hit.is_empty() else slime.global_position,{GroundEffect.SCALE:slime.body_scale})
 
 ## Mining noise (the rift tool dissolved `materials` at `at`).
 func noise(at: Vector3, materials: Array) -> void:
@@ -590,7 +591,7 @@ func clear() -> void:
 		if is_instance_valid(brain): brain.motion.queue_free()
 	brains.clear()
 	for child: Node in get_children():
-		if child is GelLump or child is SlagPuddle: child.queue_free()
+		if child is MobProjectile or child is GroundEffect: child.queue_free()
 	for moosling: Moosling in mooslings.values():
 		if is_instance_valid(moosling): moosling.queue_free()
 	mooslings.clear()

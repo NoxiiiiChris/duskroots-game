@@ -1,0 +1,12 @@
+{
+	"schema_version": 1,
+	"id": "slime_embers",
+	"note": "The embers a flame Slime's lunge leaves where it lands (package 4): a small, short, weaker slag puddle (reach 0.5 m times the slime's size, 2 s, 0.6 of the slag's burn), drawn, lit and heard as the Glutkaefer's, its light's reach growing with the slime's size (user 2026-10-23).",
+	"clock": {"model": "seconds", "seconds": 2.0, "fade_s": 0.6},
+	"hazard": {"rule": "slag", "radius": 0.5, "burn_dps": 6.5, "slow": 0.4, "refresh_s": 0.5, "renew_share": 0.5, "share": 0.6, "source": "slag_puddle"},
+	"look": {"mode": "slag", "present": "frame", "picture": "slag", "light_height": 0.3},
+	"light": {"index": "pulse", "gains": [0.4, 0.45, 0.5, 0.5], "cycle": false, "dim_fade": true, "colour": [255, 140, 50], "range": 1.2, "energy": 1.0},
+	"sound": {"loop": "sfx_cr_glut_puddle_loop", "key": "slag_puddle", "stop_before_end_s": 0.6},
+	"owner": "outlives",
+	"cutaway": true
+}

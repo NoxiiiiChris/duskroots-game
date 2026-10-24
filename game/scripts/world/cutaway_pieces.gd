@@ -7,14 +7,17 @@ extends RefCounted
 ## Creatures (every body of ActorContact.GROUP but the player): the ground
 ## under a creature is its node's place; its sprite stands lifted off it
 ## (flight, a hop, a thread). It is hidden whole while that ground is cut
-## away (the cave's cut over the player's floor, a home's cut) or lies in the
-## tunnel view's window. Its own shaders thin it on the Riss-Sog's raster
-## (sog_discards); its sun shadow (SpriteSunShadow, an engine material) goes
-## at the raster's middle.
+## away (the cave's cut over the player's floor, a home's cut), stands in the
+## depth view's band or lies in the tunnel view's window (user 2026-10-21:
+## nothing in front of the player thins on a raster). Its own shaders thin
+## it on the Riss-Sog's raster (sog_discards); its sun shadow
+## (SpriteSunShadow, an engine material) goes at the raster's middle.
 ## Followed pieces (`follow`: damage numbers, a find's sign, projectiles,
 ## slag, particle emitters) have no shader of their own that could cut them:
 ## hidden whole by the same cut and also beyond the Riss-Sog's middle (user
-## 2026-10-16: no raster pattern on them).
+## 2026-10-16: no raster pattern on them). A followed piece whose own shaders
+## thin it on the Riss-Sog (an Elemental's ground effects, user 2026-10-23)
+## goes whole by the cut only, like a creature.
 ##
 ## A hidden node draws on no render layer (VisualInstance3D.layers 0: no
 ## camera, light or shadow pass takes it, Codex 2026-10-16), so its owner
@@ -31,6 +34,8 @@ const FOOT_META := &"cutaway_foot"
 const GROUND_META := &"cutaway_ground"
 ## A followed node (a pooled projectile is followed again at each launch).
 const FOLLOWED_META := &"cutaway_followed"
+## A followed node whose own shaders thin it on the Riss-Sog.
+const OWN_SOG_META := &"cutaway_own_sog"
 ## A piece goes at the middle of a raster's band.
 const HALF := 0.5
 ## Freed pieces leave the list once it has grown to twice its size since
@@ -54,11 +59,15 @@ static var _watching := false
 static var _sweep_at := SWEEP_AT
 
 ## Hides `node` as a whole while the ground under it is cut away or beyond
-## the Riss-Sog's middle. The ground is `ground`'s place while it stands (a
-## projectile's thrower, a number's target), else the point `place` gave,
-## else the node's own. Following a node again only sets its ground.
-static func follow(node: Node3D, ground: Node3D = null) -> void:
+## the Riss-Sog's middle (`own_sog`: its own shaders thin it on the Riss-Sog,
+## so only the cut hides it). The ground is `ground`'s place while it stands
+## (a projectile's thrower, a number's target), else the point `place` gave,
+## else the node's own. Following a node again only sets its ground and
+## whether the Riss-Sog is its own.
+static func follow(node: Node3D, ground: Node3D = null, own_sog: bool = false) -> void:
 	if node==null: return
+	if own_sog: node.set_meta(OWN_SOG_META,true)
+	elif node.has_meta(OWN_SOG_META): node.remove_meta(OWN_SOG_META)
 	if ground!=null:
 		node.set_meta(GROUND_META,weakref(ground))
 		if ground.is_inside_tree(): node.set_meta(FOOT_META,ground.global_position)
@@ -121,7 +130,8 @@ static func tick() -> void:
 		kept.append(held)
 		if not piece.is_inside_tree(): continue
 		var foot := _foot(piece)
-		_show(piece,not (on and (cut(foot) or (sog and sog_beyond(foot)>=HALF))))
+		var beyond_sog := sog and not piece.has_meta(OWN_SOG_META) and sog_beyond(foot)>=HALF
+		_show(piece,not (on and (cut(foot) or beyond_sog)))
 	_followed = kept
 	# What left the tree hidden comes back whole when its views are off.
 	for id: int in _hidden.keys():
@@ -134,8 +144,9 @@ static func tick() -> void:
 		elif not sog: _cast(creature,true)
 
 ## Whether the ground at `foot` is cut away: above the cave's cut, in a
-## home's cut, or in the tunnel view's window (cutaway_hides and the
-## window's middle, as the shaders decide).
+## home's cut, in the depth view's band or the tunnel view's window
+## (cutaway_hides, depth_view_hides and tunnel_view_hides, as the shaders
+## decide).
 static func cut(foot: Vector3) -> bool:
 	if foot.y>float(CutawayGlobals.value(CutawayGlobals.CAVE_CUT,DepthCutaway.CAVE_OFF)): return true
 	var floor := float(CutawayGlobals.value(&"cutaway_floor",0.0))
@@ -143,7 +154,7 @@ static func cut(foot: Vector3) -> bool:
 		for rect: StringName in [&"cutaway_rect",&"cutaway_near_row",&"cutaway_near_col"]:
 			if _in(CutawayGlobals.value(rect,Vector4.ZERO),foot): return true
 	if foot.y>float(CutawayGlobals.value(&"cutaway_ceiling",0.0)) and _in(CutawayGlobals.value(&"cutaway_outer",Vector4.ZERO),foot): return true
-	return tunnel_beyond(foot)<=HALF
+	return DepthCutaway.band_hides(CutawayGlobals.value(CutawayGlobals.VIEW_BAND,Vector4.ZERO),float(CutawayGlobals.value(&"cutaway_view_floor",0.0)),foot)
 
 ## How far `foot` lies beyond the Riss-Sog's reach in widths of its band
 ## (sog_beyond): below 0 inside it, and while it is off.
@@ -151,19 +162,6 @@ static func sog_beyond(foot: Vector3) -> float:
 	var sog: Vector4 = CutawayGlobals.value(CutawayGlobals.RIFT_SOG,Vector4.ZERO)
 	if sog.w<=0.0: return -1.0
 	return (Vector2(foot.x,foot.z).distance_to(Vector2(sog.x,sog.y))-sog.z)/sog.w
-
-## How far `foot` lies inside the tunnel view's window (tunnel_view_beyond):
-## below 0 hidden, 0 .. 1 over its rim, 1 outside it and while it is off.
-static func tunnel_beyond(foot: Vector3) -> float:
-	var band: Vector4 = CutawayGlobals.value(CutawayGlobals.VIEW_BAND,Vector4.ZERO)
-	if band.w>=0.0: return 1.0
-	var height := float(CutawayGlobals.value(&"cutaway_view_floor",0.0))+DepthCutaway.CAVE_CUT_METRES
-	if foot.y<=height: return 1.0
-	var at_cut := Vector2(foot.x,foot.z)-Vector2(DepthCutaway.TOWARD).normalized()*(foot.y-height)/DepthCutaway.VIEW_RISE
-	var rim := -band.w-1.0
-	var beyond := at_cut.distance_to(Vector2(band.x,band.y))-band.z
-	if rim>0.0: return beyond/rim+1.0
-	return -1.0 if beyond<0.0 else 1.0
 
 static func _sog_on() -> bool:
 	return (CutawayGlobals.value(CutawayGlobals.RIFT_SOG,Vector4.ZERO) as Vector4).w>0.0

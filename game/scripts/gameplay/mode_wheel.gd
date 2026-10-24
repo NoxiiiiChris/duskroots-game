@@ -21,7 +21,11 @@ const MATERIAL := "material"
 const BUILDS := "builds"
 const FURNISH := "furnish"
 const FORM := "form"
-const LAYERS := {BUILD:[WORK,TEMPLATE,MATERIAL,BUILDS,FURNISH],FIGHT:[FORM],MAGIC:[],BIND:[]}
+## Magie (spells v1, Documentation/plan/spells.md §7): the equipped spells and
+## the element they carry.
+const SPELLS := "spells"
+const ELEMENT := "element"
+const LAYERS := {BUILD:[WORK,TEMPLATE,MATERIAL,BUILDS,FURNISH],FIGHT:[FORM],MAGIC:[SPELLS,ELEMENT],BIND:[]}
 ## Lists whose entry is what the use button builds; the one visited last counts.
 const PIECE_LISTS: Array[String] = [TEMPLATE,BUILDS,FURNISH]
 ## Layers only building needs: skipped while dissolving.
@@ -61,6 +65,9 @@ var piece: String = TEMPLATE
 var lists: Dictionary = {}
 var idle: Array[String] = []
 var fixed: Dictionary = {}
+## Modes the owner opened before their phase (the developer switch for
+## spells, SpellAuthority.unlocked).
+var unlocked: Array[String] = []
 
 ## Transient: seconds since the last input, the running name hint, and the
 ## last turn and mode switch (direction and age) for the stepped animation.
@@ -76,7 +83,11 @@ func mode_id() -> String:
 
 ## The phase that unlocks the current mode, or "" when it works.
 func locked() -> String:
-	return str(LOCKED_PHASE.get(mode_id(),""))
+	return locked_phase(mode_id())
+
+## The phase that unlocks mode `id`, or "" when it works.
+func locked_phase(id: String) -> String:
+	return "" if id in unlocked else str(LOCKED_PHASE.get(id,""))
 
 func layers() -> Array:
 	return LAYERS[mode_id()]

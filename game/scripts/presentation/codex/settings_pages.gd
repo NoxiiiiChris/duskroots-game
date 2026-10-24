@@ -159,6 +159,8 @@ static func _general(page: CodexPage, menu: SettingsMenu) -> void:
 	_option(page,menu,"general/language",LANGUAGE_KEYS.map(_t)).name = "Language"
 	page.note(_t("SET_LANGUAGE_NOTE"))
 	_toggle(page,menu,"general/damage_numbers").name = "DamageNumbers"
+	_toggle(page,menu,SpellsDevSettingsAdapter.SETTING).name = "DevSpells"
+	page.note(_t("SET_DEV_SPELLS_NOTE"))
 
 static func _graphics(page: CodexPage, menu: SettingsMenu) -> void:
 	page.heading(_t(TAB_KEYS["graphics"]))

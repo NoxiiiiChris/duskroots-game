@@ -50,7 +50,10 @@ func charge(intent: Dictionary, planned: Dictionary, summary: Dictionary) -> Str
 		summary = tool.world.authority.matter_of(intent,planned,summary.props,int(summary.water))
 		if planned.is_empty() and summary.props.is_empty() and int(summary.water)==0: return "material"
 	var steps := int(summary.removed_steps)+int(summary.water)+RiftTool.PROP_ENERGY_STEPS*(summary.props as Array).size()
-	var cost := float(steps)*vitals.rift_energy_max/RiftTool.DISSOLVE_STEPS_PER_POOL
+	# A Bruchwelle's ring was paid by the spell (spells.md §1, user
+	# 2026-10-16): its dissolve takes no energy, its matter is credited.
+	var spell_paid: bool = intent.op=="set" and str(intent.get("fit",""))=="cut" and authority.spells.take_dissolve(actor,str(intent.get("intent_id","")))
+	var cost := 0.0 if spell_paid else float(steps)*vitals.rift_energy_max/RiftTool.DISSOLVE_STEPS_PER_POOL
 	if cost>0.0 and vitals.rift_energy<cost: return "energy"
 	if not tool.world.builds.supply.pay(actor,summary.built): return "material"
 	if cost>0.0: authority.spend_rift_energy(actor,cost)

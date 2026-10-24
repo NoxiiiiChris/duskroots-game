@@ -19,20 +19,20 @@ extends Node3D
 
 ## kind -> spawn rule: the chunk biome at the spawn point, chance per chunk,
 ## group size range, the Entity faction and health, what it leaves and where
-## its runtime export lives; `flings`: the export of what it flings
-## (MobProjectile), loaded with its own; `bar`: false shows no health bar,
+## its runtime export lives (what it flings: its kind's CreatureSpec throws,
+## loaded with its own); `bar`: false shows no health bar,
 ## only its damage numbers (the Glimmfalter, user 2026-10-14).
 const KINDS := {
 	"glutkaefer": {"biome":"ash","chance":0.6,"group":[2,3],"faction":"hostile","health":Glutkaefer.MAX_HEALTH,
 		"matter":"basalt","ingredient":"glimmer_shard","root":Glutkaefer.DATA_ROOT},
 	"eisschnepfe": {"biome":"snow","chance":0.1,"group":[1,2],"faction":"hostile","health":Eisschnepfe.MAX_HEALTH,
-		"matter":"ice","ingredient":"frost_down","root":Eisschnepfe.DATA_ROOT,"flings":IceShard.DATA_ROOT},
+		"matter":"ice","ingredient":"frost_down","root":Eisschnepfe.DATA_ROOT},
 	"kieselmolch": {"biome":"stone","chance":0.15,"group":[1,1],"faction":"wild","health":Kieselmolch.MAX_HEALTH,
 		"matter":"stone","ingredient":"sediment_core","root":Kieselmolch.DATA_ROOT},
 	# Cave only (no biome, no chance). The Erzknacker leaves the ore on its back
 	# (its spawn's `ore`), a moth one glow dust.
-	Erzknacker.KIND: {"biome":"","faction":"wild","health":Erzknacker.MAX_HEALTH,"matter":"","ingredient":"","root":Erzknacker.DATA_ROOT,"flings":RockSplinter.DATA_ROOT},
-	Hohlspinne.KIND: {"biome":"","faction":"hostile","health":Hohlspinne.MAX_HEALTH,"matter":"fibre","ingredient":"spider_silk","root":Hohlspinne.DATA_ROOT,"flings":WebLump.DATA_ROOT},
+	Erzknacker.KIND: {"biome":"","faction":"wild","health":Erzknacker.MAX_HEALTH,"matter":"","ingredient":"","root":Erzknacker.DATA_ROOT},
+	Hohlspinne.KIND: {"biome":"","faction":"hostile","health":Hohlspinne.MAX_HEALTH,"matter":"fibre","ingredient":"spider_silk","root":Hohlspinne.DATA_ROOT},
 	Glimmfalter.KIND: {"biome":"","faction":"wild","health":Glimmfalter.MAX_HEALTH,"matter":"glow_dust","amount":[1,1],"ingredient":"","root":Glimmfalter.DATA_ROOT,"bar":false},
 }
 ## A moth of a swarm: its spawn id is its swarm's with its number.
@@ -48,6 +48,8 @@ const SPAWN_MARGIN := 3.0
 const SPAWN_SPAN := 10.0
 ## The Eisschnepfe hears smashed ice, snow and crystal; the Glutkaefer any mining.
 const FROST_NOISES := ["ice","snow","crystal_stone","crystal_grass","glass"]
+## The Glutkaefer's spit leaves this ground effect (game/data/effects).
+const SLAG_EFFECT := "slag_puddle"
 
 var director: MobDirector
 var mobs: Dictionary = {}        # spawn_id -> FragmentMob
@@ -83,7 +85,10 @@ static func plan(seed: WorldSeed, coord: ChunkCoord, kind: String) -> Array:
 ## its first launch (22 to 24 ms of one frame, read on 2026-10-13).
 static func roots(kind: String) -> Array[String]:
 	var needed: Array[String] = [str(KINDS[kind].root)]
-	if KINDS[kind].has("flings"): needed.append(str(KINDS[kind].flings))
+	var spec := CreatureSpec.of(kind)
+	for spec_id: String in (spec.throws if spec!=null else ([] as Array[String])):
+		var flung := ProjectileSpec.of(spec_id)
+		if flung!=null: needed.append(flung.root)
 	return needed
 
 ## Whether a library a creature of `kind` needs failed to load: it stays away,
@@ -93,11 +98,11 @@ static func failed(kind: String) -> bool:
 
 func plans(coord: ChunkCoord, kind: String) -> bool:
 	if str(KINDS[kind].biome).is_empty(): return false
-	return FragmentMob.library_exists(str(KINDS[kind].root)) and not plan(director.world.runtime.seed,coord,kind).is_empty()
+	return Creature.library_exists(str(KINDS[kind].root)) and not plan(director.world.runtime.seed,coord,kind).is_empty()
 
 ## Spawns the chunk's creatures of one kind.
 func spawn_kind(key: String, coord: ChunkCoord, kind: String) -> void:
-	if not FragmentMob.library_exists(str(KINDS[kind].root)): return
+	if not Creature.library_exists(str(KINDS[kind].root)): return
 	for spawn: Dictionary in plan(director.world.runtime.seed,coord,kind):
 		_spawn(key,kind,spawn)
 
@@ -124,7 +129,7 @@ func on_cave_resident(key: String, coord: ChunkCoord) -> void:
 	for spawn: Dictionary in CaveSpawns.settle(director.cave_plan,world.finds_left(),director.residents.chamber_room() if director.residents!=null else -1):
 		var kind := str(spawn.kind)
 		if not KINDS.has(kind) or CaveSpawns.chunk_of(spawn)!=Vector2i(coord.x,coord.y): continue
-		if not FragmentMob.library_exists(str(KINDS[kind].root)) or failed(kind): continue
+		if not Creature.library_exists(str(KINDS[kind].root)) or failed(kind): continue
 		if kind==Glimmfalter.KIND: _spawn_swarm(key,spawn)
 		else: _spawn(key,kind,spawn)
 
@@ -134,7 +139,7 @@ func _spawn_swarm(key: String, spawn: Dictionary) -> void:
 	# Its library is read below: a failed one stays unread (no build on the main thread).
 	if failed(Glimmfalter.KIND): return
 	var id: String = spawn.spawn_id
-	var library: Dictionary = FragmentMob._library(Glimmfalter.DATA_ROOT).data
+	var library: Dictionary = Creature.library_of(Glimmfalter.DATA_ROOT).data
 	var swarm: GlimmfalterSwarm = swarms.get(id)
 	if swarm==null:
 		swarm = GlimmfalterSwarm.new(_swarm_route(spawn),int(spawn.rng),float(library.get("runtime",{}).get("pace_mps",{}).get(Glimmfalter.FLUTTER,0.0)))
@@ -223,7 +228,7 @@ func _spawn(key: String, kind: String, spawn: Dictionary) -> FragmentMob:
 			(mob as Glutkaefer).spat.connect(_on_spat)
 		"eisschnepfe":
 			mob = Eisschnepfe.new()
-			(mob as Eisschnepfe).shards_flung.connect(_on_shards_flung)
+			mob.flung.connect(_on_flung)
 		Erzknacker.KIND:
 			var beetle := Erzknacker.new()
 			beetle.ore = str(spawn.get("ore",""))
@@ -232,7 +237,7 @@ func _spawn(key: String, kind: String, spawn: Dictionary) -> FragmentMob:
 			if not vein.is_empty() and world.finds_left().has(vein):
 				beetle.vein = str(vein.key)
 				beetle.vein_at = Vector3(vein.x,hit.position.y,vein.z)
-			beetle.splinters_flung.connect(_on_splinters_flung)
+			beetle.flung.connect(_on_flung)
 			mob = beetle
 		Hohlspinne.KIND:
 			var spider := Hohlspinne.new()
@@ -242,7 +247,7 @@ func _spawn(key: String, kind: String, spawn: Dictionary) -> FragmentMob:
 				spider.wall_normal = Vector3((wall.normal as Vector2).x,0.0,(wall.normal as Vector2).y)
 			elif not (spawn.get("thread",{}) as Dictionary).is_empty():
 				spider.lurk = Hohlspinne.LURK_THREAD
-			spider.lump_thrown.connect(_on_lump_thrown)
+			spider.flung.connect(_on_flung)
 			mob = spider
 		Glimmfalter.KIND:
 			var moth := Glimmfalter.new()
@@ -299,7 +304,7 @@ func clear() -> void:
 	chunk_spawns.clear()
 	swarms.clear()
 	for child: Node in get_children():
-		if child is SlagPuddle or child is MobProjectile: child.queue_free()
+		if child is GroundEffect or child is MobProjectile: child.queue_free()
 
 ## Mining noise at `at` (the dissolved materials): beetles hear any mining,
 ## the Eisschnepfe smashed ice, snow and crystal.
@@ -312,52 +317,16 @@ func noise(at: Vector3, materials: Array) -> void:
 		elif mob is Eisschnepfe and frosty: (mob as Eisschnepfe).hear_noise(at)
 
 func _on_spat(mob: Glutkaefer, at: Vector3) -> void:
-	var puddle := SlagPuddle.new()
-	add_child(puddle)
+	# Its slag puddle on the ground under the spit (the spec: it splats there,
+	# lies, burns who stands in it, goes with the cave view and the Riss-Sog).
 	var hit := director.world.terrain_ray(at.x,at.z,RID(),at.y+MobFooting.HEADROOM)
-	puddle.global_position = hit.position if not hit.is_empty() else at
-	# It goes whole with the cave view and the Riss-Sog (CutawayPieces).
-	CutawayPieces.follow(puddle)
-	puddle.configure(director.player,director.authority)
-	# The slag splats on the ground (the puddle itself burns who stands in it).
-	var impacts := WorldImpacts.of(self)
-	if impacts!=null: impacts.strike({"at":puddle.global_position,"reach":SlagPuddle.RADIUS,"source":mob,"player":false,"mobs":false,
-		"element":"flame","weight":SlagPuddle.SPLAT_WEIGHT,"ground":true})
+	GroundEffect.leave(mob,SLAG_EFFECT,hit.position if not hit.is_empty() else at)
 
-## The Eisschnepfe's salvo: each shard flies to its spot on the ground.
-func _on_shards_flung(mob: Eisschnepfe, from: Vector3, targets: Array[Vector3]) -> void:
-	for target: Vector3 in targets:
-		var hit := director.world.terrain_ray(target.x,target.z,RID(),target.y+MobFooting.HEADROOM)
-		var shard := IceShard.new()
-		add_child(shard)
-		# It goes with the cave view and the Riss-Sog by its thrower's ground (CutawayPieces).
-		CutawayPieces.follow(shard,mob)
-		shard.launch(mob,from,hit.position if not hit.is_empty() else target,Eisschnepfe.SHARD_DAMAGE*mob.size_factor,
-			[{"id":"chilled","duration":Eisschnepfe.SHARD_CHILL_SECONDS,"magnitude":Eisschnepfe.CHILL_SLOW}],str(mob.entity.archetype_id),mob.size_factor)
-
-## The Erzknacker's ground slam: its splinters fly out, each to its spot.
-func _on_splinters_flung(mob: Erzknacker, from: Vector3, targets: Array[Vector3]) -> void:
-	if not RockSplinter.available(): return
-	for index in range(targets.size()):
-		var hit := director.world.terrain_ray(targets[index].x,targets[index].z)
-		var splinter := RockSplinter.new()
-		splinter.form(index)
-		add_child(splinter)
-		# It goes with the cave view and the Riss-Sog by its thrower's ground (CutawayPieces).
-		CutawayPieces.follow(splinter,mob)
-		splinter.launch(mob,from,hit.position if not hit.is_empty() else targets[index],Erzknacker.SPLINTER_DAMAGE*mob.size_factor,[],
-			str(mob.entity.archetype_id),mob.size_factor)
-
-## The Hohlspinne's web lump flies to where the player stood.
-func _on_lump_thrown(mob: Hohlspinne, from: Vector3, target: Vector3) -> void:
-	if not WebLump.available(): return
-	var hit := director.world.terrain_ray(target.x,target.z)
-	var lump := WebLump.new()
-	add_child(lump)
-	# It goes with the cave view and the Riss-Sog by its thrower's ground (CutawayPieces).
-	CutawayPieces.follow(lump,mob)
-	lump.launch(mob,from,hit.position if not hit.is_empty() else target,WebLump.DAMAGE*mob.size_factor,WebLump.caught(),
-		str(mob.entity.archetype_id),mob.size_factor)
+## A creature's throw (Creature.fling): each projectile flies to the ground
+## below its target, made from its spec under this spawner (Flinging; the
+## Eisschnepfe's salvo, the Erzknacker's splinters, the Hohlspinne's lump).
+func _on_flung(launch: ProjectileLaunch) -> void:
+	Flinging.throw(self,director.world,launch)
 
 ## A vein was mined: the Erzknacker that lives at it turns on the player and
 ## has no vein any more.

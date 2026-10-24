@@ -48,6 +48,20 @@ func polygon(key: String, ring: Array[Vector2], y: float, normal: Vector3) -> vo
 			st.set_uv(point*tile)
 			st.add_vertex(Vector3(point.x,y,point.y))
 
+## A flat convex face through `points` (fanned from the first) facing
+## `normal` (A4.8 part 8, a slope's faces): a face turned up takes the cell
+## pattern by x and z, an upright one by the run along it and the height,
+## as `polygon` and `wall` do.
+func face(key: String, points: Array[Vector3], normal: Vector3) -> void:
+	var st := _tool(key)
+	var tile := 1.0/COLUMN
+	var flat := absf(normal.y)>=0.5
+	st.set_normal(normal)
+	for index in range(1,points.size()-1):
+		for point: Vector3 in [points[0],points[index],points[index+1]]:
+			st.set_uv(Vector2(point.x,point.z)*tile if flat else Vector2((point.x+point.z)*tile,-point.y*tile))
+			st.add_vertex(point)
+
 ## An upright face along a-b from `low` to `high`, facing away from `inside`.
 func wall(key: String, a: Vector2, b: Vector2, low: float, high: float, inside: Vector2) -> void:
 	if high-low<0.001 or a.distance_to(b)<0.0001: return
@@ -78,10 +92,14 @@ func edge(low: Vector3, side: Array, size: float, y: float, width: float) -> voi
 func commit() -> ArrayMesh:
 	if surfaces.is_empty(): return null
 	var mesh := ArrayMesh.new()
-	for key: String in surfaces:
-		(surfaces[key] as SurfaceTool).commit(mesh)
-		mesh.surface_set_material(mesh.get_surface_count()-1,StructureLooks.material(key))
+	for key: String in surfaces: commit_into(mesh,key)
 	return mesh
+
+## Commits the faces of one material key into `mesh` as a surface of its
+## own (a chunk's merged mesh comes one surface per step, StructureChunkBuild).
+func commit_into(mesh: ArrayMesh, key: String) -> void:
+	(surfaces[key] as SurfaceTool).commit(mesh)
+	mesh.surface_set_material(mesh.get_surface_count()-1,StructureLooks.material(key))
 
 ## A box collision shape from `low` to `high` on `body`.
 static func collide(body: StaticBody3D, low: Vector3, high: Vector3) -> CollisionShape3D:
@@ -90,5 +108,14 @@ static func collide(body: StaticBody3D, low: Vector3, high: Vector3) -> Collisio
 	box.size = high-low
 	shape.shape = box
 	shape.position = (low+high)*0.5
+	body.add_child(shape)
+	return shape
+
+## A convex collision hull through `points` on `body` (a slope's wedge).
+static func collide_hull(body: StaticBody3D, points: PackedVector3Array) -> CollisionShape3D:
+	var shape := CollisionShape3D.new()
+	var hull := ConvexPolygonShape3D.new()
+	hull.points = points
+	shape.shape = hull
 	body.add_child(shape)
 	return shape

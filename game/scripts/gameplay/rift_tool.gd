@@ -119,6 +119,7 @@ var strokes := RiftToolStroke.new()
 var aimer := RiftToolAim.new()
 var ledger := RiftToolMatter.new()
 var fight := RiftToolFight.new()
+var magic := RiftToolMagic.new()
 var digger := RiftToolDig.new()
 var pipette := RiftToolPick.new()
 ## The mode wheel: its input and facts (`dial`) and its selection (`wheel`).
@@ -167,6 +168,7 @@ func configure(owner_app: Node) -> void:
 	aimer.tool = self
 	ledger.tool = self
 	fight.tool = self
+	magic.tool = self
 	digger.tool = self
 	pipette.tool = self
 	dial.tool = self
@@ -429,6 +431,8 @@ func _begin() -> void:
 	match current_mode():
 		"fight":
 			fight.slash()
+		"magic":
+			magic.press()
 		"shape","dissolve","dig":
 			if target_column==null: return
 			using = true
@@ -444,6 +448,7 @@ func _begin() -> void:
 			if app.audio!=null: app.audio.start_loop(&"rift_lasso",&"sfx_rift_lasso_loop")
 
 func _end() -> void:
+	magic.let_go()
 	if using:
 		last_result = {}
 		world.undo.begin(actor())
@@ -544,6 +549,8 @@ func _process(delta: float) -> void:
 		if float(lore_card.time)<=0.0: lore_card = {}
 	if not active:
 		_cancel()
+		# A held spell ends, what it showed goes (a menu, a panel, the world closing).
+		magic.drop()
 		_back_time = -1.0
 		return
 	if _back_time>=0.0:
@@ -556,6 +563,7 @@ func _process(delta: float) -> void:
 			_back_time = -1.0
 			if riftweave.open(): toggle_grid()   # the grid of the first stage goes back
 	fight.tick(delta)
+	magic.tick(delta,current_mode()==ModeWheel.MAGIC)
 	dial.tick(delta)
 	_message_time = maxf(0.0,_message_time-delta)
 	if _message_time<=0.0: message = ""

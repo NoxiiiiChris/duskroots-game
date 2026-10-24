@@ -102,7 +102,7 @@ func run() -> void:
 			"slam": await _attack(scene,shown,"slam",1.1)
 			"throw": await _attack(scene,shown,"throw",5.0)
 			"columns","columns2": await _attack(scene,shown,actor.fight.arts.far(),4.5,func() -> bool:
-				return actor.state=="ready" and _count(ElementalColumn)==0 and _count(ElementalEmber)==0)
+				return actor.state=="ready" and _count(ElementalArtsEarth.COLUMN_EFFECT)==0 and _count(ElementalArtsFlame.EMBER_EFFECT)==0)
 			"shell": await _attack(scene,shown,actor.fight.arts.near(),2.0)
 			"rush": await _attack(scene,shown,"rush",3.0)
 			"phase": await _shoot(scene,shown,func() -> void:
@@ -148,8 +148,9 @@ func _heal() -> void:
 	var vitals: PlayerVitalsState = app.session.world.vitals.get(app.player.actor_id)
 	vitals.health = vitals.health_max
 
-func _count(kind: Variant) -> int:
-	return app.world_root.get_children().filter(func(node: Node) -> bool: return is_instance_of(node,kind)).size()
+## The ground effects of spec `spec_id` under the world.
+func _count(spec_id: String) -> int:
+	return app.world_root.get_children().filter(func(node: Node) -> bool: return node is GroundEffect and (node as GroundEffect).spec.id==spec_id).size()
 
 ## Plays a scene: `begin` starts it, it ends TAIL_FRAMES after `done`; a
 ## frame is saved at every beat when it is `shown`.

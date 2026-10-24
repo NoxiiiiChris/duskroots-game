@@ -33,7 +33,7 @@ const PILLAR_HEIGHT := 2.4
 ## (TerrainEdits.remove): its heap stays for good, saved with the cave.
 const SLAIN_KEY := "warden@%s"
 ## Its tier as the elemental names it (ElementalActor.tier; its ore by tier
-## is ElementalActor.DROP_ORE).
+## is ElementalDrops.ORE).
 const TIER_NAMES := {1:"medium",2:"hard"}
 
 ## The chamber of the cave `finds` belongs to, or {} for an easy cave or one

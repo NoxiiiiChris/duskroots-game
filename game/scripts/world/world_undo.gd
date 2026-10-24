@@ -162,24 +162,29 @@ func _check(actor: String, step: Dictionary, back: bool) -> String:
 		if edits.snapshot(column)!=step.columns[column][from]: return "changed"
 	for column: Vector2i in step.hollows:
 		if builds.terrain.hollows.snapshot(column)!=step.hollows[column][from]: return "changed"
-		if not builds.may_build(actor,column): return "protected"
-		# The hollows that come back still need their roof (A4.8 tunnels).
-		if not TerrainHollows.valid(step.hollows[column][to],_ground(step,column,to)): return "changed"
 	for key: Vector3i in step.plates:
 		if not _same(layer.plates_in(StructureLayer.chunk_of(Vector2i(key.x,key.z))).get(key),step.plates[key][from]): return "changed"
 	for id: String in step.pieces:
 		if not _same_piece(layer.piece(id),step.pieces[id][from]): return "changed"
-	for column: Vector2i in step.columns:
+	# The ground as the step leaves it (A4.8 part 8, build-rework.md §2.6): its
+	# runs with the hollows cut out, against the ground as it is now.
+	var view := _prospect(step,to)
+	var grounds := {}
+	for column: Vector2i in step.columns: grounds[column] = true
+	for column: Vector2i in step.hollows: grounds[column] = true
+	for column: Vector2i in grounds:
 		if not builds.may_build(actor,column): return "protected"
-		var now := _height(column,step.columns[column][from])
-		var goal := _height(column,step.columns[column][to])
-		# Ground that sinks again must leave every hollow under it its roof.
-		var held: PackedInt32Array = step.hollows[column][to] if step.hollows.has(column) else builds.terrain.hollows.spans(column)
-		if not TerrainHollows.valid(held,goal): return "changed"
-		if goal>now:
-			if _clashes(step,column,now,goal): return "changed"
-			if builds.buries([column],now,goal): return "occupied"
-		elif goal<now and _rests_on(step,column,now): return "changed"
+		# Every hollow of that state keeps its roof (A4.8 tunnels).
+		if not TerrainHollows.valid(view.spans(column),view.height(column)): return "changed"
+		var now := builds.space.ground_runs(column)
+		var then := view.ground_runs(column)
+		# Ground that comes (back) may enclose nothing built since and nobody;
+		# ground that goes may leave nothing built since without its floor.
+		for part: Vector2i in BuildSpace.minus(then,now):
+			if _clashes(step,column,part.x,part.y): return "changed"
+			if builds.buries([column],part.x,part.y): return "occupied"
+		for part: Vector2i in BuildSpace.minus(now,then):
+			if _rests_on(step,column,part.y): return "changed"
 	for key: Vector3i in step.plates:
 		var column := Vector2i(key.x,key.z)
 		if not builds.may_build(actor,column): return "protected"
@@ -190,7 +195,7 @@ func _check(actor: String, step: Dictionary, back: bool) -> String:
 		if had and (not gets or (goal as Vector4i).y<(was as Vector4i).y) and _rests_on(step,column,key.y+(was as Vector4i).y): return "changed"
 		if not gets: continue
 		var top := key.y+(goal as Vector4i).y
-		if _ground(step,column,to)>key.y or _clashes(step,column,key.y,top): return "changed"
+		if view.in_ground(column,key.y,top) or _clashes(step,column,key.y,top): return "changed"
 		if builds.buries([column],key.y,top): return "occupied"
 	for id: String in step.pieces:
 		var goal: Dictionary = step.pieces[id][to]
@@ -198,7 +203,8 @@ func _check(actor: String, step: Dictionary, back: bool) -> String:
 		for column: Vector2i in StructureLayer.piece_footprint(goal):
 			if not builds.may_build(actor,column): return "protected"
 			var span := StructureLayer.piece_span(goal,column)
-			if _ground(step,column,to)>span.x: return "changed"
+			# The whole piece, not only its foot, lies in air (Codex 2026-10-18).
+			if view.in_ground(column,span.x,maxi(span.y,span.x+1)): return "changed"
 			if StructureLayer.KINDS[goal.kind].solid and _clashes(step,column,span.x,span.y): return "changed"
 	return ""
 
@@ -206,9 +212,15 @@ func _check(actor: String, step: Dictionary, back: bool) -> String:
 func _height(column: Vector2i, record: Array) -> int:
 	return (record[1] as Vector3i).x if bool(record[0]) else builds.terrain.natural.column(column).x
 
-## Terrain height of a column once the step is taken to side `to`.
-func _ground(step: Dictionary, column: Vector2i, to: int) -> int:
-	return _height(column,step.columns[column][to]) if step.columns.has(column) else builds.terrain.height(column)
+## The world as the step leaves it on side `to` (A4.8 part 8): the step's
+## heights, hollows, plates and pieces over the world as it is.
+func _prospect(step: Dictionary, to: int) -> BuildSpace:
+	var view := builds.space.prospect()
+	for column: Vector2i in step.columns: view.override_height(column,_height(column,step.columns[column][to]))
+	for column: Vector2i in step.hollows: view.override_spans(column,step.hollows[column][to])
+	for key: Vector3i in step.plates: view.override_plate(Vector2i(key.x,key.z),key.y,step.plates[key][to])
+	for id: String in step.pieces: view.override_piece(id,step.pieces[id][to])
+	return view
 
 ## True when a plate or solid piece outside the step fills steps [low, high).
 func _clashes(step: Dictionary, column: Vector2i, low: int, high: int) -> bool:

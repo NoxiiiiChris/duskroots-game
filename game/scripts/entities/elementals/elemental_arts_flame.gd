@@ -32,6 +32,9 @@ const TRAIL_DODGE_S := 0.35
 ## Every blow of its own sets alight (user 2026-10-10: the lava's afterburn).
 const BURN_SECONDS := 3.0
 const BURN_DPS := 4.0
+## Its ground effects (game/data/effects): an ember, a stretch of the ring.
+const EMBER_EFFECT := "elemental_ember"
+const GROUND_FIRE_EFFECT := "elemental_ground_fire"
 
 ## The embers still to come: how many, the timer, the spots marked so far.
 var embers_left := 0
@@ -44,7 +47,7 @@ var trail_turned := 0.0
 var _trail_way := 0.0
 var _stuck := 0.0
 var _dodge := 0.0
-var _ring: Dictionary = {}
+var _ring := GroundEffectGroup.new()
 
 func near() -> String:
 	return "trail"
@@ -92,7 +95,7 @@ func _next_ember() -> void:
 			if _marked.all(func(spot: Vector3) -> bool: return Vector2(spot.x-at.x,spot.z-at.z).length()>=EMBER_APART_M): break
 	at.y = actor.contact.ground_y(at.x,at.z)
 	_marked.append(at)
-	ElementalEmber.mark(actor,at)
+	GroundEffect.leave(actor,EMBER_EFFECT,at)
 
 # --- the fire trail ----------------------------------------------------------------
 
@@ -109,7 +112,7 @@ func end(_attack: String) -> void:
 			_trail_way = TRAIL_GAP_M
 			_stuck = 0.0
 			_dodge = 0.0
-			_ring = {}
+			_ring = GroundEffectGroup.new(group_id("trail"))
 			actor.play("trail")
 		_:
 			actor.attack_over()
@@ -127,7 +130,7 @@ func tick(_attack: String, delta: float) -> void:
 	var outward := (-1.0 if _dodge>0.0 else clampf(TRAIL_RADIUS_M-out.length(),-1.0,1.0))*TRAIL_OUT_SPEED
 	var motion := (along*TRAIL_SPEED+out.normalized()*outward)*delta
 	var before := actor.global_position
-	var free := actor.move(motion,TRAIL_WEIGHT)
+	var free := actor.way.move(motion,TRAIL_WEIGHT)
 	var gone := actor.global_position-before
 	gone.y = 0.0
 	actor.facing = OctantFacing.from_world(along,actor.facing)
@@ -135,7 +138,9 @@ func tick(_attack: String, delta: float) -> void:
 	_trail_way += gone.length()
 	if _trail_way>=TRAIL_GAP_M:
 		_trail_way = 0.0
-		ElementalGroundFire.light(actor,Vector3(before.x,actor.contact.ground_y(before.x,before.z),before.z),along,_ring)
+		var ground := Vector3(before.x,actor.contact.ground_y(before.x,before.z),before.z)
+		# The ring's first stretch starts one gap back along its way.
+		GroundEffect.leave(actor,GROUND_FIRE_EFFECT,ground,{GroundEffect.GROUP:_ring,GroundEffect.FROM:ground-along.normalized()*TRAIL_GAP_M})
 	_stuck = 0.0 if free else _stuck+delta
 	if not free: _dodge = TRAIL_DODGE_S
 	if _stuck>=TRAIL_STUCK_S or trail_turned>=TAU+TRAIL_OVERLAP: actor.play("trail_stop")

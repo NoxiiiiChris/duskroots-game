@@ -19,7 +19,7 @@ func _init(owner_actor: ElementalActor) -> void:
 	for layer: String in actor.data.layers.names:
 		var hand := ElementalHand.new(layer)
 		list.append(hand)
-		var piece := ElementalPiece.create(actor.root,actor.entry,layer)
+		var piece := ElementalPiece.create(actor.library,layer)
 		actor.add_child(piece)
 		_pieces.append(piece)
 		var fist := ElementalFist.create(actor,hand)
@@ -81,7 +81,7 @@ func present(lift: float, glow: float) -> void:
 	var over := CardinalFacing.screen_to_world(Vector2(0.0,1.0))*ElementalPiece.OVER_BODY_M
 	for index in range(list.size()):
 		var hand := list[index]
-		if hand.away(): _pieces[index].show_part(hand.at,ElementalPiece.rise(actor.data,hand.height-picture_height(hand)),hand.clip,hand.clip,hand.facing,hand.pose,glow)
+		if hand.away(): _pieces[index].show_part(hand.at,CreatureLook.picture_rise(actor.data,hand.height-picture_height(hand)),hand.clip,hand.clip,hand.facing,hand.pose,glow)
 		else: _pieces[index].show_part(actor.global_position+over,lift,actor.clip,"",actor.facing,actor.pose,glow)
 
 func as_data() -> Array:

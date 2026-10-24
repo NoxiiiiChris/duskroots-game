@@ -83,7 +83,7 @@ func run() -> void:
 	process_frame.connect(loading)
 	if not await CaptureStart.wait_ready(self,app):
 		print("DRAWS: world fell back"); quit(1); return
-	print("DRAWS %s%s%s%s: ready after %d ms, texture memory %.0f MB" % ["sheets" if CreatureSheets.enabled else "single frames",
+	print("DRAWS %s%s%s%s: ready after %d ms, texture memory %.0f MB" % ["frames from "+CreatureSheets.summary(),
 		" predraw" if predraw!=null else ""," no-lights" if args.has("--no-lights") else ""," no-halo" if args.has("--no-halo") else "",
 		Time.get_ticks_msec()-opened,_megabytes()])
 	app.begin()
@@ -161,7 +161,7 @@ func _firsts(mobs: Node, no_lights: bool, no_halo: bool) -> Array[String]:
 				seen_clips[clip] = true
 				events.append("first clip "+clip)
 			var texture := sprite.sprite_frames.get_frame_texture(sprite.animation,sprite.frame)
-			var page: Texture2D = (texture as AtlasTexture).atlas if texture is AtlasTexture else texture
+			var page: Texture2D = (texture as SheetFrame).page if texture is SheetFrame else (texture as AtlasTexture).atlas if texture is AtlasTexture else texture
 			if page!=null and not seen_textures.has(page):
 				seen_textures[page] = true
 				events.append("first texture %s/%d" % [clip,sprite.frame])

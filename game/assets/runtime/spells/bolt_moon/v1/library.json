@@ -1,0 +1,231 @@
+{
+ "schema_version": 2,
+ "character": "bolt_moon",
+ "version": "v1",
+ "source": "duskroot_blender_pixel_pipeline",
+ "profile": "duskroot_pixel_creature_96",
+ "kind": "bolt",
+ "element": "moon",
+ "frame_size": [
+  96,
+  128
+ ],
+ "pivot": [
+  48,
+  64
+ ],
+ "pixel_size": 0.0079,
+ "texel": 2,
+ "directions": [
+  "south",
+  "south-west",
+  "west",
+  "north-west",
+  "north",
+  "north-east",
+  "east",
+  "south-east"
+ ],
+ "loop": {
+  "fly": true,
+  "aura": true,
+  "trail_a": false,
+  "trail_b": false,
+  "trail_c": false,
+  "launch": false
+ },
+ "timing_ms": {
+  "fly": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "aura": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "trail_a": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "trail_b": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "trail_c": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "launch": [
+   100,
+   100,
+   100,
+   100,
+   100
+  ]
+ },
+ "height_px": {
+  "fly": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "aura": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "trail_a": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "trail_b": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "trail_c": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "launch": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "movement_weights": {
+  "fly": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "aura": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "trail_a": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "trail_b": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "trail_c": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "launch": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "events": {},
+ "frame_semantics": {
+  "fly": [
+   "pose_0",
+   "pose_1",
+   "pose_2",
+   "pose_3",
+   "pose_4",
+   "pose_5"
+  ],
+  "aura": [
+   "pose_0",
+   "pose_1",
+   "pose_2",
+   "pose_3",
+   "pose_4",
+   "pose_5"
+  ],
+  "trail_a": [
+   "pose_0",
+   "pose_1",
+   "pose_2",
+   "pose_3"
+  ],
+  "trail_b": [
+   "pose_0",
+   "pose_1",
+   "pose_2",
+   "pose_3"
+  ],
+  "trail_c": [
+   "pose_0",
+   "pose_1",
+   "pose_2",
+   "pose_3"
+  ],
+  "launch": [
+   "pose_0",
+   "pose_1",
+   "pose_2",
+   "pose_3",
+   "pose_4"
+  ]
+ },
+ "pose_style": {
+  "fly": "neutral",
+  "aura": "neutral",
+  "trail_a": "neutral",
+  "trail_b": "neutral",
+  "trail_c": "neutral",
+  "launch": "neutral"
+ },
+ "phases": {},
+ "runtime": {
+  "trail_clips": [
+   "trail_a",
+   "trail_b",
+   "trail_c"
+  ],
+  "trail_step_m": 0.35,
+  "aura_clip": "aura",
+  "aura_alpha": 0.5,
+  "launch_clip": "launch",
+  "note": "fly: the core (ElementBolt); aura: a sprite just behind it, drawn half transparent; trail_a/b/c: puffs set down in turn every trail_step_m of the way, each played once where it was left; launch: once at the hand as the bolt leaves it"
+ }
+}

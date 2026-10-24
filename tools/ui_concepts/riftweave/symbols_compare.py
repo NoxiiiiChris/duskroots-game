@@ -16,10 +16,12 @@ ROOT = Path(sys.argv[1])
 OUT = Path(sys.argv[2])
 TREE = ROOT / "tools/blender_pixel/ui/energy_tree"
 sys.path.insert(0, str(TREE))
+sys.path.insert(0, str(ROOT / "tools/ability_icons"))
 
 import icon_kit  # noqa: E402
+from export import SHIPPED  # noqa: E402  (the atlas version the game loads)
 
-UI = ROOT / "game/assets/runtime/ui/ability_icons/v5"
+UI = ROOT / "game/assets/runtime/ui/ability_icons" / SHIPPED
 INDEX = json.loads((UI / "index.json").read_text())
 ATLAS = Image.open(UI / "ability_icons.png").convert("RGBA")
 ELEMENT = "nature"

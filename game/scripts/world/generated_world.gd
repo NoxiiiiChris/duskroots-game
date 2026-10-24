@@ -166,6 +166,8 @@ func _ready() -> void:
 		if finds!=null: builds.natural_lights = func() -> Array[Dictionary]: return finds.lights(edits)
 	undo = WorldUndo.create(builds)
 	authority.locked = builds.terrain_locked
+	authority.guarded = builds.terrain_guarded
+	authority.bears = builds.terrain_bears
 	authority.ceiling = builds.terrain_ceiling
 	water = TerrainWater.create(runtime.generator,authority.natural,edits)
 	water.blocked = structures.blocks_ground
@@ -310,6 +312,11 @@ func _admit(row: Dictionary) -> void:
 		add_child(body)
 		terrain[key] = body
 		shadows.admitted(key)
+		# Its structures build once its ground shows: their floors and walls
+		# are part of its ground (_settled_chunk).
+		if structure_view!=null:
+			var at := ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD)
+			structure_view.admit(Vector2i(at.x,at.y),key)
 		for part in range(TerrainPresenter.FLOOR_PARTS):
 			queue_job("floor",key,func() -> void: TerrainPresenter.attach_floor(body,part))
 		queue_job("sides",key,func() -> void:
@@ -331,6 +338,7 @@ func _detach(key: String) -> void:
 	rebuilds.forget(key)
 	prop_field.detach(key)
 	cover.forget(key)
+	if structure_view!=null: structure_view.evicted(key)
 	if not terrain.has(key): return
 	var body: StaticBody3D = terrain[key]
 	terrain.erase(key)
@@ -350,7 +358,7 @@ func _physics_process(_delta: float) -> void:
 	for key: String in runtime.pending.keys():
 		if not terrain.has(key): continue
 		var body: StaticBody3D = terrain[key]
-		if body.get_meta("staging",true): continue
+		if not _settled_chunk(key,body): continue
 		if Engine.get_physics_frames()<=int(body.get_meta("attached_frame"))+1: continue
 		var coord: ChunkCoord = runtime.pending[key].coord
 		var hit := terrain_ray(coord.x*16.0+8.0,coord.y*16.0+8.0)
@@ -376,6 +384,13 @@ func _physics_process(_delta: float) -> void:
 	if status=="LOADING" and runtime.settled():
 		status = "COLLISION_READY"
 		ready_msec = (Time.get_ticks_usec()-started_usec)/1000.0
+
+## Whether an admitted chunk is built in full and may become resident: its
+## terrain's stages done and its structures (floors, walls) swapped in, so
+## nothing walks it before its built ground is there.
+func _settled_chunk(key: String, body: StaticBody3D) -> bool:
+	if body.get_meta("staging",true): return false
+	return structure_view==null or not structure_view.building(key)
 
 ## Semantic terrain cell (level, kind, dir, biome) under a resident point.
 func cell_at(x: float, z: float) -> Dictionary:
@@ -418,42 +433,25 @@ func has_ground(position: Vector3) -> bool:
 	if status!="READY": return true
 	return chunk_manager.can_traverse(ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(position)))
 
-# --- Terrain edits -----------------------------------------------------------
+# --- Terrain edits (WorldEditing) -------------------------------------------
 
 ## Validates and applies one edit intent (see TerrainEditAuthority) and
 ## schedules the re-mesh of every cell it can reach.
 func submit_edit(intent: Dictionary) -> Dictionary:
-	return _edit(intent,false)
+	return WorldEditing.edit(self,intent,false)
 
 ## An edit by the world itself (host code only: a heavy blow's dent;
 ## TerrainEditAuthority.submit_as_world).
 func submit_world_edit(intent: Dictionary) -> Dictionary:
-	return _edit(intent,true)
-
-func _edit(intent: Dictionary, by_world: bool) -> Dictionary:
-	if authority==null or status!="READY": return {"ok":false,"reason":"not_ready","revision":-1,"changed":[]}
-	var result := authority.submit_as_world(intent) if by_world else authority.submit(intent)
-	if result.ok:
-		for key: String in result.get("removed_props",[]): prop_field.drop(key)
-		rebuilds.schedule(result.changed,result.flowed,result.hollowed)
-		terrain_edited.emit(result)
-		_mined(result.get("removed_props",[]),str(result.get("actor","")))
-	return result
-
-## True while the chunk `key` waits for or runs a re-mesh (props an undo
-## brings back wait for the new ground).
-## Tells who listens which of the removed props were this cave's ore veins.
-func _mined(keys: Array, actor: String) -> void:
-	if finds==null: return
-	for key: Variant in keys:
-		var find := finds.by_key(str(key))
-		if not find.is_empty(): find_mined.emit(find,actor)
+	return WorldEditing.edit(self,intent,true)
 
 ## The finds of this cave that still stand ([] in the overworld).
 func finds_left() -> Array[Dictionary]:
 	var none: Array[Dictionary] = []
 	return finds.left(edits) if finds!=null else none
 
+## True while the chunk `key` waits for or runs a re-mesh (props an undo
+## brings back wait for the new ground).
 func remeshing(key: String) -> bool:
 	return rebuilds.remeshing(key)
 
@@ -461,27 +459,13 @@ func remeshing(key: String) -> bool:
 func edits_settled() -> bool:
 	return rebuilds.settled()
 
-## A4.5: validates and applies an undo/redo intent (WorldUndo) and brings
-## the terrain, structures and props it touched up to date.
+## A4.5: validates and applies an undo/redo intent (WorldUndo).
 func submit_undo(intent: Dictionary) -> Dictionary:
-	if undo==null or status!="READY": return WorldUndo.reject("not_ready")
-	var result := undo.submit(intent)
-	if not result.ok: return result
-	for key: String in result.removed_props: prop_field.drop(key)
-	rebuilds.schedule(result.changed,result.flowed,result.hollowed)
-	prop_field.queue_regrow(result.regrow)
-	_mined(result.removed_props,str(intent.get("actor","")))
-	if not (result.chunks as Array).is_empty(): structures_changed.emit({"chunks":result.chunks})
-	return result
+	return WorldEditing.undo(self,intent)
 
 ## Validates and applies one structure intent (StructureAuthority).
 func submit_structure(intent: Dictionary) -> Dictionary:
-	if builds==null or status!="READY": return StructureAuthority.reject("not_ready")
-	var result := builds.submit(intent)
-	if result.ok:
-		rebuilds.schedule([],result.flowed)
-		structures_changed.emit(result)
-	return result
+	return WorldEditing.structure(self,intent)
 
 ## Writes changed edit and structure regions (with every save). {ok, message}
 func flush_edits() -> Dictionary:
@@ -490,30 +474,7 @@ func flush_edits() -> Dictionary:
 
 ## Drops unsaved edits and re-reads the saved ones ("load last save").
 func reload_edits() -> Dictionary:
-	if edits_folder.is_empty():
-		edits.chunks.clear()
-		edits.revision = 0
-		hollows.clear()
-	else:
-		var loaded := RegionCommit.recover(edits_folder)
-		if loaded.ok: loaded = edits.load_folder(edits_folder)
-		if loaded.ok: loaded = structures.load_folder(edits_folder)
-		if loaded.ok: loaded = hollows.load_folder(edits_folder)
-		if loaded.ok and authority!=null:
-			var unfit := TerrainHollowOps.mismatch(authority)
-			if not unfit.is_empty(): loaded = {"ok":false,"message":unfit}
-		if not loaded.ok: return loaded
-	if edits_folder.is_empty(): structures.load_folder("")
-	if undo!=null: undo.clear()
-	edits.revision = maxi(edits.revision,maxi(structures.revision,hollows.revision))
-	if structure_view!=null: structure_view.rebuild_all()
-	rebuilds.index_edited_cells()
-	water.solve_all()
-	# A load animates nothing, in a rebuild already under way either.
-	rebuilds.clear_water_moves()
-	for key: String in terrain:
-		rebuilds.mark_dirty(key,rebuilds.all_cells(ChunkStreamingPlan._coord_from_key(key,ChunkRuntimeCoordinator.WORLD)))
-	return {"ok":true,"message":""}
+	return WorldEditing.reload_saved(self)
 
 func prepare_spawn(player: CharacterBody3D) -> bool:
 	if status!="COLLISION_READY": return false

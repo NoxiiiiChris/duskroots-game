@@ -1,0 +1,139 @@
+{
+ "schema_version": 2,
+ "character": "impact_star",
+ "version": "v1",
+ "source": "duskroot_blender_pixel_pipeline",
+ "profile": "duskroot_pixel_creature_96",
+ "kind": "impact",
+ "element": "star",
+ "frame_size": [
+  192,
+  192
+ ],
+ "pivot": [
+  96,
+  152
+ ],
+ "pixel_size": 0.0079,
+ "texel": 2,
+ "directions": [
+  "south",
+  "south-west",
+  "west",
+  "north-west",
+  "north",
+  "north-east",
+  "east",
+  "south-east"
+ ],
+ "loop": {
+  "hit": false,
+  "mark": false
+ },
+ "timing_ms": {
+  "hit": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "mark": [
+   1200,
+   300,
+   300,
+   300,
+   300
+  ]
+ },
+ "height_px": {
+  "hit": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "mark": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "movement_weights": {
+  "hit": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "mark": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "events": {},
+ "frame_semantics": {
+  "hit": [
+   "flash",
+   "rise_0",
+   "rise_1",
+   "stand_0",
+   "stand_1",
+   "stand_2",
+   "crumble_0",
+   "crumble_1"
+  ],
+  "mark": [
+   "pose_0",
+   "pose_1",
+   "pose_2",
+   "pose_3",
+   "pose_4"
+  ]
+ },
+ "pose_style": {
+  "hit": "neutral",
+  "mark": "neutral"
+ },
+ "phases": {
+  "hit": {
+   "flash": [
+    0
+   ],
+   "rise": [
+    1,
+    2
+   ],
+   "stand": [
+    3,
+    4,
+    5
+   ],
+   "crumble": [
+    6,
+    7
+   ]
+  }
+ },
+ "runtime": {
+  "hit_height_m": 0.7,
+  "mark_clip": "mark",
+  "note": "hit: once at the ground point under the break (its flash at hit_height_m, the bolt's height); mark: once on the ground there (its first pose may be held longer)"
+ }
+}

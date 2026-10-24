@@ -3,13 +3,14 @@ extends RefCounted
 ## The ground sets an Ancient wears and keeps (the user, 2026-10-15: only the
 ## sets of the biomes round the figure, loaded ahead on threads, released by
 ## owner counting). Its base (body, layers, the default set) is the figure's
-## while it exists; a further set is a part of its own (AncientLook.set_key),
+## while it exists; a further set is a load unit of its own
+## (LookContract.set_key, built by the one builder like every library),
 ## asked for when the ground under the figure wants it, and owned while its
 ## biome lies within RADIUS_M of the figure. One beyond RADIUS_M +
 ## HYSTERESIS_M is let go (CreatureLibraries releases it after its grace).
 ## A set another figure loaded is owned all the same (Codex, read m): it stays
 ## while either figure needs it. The figure wears the set it has until a
-## wanted one is held; the change is AncientLook.present's, frames, pose and
+## wanted one is held; the change is AncientFigure.present's, frames, pose and
 ## textures at once.
 ##
 ## MEASURED (2026-10-15, the release template, a window, one warm run):
@@ -29,19 +30,17 @@ const ROLE := "ground:"
 const NO_SQUARE := Vector2i(2147483647,2147483647)
 
 var actor: Node3D
-var look: AncientLook
+var look: AncientFigure
 var loader: CreatureFrameLoader
-var schema := 0
 var _square := NO_SQUARE
 var _owned := {}
 ## The world whose chunk arrivals make the figure look round again.
 var _world: Node
 
-func _init(owner_actor: Node3D, figure_look: AncientLook, figure_loader: CreatureFrameLoader, library_schema: int) -> void:
+func _init(owner_actor: Node3D, figure_look: AncientFigure, figure_loader: CreatureFrameLoader) -> void:
 	actor = owner_actor
 	look = figure_look
 	loader = figure_loader
-	schema = library_schema
 
 ## The ground under the figure at a pose: its set worn from the next present
 ## on where it is held, asked for (and owned) in any case.
@@ -57,14 +56,13 @@ func pick(world: Node) -> void:
 func ask(ground: String) -> void:
 	if ground.is_empty() or ground==look.default_set() or _owned.has(ground): return
 	_owned[ground] = true
-	var key := AncientLook.set_key(look.root,ground)
+	var key := LookContract.set_key(look.root,ground)
 	if look.held_set(ground):
 		CreatureLibraries.own(key,actor,ROLE+ground)
 	elif loader==null or not is_instance_valid(loader) or not loader.threaded:
 		CreatureLibraries.own(key,actor,ROLE+ground)
-		look._fx_frames(ground)
+		Creature.library_of(key)
 	else:
-		AncientLook.announce_set(loader,look.root,schema,ground)
 		loader.request([key] as Array[String],func() -> void: pass,actor,ROLE+ground)
 
 ## The sets round the figure, when it entered another square or a chunk came
@@ -99,7 +97,7 @@ func look_round(world: Node) -> void:
 	for ground: String in _owned.keys():
 		if kept.has(ground): continue
 		_owned.erase(ground)
-		CreatureLibraries.disown(AncientLook.set_key(look.root,ground),actor,ROLE+ground)
+		CreatureLibraries.disown(LookContract.set_key(look.root,ground),actor,ROLE+ground)
 
 ## Follows the chunk arrivals of `world` (one world at a time).
 func _listen(world: Node) -> void:
@@ -124,9 +122,9 @@ func owned() -> Array:
 ## for a figure of the held library `library_root` about to come out there;
 ## "" for its default set, or where nothing is known.
 static func spawn_set(world: Node, library_root: String, at: Vector3) -> String:
-	var held: Dictionary = AncientLook._libraries.get(library_root,{})
+	var held := Creature.held_library(library_root)
 	if not at.is_finite() or held.is_empty() or world==null or not world.has_method("cell_at"): return ""
 	var fx: Dictionary = held.data.get("fx",{})
 	var biome := str((world.cell_at(at.x,at.z) as Dictionary).get("biome",""))
-	var wanted: String = AncientLook.GROUND_SETS.get(biome,str(fx.get("default_ground","")))
+	var wanted: String = AncientFigure.GROUND_SETS.get(biome,str(fx.get("default_ground","")))
 	return wanted if wanted in fx.get("grounds",[]) and wanted!=str(fx.get("default_ground","")) else ""

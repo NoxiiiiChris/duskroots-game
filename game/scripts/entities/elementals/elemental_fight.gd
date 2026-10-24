@@ -43,9 +43,12 @@ const RUSH_REACH := 0.5
 const RUSH_ARC_DEG := 150.0
 const RUSH_PUSH := 10.0
 const RUSH_WEIGHT := 2.0
-## Splinter throw: the chips thrown and the fan between them (degrees).
+## Splinter throw: the chips thrown and the fan between them (degrees); each
+## a mob's projectile of its spec (game/data/projectiles; its flight, reach,
+## blow and light), flung the one way (Creature.fling, Flinging).
 const SPLINTERS := 3
 const SPLINTER_FAN_DEG := 12.0
+const SPLINTER_SPEC := "elemental_splinter"
 var actor: ElementalActor
 var random := RandomNumberGenerator.new()
 ## Seconds it has fought (what lasts beyond one attack is timed by it).
@@ -125,9 +128,18 @@ func _throw(pose: int) -> void:
 	var aim := actor.target_point()-from
 	aim.y = 0.0
 	if aim.length_squared()<=0.0001: aim = actor.ahead()
+	# One launch: each splinter's target its range along its heading in the fan.
+	var spec := ProjectileSpec.of(SPLINTER_SPEC)
+	var reach := spec.range_m if spec!=null else 0.0
+	var targets: Array[Vector3] = []
 	for index in range(SPLINTERS):
 		var turn := deg_to_rad(SPLINTER_FAN_DEG)*(float(index)-float(SPLINTERS-1)*0.5)
-		ElementalSplinter.throw(actor,from,hand.y,aim.normalized().rotated(Vector3.UP,turn))
+		targets.append(from+aim.normalized().rotated(Vector3.UP,turn)*reach)
+	var launch := ProjectileLaunch.make(SPLINTER_SPEC,actor,from,targets,spec.damage if spec!=null else 0.0,arts.blow_effects(),"elemental_"+actor.element,1.0)
+	launch.element = actor.element
+	launch.height = hand.y
+	launch.form_by_index = false
+	actor.fling(launch)
 	actor.sound("throw",from)
 
 ## The rush begins: straight at where the player stands now.

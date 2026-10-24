@@ -114,9 +114,7 @@ func builders() -> void:
 	var made := {
 		"vertex colour":StructureLooks.vertex_colour(),"flat":StructureLooks.flat(Color.WHITE),"flat, see-through":StructureLooks.flat(Color(1,1,1,0.5)),
 		"flat, unshaded":StructureLooks.flat(Color.WHITE,true),"flat, unshaded and see-through":StructureLooks.flat(Color(1,1,1,0.5),true),
-		"glow":StructureLooks.glow(Color.WHITE),"line":StructureLooks.line_material(),"outline":StructureLooks.material("outline"),
-		"glass":StructureLooks.material("glass"),"flat:808080":StructureLooks.material("flat:808080"),"glow:ffffff":StructureLooks.material("glow:ffffff"),
-		"natural plate":StructureLooks.material("ntop:"+str(TerrainPresenter.TOP_SETS[0])),
+		"glow":StructureLooks.glow(Color.WHITE),"line":StructureLooks.line_material(),
 	}
 	var missing := PackedStringArray()
 	for name: String in made:

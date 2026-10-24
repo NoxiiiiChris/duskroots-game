@@ -30,6 +30,7 @@ func active() -> bool:
 func begin() -> void:
 	if active() or player.fate.active(): return
 	player.strike.finish()
+	player.cast.finish()
 	player.stop_sitting()
 	player.clips.interrupt()
 	player.reset_fall_state()

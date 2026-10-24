@@ -1,0 +1,16 @@
+{
+	"schema_version": 1,
+	"id": "web_lump",
+	"note": "The lump of web a Hohlspinne throws (user 2026-10-09/10): silk pale whatever the rift's element; caught, the player is much slower for 3 s (user 2026-10-11).",
+	"root": "res://assets/runtime/creatures/hohlspinne_lump/v1/",
+	"pixel_size": 0.0079,
+	"look": {"shading": "unlit", "depth_radius": 0.0},
+	"forms": ["fly"],
+	"flight": {"model": "arc_to_target", "speed": 7.0, "arc": 0.8, "hit_reach": 0.4, "hit_height": 1.5},
+	"ground_query": "top",
+	"trail": {"particle": "footstep", "every": 0.1, "colours": [[232, 222, 196], [178, 170, 150], [135, 129, 114]]},
+	"break": {"weight": 0.2, "reach": 0.3, "scale": 3.0, "strength": 1.5, "sound": ""},
+	"colouring": "fixed",
+	"element": "none",
+	"hit": {"damage": 5.0, "status": [{"id": "webbed", "duration": 3.0, "magnitude": 0.6}]}
+}

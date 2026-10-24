@@ -31,6 +31,10 @@ window/stretch/mode="canvas_items"
 
 project/assembly_name="Duskroot"
 
+[duskroot]
+
+creatures/sheets=true
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/SpritesheetGenerator/plugin.cfg")
@@ -75,10 +79,6 @@ cutaway_outer={
 cutaway_ceiling={
 "type": "float",
 "value": 0.0
-}
-cutaway_fade={
-"type": "vec4",
-"value": Vector4(0, 0, 0, 0)
 }
 cutaway_near_row={
 "type": "vec4",

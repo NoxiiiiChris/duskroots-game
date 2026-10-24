@@ -95,7 +95,7 @@ func run() -> void:
 	spawner.child_entered_tree.connect(_on_child_entered)
 	for kind: String in FragmentSpawner.KINDS:
 		var rule: Dictionary = FragmentSpawner.KINDS[kind]
-		if not FragmentMob.library_exists(str(rule.root)):
+		if not Creature.library_exists(str(rule.root)):
 			_check(false,"%s: its runtime export exists" % kind)
 			continue
 		world.biome = str(rule.biome)
@@ -107,7 +107,7 @@ func run() -> void:
 		var spawn := {"spawn_id":"%s@9,-5:0" % kind,"x":SPOT.x,"z":SPOT.z,"rng":7}
 		var swarm: GlimmfalterSwarm = null
 		if kind==Glimmfalter.KIND:
-			var library: Dictionary = FragmentMob._library(Glimmfalter.DATA_ROOT).data
+			var library: Dictionary = Creature.library_of(Glimmfalter.DATA_ROOT).data
 			swarm = GlimmfalterSwarm.new([SPOT] as Array[Vector3],7,float(library.runtime.pace_mps[Glimmfalter.FLUTTER]))
 			spawn["swarm"] = swarm
 			spawn["index"] = 0

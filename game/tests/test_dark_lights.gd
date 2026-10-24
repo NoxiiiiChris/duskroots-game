@@ -87,10 +87,10 @@ func _ancient_light() -> void:
 		print("DARK LIGHTS: no export of %s, its chest light not checked" % ANCIENT_ID)
 		return
 	CreatureLibraries.clear()
-	AncientLook.adopt_library(library_root,AncientLook.build_library(library_root,AncientActor.SCHEMA,true))
-	var look := AncientLook.new()
+	var look := AncientFigure.new()
+	look.root = library_root
 	root.add_child(look)
-	look.configure(library_root,AncientLook._libraries[library_root])
+	look.configure(CreatureLibraryBuilder.build_library(library_root))
 	var energy := float(look.runtime.light_energy)
 	look.present(CLIP,FACING,POSE,false,1.0,0.0)
 	check(not look.light.visible and look.light.light_energy==0.0,"a hidden Ancient's chest light is hidden between pulses")

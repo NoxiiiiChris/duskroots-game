@@ -23,7 +23,9 @@
   "N4": {"file": "2026-10-12_codex_N4_r1_g48_c1_snap48.png", "grid": "3x2"},
   "N5": {"file": "2026-10-12_codex_N5_r1_g48_c1_snap48.png", "grid": "3x2"},
   "N6": {"file": "2026-10-12_codex_N6_r1_g48_c1_snap48.png", "grid": "3x2"},
-  "W6": {"file": "2026-10-15_codex_W6_r1_g48_c1_snap48.png", "grid": "3x2"}
+  "W6": {"file": "2026-10-15_codex_W6_r1_g48_c1_snap48.png", "grid": "3x2"},
+  "M6": {"file": "2026-10-24_codex_M6_r1_g48_c1_snap48.png", "grid": "3x2"},
+  "M7": {"file": "2026-10-24_codex_M7_r1_g48_c1_snap48.png", "grid": "3x2"}
  },
  "icons": [
   {"id": "strike", "name": "Rissschlag", "layer": "fight", "sheet": "S0", "picture": 1, "colour": "player"},
@@ -122,6 +124,10 @@
   {"id": "mat_spider_silk", "name": "Spinnenseide", "layer": "material", "sheet": "M4", "picture": 5, "colour": "own"},
   {"id": "mat_crystal_grass", "name": "Kristallgras", "layer": "material", "sheet": "M5", "picture": 1, "colour": "own"},
   {"id": "mat_glow_dust", "name": "Glimmstaub", "layer": "material", "sheet": "M5", "picture": 4, "colour": "own"},
+  {"id": "mat_copper_block", "name": "Kupferblock", "layer": "material", "sheet": "M7", "picture": 1, "colour": "own"},
+  {"id": "mat_iron_block", "name": "Eisenblock", "layer": "material", "sheet": "M7", "picture": 4, "colour": "own"},
+  {"id": "mat_silver_block", "name": "Silberblock", "layer": "material", "sheet": "M6", "picture": 3, "colour": "own"},
+  {"id": "mat_dusk_stone", "name": "Dämmerstein", "layer": "material", "sheet": "M6", "picture": 4, "colour": "own"},
   {"id": "element_nature", "name": "Natur", "layer": "element", "sheet": "E1", "picture": 1, "colour": "own"},
   {"id": "element_earth", "name": "Erde", "layer": "element", "sheet": "E1", "picture": 2, "colour": "own"},
   {"id": "element_water", "name": "Wasser", "layer": "element", "sheet": "E1", "picture": 3, "colour": "own"},
