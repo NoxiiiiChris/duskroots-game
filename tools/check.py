@@ -333,6 +333,9 @@ commands = [
     # Reactive water (W0, 2026-10-24): the wave sources' slots and layout,
     # rings while standing, waterlines, and the water shaders compiling.
     ('liquid-ripple-tests', ['--headless', '--script', 'res://tests/test_liquid_ripples.gd']),
+    # The floating figure's waterline (W0): the sprite shader compiles with it
+    # and finds it by the tint the pipeline bakes into the swim clips.
+    ('swim-waterline-tests', ['--headless', '--script', 'res://tests/test_swim_waterline.gd']),
     # Props answer passing bodies (2026-10-08): who is touched and how, soft
     # bushes, the touched props round a body, the shader's shake slots.
     ('prop-touch-tests', ['--headless', '--script', 'res://tests/test_prop_touches.gd']),
