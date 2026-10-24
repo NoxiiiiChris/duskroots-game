@@ -1,9 +1,9 @@
 class_name GroundCoverAtlas
 extends RefCounted
 ## Tuft atlases of the standing ground cover (GroundCover), one per covered
-## texture set: one row of GroundCover.SHORT_VARIANTS short then
-## GroundCover.TALL_VARIANTS tall variants, each cell incl. the bend pad on
-## both sides. Drawn in the set's nest tones (ground_decals.json = the
+## texture set: one row of its short, then its tall variants and those of
+## its spot kinds (GroundCover.variant_kinds), each cell incl. the bend pad
+## on both sides, every height drawn in the pixel grid (never scaled). Drawn in the set's nest tones (ground_decals.json = the
 ## terrain_art PALETTES the ground is painted with), so cover and ground are
 ## one colour; the instance colour tints it per biome.
 ##
@@ -92,12 +92,16 @@ const SALT_SLAG := 41
 static func build(texture_set: String, style: Dictionary) -> Image:
 	var tones := _tones(texture_set,style)
 	var cell: Vector2i = style.cell
-	var count := GroundCover.SHORT_VARIANTS+GroundCover.TALL_VARIANTS
+	var kinds := GroundCover.variant_kinds(style)
+	var last: Array = kinds[-1]
+	var count := int(last[1])+(last[0].px as Array).size()
 	var image := Image.create(cell.x*count,cell.y,false,Image.FORMAT_RGBA8)
 	for index in range(count):
-		var tall := index>=GroundCover.SHORT_VARIANTS
-		var kind: Dictionary = style.tall if tall else style.short
-		var height: int = (kind.px as Array)[index-GroundCover.SHORT_VARIANTS if tall else index]
+		var entry: Array = kinds[0]
+		for each: Array in kinds:
+			if index>=int(each[1]): entry = each
+		var kind: Dictionary = entry[0]
+		var height: int = (kind.px as Array)[index-int(entry[1])]
 		var own := tones
 		if kind.has("tones"):
 			own = tones.duplicate()
