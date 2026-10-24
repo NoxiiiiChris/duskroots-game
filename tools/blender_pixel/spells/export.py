@@ -4,8 +4,8 @@
     python3 tools/blender_pixel/spells/export.py [library ...] --version v2 --pin-import   # after Godot's import
 
 Reads build/spells/<library>/<variant>/<clip>/pixel (build.py) and writes game/assets/runtime/spells/<library>/
-<version>/ in the format of the creature exports' projectiles, which FragmentMob._library loads (ElementBolt
-loads bolt_<element>/v1/ so): <clip>/<direction>/frame_NN.png, library.json (schema 2: frame size, pivot = the
+<version>/ in the format of the creature exports' projectiles, which Creature.library_of loads (the bolt's
+ProjectileSpec element_bolt names bolt_<element>/v1/ so): <clip>/<direction>/frame_NN.png, library.json (schema 2: frame size, pivot = the
 frame anchor, directions, loop and timing per clip, plus the spells' own keys below) and provenance.json (sha256
 per frame, the concept sheets, the build line, the commit). PNGs are overwritten in place and stale ones removed
 one by one with their .import (creature_export._write_export), so surviving frames keep their UIDs.
@@ -13,9 +13,10 @@ one by one with their .import (creature_export._write_export), so surviving fram
 Sprite sheets (binding for every animation, user 2026-10-17: the graphics memory is not to be flooded): every
 library is then packed by the Slime 6s packer (creature_sheets.pack: sheets.json and sheets/page_N.png beside the
 frames, cells cropped to the figure with its margin, identical cells once, pages of at most 2048 px), which
-proves every frame equal to its cell. The packer's command line packs only kinds whose game code reads sheets
-(SHEET_READERS); the game reads a library's sheets only where it is switched on (CreatureSheets), the single
-frames stay beside the pages as their source. A clip's last poses that are empty in every direction (an effect
+proves every frame equal to its cell. The game reads a library's sheets only once it is released (a row in
+game/data/creatures/sheet_release.json, written by creature_sheets.py --under spells --release after its window
+A/B; CreatureSheets), through the frame reader of each SpellSprites sprite; the single frames stay beside the
+pages as their source. A clip's last poses that are empty in every direction (an effect
 already gone) are not exported: the packer takes no empty frame and the clip simply ends there.
 
 library.json additions: "kind" (bolt, impact, spikes, breath, smoke, dust), "element", "pixel_size" (0.0079,

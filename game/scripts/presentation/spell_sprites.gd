@@ -23,12 +23,20 @@ extends Node3D
 ## Every sprite goes with the cave and home cuts and the Riss-Sog as a
 ## whole by the ground under it (CutawayPieces; user 2026-10-16: everything
 ## drawn in the world goes with the views).
+##
+## Each pooled sprite has a FrameReader (the creatures' one texel reader):
+## every pass it wears (plain, fire pair, aura) is handed the frame shown,
+## a single frame or a cell of a released library's sheet pages alike. A
+## library read from its sheets plays only on a chain whose every pass reads
+## through it (LookContract.chain_errors; fails closed, noted once).
 
 ## How a clip takes its depth (dr_fx_spell_sprite's depth_mode): standing in
 ## the air, rising from the ground (sorts at its base), lying on the ground.
 enum Depth {UPRIGHT, GROUNDED, FLAT}
 
 const SHADER := preload("res://art/shaders/fx/dr_fx_spell_sprite.gdshader")
+## A bolt's aura: the same clip shader, blended at its sprite's modulate alpha.
+const AURA_SHADER := preload("res://art/shaders/fx/dr_fx_spell_aura.gdshader")
 const NODE_NAME := "SpellSprites"
 ## At most this many sprites at once. A puff that finds none is left out;
 ## an impact, a mark or a spike takes the oldest puff's sprite.
@@ -60,10 +68,13 @@ const BEAT_MS := 100
 const BURN_LIGHT_RANGE := 2.0
 const BURN_LIGHT_ENERGY := 0.8
 const BURN_LIGHT_HEIGHT := 0.3
-## Meta keys of a pooled sprite: its plain material, its fire pair, its light.
+## Meta keys of a pooled sprite: its plain material, its fire pair, its aura
+## material, its light, its frame reader.
 const PLAIN_META := &"spell_plain"
 const FIRE_META := &"spell_fire"
+const AURA_META := &"spell_aura"
 const LIGHT_META := &"spell_light"
+const READER_META := &"spell_reader"
 
 var loader: CreatureFrameLoader
 var _free: Array[AnimatedSprite3D] = []
@@ -83,6 +94,8 @@ var _burns: Array[Dictionary] = []
 var _flung: Array[Dictionary] = []
 ## Whether its clips held their picture last frame (PictureHold).
 var _held := false
+## Libraries noted as not showable from their sheets (one warning each).
+var _refused := {}
 
 ## The one of `world` (made on first use), reading libraries through
 ## `frame_loader`; null without a world.
@@ -230,6 +243,17 @@ func start_clip(root: String, clip: String, at: Vector3, toward: Vector3, depth:
 	var data: Dictionary = library.data
 	var sprite := _take(essential)
 	if sprite==null: return null
+	var runtime: Dictionary = data.get("runtime",{})
+	var head: ShaderMaterial
+	if see_through:
+		head = _aura_material(sprite,float(data.pixel_size))
+	elif runtime.has(CreatureLookProfile.FIRE_HEATS_KEY):
+		head = _fire_material(sprite,runtime,depth,float(data.pixel_size))
+	else:
+		head = _plain_material(sprite,depth,float(data.pixel_size))
+	if not shows(root,library,head):
+		_free.append(sprite)
+		return null
 	var frame_size: Array = data.frame_size
 	var pivot: Array = data.pivot
 	sprite.sprite_frames = library.frames
@@ -237,20 +261,13 @@ func start_clip(root: String, clip: String, at: Vector3, toward: Vector3, depth:
 	sprite.offset = Vector2(-float(pivot[0]),-(float(frame_size[1])-float(pivot[1])))
 	sprite.global_position = at
 	sprite.modulate = Color.WHITE
-	var runtime: Dictionary = data.get("runtime",{})
-	if see_through:
-		sprite.material_override = null
-		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
-	elif runtime.has(CreatureLookProfile.FIRE_HEATS_KEY):
-		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-		sprite.material_override = _fire_material(sprite,runtime,depth,float(data.pixel_size))
-	else:
-		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-		sprite.material_override = _plain_material(sprite,depth,float(data.pixel_size))
+	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED if see_through else SpriteBase3D.ALPHA_CUT_DISCARD
+	sprite.material_override = head
+	_read_with(sprite,head)
 	stand(sprite,at,depth)
 	sprite.visible = true
 	sprite.play(_animation(clip,toward))
-	_show_frame(sprite)
+	_reader(sprite).refresh()
 	if not essential: _puffs.append(sprite)
 	if clip==str(runtime.get("mark_clip","")) and runtime.has(CreatureLookProfile.FIRE_HEATS_KEY): _burn(sprite,data,clip)
 	return sprite
@@ -267,7 +284,7 @@ func stand(sprite: AnimatedSprite3D, at: Vector3, depth: Depth) -> void:
 	CutawayPieces.follow(sprite)
 	CutawayPieces.place(sprite,foot)
 	var material := sprite.material_override as ShaderMaterial
-	if material!=null and material.shader==SHADER: material.set_shader_parameter("piece_foot",foot)
+	if material!=null and material.shader in [SHADER,AURA_SHADER]: material.set_shader_parameter("piece_foot",foot)
 
 ## Whether `clip` of `root` can play facing `toward` now.
 func _ready_clip(root: String, clip: String, toward: Vector3) -> bool:
@@ -308,7 +325,7 @@ func _make() -> AnimatedSprite3D:
 	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sprite.visible = false
 	add_child(sprite)
-	sprite.frame_changed.connect(_show_frame.bind(sprite))
+	sprite.set_meta(READER_META,FrameReader.attach(sprite))
 	sprite.animation_finished.connect(_give_back.bind(sprite))
 	_made += 1
 	return sprite
@@ -320,11 +337,9 @@ func _give_back(sprite: AnimatedSprite3D) -> void:
 	sprite.scale = REST_SCALE
 	# A resting sprite keeps no library alive (CreatureLibraries may let it go).
 	sprite.sprite_frames = null
-	for key: StringName in [PLAIN_META,FIRE_META]:
-		var material: ShaderMaterial = _meta(sprite,key)
-		while material!=null:
-			material.set_shader_parameter("frame_texture",null)
-			material = material.next_pass as ShaderMaterial
+	for material: ShaderMaterial in _passes_of(sprite):
+		material.set_shader_parameter("frame_texture",null)
+		material.set_shader_parameter("frame_reader",false)
 	_puffs.erase(sprite)
 	for entry: Dictionary in _flung.duplicate():
 		if entry.sprite==sprite: _flung.erase(entry)
@@ -337,18 +352,45 @@ func _give_back(sprite: AnimatedSprite3D) -> void:
 func _meta(sprite: AnimatedSprite3D, key: StringName) -> Variant:
 	return sprite.get_meta(key) if sprite.has_meta(key) else null
 
-## The shaders read the frame shown (a sheet's cell: its page's texels).
-func _show_frame(sprite: AnimatedSprite3D) -> void:
-	var material := sprite.material_override as ShaderMaterial
-	if material==null or sprite.sprite_frames==null or not sprite.sprite_frames.has_animation(sprite.animation): return
-	var texture := sprite.sprite_frames.get_frame_texture(sprite.animation,sprite.frame)
-	if texture==null: return
-	var page: Texture2D = (texture as AtlasTexture).atlas if texture is AtlasTexture else texture
-	var texel := Vector2(1.0/page.get_width(),1.0/page.get_height()) if page!=null else Vector2.ONE
+## Whether `library` (of `root`) can be shown on the chain from `head`: a
+## library read from its sheet pages only on a chain whose every pass reads
+## through dr_frame_texel (fails closed, noted once per library).
+func shows(root: String, library: Dictionary, head: Material) -> bool:
+	if int(library.get("backend",LookContract.Backend.FRAMES))!=LookContract.Backend.SHEETS: return true
+	var errors := LookContract.chain_errors(head)
+	if errors.is_empty(): return true
+	if not _refused.has(root):
+		_refused[root] = true
+		push_warning("SpellSprites: %s cannot show its sheets (%s)" % [root,", ".join(errors)])
+	return false
+
+## The frame reader of a pooled sprite.
+func _reader(sprite: AnimatedSprite3D) -> FrameReader:
+	return _meta(sprite,READER_META)
+
+## `sprite`'s reader hands the frame shown to the passes from `head` only
+## (each at once with the frame shown now); a pass it wore before is no
+## longer handed frames.
+func _read_with(sprite: AnimatedSprite3D, head: ShaderMaterial) -> void:
+	var reader := _reader(sprite)
+	var chain: Array[ShaderMaterial] = []
+	var material := head
 	while material!=null:
-		material.set_shader_parameter("frame_texture",texture)
-		material.set_shader_parameter("texel_size",texel)
+		chain.append(material)
 		material = material.next_pass as ShaderMaterial
+	for owned: ShaderMaterial in _passes_of(sprite):
+		if not owned in chain: reader.remove(owned)
+	for pass_material: ShaderMaterial in chain: reader.add(pass_material)
+
+## Every pass `sprite` owns: its plain material, its fire pair, its aura.
+func _passes_of(sprite: AnimatedSprite3D) -> Array[ShaderMaterial]:
+	var passes: Array[ShaderMaterial] = []
+	for key: StringName in [PLAIN_META,FIRE_META,AURA_META]:
+		var material: ShaderMaterial = _meta(sprite,key)
+		while material!=null:
+			passes.append(material)
+			material = material.next_pass as ShaderMaterial
+	return passes
 
 func _plain_material(sprite: AnimatedSprite3D, depth: Depth, pixel_size: float) -> ShaderMaterial:
 	var material: ShaderMaterial = _meta(sprite,PLAIN_META)
@@ -358,6 +400,19 @@ func _plain_material(sprite: AnimatedSprite3D, depth: Depth, pixel_size: float) 
 		sprite.set_meta(PLAIN_META,material)
 	_set_depth(material,depth,pixel_size)
 	material.set_shader_parameter("depth_mode",int(depth))
+	return material
+
+## A bolt's aura: the clip shader blended at the sprite's modulate alpha
+## (its sprite's own material cannot draw a sheet's frame, which has no
+## texture of its own), upright.
+func _aura_material(sprite: AnimatedSprite3D, pixel_size: float) -> ShaderMaterial:
+	var material: ShaderMaterial = _meta(sprite,AURA_META)
+	if material==null:
+		material = ShaderMaterial.new()
+		material.shader = AURA_SHADER
+		sprite.set_meta(AURA_META,material)
+	_set_depth(material,Depth.UPRIGHT,pixel_size)
+	material.set_shader_parameter("depth_mode",int(Depth.UPRIGHT))
 	return material
 
 ## The flame elemental's fire pair (CreatureLookProfile: the lit pass with its

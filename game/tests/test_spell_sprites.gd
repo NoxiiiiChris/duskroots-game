@@ -17,6 +17,11 @@ extends SceneTree
 ##   * a flying bolt's aura is never taken for an impact; a resting sprite
 ##     keeps no library's textures and the pool's own scale; a sprite reused
 ##     changes its material;
+##   * every pass reads its frame through the creatures' frame reader (bolt
+##     v2 step 2): a sprite reused plain, fire, aura, plain hands each frame
+##     to the passes it wears only; a released library shows its sheets'
+##     cells, never on a pass that does not read through the reader, and its
+##     single frames with the sheets switched off;
 ##   * Glutatem (feel pass 2): its tongue loops at the hands while it is
 ##     breathed and goes with it; on every beat its balls roll out along the
 ##     aim, eased from their start out to their reach, and stop there; they
@@ -51,6 +56,7 @@ func run() -> void:
 	_check_spots()
 	_check_pool()
 	_check_aura_kept()
+	_check_reader()
 	await _check_breath()
 	await _check_bolt()
 	await _check_later()
@@ -199,6 +205,73 @@ func _check_aura_kept() -> void:
 	world.queue_free()
 
 ## Erdstoß's blow waits blow_delay_s of the world's ticks, held by its pause.
+## Every pass reads its frame through the frame reader of its pooled sprite.
+func _check_reader() -> void:
+	check([SpellSprites.SHADER,SpellSprites.AURA_SHADER,CreatureLookProfile.FIRE_SHADER,CreatureLookProfile.FIRE_FRINGE_SHADER].all(
+		func(shader: Shader) -> bool: return FrameReader.reads(shader)),"every pass a spell clip wears reads through the frame reader")
+	var world := Node3D.new()
+	root.add_child(world)
+	var sprites := SpellSprites.of(world,CreatureFrameLoader.of(root))
+	var plain := BoltSpell.IMPACT_ROOT % "frost"
+	var flame := BoltSpell.IMPACT_ROOT % "flame"
+	var trail := BoltSpell.root_of("frost")
+	var sprite := sprites.start_clip(plain,BoltTrailFx.HIT_CLIP,Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.GROUNDED,true,false)
+	check(sprite!=null and _handed(sprites,sprite),"a plain clip's pass is handed the frame shown")
+	if sprite!=null:
+		sprite.frame = 1
+		check(_handed(sprites,sprite),"and the next frame")
+	# One sprite in turn: the fire pair, the aura, plain again.
+	for turn: Array in [[flame,str(_data(flame).runtime.mark_clip),false,"the fire pair"],[trail,str(_data(trail).runtime.aura_clip),true,"the aura"],
+			[plain,BoltTrailFx.HIT_CLIP,false,"plain again"]]:
+		if sprite!=null: sprite.animation_finished.emit()
+		var next := sprites.start_clip(str(turn[0]),str(turn[1]),Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.UPRIGHT,true,bool(turn[2]))
+		check(next!=null and next==sprite and _handed(sprites,next),"reused for %s, it hands the frame to the passes it wears only" % turn[3])
+	if sprite!=null: sprite.animation_finished.emit()
+	check(sprite!=null and sprites._passes_of(sprite).all(func(material: ShaderMaterial) -> bool: return material.get_shader_parameter("frame_texture")==null),
+		"resting, none of its passes holds a frame")
+	# The spells' libraries are released (sheet_release.json): read from their sheets.
+	var library := sprites.library_of(plain)
+	check(int(library.get("backend",-1))==LookContract.Backend.SHEETS,"a released spell library is read from its sheets")
+	var cell := sprites.start_clip(plain,BoltTrailFx.HIT_CLIP,Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.GROUNDED,true,false)
+	check(cell!=null and FrameReader.shown_by(cell) is SheetFrame and _handed(sprites,cell),"its cells are read from the pages through the reader")
+	var bare := ShaderMaterial.new()
+	bare.shader = Shader.new()
+	bare.shader.code = "shader_type spatial;\nvoid fragment() { ALBEDO = vec3(1.0); }\n"
+	var fire_head := ShaderMaterial.new()
+	fire_head.shader = CreatureLookProfile.FIRE_SHADER
+	fire_head.next_pass = bare
+	check(not sprites.shows(plain,library,bare) and not sprites.shows(plain,library,fire_head) and not sprites.shows(plain,library,StandardMaterial3D.new()),
+		"a sheet's frame never goes to a chain with a pass that does not read through the reader")
+	check(sprites.shows(plain,{"backend":LookContract.Backend.FRAMES},bare),"a library read from its frames shows on any pass")
+	if cell!=null: cell.animation_finished.emit()
+	# The sheets switched off (the emergency stop): the single frames, through the same reader.
+	CreatureSheets.enabled = false
+	Creature._libraries.clear()
+	var single := sprites.start_clip(plain,BoltTrailFx.HIT_CLIP,Vector3.ZERO,Vector3.RIGHT,SpellSprites.Depth.GROUNDED,true,false)
+	check(single!=null and FrameReader.shown_by(single)!=null and not FrameReader.shown_by(single) is SheetFrame and _handed(sprites,single),
+		"with the sheets switched off it shows its single frames through the reader")
+	CreatureSheets.enabled = true
+	Creature._libraries.clear()
+	world.queue_free()
+
+## Whether every pass `sprite` wears is handed the frame it shows (a sheet's
+## cell: its page), and no pass it owns but does not wear any more.
+func _handed(sprites: SpellSprites, sprite: AnimatedSprite3D) -> bool:
+	var shown := FrameReader.shown_by(sprite)
+	var reader := sprites._reader(sprite)
+	if shown==null or reader==null: return false
+	var page: Texture2D = (shown as SheetFrame).page if shown is SheetFrame else shown
+	var worn: Array[ShaderMaterial] = []
+	var material := sprite.material_override as ShaderMaterial
+	while material!=null:
+		worn.append(material)
+		material = material.next_pass as ShaderMaterial
+	for owned: ShaderMaterial in sprites._passes_of(sprite):
+		var wearing := owned in worn
+		if reader.has(owned)!=wearing: return false
+		if wearing and not (bool(owned.get_shader_parameter("frame_reader")) and owned.get_shader_parameter("frame_texture")==page): return false
+	return not worn.is_empty()
+
 func _check_breath() -> void:
 	var world := Node3D.new()
 	root.add_child(world)
@@ -285,8 +358,9 @@ func _check_bolt() -> void:
 	sprites.follow(bolt,BoltSpell.root_of("flame"),BoltSpell.IMPACT_ROOT % "flame",Vector3.RIGHT)
 	var aura := _shown(sprites,"aura")
 	check(_shown(sprites,"launch").size()==1 and aura.size()==1 and sprites.playing()==2,"a bolt sent off shows its launch and its aura")
-	check(aura.size()==1 and is_equal_approx(aura[0].modulate.a,0.5) and aura[0].alpha_cut==SpriteBase3D.ALPHA_CUT_DISABLED and aura[0].material_override==null,
-		"its aura is drawn half see-through")
+	var veil := aura[0].material_override as ShaderMaterial if aura.size()==1 else null
+	check(veil!=null and veil.shader==SpellSprites.AURA_SHADER and is_equal_approx(aura[0].modulate.a,0.5) and aura[0].alpha_cut==SpriteBase3D.ALPHA_CUT_DISABLED,
+		"its aura is drawn half see-through (blended at its modulate alpha, never cut)")
 	check(aura.size()==1 and GeneratedLooks.unknown_of(aura[0]).is_empty(),"its aura's look is warmed ahead (no compile at the first cast)")
 	var ticks := 0
 	while bolt.visible and ticks<240:
