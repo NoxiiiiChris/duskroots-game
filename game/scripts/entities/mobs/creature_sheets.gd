@@ -80,7 +80,9 @@ static func table(root: String, library_data: Dictionary, switched: bool = true,
 	if not parsed is Dictionary or not parsed.get("pages") is Array: return {}
 	if LookContract.layered(library_data):
 		var unit := LookContract.SET_PART+LookContract.set_of_key(root) if not LookContract.set_of_key(root).is_empty() else ""
-		if int(parsed.get("schema_version",0))!=LAYERED_SCHEMA or not parsed.get("cells") is Dictionary or str(parsed.get("unit",""))!=unit: return {}
+		# A unit its library does not name has no table its release pins.
+		if int(parsed.get("schema_version",0))!=LAYERED_SCHEMA or not parsed.get("cells") is Dictionary or str(parsed.get("unit",""))!=unit \
+				or not unit in units(library_data): return {}
 	elif int(parsed.get("schema_version",0))!=SCHEMA or not parsed.get("frames") is Dictionary or root!=folder: return {}
 	for key: String in IDENTITY:
 		if parsed.get(key)!=library_data.get(key): return {}
@@ -103,25 +105,41 @@ static func holds(root: String) -> bool:
 		if ok:
 			ok = FileAccess.get_sha256(root+TABLE)==str(row.get("sheets_sha256","")) \
 				and FileAccess.get_sha256(root+CreatureFrameLoader.LIBRARY_FILE)==str(row.get("library_sha256",""))
-			# A layered version's row pins every unit's table (`tables`: unit -> sha256);
-			# one without them holds nothing (a set's table would go unpinned).
+			# A layered version's row pins the table of every unit its library names
+			# (`tables`: unit -> sha256); one that misses a unit holds nothing (that
+			# set's table would go unpinned).
 			var tables: Variant = row.get("tables")
-			if ok and not tables is Dictionary and _layered(root): ok = false
 			if ok and tables is Dictionary:
 				for unit: String in tables:
 					var key := root if unit.is_empty() else CreatureLibraries.part(root,unit)
 					ok = ok and FileAccess.get_sha256(root+table_file(key))==str(tables[unit])
+			if ok:
+				for unit: String in _library_units(root):
+					ok = ok and tables is Dictionary and (tables as Dictionary).has(unit)
 			if not ok: push_warning("CreatureSheets: %s is released but its sheets or library are no longer the ones released; it reads its single frames" % root)
 		_held[root] = ok
 	var held: bool = _held[root]
 	_lock.unlock()
 	return held
 
-## Whether the export in `root` is a layered one (its library.json read once
-## here, under the release lock).
-static func _layered(root: String) -> bool:
+## The load units of the export in `root` (its library.json read once here,
+## under the release lock).
+static func _library_units(root: String) -> PackedStringArray:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+CreatureFrameLoader.LIBRARY_FILE)) if FileAccess.file_exists(root+CreatureFrameLoader.LIBRARY_FILE) else null
-	return parsed is Dictionary and LookContract.layered(parsed)
+	return units(parsed) if parsed is Dictionary else PackedStringArray()
+
+## A layered export's load units, as tools/blender_pixel/layered_sheets.py
+## packs them: its base (""), and one a further ground set ("set:<ground>");
+## none for any other export.
+static func units(library_data: Dictionary) -> PackedStringArray:
+	var found := PackedStringArray()
+	if not LookContract.layered(library_data): return found
+	found.append("")
+	var fx: Variant = library_data.get("fx")
+	if fx is Dictionary and (fx as Dictionary).get("grounds") is Array:
+		for ground: Variant in fx.grounds:
+			if str(ground)!=str(fx.get("default_ground","")): found.append(LookContract.SET_PART+str(ground))
+	return found
 
 ## The release rows by export folder ({} when the file is missing or not its
 ## schema: nothing released).

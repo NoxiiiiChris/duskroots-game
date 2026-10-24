@@ -368,7 +368,13 @@ func _layered_fail_closed() -> void:
 	changed.tables["set:stone"] = "0".repeat(64)
 	var bare := row.duplicate(true)
 	bare.erase("tables")
-	for case: Array in [[row,true,"its row as released holds"],[changed,false,"a row whose stone table changed holds nothing"],[bare,false,"a layered row that pins no unit tables holds nothing"]]:
+	var empty := row.duplicate(true)
+	empty.tables = {}
+	var base_only := row.duplicate(true)
+	base_only.tables = {"":row.tables[""]}
+	check(Array(CreatureSheets.units(data))==row.tables.keys(),"its row pins the table of every unit its library names")
+	for case: Array in [[row,true,"its row as released holds"],[changed,false,"a row whose stone table changed holds nothing"],[bare,false,"a layered row that pins no unit tables holds nothing"],
+			[empty,false,"a layered row with an empty table map holds nothing"],[base_only,false,"a layered row that pins only its base holds nothing (its sets' tables would go unpinned)"]]:
 		CreatureSheets.reset({root_path:case[0]})
 		check(CreatureSheets.holds(root_path)==bool(case[1]),case[2])
 	CreatureSheets.reset()
