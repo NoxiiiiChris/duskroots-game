@@ -62,8 +62,10 @@ const SPOT_DETAIL_SHIFT := Vector2(91.1,23.3)
 const KIND_METRES := 7.0
 const KIND_SHIFT := Vector2(53.7,88.1)
 const KINDS := {"earth":"earth","gravel":"scree","forest":"forest","moss":"","trampled":""}
-## Per biome [share of open ground, [[kind, weight], ...]]: the generated
-## green biomes (magic keeps its patches alone until it is generated and has
+## Per biome [share, [[kind, weight], ...]]: the share of the spot field
+## above its threshold (0.22 leaves about 12 % of the ground as spots,
+## read over a 120 m square), the kinds by weight; the generated green
+## biomes (magic keeps its patches alone until it is generated and has
 ## a bare tile of its own, user 2026-10-23).
 const SPOTS := {
 	"grass":[0.22,[["earth",2.0],["gravel",1.0],["moss",2.0],["trampled",2.0]]],
