@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duskroot · Bauen (Konzept v2)</title>
+<link rel="stylesheet" href="concept.css">
+</head>
+<body>
+<header>
+  <h1>Bauen · Konzept v2</h1>
+  <div class="group">
+    <button data-scene="surface" class="on">Oberfläche</button>
+    <button data-scene="tunnel">Tunnel</button>
+    <button data-scene="reset">zurücksetzen</button></div>
+  <p class="keys"><kbd>Links</kbd> setzen · <kbd>Rechts</kbd> abbauen · <kbd>halten + ziehen</kbd> malt eine Reihe · <kbd>Mausrad</kbd> wählt · <kbd>Z</kbd> zurück</p>
+</header>
+<main>
+  <canvas id="stage" width="1200" height="800"></canvas>
+  <div id="bar"></div>
+  <div id="status" class="status"></div>
+  <div class="notes">
+    <section>
+      <h2>Wie es gemeint ist</h2>
+      <ul>
+        <li><b>Blöcke</b> (0,5 m) setzt du an die Fläche, auf die du zeigst – oben drauf oder seitlich daneben, wie in Minecraft.</li>
+        <li><b>Stufe und Schräge</b> steigen von der Figur weg an.</li>
+        <li><b>Wand, Tür, Fenster</b> rasten an der nächsten 1-m-Kante ein; auf eine Wand gesetzt, wird es das nächste Stockwerk.</li>
+        <li><b>Boden</b> legt sich auf die Wände darum (Decke), sonst auf den Grund.</li>
+        <li><b>Hammer</b> wertet ein Bauteil auf: Holz → Stein → Eisen.</li>
+        <li><b>Graben</b> zieht wie gehabt einen Gang.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script src="stage.js"></script>
+<script src="works.js"></script>
+<script src="panels.js"></script>
+</body>
+</html>

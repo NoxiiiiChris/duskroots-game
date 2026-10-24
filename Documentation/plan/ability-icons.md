@@ -244,6 +244,16 @@ icon is the skill `.claude/skills/duskroot-icons`.
   stages as small diamonds on the socket's rim; locked and unknown are
   `AbilityDisc`'s states; seams, keystones and sealed sockets get frames of
   their own.
+- Done 2026-10-24 (build rework package 7, build-rework.md §2.13): the four
+  ore blocks `mat_copper_block`, `mat_iron_block`, `mat_silver_block` and
+  `mat_dusk_stone` in their own colours, drawn on sheets M6 and M7 (M6's
+  copper lost its patina and its iron most rivets on the 48 grid, so both
+  were drawn again), picked and approved by the user as discs at the real
+  size; masters v6 and runtime atlas v6 (136 icons and the padlock; the 132
+  of v5, which added Graben's `work_dig` on 2026-10-15, byte-identical).
+  `generate.py` passes the Codex model (`-m gpt-6.1-sol`). The v5 runtime
+  folder went on the user's yes; every version's backup lies in
+  `~/Desktop/Duskroot_Archive/` (`2026-10-24_ability_icons_v6.zip`).
 - The sounds and the figure's feedback of the new effects; effects on
   creatures and their place on the creature bars; other players' bars; a
   boss bar for the Ancients; the wheel's backing. The user leaves the

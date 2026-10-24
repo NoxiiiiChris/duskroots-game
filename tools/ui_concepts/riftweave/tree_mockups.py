@@ -53,8 +53,12 @@ TAKEN = {
 RING_OPEN = {"shape": 3, "dissolve": 2, "fight": 3, "body": 2, "bind": 2, "resonance": 2}
 SELECTED = "shape.layers"
 
-INDEX = json.loads((UI / "ability_icons/v5/index.json").read_text())
-ATLAS = Image.open(UI / "ability_icons/v5/ability_icons.png").convert("RGBA")
+sys.path.insert(0, str(ROOT / "tools/ability_icons"))
+from export import SHIPPED  # noqa: E402  (the atlas version the game loads)
+
+ICONS = UI / "ability_icons" / SHIPPED
+INDEX = json.loads((ICONS / "index.json").read_text())
+ATLAS = Image.open(ICONS / "ability_icons.png").convert("RGBA")
 SOCKET = Image.open(UI / "mode_wheel/v1/socket.png").convert("RGBA")
 CHOSEN = Image.open(UI / "mode_wheel/v1/chosen.png").convert("RGBA")
 HUB = Image.open(UI / "mode_wheel/v1/hub.png").convert("RGBA")

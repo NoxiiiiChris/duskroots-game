@@ -332,7 +332,7 @@ func _report(result: Dictionary) -> String:
 func _settle() -> void:
 	for i in range(600):
 		await process_frame
-		if world.edits_settled(): break
+		if world.edits_settled() and world.jobs_idle(): break
 
 func _breathe() -> void:
 	var until := Time.get_ticks_msec()+IntentGate.RATE_WINDOW_MSEC+100

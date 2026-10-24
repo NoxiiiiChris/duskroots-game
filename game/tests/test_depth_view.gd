@@ -7,7 +7,7 @@ extends SceneTree
 ##   * a pit dug round the player: the view opens on their floor, its band
 ##     on their feet;
 ##   * a shallow pit (less than TRIGGER_METRES): no view;
-##   * the dithered ground: the pit's near rim above the view ray, not the
+##   * the hidden ground: the pit's near rim above the view ray, not the
 ##     far rim behind the feet, not open ground beyond where the ray rises
 ##     over it, not beside the band.
 
@@ -65,7 +65,7 @@ func run() -> void:
 	var far := _point(ORIGIN+DepthCutaway.AWAY*(PIT_HALF+1),top)
 	var beyond := _point(ORIGIN+DepthCutaway.TOWARD*HALF/2,top)
 	var aside := _point(ORIGIN+DepthCutaway.TOWARD*(PIT_HALF+1)+Vector2i(1,-1)*PIT_HALF*2,top)
-	check(cutaway.hides(rim),"The pit's near rim is dithered")
+	check(cutaway.hides(rim),"The pit's near rim is hidden")
 	check(not cutaway.hides(far),"The far rim behind the player stays whole")
 	check(not cutaway.hides(beyond),"Open ground beyond the view ray's rise stays whole")
 	check(not cutaway.hides(aside),"Ground beside the band stays whole")

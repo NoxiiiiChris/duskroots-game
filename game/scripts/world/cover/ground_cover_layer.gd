@@ -30,8 +30,12 @@ const TAPER_OFFSETS := [Vector2i.ZERO,Vector2i(TAPER_STEPS,0),Vector2i(-TAPER_ST
 ## The surface grid reaches this many vertices past the quadrant on each
 ## side (the normals' central differences; depth_at relies on it).
 const VERTEX_PAD := 1
-## How far the padded grid reaches round the quadrant (m).
-const REACH := (TAPER_STEPS+VERTEX_PAD)*STEP
+## Whether a vertex carries the layer reads the grid squares round it: one
+## more vertex past the taper's reach.
+const SUPPORT_PAD := 1
+## How far the padded grid reaches round the quadrant (m; the height grid,
+## GroundCover.GRID_PAD, holds it).
+const REACH := (TAPER_STEPS+VERTEX_PAD+SUPPORT_PAD)*STEP
 ## The mesh's node name after its set (the set's tufts carry the set's name).
 const LAYER_NAME := "Layer"
 ## A fixed key light from the screen's upper left, a little in front.
@@ -57,17 +61,25 @@ static func material(texture_set: String, style: Dictionary, trail: GroundCoverT
 	for key_name: String in style.get("layer_shader",{}): result.set_shader_parameter(key_name,style.layer_shader[key_name])
 	return result
 
-## The layer's surface over one quadrant: `ground` the height grid round it
-## ({grid, n, from}, GroundCover.height_at: NAN on steep or unhit spots),
-## `covered` the set of columns where this set's layer lies (up to REACH
-## round the quadrant), `blocked` (x, z, ground height) -> true where a
-## structure stands or a prop's paving lies (no layer there at all: its
-## depth is 0, so the layer runs down to the ground against the structure's
-## side or the paving's rim; an invalid Callable when none is near, asked
-## only where the layer could lie).
-## The grid is padded by TAPER_STEPS (the taper reads the layer mask there)
-## plus one vertex (the normals' central differences), so neighbouring
-## quadrants compute the same shared edge.
+## The layer's surface over one quadrant: `ground` its height grid
+## (GroundCover.heights), `covered` the set of columns where this set's
+## layer lies (as far as the height grid reaches), `blocked` (x, z, ground
+## height) -> true where a structure stands or a prop's paving lies (no
+## layer there at all: its depth is 0, so the layer runs down to the ground
+## against the structure's side or the paving's rim; an invalid Callable
+## when none is near, asked only where the layer could lie).
+## The layer lies only on ground that holds it (2026-10-23: it floated over
+## dug columns): a grid square holds it on a covered column with ground at
+## its four corners, a vertex carries it only where all four squares round
+## it hold it (and nothing blocks it), and its depth tapers inside, to none
+## at the last such vertex. A dug or raised column, water, a pool or a
+## terrace edge so cuts the layer out (every corner of a square over it is
+## bare, so build draws no triangle there), and the edge's heights come
+## from the covered columns' own nodes (GroundCover.height_at's support),
+## not from the hole's floor beside them.
+## The grid is padded by TAPER_STEPS (the taper reads the layer mask there),
+## one vertex for the mask's squares and one for the normals' central
+## differences, so neighbouring quadrants compute the same shared edge.
 ## {origin, count, span, heights, depths} over the grid padded by one
 ## vertex, null when no layer lies there.
 static func surface(style: Dictionary, origin: Vector2, size: float, ground: Dictionary, covered: Dictionary, blocked: Callable) -> Variant:
@@ -75,27 +87,33 @@ static func surface(style: Dictionary, origin: Vector2, size: float, ground: Dic
 	var hills := float(style.hill_metres)
 	var scale := float(style.hill_scale)
 	var count := int(size/STEP)+1
-	var pad := TAPER_STEPS+VERTEX_PAD
+	var pad := TAPER_STEPS+VERTEX_PAD+SUPPORT_PAD
+	assert(GroundCover.GRID_PAD>=REACH+GroundCover.GRID_STEP*0.5,"the height grid holds the layer's padded grid")
 	var wide := count+2*pad
+	var support := GroundCover.node_support(ground,func(column: Vector2i) -> bool: return covered.has(column))
 	var ground_at := PackedFloat32Array()
-	var mask := PackedByteArray()
-	var built := PackedByteArray()
 	ground_at.resize(wide*wide)
-	mask.resize(wide*wide)
-	built.resize(wide*wide)
-	var grid: PackedFloat32Array = ground.grid
-	var n: int = ground.n
-	var from: Vector2 = ground.from
 	for j in range(wide):
-		for i in range(wide):
-			var x := origin.x+(i-pad)*STEP
-			var z := origin.y+(j-pad)*STEP
-			var y := GroundCover.height_at(grid,n,x-from.x,z-from.y)
-			ground_at[j*wide+i] = y
-			var lies := not is_nan(y) and covered.has(TerrainEdits.column_at(x,z))
-			var blocks := lies and blocked.is_valid() and bool(blocked.call(x,z,y))
-			built[j*wide+i] = 1 if blocks else 0
-			mask[j*wide+i] = 1 if lies and not blocks else 0
+		for i in range(wide): ground_at[j*wide+i] = GroundCover.height_at(ground,origin.x+(i-pad)*STEP,origin.y+(j-pad)*STEP,support)
+	# The squares that hold the layer.
+	var squares := wide-1
+	var holds := PackedByteArray()
+	holds.resize(squares*squares)
+	for j in range(squares):
+		for i in range(squares):
+			var at := j*wide+i
+			var whole := not (is_nan(ground_at[at]) or is_nan(ground_at[at+1]) or is_nan(ground_at[at+wide]) or is_nan(ground_at[at+wide+1]))
+			holds[j*squares+i] = 1 if whole and covered.has(TerrainEdits.column_at(origin.x+(i-pad+0.5)*STEP,origin.y+(j-pad+0.5)*STEP)) else 0
+	# The vertices that carry it (the outermost ring stays bare).
+	var mask := PackedByteArray()
+	mask.resize(wide*wide)
+	mask.fill(0)
+	for j in range(1,wide-1):
+		for i in range(1,wide-1):
+			var square := (j-1)*squares+i-1
+			if holds[square]==0 or holds[square+1]==0 or holds[square+squares]==0 or holds[square+squares+1]==0: continue
+			if blocked.is_valid() and bool(blocked.call(origin.x+(i-pad)*STEP,origin.y+(j-pad)*STEP,ground_at[j*wide+i])): continue
+			mask[j*wide+i] = 1
 	# Depth on the grid padded by VERTEX_PAD (normals).
 	var span := count+2*VERTEX_PAD
 	var hill_noise := _fbm_grid(origin-Vector2.ONE*STEP*VERTEX_PAD,span,scale)
@@ -105,15 +123,12 @@ static func surface(style: Dictionary, origin: Vector2, size: float, ground: Dic
 	for j in range(-VERTEX_PAD,count+VERTEX_PAD):
 		for i in range(-VERTEX_PAD,count+VERTEX_PAD):
 			var at := (j+pad)*wide+i+pad
-			var y := ground_at[at]
-			heights.append(y)
+			heights.append(ground_at[at])
 			var depth := 0.0
-			if not is_nan(y) and built[at]==0:
+			if mask[at]==1:
 				var hits := 0
 				for step: Vector2i in TAPER_OFFSETS: hits += mask[at+step.y*wide+step.x]
-				# The taper reaching a structure beside the layer stops there too.
-				if hits>0 and mask[at]==0 and blocked.is_valid() and bool(blocked.call(origin.x+i*STEP,origin.y+j*STEP,y)): hits = 0
-				if hits>0: depth = float(hits)/TAPER_OFFSETS.size()*(base+hills*pow(hill_noise[(j+VERTEX_PAD)*span+i+VERTEX_PAD],HILL_SHAPE))
+				depth = float(hits)/TAPER_OFFSETS.size()*(base+hills*pow(hill_noise[(j+VERTEX_PAD)*span+i+VERTEX_PAD],HILL_SHAPE))
 			depths.append(depth)
 			any = any or depth>0.0
 	if not any: return null
@@ -131,6 +146,24 @@ static func depth_at(layer: Dictionary, x: float, z: float) -> float:
 	var tz := clampf(fz-j,0.0,1.0)
 	var at := j*span+i
 	return lerpf(lerpf(depths[at],depths[at+1],tx),lerpf(depths[at+span],depths[at+span+1],tx),tz)
+
+## The layer's surface height at world (x, z) inside its quadrant: its
+## ground plus depth (bilinear), `ground` plus depth_at where a corner has
+## no ground (a tuft rooted on the layer stands on what build draws).
+static func top_at(layer: Dictionary, x: float, z: float, ground: float) -> float:
+	var span: int = layer.span
+	var heights: PackedFloat32Array = layer.heights
+	var depths: PackedFloat32Array = layer.depths
+	var fx := (x-(layer.origin as Vector2).x)/STEP+VERTEX_PAD
+	var fz := (z-(layer.origin as Vector2).y)/STEP+VERTEX_PAD
+	var i := clampi(floori(fx),0,span-2)
+	var j := clampi(floori(fz),0,span-2)
+	var tx := clampf(fx-i,0.0,1.0)
+	var tz := clampf(fz-j,0.0,1.0)
+	var at := j*span+i
+	for corner: int in [at,at+1,at+span,at+span+1]:
+		if is_nan(heights[corner]): return ground+depth_at(layer,x,z)
+	return lerpf(lerpf(heights[at]+depths[at],heights[at+1]+depths[at+1],tx),lerpf(heights[at+span]+depths[at+span],heights[at+span+1]+depths[at+span+1],tx),tz)
 
 ## The layer's mesh from its `layer` surface over a quadrant of `size` m
 ## (chunk space, `offset` the chunk body's position), shaded by the props'

@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
 #include "res://art/shaders/world/cutaway.gdshaderinc"
+#include "res://art/shaders/world/cave_memory.gdshaderinc"
 #include "res://scripts/world/wind_gusts.gdshaderinc"
 // Upright (Y-billboard) pixel-art prop with wind sway. Geometry never bends:
 // each texel row is shifted by a whole number of texels, more towards the
@@ -153,8 +154,10 @@ void vertex() {
 }
 
 void fragment() {
-	// A prop standing in the depth view's dithered ground dithers whole.
-	if (cutaway_view_discards(NODE_POSITION_WORLD, FRAGCOORD.xy)) discard;
+	// A prop goes whole with the ground under its foot: hidden by the cave's
+	// and a home's cut (a cellar's over the ground in front of it) and the
+	// depth and tunnel views, thinned only on the Riss-Sog's raster.
+	if (piece_discards(NODE_POSITION_WORLD, FRAGCOORD.xy, IN_SHADOW_PASS)) discard;
 	float padded = tex_width + 2.0 * pad;
 	float tx = floor(UV.x * padded) - pad;
 	float ty = floor(UV.y * tex_height);
@@ -181,6 +184,9 @@ void fragment() {
 		EMISSION = crystal_tint * grey * crystal_glow;
 	}
 	if (has_glow && texture(glow_tex, texel_uv).r > 0.5) EMISSION = texel.rgb * glow_strength;
+	// In a cave a prop at a place the figure has seen shows in the memory's
+	// grey (built furniture, A4.8 part 8: caves remember built things).
+	EMISSION += cave_memory_emission(ALBEDO, NODE_POSITION_WORLD.xz, FRAGCOORD.xy);
 	vec3 world_normal = lit_normal;
 	float toward = 0.0;
 	float view_depth = 0.0;

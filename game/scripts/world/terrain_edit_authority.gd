@@ -110,6 +110,18 @@ var prop_info := func(_key: String) -> Dictionary: return {}
 ## strokes, refused for brushes. (column, from) -> int: the highest height
 ## ground may rise to (the lowest structure above).
 var locked := func(_actor: String, _column: Vector2i) -> bool: return false
+## (actor, column) -> bool: plot protection alone, without the ground under a
+## solid piece (A4.8 part 8, build-rework.md §2.5): a hollow that leaves the
+## ground over it intact asks only this (`guards`), so a niche may pass under
+## a house. Unset (a world that never wires it) `guards` asks `locked`, as
+## every hollow did before; an empty Callable, so the authority holds no
+## lambda of its own that would keep it alive.
+var guarded := Callable()
+## (column, top) -> bool: a solid piece stands on step `top` of the column
+## (StructureAuthority.terrain_bears): a hollow never takes that floor, be it
+## the land's top at a break-through or a tunnel's floor (A4.8 part 8). Unset,
+## a hollow that takes a floor asks `locked`, as before.
+var bears := Callable()
 var ceiling := func(_column: Vector2i, _from: int) -> int: return TerrainEdits.MAX_HEIGHT
 var gate := IntentGate.new()
 
@@ -122,6 +134,11 @@ static func create(source_edits: TerrainEdits, source_natural: TerrainNaturalFie
 
 func revision() -> int:
 	return edits.revision
+
+## True when plot protection keeps `actor` off `column` for an edit that
+## leaves the ground over it intact (`guarded`, else `locked`).
+func guards(actor: String, column: Vector2i) -> bool:
+	return bool(guarded.call(actor,column)) if guarded.is_valid() else bool(locked.call(actor,column))
 
 ## The world revision of a chunk's last change, ground or hollows.
 func chunk_revision(chunk: Vector2i) -> int:
@@ -280,7 +297,7 @@ func _submit_swap(intent: Dictionary, feet: Vector3) -> Dictionary:
 		var now := height(column)
 		# Lake beds stay; a top that already is the material stays too.
 		if water(column)!=TerrainEdits.NO_WATER and water(column)>now: continue
-		if _cut_materials(column,now,now-depth).all(func(id: String) -> bool: return id==material): continue
+		if TerrainMatter.cut_materials(self,column,now,now-depth).all(func(id: String) -> bool: return id==material): continue
 		planned[column] = now
 	if planned.is_empty(): return _reject(skipped)
 	var reason: String = cost_check.call(intent,planned,matter_of(intent,planned))
@@ -292,7 +309,7 @@ func _submit_swap(intent: Dictionary, feet: Vector3) -> Dictionary:
 	for column: Vector2i in planned:
 		var now := height(column)
 		var style := edits.column(column).y if edits.has_column(column) else TerrainEdits.SOFT
-		var runs := _stack(_next_layers(column,now,now-depth,""),material,depth)
+		var runs := TerrainMatter.stack(TerrainMatter.next_layers(self,column,now,now-depth,""),material,depth)
 		edits.set_column(column,Vector3i(now,style,water(column)),next)
 		edits.set_layers(column,runs,next)
 		changed.append(column)
@@ -307,169 +324,18 @@ func _blocked(column: Vector2i, freeing: Dictionary) -> bool:
 		if not freeing.has(key): return true
 	return false
 
-## Matter summary of an intent over `planned` (see cost_check).
+## Matter summary of an intent over `planned` (see cost_check; TerrainMatter).
 func matter_of(intent: Dictionary, planned: Dictionary, props: Array = [], water_scooped: int = 0) -> Dictionary:
-	if intent.get("op","")=="swap": return _swap_matter(intent,planned)
-	var material: String = str(intent.get("material",""))
-	var built := {}
-	var dissolved := {}
-	var removed := 0
-	var raised := 0
-	for column: Vector2i in planned:
-		var now := height(column)
-		var target: int = planned[column]
-		if target>now:
-			raised += target-now
-			if not material.is_empty(): built[material] = int(built.get(material,0))+target-now
-		elif target<now:
-			for id: String in capped(_cut_materials(column,now,target)):
-				dissolved[id] = int(dissolved.get(id,0))+1
-				if id!="essence": removed += 1
-	for info: Dictionary in props:
-		for id: String in info.get("yield",{}):
-			dissolved[id] = int(dissolved.get(id,0))+int(info.yield[id])
-	if water_scooped>0: dissolved["water"] = int(dissolved.get("water",0))+water_scooped
-	return {"built":built,"dissolved":dissolved,"water":water_scooped,"props":props,"removed_steps":removed,"raised_steps":raised}
+	return TerrainMatter.matter_of(self,intent,planned,props,water_scooped)
 
-## Swap: `steps` of the material per column built, the old steps dissolved.
-func _swap_matter(intent: Dictionary, planned: Dictionary) -> Dictionary:
-	var depth := int(intent.steps)
-	var dissolved := {}
-	for column: Vector2i in planned:
-		var now := height(column)
-		for id: String in _cut_materials(column,now,now-depth): dissolved[id] = int(dissolved.get(id,0))+1
-	var built := {str(intent.material):depth*planned.size()} if not planned.is_empty() else {}
-	return {"built":built,"dissolved":dissolved,"water":0,"props":[],"removed_steps":0,"raised_steps":0}
-
-## Materials of the steps a cut from `now` down to `target` removes (top
-## first), plus any rift essence found in natural magic ground.
-## Material of the level ending at step `step` of a column (the one a cut
-## down from `step` would remove first), or "" above the ground.
+## Material of the level ending at step `step` of a column, or "" above the
+## ground (TerrainMatter).
 func material_at(column: Vector2i, step: int) -> String:
-	var now := height(column)
-	if step>now: return ""
-	var runs := edits.layers(column)
-	var index := runs.size()-2
-	var left := int(runs[index+1]) if index>=0 else 0
-	var at := now
-	while at>step:
-		if index>=0:
-			left -= 1
-			if left<=0:
-				index -= 2
-				if index>=0: left = int(runs[index+1])
-		at -= 1
-	if index>=0: return MaterialRegistry.id_of(runs[index])
-	return MaterialRegistry.natural(natural.biome(column),natural.column(column).x,step)
+	return TerrainMatter.material_at(self,column,step)
 
-## Hollow air yields nothing; only the levels at or below `below` count.
-## The levels above `below` are passed over in one go (with the layer runs
-## they lie in), and the column's hollows, biome and natural height are read
-## once: a 1024-column hollow walked every level of every column down from
-## the top before (2026-10-16, the bulk of its click frame).
-func _cut_materials(column: Vector2i, now: int, target: int, below: int = TerrainEdits.MAX_HEIGHT) -> Array[String]:
-	var result: Array[String] = []
-	var runs := edits.layers(column)
-	var index := runs.size()-2
-	var left := int(runs[index+1]) if index>=0 else 0
-	var step := now
-	var at := [index,left]
-	if below<now:
-		step -= _pass_runs(runs,at,now-maxi(below,target))
-	index = int(at[0])
-	left = int(at[1])
-	var held := hollows.spans(column)
-	var biome := ""
-	var base := 0
-	while step>target:
-		# A hollow's air is passed in one go, its layer runs with it.
-		var in_air := false
-		var air_floor := target
-		for i in range(0,held.size(),2):
-			if step>held[i] and step<=held[i+1]:
-				in_air = true
-				air_floor = maxi(held[i],target)
-				break
-		if in_air:
-			at = [index,left]
-			step -= _pass_runs(runs,at,step-air_floor)
-			index = int(at[0])
-			left = int(at[1])
-			continue
-		if index>=0:
-			result.append(MaterialRegistry.id_of(runs[index]))
-			left -= 1
-			if left<=0:
-				index -= 2
-				if index>=0: left = int(runs[index+1])
-		else:
-			if biome.is_empty():
-				biome = natural.biome(column)
-				base = natural.column(column).x
-			result.append(MaterialRegistry.natural(biome,base,step))
-			# Magic ground now and then holds rift essence (A4).
-			if MaterialRegistry.natural_essence(biome,column,step): result.append("essence")
-		step -= 1
-	return result
-
-## Passes `levels` levels down through the layer runs from `at` ([index of
-## the run, levels left in it], updated in place); returns `levels`.
-static func _pass_runs(runs: PackedByteArray, at: Array, levels: int) -> int:
-	var skip := levels
-	while skip>0 and int(at[0])>=0:
-		if int(at[1])>skip:
-			at[1] = int(at[1])-skip
-			skip = 0
-		else:
-			skip -= int(at[1])
-			at[0] = int(at[0])-2
-			if int(at[0])>=0: at[1] = int(runs[int(at[0])+1])
-	return levels
-
-## One column's dissolved materials (top first) cut to `yield_cap` steps:
-## the essence a kept step holds stays, nothing beyond the cap counts.
+## One column's dissolved materials cut to `yield_cap` steps (TerrainMatter).
 func capped(gone: Array[String]) -> Array[String]:
-	if yield_cap<=0: return gone
-	var result: Array[String] = []
-	var steps := 0
-	for id: String in gone:
-		if id!="essence":
-			if steps>=yield_cap: break
-			steps += 1
-		result.append(id)
-	return result
-
-## Layers after bringing a column from `now` to `target` (raise: `material`).
-func _next_layers(column: Vector2i, now: int, target: int, material: String) -> PackedByteArray:
-	var runs := edits.layers(column).duplicate()
-	if target<now:
-		var cut := now-target
-		while cut>0 and runs.size()>=2:
-			var count := int(runs[runs.size()-1])
-			if count>cut:
-				runs[runs.size()-1] = count-cut
-				cut = 0
-			else:
-				cut -= count
-				runs.resize(runs.size()-2)
-	elif target>now: runs = _stack(runs,material,target-now)
-	return runs
-
-## `runs` with `add` steps of a buildable material put on top.
-static func _stack(runs: PackedByteArray, material: String, add: int) -> PackedByteArray:
-	if not MaterialRegistry.buildable(material): return runs
-	var id := MaterialRegistry.index_of(material)
-	while add>0:
-		if runs.size()>=2 and runs[runs.size()-2]==id and runs[runs.size()-1]<255:
-			var room := mini(add,255-int(runs[runs.size()-1]))
-			runs[runs.size()-1] = int(runs[runs.size()-1])+room
-			add -= room
-		else:
-			var take := mini(add,255)
-			runs.append(id)
-			runs.append(take)
-			add -= take
-	return runs
+	return TerrainMatter.capped(self,gone)
 
 func _apply(intent: Dictionary, planned: Dictionary, style: int, props: Array = [], water_scooped: int = 0) -> Dictionary:
 	var opened := TerrainHollowOps.settle(self,planned)
@@ -489,7 +355,7 @@ func _apply(intent: Dictionary, planned: Dictionary, style: int, props: Array = 
 		var surface := water(column)
 		# Ground raised to or above the water line is dry.
 		if surface!=TerrainEdits.NO_WATER and top>=surface: surface = TerrainEdits.NO_WATER
-		var runs := _next_layers(column,height(column),top,material)
+		var runs := TerrainMatter.next_layers(self,column,height(column),top,material)
 		# A break-through is an open cut: a hard edit (TerrainHollowOps).
 		edits.set_column(column,Vector3i(top,TerrainEdits.HARD if opened.has(column) else style,surface),next)
 		edits.set_layers(column,runs,next)
@@ -581,9 +447,13 @@ func _schema(intent: Variant) -> String:
 		var targets: Array = intent.targets
 		if targets.is_empty() or targets.size()>MAX_AREA: return "invalid"
 		for entry: Variant in targets:
-			if typeof(entry)!=TYPE_ARRAY or (entry as Array).size()!=3: return "invalid"
+			if typeof(entry)!=TYPE_ARRAY: return "invalid"
+			# A hollow may name its ceiling (A4.8 part 8, a niche): [x, z, floor, ceiling].
+			var size := (entry as Array).size()
+			if size!=3 and not (size==4 and intent.op==TerrainHollowOps.OP): return "invalid"
 			for value: Variant in entry:
 				if typeof(value)!=TYPE_INT or absi(int(value))>1000000000: return "invalid"
+			if size==4 and (int(entry[3])<=int(entry[2]) or int(entry[3])-int(entry[2])>TerrainHollows.HEIGHT): return "invalid"
 	if typeof(intent.size)!=TYPE_INT or int(intent.size)<1 or int(intent.size)>MAX_SIZE: return "invalid"
 	if typeof(intent.base_revision)!=TYPE_INT or int(intent.base_revision)<0: return "invalid"
 	var center: Variant = intent.center

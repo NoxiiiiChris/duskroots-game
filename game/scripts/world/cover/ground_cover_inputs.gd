@@ -12,9 +12,9 @@ extends RefCounted
 ## were missing).
 
 ## The inputs of the quadrant at `origin`:
-##   * grid: the heights, GRID_PAD metres past the quadrant, so samples near
-##     its edge (a layer's taper and normals) read real ground and both
-##     neighbours compute the same shared edge;
+##   * grid: the height grid (GroundCover.heights), GRID_PAD metres past the
+##     quadrant, so samples near its edge (a layer's taper and normals) read
+##     real ground and both neighbours compute the same shared edge;
 ##   * near: the props near it (GroundCoverProps.props_near);
 ##   * paving: it keeps tufts, rims and layers off its whole footprint; a
 ##     layer ends one grid step outside it, so its stepped edge lies on the
@@ -32,26 +32,26 @@ static func read(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, siz
 	var view := 0.0
 	for cell: Variant in cells:
 		if cell!=null: view = maxf(view,GroundCover.cover_height(cell[0])*GroundCoverClear.POOL_VIEW)
-	return {"grid":GroundCover.heights(world,body,from,span),"near":GroundCoverProps.props_near(world,origin,size),
+	return {"grid":GroundCover.heights(world,body,origin,size),"near":GroundCoverProps.props_near(world,origin,size),
 		"paving":GroundCoverProps.paving(world.get_tree(),body,from,span),"cells":cells,
 		"pools":GroundCoverClear.pools_near(world,origin,size,view),"bare_cells":GroundCoverClear.bare_cells(world,origin,size)}
 
 ## A hash of `inputs` (of a quadrant of `size` m). Only a layer reads the
 ## grid's padded rim (and, through the columns it tapers to, the cells past
 ## the quadrant: they come with the rim's ground); tufts root inside the
-## quadrant, so without a layer the rim is left out (it changes with every
-## neighbour that arrives).
+## quadrant on its own nodes (GroundCover.height_in), so without a layer the
+## rim is left out (it changes with every neighbour that arrives).
 static func signature(size: float, inputs: Dictionary) -> int:
-	var grid: PackedFloat32Array = inputs.grid
+	var grid: PackedFloat32Array = inputs.grid.heights
 	var layered := false
 	for cell: Variant in inputs.cells:
 		if cell!=null and GroundCover.has_layer(cell[0]): layered = true
 	var ground := grid
 	if not layered:
-		var pad := int(GroundCover.GRID_PAD)
-		var n := int(size)+2*pad+1
+		var nodes: int = inputs.grid.nodes
+		var inner := GroundCover.inner_nodes(size)
 		ground = PackedFloat32Array()
-		for row in range(pad,n-pad): ground.append_array(grid.slice(row*n+pad,row*n+n-pad))
+		for row in range(inner.x,inner.x+inner.y): ground.append_array(grid.slice(row*nodes+inner.x,row*nodes+inner.x+inner.y))
 	var props := PackedStringArray()
 	for prop: Node3D in inputs.near: props.append("%s %s" % [prop.get_meta("prop_id"),prop.global_transform])
 	props.sort()

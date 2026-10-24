@@ -295,6 +295,31 @@ commands = [
     # A4.8 tunnels, the tool Graben: the work on the wheel, corridor and
     # chamber cells, the aim's floor, the cave cap, props at a break-through.
     ('tunnel-dig-tests', ['--headless', '--script', 'res://tests/test_tunnel_dig.gd']),
+    # A4.8 part 8, the build rework: the one occupancy query (the ground with
+    # its hollows cut out, plates, solid pieces, a step's prospective state)
+    # and undo / redo of building checked on the state a step leaves.
+    ('build-space-tests', ['--headless', '--script', 'res://tests/test_build_space.gd']),
+    ('build-undo-tests', ['--headless', '--script', 'res://tests/test_build_undo.gd']),
+    # Block shapes (stair step, slope): plate flags, the region codec's
+    # version 3, the plates op and cuts, the shapes' boxes and wedge.
+    ('build-shape-tests', ['--headless', '--script', 'res://tests/test_build_shapes.gd']),
+    # Building and breaking in tunnels: blocks on floors and under ceilings,
+    # support by contact, niches and their locks, a home under a tunnel's rock.
+    ('build-tunnel-tests', ['--headless', '--script', 'res://tests/test_build_tunnel.gd']),
+    # The looks of blocks and plates: the structure shaders with the cave
+    # cut, the hard-edged views and the cave memory, their twins and warm-up;
+    # cores and echoes go with the cuts, finds and furniture take the grey.
+    ('build-look-tests', ['--headless', '--script', 'res://tests/test_build_looks.gd']),
+    # The home's cut (a cellar's over the ground in front of it) and the
+    # depth and tunnel views hide with a hard edge: no see-through raster.
+    ('structure-cutaway-tests', ['--headless', '--script', 'res://tests/test_structure_cutaway.gd']),
+    # Structure chunks through the world's jobs: built in bounded steps off
+    # the tree and swapped in whole, walkable only once in, a cut's chunks
+    # and globals in one frame, an edit's reach, builds held while doors swing.
+    ('structure-chunk-tests', ['--headless', '--script', 'res://tests/test_structure_chunks.gd']),
+    # The ore blocks (package 7): appended materials, 2 -> 1 recipes, names,
+    # a build round trip, the Dämmerstein's glowing veins and their lights.
+    ('ore-block-tests', ['--headless', '--script', 'res://tests/test_ore_blocks.gd']),
     # A4.8 underground water and lava: the water model walks the tunnels'
     # hollows (joins by air, a lake's and a stream's water in a corridor, a
     # dip and a bump, sealed tunnels dry, either order equals a reload), the
@@ -333,6 +358,12 @@ commands = [
     # The ground cover round the spawn of seed 1 stays tuft for tuft what it
     # was, however its build is moved (rays, workers, queueing).
     ('cover-fingerprint-tests', ['--headless', '--script', 'res://tests/test_cover_fingerprint.gd']),
+    # Snow, sand and ash layers follow dug terrain: no layer over a dug or
+    # raised column, the edge on the ground beside it, quadrants meet.
+    ('cover-dug-tests', ['--headless', '--script', 'res://tests/test_cover_dug.gd']),
+    # The cover's picked looks: meadow zones, transitions and their open map,
+    # the bare spots (drawn and cover kinds, props kept off), the atlas cells.
+    ('cover-zones-tests', ['--headless', '--script', 'res://tests/test_cover_zones.gd']),
     # What a chunk brings from its generation task: the scatter's plan places
     # the props the live scatter places, and a chunk admitted with another
     # shadow step's walls gets its own.
