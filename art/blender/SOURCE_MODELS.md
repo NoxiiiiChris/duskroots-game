@@ -95,3 +95,20 @@ rows are candidates whose role is still open.
 
 Still downloading at intake time (not archived yet): `Meshy_AI_Norway_Spruce_1_1020130350_texture.glb`
 (4.5 M triangles, a tree) and `Meshy_AI_Verdant_Sentinel_1019164025_texture.glb` (1.9 M triangles).
+
+## Fish references of 2026-10-23 (CC0, reference only)
+
+Fetched for the fish palette (user 2026-10-23: "fetch fitting models from the internet"; downloads approved
+in the question round, CC0/CC-BY base meshes allowed). Both are low-poly game fish, so they served only as a
+reference for proportions and swim timing; every fish is self-modelled by code
+(`tools/blender_pixel/fish/`, see `docs/pipeline/README.md` "Fish palette"). Nothing of them is in the
+repository or the game.
+
+**Immutable originals** (read-only, with `SHA256SUMS`):
+`~/Desktop/Duskroot_Archive/source_models/2026-10-23_fish_references/`
+
+| Original file | Source | License | sha256 | Size | Content |
+|---|---|---|---|---|---|
+| `Animated Fish Pack by @Quaternius.zip` | Quaternius, opengameart.org/content/animated-fish | CC0 1.0 (`License.txt` in the zip) | `c56a4bf3468e900ed9d881037334152dc203f93b656373347c8a7fc3dedb1855` | 1.0 MB | seven animated low-poly sea animals (three generic fish, dolphin, manta ray, shark, whale) as Blend, FBX and OBJ; the Blend files were never opened |
+| `catfish_obj.zip` | gfroad, opengameart.org/content/3d-low-poly-catfish | CC0 1.0 | `e806ffd9f5eaa5731ed93ce4fe9abb9685ad870abd408cc7333217f815e90ea5` | 6 KB | a 284-polygon catfish (OBJ, no rig) |
+| `catfish.png` | same | CC0 1.0 | `93eadacd983fe8013e4d050d259e1f312c39d468a4ffe4a3331690073e689f62` | 0.8 MB | its 1024² texture |

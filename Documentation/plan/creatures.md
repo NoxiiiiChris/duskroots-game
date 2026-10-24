@@ -99,6 +99,45 @@ Their raw models come from Meshy (user 2026-10-20: image to 3D from the Codex mo
 `duskroot-meshy`), turned into the Duskroot look by the Blender pixel pipeline; the Firnhauer is the pilot. The cave
 creatures and the elementals stay self-modelled.
 
+### 8.1c Fish: living water (user 2026-10-23/24)
+
+Thirteen Duskroot fish kinds, each a real species stylised with one element built into the body: Glutforelle
+(flame), Schieferbarsch (earth), Frosthecht (frost), Moosrücken (nature), Nebelwels (water), Sonnensegel (sun),
+Mohnfeder (nature), Mondsteinstör (moon), Kieselgroppe (earth), Kristallsalmler (frost, caves), Tropfsteinschmerle
+(earth, caves), Mondschleier (moon, magic) and Sternlaterne (star, magic); 30 colour morphs, self-modelled by
+code (`tools/blender_pixel/fish/`, [pipeline README](../../docs/pipeline/README.md) "Fish palette"), with the
+approved clips swim, sprint, hover, start, stop, 45-degree turns and snap, a jump for three kinds and a rest on
+the bed for four. Sizes are the player's density; the small kinds are 35 cm, the large ones up to 1.5 m.
+
+Decided for the game (user 2026-10-24):
+- **Two stages.** Stage 1 "living water" is its own track once creature package 7 (the `Creature` base,
+  `CreatureLook`, the sheet system) is in main: runtime export with 6s sheets, a swimming body, spawning, minds,
+  schools, presentation and status. Stage 2 (catching fish, fishing with the rift thread, fish as food, rare
+  element deviants) follows [taming.md](taming.md): fishing and fish as food after the alpha release (§1.4);
+  whether fish join the alpha's catchable kinds is asked when A7 starts.
+- **Status.** Peaceful and hittable: health with the mob bar after the first hit; a defeated fish drops its
+  element's fish material (names asked when built). Catchable only in stage 2.
+- **Predators.** The Frosthecht and the Nebelwels hunt small fish and schools with their snap; they never attack
+  the player.
+- **Schools.** Mohnfeder, Kristallsalmler and Sternlaterne swim in real schools of 6 to 12 (separation,
+  alignment, cohesion on the host, mapped onto 45-degree facing and the clips): they turn together, burst apart
+  at danger and gather again.
+- **Habitat and density.** One to three groups per water by its size (a pond one, a lake up to three), large
+  predators alone and rare, planned per chunk from the seed; never in frozen water or lava. The cave kinds live in
+  cave waters only; Mondschleier and Sternlaterne live in the special waters (mountain lakes, flooded craters and
+  sinkholes) until the magic biome is generated (A4.9), then there too.
+- **Reactions.** To the player wading, swimming or running at the bank; to blows into the water and rift work at
+  the bank (a draining pond sends them to the water left, else they vanish); to the time of day (glowing kinds
+  more active at night, bottom fish resting by day, jumpers jumping at dusk) and to rain (more jumps).
+- **Look under water.** A sprite shader tints a fish towards the water's colour by its depth and hides it with a
+  hard edge below a limit (no screen filter, no raster); jumpers break the surface with spray and rings.
+- **Wild fish are not saved;** they are rebuilt from the seed like every wild creature.
+
+Pulled ahead (user 2026-10-24), independent of package 7: **W0 "reactive water"**: rings round standing figures,
+a waterline foam rim, a wave field on the one water surface, drift plants bobbing on it and a pile-up wave and
+wake in streams, built into `LiquidWake`, the water surface include and the prop shaders (no parallel system).
+The fish push their waves into the same field.
+
 ### 8.2 World contact and locomotion quality for every actor (user 2026-10-01)
 
 The Sylvaroth locomotion review (gaits with start and stop transitions, the
