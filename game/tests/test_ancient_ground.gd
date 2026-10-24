@@ -83,6 +83,15 @@ static func _handed(material: ShaderMaterial, shown: Texture2D) -> bool:
 	return cell!=null and material.get_shader_parameter("frame_reader")==true and material.get_shader_parameter("frame_texture")==cell.page \
 		and material.get_shader_parameter("frame_cell")==Vector4i(cell.at.x,cell.at.y,cell.region.size.x,cell.region.size.y)
 
+## Whether `path` is a strip or a page of the ground set `ground`'s unit (its
+## effects in that set, or those that tear none).
+static func _of_set(path: String, ground: String) -> bool:
+	return (path.contains("/fx/") and (path.contains("/"+ground+"/") or path.contains("/own/"))) or path.contains("/sheets/set_"+ground+"/")
+
+## Whether `path` is a strip or a page of a ground set other than `default_ground`.
+static func _of_further_set(path: String, default_ground: String) -> bool:
+	return (path.contains("/fx/") and not path.contains("/"+default_ground+"/") and not path.contains("/own/")) or path.contains("/sheets/set_")
+
 ## The first pose whose body cell is empty: [clip, direction, pose], or [].
 static func _empty_body_pose(data: Dictionary) -> Array:
 	for clip: String in data.body:
@@ -227,10 +236,10 @@ func run() -> void:
 	var data: Dictionary = entry.data
 	var set_paths := CreatureFrameLoader.frame_paths(key)
 	var base_paths := CreatureFrameLoader.frame_paths(library_root)
-	check(not set_paths.is_empty() and Array(set_paths).all(func(path: String) -> bool: return ResourceLoader.exists(path) and path.contains("/fx/") and (path.contains("/stone/") or path.contains("/own/")))
+	check(not set_paths.is_empty() and Array(set_paths).all(func(path: String) -> bool: return ResourceLoader.exists(path) and _of_set(path,"stone"))
 		and LookContract.loaded(stone) and LookContract.unit_channel(key)==LookContract.FX and stone_frames.get_animation_names().size()==(data.fx.clips as Dictionary).size()*(data.directions as Array).size(),
 		"a set's unit names its own strips (%d) and builds every effects clip in its set" % set_paths.size())
-	check(not Array(base_paths).any(func(path: String) -> bool: return path.contains("/fx/") and not path.contains("/"+default_ground+"/") and not path.contains("/own/")),
+	check(not Array(base_paths).any(func(path: String) -> bool: return _of_further_set(path,default_ground)),
 		"the base names no strip of a further set (%d strips)" % base_paths.size())
 	check(LookContract.set_of_key(key)=="stone" and LookContract.set_of_key(library_root).is_empty() and LookContract.unit_channel(library_root)==LookContract.BODY,"a key names its set, a root none")
 	# A set held before its base is shown once the base comes.

@@ -1,6 +1,32 @@
 {
 	"schema_version": 1,
 	"released": {
+		"res://assets/runtime/ancients/gaiathyr/v2/": {
+			"sheets_sha256": "621a08d3025df597d1f120e79f8a119fbb13f2afe7418ac657d7cfcb21e52691",
+			"tables": {
+				"": "621a08d3025df597d1f120e79f8a119fbb13f2afe7418ac657d7cfcb21e52691",
+				"set:stone": "0930c6850348b7edce7463eae1e3868ce7d7e0f41af1f692f7fc47d960f0cd65",
+				"set:snow": "7c4e551f37e1bfe20daa0886afc4a9d50f3f58b890ee15fa46fb725a6ac47292",
+				"set:desert": "b1a9b853f794ed09a879256e9f22bc2cd7287ea88f936b66a5ae4873ba4414af",
+				"set:swamp": "efc9071de5f7fd5b62a1e7faf70faa3dc2bdfdb191e6773cb7100c409a803332"
+			},
+			"library_sha256": "7d2e1f255417f61219c9c8d245fc0aa76c1e01dc2afd714b99a55e5258b77372",
+			"date": "2026-10-24",
+			"gate": "capture_layered_sheets 2026-10-24 after Codex's review (game zoom read once, the pieces' effect lights in one budget): lights dark 156 shots of four kinds identical in all three passes (pages/strips/pages); lights lit 154 identical, 2 earth shots 4 px off in the pages pass against itself as against the strips (the renderer's order of lights, as 2026-10-20); this one's: 9 scenes, 54 shots, every one identical (five ground sets)"
+		},
+		"res://assets/runtime/ancients/sylvaroth/v3/": {
+			"sheets_sha256": "01377664554ed7c493e35f1f980cb798e2cfca669ecf1e683855c964c51fce63",
+			"tables": {
+				"": "01377664554ed7c493e35f1f980cb798e2cfca669ecf1e683855c964c51fce63",
+				"set:stone": "09f402cf2a1579d197b0a86b97d5e986e1921611a717b79c8fb23d8ec8286ca2",
+				"set:snow": "46e6c26ed85a9201e4f2885ebb7814e2572621757f21058e93693e51a7693700",
+				"set:desert": "0bf1d514655b28f0d4bf3ebecf6c4b09a604e8f916e39e619a6a4e5c76d28eed",
+				"set:swamp": "9477b213d75382d464be3ce6e574f2f831b37f8642270018a0e5fd1c7ece3904"
+			},
+			"library_sha256": "99e54428edc5606341c569e32d12cdff6b7c0dd764d3bb210df6d2b716044025",
+			"date": "2026-10-24",
+			"gate": "capture_layered_sheets 2026-10-24 after Codex's review (game zoom read once, the pieces' effect lights in one budget): lights dark 156 shots of four kinds identical in all three passes (pages/strips/pages); lights lit 154 identical, 2 earth shots 4 px off in the pages pass against itself as against the strips (the renderer's order of lights, as 2026-10-20); this one's: 9 scenes, 54 shots, every one identical (five ground sets)"
+		},
 		"res://assets/runtime/creatures/eisschnepfe/v2/": {
 			"sheets_sha256": "25d366c5647f702d559244347b3ed5157e49659c533e67350f8238f2fdc6025c",
 			"library_sha256": "6b3d090c5e4c6b7a4e5011617f2121af3ac02464f555ca4dbb8c356d0f81ad7d",
@@ -12,6 +38,24 @@
 			"library_sha256": "dfff081c06e8de93d6802d4e2def7f0f4202245e874ea4e12ca6a02fdb884132",
 			"date": "2026-10-21",
 			"gate": "capture_sheet_compare --kind=ice_shard 2026-10-21 (reviewed tool, texel at the kind's own pixel size): 6 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/elemental_earth/v2/": {
+			"sheets_sha256": "e74da8ab10c31b0a11cfc9766acb831bb3d0f2ddd8f133141ba6d898014cfb92",
+			"tables": {
+				"": "e74da8ab10c31b0a11cfc9766acb831bb3d0f2ddd8f133141ba6d898014cfb92"
+			},
+			"library_sha256": "3b9d3cd344d8d9c8a1eda9caa8ab934d0f99bf7e48d9411a2e7cdb34d1e0181c",
+			"date": "2026-10-24",
+			"gate": "capture_layered_sheets 2026-10-24 after Codex's review (game zoom read once, the pieces' effect lights in one budget): lights dark 156 shots of four kinds identical in all three passes (pages/strips/pages); lights lit 154 identical, 2 earth shots 4 px off in the pages pass against itself as against the strips (the renderer's order of lights, as 2026-10-20); this one's: 4 scenes, 24 shots (body, hands, column, splinter)"
+		},
+		"res://assets/runtime/creatures/elemental_flame/v2/": {
+			"sheets_sha256": "65b421a9bedf276428e05c1d0b0221091c0d491e6188507628158fdb5905e2c6",
+			"tables": {
+				"": "65b421a9bedf276428e05c1d0b0221091c0d491e6188507628158fdb5905e2c6"
+			},
+			"library_sha256": "616b79a039faa1538e2ed89409693dc38de99ab41a55ab99a0a3605001627af2",
+			"date": "2026-10-24",
+			"gate": "capture_layered_sheets 2026-10-24 after Codex's review (game zoom read once, the pieces' effect lights in one budget): lights dark 156 shots of four kinds identical in all three passes (pages/strips/pages); lights lit 154 identical, 2 earth shots 4 px off in the pages pass against itself as against the strips (the renderer's order of lights, as 2026-10-20); this one's: 4 scenes, 24 shots, every one identical (body, hands, splinter)"
 		},
 		"res://assets/runtime/creatures/erzknacker/v1/": {
 			"sheets_sha256": "8e232c1d7f0419e80047295757fa17c2adb37613bc65d0694834660ab02df2fa",

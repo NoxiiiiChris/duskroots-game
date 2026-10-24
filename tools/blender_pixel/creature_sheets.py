@@ -34,6 +34,12 @@ leaves the row unheld and the game reads the single frames until it is released 
 export's window A/B (game/tests/capture_sheet_compare.gd) was identical in every pass.
 
     python3 tools/blender_pixel/creature_sheets.py slime --version v4 --forms --release "capture_sheet_compare 2026-10-21: 0 of 72 differ"
+
+A layered export of cropped strips (the Ancients, the Elementals) is packed into a new export version beside it,
+its units (the base and each further ground set) each with a table and pages of its own, the strips left where
+they are as the pixels' source (layered_sheets.py; creature package 7c):
+
+    python3 tools/blender_pixel/creature_sheets.py sylvaroth --under ancients --version v2 --layered-to v3
 """
 from __future__ import annotations
 
@@ -46,6 +52,7 @@ from pathlib import Path
 from PIL import Image
 
 from creature_export import GAME, REPO, _indexed, git_head, sha256
+import layered_sheets
 
 SCHEMA = 1
 # Transparent texels kept round every figure. The halo pass (dr_creature_crack_halo, halo_radius up to 4)
@@ -214,8 +221,13 @@ IMPORT_PIN = ("detect_3d/compress_to=1", "detect_3d/compress_to=0")
 def pin_import(root: Path) -> int:
     """Switches the editor's 3D detection off in the pages' .import files; returns how many it changed."""
     changed = 0
-    for page in json.loads((root / "sheets.json").read_text())["pages"]:
-        path = root / (page["file"] + ".import")
+    library = json.loads((root / "library.json").read_text())
+    if library.get("layout") == LAYERED_STRIPS:
+        files = layered_sheets.page_files(root)
+    else:
+        files = [page["file"] for page in json.loads((root / "sheets.json").read_text())["pages"]]
+    for file in files:
+        path = root / (file + ".import")
         if not path.exists():
             raise SystemExit(f"{path}: not imported yet (run Godot's import first)")
         text = path.read_text()
@@ -229,17 +241,22 @@ def pin_import(root: Path) -> int:
 
 
 def release(root: Path, gate: str) -> str:
-    """Writes the release row of the export in `root` (its sheets checked first); returns its key."""
+    """Writes the release row of the export in `root` (its sheets checked first); returns its key. A packed
+    layered version's row pins every unit's table (layered_sheets.release_row)."""
     library = json.loads((root / "library.json").read_text())
-    faults = _faults(root, library, json.loads((root / "sheets.json").read_text()), root)
-    if faults:
-        raise SystemExit(f"{root.relative_to(REPO)}: not released, the sheets differ from the frames: {faults[:5]}")
+    if library.get("layout") == LAYERED_STRIPS:
+        row = layered_sheets.release_row(root, gate)
+    else:
+        faults = _faults(root, library, json.loads((root / "sheets.json").read_text()), root)
+        if faults:
+            raise SystemExit(f"{root.relative_to(REPO)}: not released, the sheets differ from the frames: {faults[:5]}")
+        row = {"sheets_sha256": sha256(root / "sheets.json"), "library_sha256": sha256(root / "library.json"),
+               "date": datetime.date.today().isoformat(), "gate": gate}
     releases = json.loads(RELEASE_FILE.read_text()) if RELEASE_FILE.exists() else {"schema_version": RELEASE_SCHEMA, "released": {}}
     if releases.get("schema_version") != RELEASE_SCHEMA or not isinstance(releases.get("released"), dict):
         raise SystemExit(f"{RELEASE_FILE.relative_to(REPO)}: not schema {RELEASE_SCHEMA}")
     key = f"res://{root.relative_to(GAME).as_posix()}/"
-    releases["released"][key] = {"sheets_sha256": sha256(root / "sheets.json"), "library_sha256": sha256(root / "library.json"),
-                                 "date": datetime.date.today().isoformat(), "gate": gate}
+    releases["released"][key] = row
     releases["released"] = dict(sorted(releases["released"].items()))
     RELEASE_FILE.write_text(json.dumps(releases, indent="\t") + "\n")
     return key
@@ -268,12 +285,30 @@ def main() -> None:
     parser.add_argument("--out", type=Path, help="a trial: write <out>/<folder>/ in place of the export's folder")
     parser.add_argument("--under", choices=KINDS_UNDER, default="creatures", help="the runtime folder the export lies in")
     parser.add_argument("--release", metavar="GATE", help="check the sheets, then release them to the game with the passed window comparison GATE")
+    parser.add_argument("--layered-to", metavar="VERSION", help="a layered export of strips: pack it as the new version VERSION beside it")
     args = parser.parse_args()
     failed = False
     for root in _roots(args.creature, args.version, args.variant, args.forms, args.under):
         library = json.loads((root / "library.json").read_text())
-        if library.get("layout") == LAYERED_STRIPS or "timing_ms" not in library:
-            raise SystemExit(f"{root.relative_to(REPO)}: a layered export of strips; its repack is creature package 7")
+        if library.get("layout") == LAYERED_STRIPS:
+            if args.layered_to:
+                layered_sheets.pack_layered(root, args.layered_to)
+                continue
+            if "strips" not in library:
+                raise SystemExit(f"{root.relative_to(REPO)}: a layered export of its own strips; pack it with --layered-to")
+            if args.release is not None:
+                if not args.release.strip():
+                    raise SystemExit("--release takes the window comparison that passed")
+                print(f"{root.relative_to(REPO)}: released as {release(root, args.release.strip())}")
+            elif args.pin_import:
+                print(f"{root.relative_to(REPO)}: {pin_import(root)} .import files changed")
+            else:
+                faults = layered_sheets.check_layered(root)
+                failed = failed or bool(faults)
+                print(f"{root.relative_to(REPO)}: {'OK' if not faults else faults[:5]}")
+            continue
+        if args.layered_to or "timing_ms" not in library:
+            raise SystemExit(f"{root.relative_to(REPO)}: not a layered export of strips")
         out = args.out / root.name if args.out else root
         if args.release is not None:
             if args.out or not args.release.strip():

@@ -38,6 +38,8 @@ const READER_UNIFORMS: Array[String] = ["frame_texture","frame_reader","frame_ca
 ## The size every GLES3 / WebGL2 device takes (tools/blender_pixel/creature_sheets.py PAGE).
 const PAGE_MAX := 2048
 const IMPORT_PARAMS := {"compress/mode":0,"mipmaps/generate":false,"detect_3d/compress_to":0}
+## Images of strips and pages held at once by the layered comparison.
+const IMAGES_KEPT := 24
 
 var checks := 0
 var failures := 0
@@ -106,6 +108,9 @@ func _table(data_root: String) -> Dictionary:
 	return CreatureSheets.table(data_root,JSON.parse_string(FileAccess.get_file_as_string(data_root+"library.json")),false,false)
 
 func _compare(data_root: String) -> void:
+	if LookContract.layered(JSON.parse_string(FileAccess.get_file_as_string(data_root+"library.json"))):
+		_compare_layered(data_root)
+		return
 	var sheet := _table(data_root)
 	check(not sheet.is_empty(),data_root+": it has sheets")
 	if sheet.is_empty(): return
@@ -175,6 +180,74 @@ func _compare(data_root: String) -> void:
 	CreatureSheets.enabled = true
 	CreatureSheets.trial.erase(data_root)
 	print("%s: %d frames, %d pages" % [data_root,frames,pages.size()])
+
+## A layered export packed as a version of its own (creature package 7c):
+## each load unit (its base, each further ground set) has its table, and
+## every channel built from its pages is the one built from its strips frame
+## for frame: the same animations, loops, speeds and durations, every frame
+## a cell on the same canvas at the same place, pixel for pixel; the pages
+## imported as every page is; the loader names a unit's pages on trial and
+## its strips otherwise and without the sheets.
+func _compare_layered(data_root: String) -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(data_root+"library.json"))
+	var keys: Array[String] = [data_root]
+	for ground: Variant in data.fx.grounds:
+		if str(ground)!=str(data.fx.default_ground): keys.append(LookContract.set_key(data_root,str(ground)))
+	for key: String in keys:
+		var sheet := CreatureSheets.table(key,data,false,false)
+		check(not sheet.is_empty(),key+": its unit has a table")
+		if sheet.is_empty(): continue
+		check(float(sheet.margin)>=_hint_max(HALO_SHADER,"halo_radius"),key+": a cell's margin holds the widest halo")
+		for path: String in CreatureSheets.page_paths(key,sheet):
+			var settings := ConfigFile.new()
+			var imported := settings.load(path+".import")==OK
+			for param: String in IMPORT_PARAMS: imported = imported and settings.get_value("params",param)==IMPORT_PARAMS[param]
+			var image := (load(path) as Texture2D).get_image()
+			check(imported and image.get_format()==Image.FORMAT_RGBA8 and not image.has_mipmaps() and maxi(image.get_width(),image.get_height())<=PAGE_MAX,
+				path+": imported lossless, without mipmaps, 3D detection off, no larger than %d" % PAGE_MAX)
+		var strips := CreatureLibraryBuilder.build_library(key,LookContract.Backend.FRAMES)
+		var packed := CreatureLibraryBuilder.build_library(key,LookContract.Backend.SHEETS)
+		check(LookContract.loaded(strips) and LookContract.loaded(packed),key+": its strips and its pages build (%s)" % ", ".join(packed.get("errors",PackedStringArray())))
+		if not (LookContract.loaded(strips) and LookContract.loaded(packed)): continue
+		var images := {}
+		var frames := 0
+		var unlike: Array[String] = []
+		for channel: String in strips.channel_frames:
+			var theirs: SpriteFrames = strips.channel_frames[channel]
+			var ours: SpriteFrames = packed.channel_frames.get(channel)
+			if ours==null or ours.get_animation_names()!=theirs.get_animation_names():
+				unlike.append(channel)
+				continue
+			for animation: StringName in theirs.get_animation_names():
+				if ours.get_frame_count(animation)!=theirs.get_frame_count(animation) or ours.get_animation_loop(animation)!=theirs.get_animation_loop(animation) \
+						or not is_equal_approx(ours.get_animation_speed(animation),theirs.get_animation_speed(animation)):
+					unlike.append("%s/%s" % [channel,animation])
+					continue
+				for index in range(theirs.get_frame_count(animation)):
+					var strip := theirs.get_frame_texture(animation,index) as SheetFrame
+					var page := ours.get_frame_texture(animation,index) as SheetFrame
+					var label := "%s/%s/%d" % [channel,animation,index]
+					if strip==null and page==null: continue
+					frames += 1
+					if strip==null or page==null or page.canvas!=strip.canvas or page.at!=strip.at or page.region.size!=strip.region.size \
+							or not is_equal_approx(ours.get_frame_duration(animation,index),theirs.get_frame_duration(animation,index)):
+						unlike.append(label)
+						continue
+					# The images read are kept a few at a time (an Ancient's base is over a gigabyte of texels).
+					if not (images.has(strip.page) and images.has(page.page)) and images.size()>=IMAGES_KEPT: images.clear()
+					for texture: Texture2D in [strip.page,page.page]:
+						if not images.has(texture): images[texture] = texture.get_image()
+					if _visible((images[strip.page] as Image).get_region(strip.region))!=_visible((images[page.page] as Image).get_region(page.region)): unlike.append(label)
+		check(unlike.is_empty() and frames>0,key+": every frame of every channel read from its pages is its strip's cell, pixel for pixel (%d frames, %d unlike: %s)" % [
+			frames,unlike.size(),str(unlike.slice(0,5))])
+		CreatureSheets.trial[data_root] = true
+		check(CreatureFrameLoader.frame_paths(key)==CreatureSheets.page_paths(key,sheet),key+": the loader names its unit's pages")
+		CreatureSheets.enabled = false
+		var named := CreatureFrameLoader.frame_paths(key)
+		check(not named.is_empty() and Array(named).all(func(path: String) -> bool: return path.begins_with(str(data.strips))),key+": without the sheets the loader names its strips")
+		CreatureSheets.enabled = true
+		CreatureSheets.trial.erase(data_root)
+		print("%s: %d frames, %d pages" % [key,frames,CreatureSheets.page_paths(key,sheet).size()])
 
 ## Whether `material` reads `shown` through the reader as read_frame hands it:
 ## a sheet's page and cell, or the frame itself on its own canvas.
@@ -258,6 +331,48 @@ func _release() -> void:
 	var packer := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://../tools/blender_pixel/creature_sheets.py"))
 	check(packer.contains('RELEASE_FILE = GAME / "data" / "creatures" / "sheet_release.json"') and CreatureSheets.RELEASE_FILE=="res://data/creatures/sheet_release.json","the packer writes the release file the game reads")
 
+## A layered export's pages fail closed (creature package 7c): a strip cell
+## its unit's table lacks, one of another size or place, one on a page that
+## is not there; a unit's table read for another unit; a release row whose
+## unit table changed, or a layered row that pins no unit tables at all.
+func _layered_fail_closed() -> void:
+	var root_path := AncientActor.data_root("sylvaroth")
+	if not Creature.library_exists(root_path): return
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(root_path+"library.json"))
+	var key := LookContract.set_key(root_path,"stone")
+	var stone := CreatureSheets.table(key,data,false,false)
+	check(str(stone.get("unit",""))=="set:stone" and CreatureSheets.table(LookContract.set_key(root_path,"snow"),data,false,false).get("unit")=="set:snow",
+		"each unit reads its own table")
+	var channel := LookContract.channel(LookContract.channels_of(key,data),LookContract.FX)
+	var entry: Dictionary = {}
+	for clip: String in channel.poses:
+		for direction: String in channel.poses[clip]:
+			for pose: Variant in channel.poses[clip][direction]:
+				if entry.is_empty() and LookContract.pose_kind(pose)==LookContract.Pose.CELL: entry = pose
+	var strips := LookContract.strips_of(root_path,data)
+	var path := str(entry[LookContract.STRIP]).trim_prefix(strips)
+	var x := str(int(entry[LookContract.CELL][0]))
+	var good: Array = stone.cells[path][x]
+	var canvas := Vector2(float(channel.canvas[0]),float(channel.canvas[1]))
+	var pages := CreatureSheets.pages(key,stone)
+	for case: Array in [[{},"a cell its table lacks"],[{path:{x:[good[0],good[1],good[2],good[3]+1,good[4],good[5],good[6]]}},"a cell of another size"],
+			[{path:{x:[good[0],good[1],good[2],good[3],good[4],good[5]+1,good[6]]}},"a cell at another place"],[{path:{x:[pages.size(),good[1],good[2],good[3],good[4],good[5],good[6]]}},"a cell on no page"]]:
+		var errors := PackedStringArray()
+		var read := CreatureLibraryBuilder._page_cell(entry,canvas,{"cells":case[0],"pages":pages,"strips":strips},errors)
+		check(read==null and errors.size()==1,"%s fails the build (%s)" % [case[1],", ".join(errors)])
+	var errors := PackedStringArray()
+	check(CreatureLibraryBuilder._page_cell(entry,canvas,{"cells":{path:{x:good}},"pages":pages,"strips":strips},errors) is SheetFrame and errors.is_empty(),"its own cell builds")
+	var row: Dictionary = CreatureSheets.rows().get(root_path,{}).duplicate(true)
+	if row.is_empty(): return
+	var changed := row.duplicate(true)
+	changed.tables["set:stone"] = "0".repeat(64)
+	var bare := row.duplicate(true)
+	bare.erase("tables")
+	for case: Array in [[row,true,"its row as released holds"],[changed,false,"a row whose stone table changed holds nothing"],[bare,false,"a layered row that pins no unit tables holds nothing"]]:
+		CreatureSheets.reset({root_path:case[0]})
+		check(CreatureSheets.holds(root_path)==bool(case[1]),case[2])
+	CreatureSheets.reset()
+
 ## A part of a split clip (the fox's sit and sleep) and a source pose show on
 ## the sheets the cell of the frame they name, as on the frames; a pose the
 ## sheets hold no cell of fails the build (sheet system S1; before it a part
@@ -327,6 +442,7 @@ func run() -> void:
 	check(cell.get_size()==Vector2(32,32) and probe.get_shader_parameter("frame_texture")==page and probe.get_shader_parameter("frame_page_origin")==Vector2i(-7,-18) \
 		and probe.get_shader_parameter("frame_cell")==Vector4i(10,20,4,3),"a sheet's frame keeps its canvas and is read from its page's cell")
 	_release()
+	_layered_fail_closed()
 	_parts_and_sources()
 	for root_path: String in _roots(): _compare(root_path)
 	_shown(true)

@@ -147,10 +147,12 @@ func _scene(group: String) -> bool:
 		return false
 	figure.wear_ground(ground)
 	figure.present(clip,facing,pose,bool(scene.shown),float(scene.glow),float(scene.pulse))
-	# The old look on its own library build, its set built where it is worn.
+	# The old look on its own library build of its strips (since package 7c in
+	# the source version the export names), its set built where it is worn.
 	var old := OldLook.new()
 	stage.add_child(old)
-	old.configure(data_root,OldLook.library(data_root,LAYERED_SCHEMA))
+	var strips := LookContract.strips_of(data_root,data)
+	old.configure(strips,OldLook.library(strips,LAYERED_SCHEMA))
 	old._fx_frames(ground)
 	old.wear_ground(ground)
 	old.present(clip,facing,pose,bool(scene.shown),float(scene.glow),float(scene.pulse))

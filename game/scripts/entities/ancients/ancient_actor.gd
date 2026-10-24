@@ -42,8 +42,9 @@ signal cue(id: String, semantic: String, at: Vector3)
 
 const DATA_ROOT := "res://assets/runtime/ancients/%s/%s/"
 ## The runtime export each Ancient is shown from (an Ancient without one is
-## not in the game yet).
-const VERSIONS := {"sylvaroth":"v2","gaiathyr":"v1"}
+## not in the game yet): since package 7c the versions on pages, their strips
+## in the versions before (library.json `strips`).
+const VERSIONS := {"sylvaroth":"v3","gaiathyr":"v2"}
 const KIND := "ancient"
 ## The role under which a figure owns its base while it exists (CreatureLibraries).
 const BASE_ROLE := "figure"

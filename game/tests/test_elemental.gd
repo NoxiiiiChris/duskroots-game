@@ -72,17 +72,19 @@ func _library() -> void:
 	check(data.only_fx==["column","splinter"],"columns and splinters are effects of their own")
 	var missing := 0
 	var spots := 0
+	# Its strips lie in its source version (library.json `strips`, package 7c).
+	var strips := LookContract.strips_of(root,data)
 	for clip: String in data.body:
 		var count: int = data.timing_ms[clip].size()
 		for layer: String in data.layers.names:
 			if not data.hands_m.get(clip,{}).has(layer) or data.hands_m[clip][layer].size()!=count: spots += 1
 			if not data.layers.frames.get(clip,{}).has(layer): missing += 1
 		for direction: String in data.directions:
-			if (data.body[clip][direction] as Array).any(func(cell: Variant) -> bool: return cell!=null) and not ResourceLoader.exists(root+clip+"/"+direction+".png"): missing += 1
+			if (data.body[clip][direction] as Array).any(func(cell: Variant) -> bool: return cell!=null) and not ResourceLoader.exists(strips+clip+"/"+direction+".png"): missing += 1
 	for clip: String in data.layers.frames:
 		for layer: String in data.layers.frames[clip]:
 			for direction: String in data.directions:
-				if (data.layers.frames[clip][layer][direction] as Array).any(func(cell: Variant) -> bool: return cell!=null) and not ResourceLoader.exists(root+"layers/"+layer+"/"+clip+"/"+direction+".png"): missing += 1
+				if (data.layers.frames[clip][layer][direction] as Array).any(func(cell: Variant) -> bool: return cell!=null) and not ResourceLoader.exists(strips+"layers/"+layer+"/"+clip+"/"+direction+".png"): missing += 1
 	check(spots==0,"every body clip carries each hand's spot per pose")
 	check(missing==0,"every body and layer strip is there")
 	for side: String in ["l","r"]:

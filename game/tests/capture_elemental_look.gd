@@ -167,7 +167,8 @@ func _scene(group: String) -> bool:
 	var flash := ElementalFigure.flash_of(actor)
 	var old_glow := _old_glow(actor)
 	var old_flash := _old_flash(actor)
-	var root_path := actor.root
+	# The old look reads the strips (since package 7c in the source version the export names).
+	var root_path := LookContract.strips_of(actor.root,actor.data)
 	var entry: Dictionary = OldLook.library(root_path,LookContract.LAYERED_SCHEMA)
 	# Untyped: the frozen look has no class name.
 	var old_body = OldLook.new()

@@ -17,9 +17,18 @@ extends RefCounted
 ## Which exports the game reads from their sheets is a release per export
 ## (sheet_release.json, its verified output pinned), and a project setting
 ## stops them all (sheet system S1, user 2026-10-21).
+##
+## A layered export packed as a new version (the Ancients, the Elementals;
+## creature package 7c) has a table per load unit (LookContract.set_key):
+## `sheets.json` for its base, `sheets_set_<ground>.json` for each further
+## ground set, each with pages of its own and a cell per strip cell (its path
+## below the source's strips and its x). Its release row pins every unit's
+## table; a unit is read from its pages only while all of them hold.
 
 const TABLE := "sheets.json"
 const SCHEMA := 1
+## A layered export's unit tables (tools/blender_pixel/layered_sheets.py).
+const LAYERED_SCHEMA := 2
 ## What a table names of the export it was packed from (library.json).
 const IDENTITY: Array[String] = ["character","version","variant","frame_size"]
 ## The exports the game reads from their sheets (sheet system S1, user
@@ -60,15 +69,28 @@ static var _lock := Mutex.new()
 ## `released` off: whether released or not (a job that chose the sheets,
 ## which only a released or trial export can; the pixel check of every
 ## packed export, user 2026-10-17).
+## `root` may be a unit's key (LookContract.set_key): its table is the
+## unit's, its release the export folder's.
 static func table(root: String, library_data: Dictionary, switched: bool = true, released: bool = true) -> Dictionary:
-	if (switched and not enabled) or not FileAccess.file_exists(root+TABLE): return {}
-	if released and not (trial.has(root) or holds(root)): return {}
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+TABLE))
-	if not parsed is Dictionary or int(parsed.get("schema_version",0))!=SCHEMA: return {}
-	if not parsed.get("pages") is Array or not parsed.get("frames") is Dictionary: return {}
+	var folder := CreatureLibraries.root_of(root)
+	var file := folder+table_file(root)
+	if (switched and not enabled) or not FileAccess.file_exists(file): return {}
+	if released and not (trial.has(folder) or holds(folder)): return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+	if not parsed is Dictionary or not parsed.get("pages") is Array: return {}
+	if LookContract.layered(library_data):
+		var unit := LookContract.SET_PART+LookContract.set_of_key(root) if not LookContract.set_of_key(root).is_empty() else ""
+		if int(parsed.get("schema_version",0))!=LAYERED_SCHEMA or not parsed.get("cells") is Dictionary or str(parsed.get("unit",""))!=unit: return {}
+	elif int(parsed.get("schema_version",0))!=SCHEMA or not parsed.get("frames") is Dictionary or root!=folder: return {}
 	for key: String in IDENTITY:
 		if parsed.get(key)!=library_data.get(key): return {}
 	return parsed
+
+## The file of the table of `root`'s unit: the base's, or a further ground
+## set's (`sheets_set_<ground>.json`).
+static func table_file(root: String) -> String:
+	var ground := LookContract.set_of_key(root)
+	return TABLE if ground.is_empty() else "sheets_set_%s.json" % ground
 
 ## Whether the export in `root` is released and its sheets.json and
 ## library.json are the ones released. A row that no longer holds is noted
@@ -81,11 +103,25 @@ static func holds(root: String) -> bool:
 		if ok:
 			ok = FileAccess.get_sha256(root+TABLE)==str(row.get("sheets_sha256","")) \
 				and FileAccess.get_sha256(root+CreatureFrameLoader.LIBRARY_FILE)==str(row.get("library_sha256",""))
+			# A layered version's row pins every unit's table (`tables`: unit -> sha256);
+			# one without them holds nothing (a set's table would go unpinned).
+			var tables: Variant = row.get("tables")
+			if ok and not tables is Dictionary and _layered(root): ok = false
+			if ok and tables is Dictionary:
+				for unit: String in tables:
+					var key := root if unit.is_empty() else CreatureLibraries.part(root,unit)
+					ok = ok and FileAccess.get_sha256(root+table_file(key))==str(tables[unit])
 			if not ok: push_warning("CreatureSheets: %s is released but its sheets or library are no longer the ones released; it reads its single frames" % root)
 		_held[root] = ok
 	var held: bool = _held[root]
 	_lock.unlock()
 	return held
+
+## Whether the export in `root` is a layered one (its library.json read once
+## here, under the release lock).
+static func _layered(root: String) -> bool:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(root+CreatureFrameLoader.LIBRARY_FILE)) if FileAccess.file_exists(root+CreatureFrameLoader.LIBRARY_FILE) else null
+	return parsed is Dictionary and LookContract.layered(parsed)
 
 ## The release rows by export folder ({} when the file is missing or not its
 ## schema: nothing released).
@@ -116,7 +152,7 @@ static func reset(with_rows: Variant = null) -> void:
 static func page_paths(root: String, sheet: Dictionary) -> PackedStringArray:
 	var paths := PackedStringArray()
 	for page: Variant in sheet.get("pages",[]):
-		paths.append(root+str(page.get("file","")) if page is Dictionary else "")
+		paths.append(CreatureLibraries.root_of(root)+str(page.get("file","")) if page is Dictionary else "")
 	return paths
 
 ## The pages as textures (null for one that is missing).

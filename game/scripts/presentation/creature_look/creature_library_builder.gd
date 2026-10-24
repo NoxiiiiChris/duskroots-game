@@ -52,9 +52,17 @@ static func build_library_from(root: String, data: Dictionary, with_backend: Loo
 	if not errors.is_empty(): return LookContract.load_result(data,null,cycle_seconds,channels,with_backend,errors)
 	var by_channel := {}
 	var effects := {}
+	# A layered unit on its pages (package 7c): each strip cell's page cell.
+	var pages := {}
+	if with_backend==LookContract.Backend.SHEETS and LookContract.layered(data):
+		pages = _layered_pages(root,data,errors)
+		if not errors.is_empty(): return LookContract.load_result(data,null,cycle_seconds,channels,with_backend,errors)
 	for channel: Dictionary in channels:
 		if bool(channel.get(LookContract.PROCEDURAL,false)): continue
-		var built: Dictionary = _sheet_channel(root,data,channel) if with_backend==LookContract.Backend.SHEETS else _frame_channel(data,channel,load_frame)
+		var built: Dictionary
+		if not pages.is_empty(): built = _frame_channel(data,channel,load_frame,pages)
+		elif with_backend==LookContract.Backend.SHEETS: built = _sheet_channel(root,data,channel)
+		else: built = _frame_channel(data,channel,load_frame)
 		if not built.errors.is_empty():
 			errors.append_array(built.errors)
 			continue
@@ -81,7 +89,10 @@ static func _clip(data: Dictionary, clip: String) -> Dictionary:
 
 ## A channel from frames of their own: each pose its frame, an empty pose
 ## none, a source the frame of the pose it names (shared, not loaded twice).
-static func _frame_channel(data: Dictionary, channel: Dictionary, load_frame: Callable) -> Dictionary:
+## A strip's cell is read from the strip, or from its unit's page where
+## `pages` holds them (_layered_pages: the same poses, sources and empty
+## poses, only the texels' place differs).
+static func _frame_channel(data: Dictionary, channel: Dictionary, load_frame: Callable, pages: Dictionary = {}) -> Dictionary:
 	var loader := load_frame if load_frame.is_valid() else Callable(CreatureLibraryBuilder,"_load")
 	var canvas := Vector2(float(channel.canvas[0]),float(channel.canvas[1]))
 	var frames := SpriteFrames.new()
@@ -114,9 +125,9 @@ static func _frame_channel(data: Dictionary, channel: Dictionary, load_frame: Ca
 					var source := LookContract.pose_source(entry,direction)
 					var target: Variant = poses[source[0]][source[1]][int(source[2])]
 					# The pose it plays, built as what it is (a frame of its own or a strip's cell).
-					if LookContract.pose_kind(target)==LookContract.Pose.CELL: texture = _cell(target,canvas,loader,loaded,errors)
+					if LookContract.pose_kind(target)==LookContract.Pose.CELL: texture = _cell(target,canvas,loader,loaded,errors) if pages.is_empty() else _page_cell(target,canvas,pages,errors)
 					else: texture = _frame(LookContract.pose_path(target),canvas,loader,loaded,errors)
-				elif kind==LookContract.Pose.CELL: texture = _cell(entry,canvas,loader,loaded,errors)
+				elif kind==LookContract.Pose.CELL: texture = _cell(entry,canvas,loader,loaded,errors) if pages.is_empty() else _page_cell(entry,canvas,pages,errors)
 				var duration := 1.0 if durations.is_empty() else float(durations[index])*frames.get_animation_speed(animation)/1000.0
 				frames.add_frame(animation,texture,duration)
 	return {"frames":frames,"errors":errors}
@@ -161,6 +172,42 @@ static func _cell(entry: Dictionary, canvas: Vector2, loader: Callable, loaded: 
 		errors.append("a cell of %s at %s is outside its strip or its canvas %s" % [path,str(region),str(canvas)])
 		return null
 	return SheetFrame.new(strip,Rect2i(region),Vector2i(at),Vector2i(canvas))
+
+## A layered unit's pages (package 7c): its table's cells by strip (its path
+## below the source's strips folder) and x, the pages loaded, the strips'
+## folder. A table that is missing or names a page that does not load is an
+## error ({}: the build fails, it never falls back to the strips).
+static func _layered_pages(root: String, data: Dictionary, errors: PackedStringArray) -> Dictionary:
+	# The job chose the sheets before it loaded: the switch acts at the next load.
+	var sheet := CreatureSheets.table(root,data,false,false)
+	if sheet.is_empty():
+		errors.append("%s: no sheets for its unit" % root)
+		return {}
+	var loaded := CreatureSheets.pages(root,sheet)
+	if loaded.is_empty() or loaded.has(null):
+		errors.append("%s: a page of its unit is missing" % root)
+		return {}
+	return {"cells":sheet.cells,"pages":loaded,"strips":LookContract.strips_of(CreatureLibraries.root_of(root),data)}
+
+## A strip's cell read from its unit's page: the page's region the table
+## names, at the strip cell's place on the canvas. A cell the table lacks, or
+## one that is not the strip cell's size and place or leaves its page, is an
+## error (fails closed).
+static func _page_cell(entry: Dictionary, canvas: Vector2, pages: Dictionary, errors: PackedStringArray) -> Texture2D:
+	var path := LookContract.pose_path(entry).trim_prefix(str(pages.strips))
+	var region := LookContract.cell_region(entry)
+	var at := LookContract.cell_at(entry)
+	var found: Variant = (pages.cells.get(path,{}) as Dictionary).get(str(int(region.position.x)))
+	if not found is Array or (found as Array).size()!=7 or int(found[0])<0 or int(found[0])>=(pages.pages as Array).size():
+		errors.append("%s@%d: no cell on a page" % [path,int(region.position.x)])
+		return null
+	var page: Texture2D = pages.pages[int(found[0])]
+	var cell := Rect2i(int(found[1]),int(found[2]),int(found[3]),int(found[4]))
+	if cell.size!=Vector2i(region.size) or Vector2i(int(found[5]),int(found[6]))!=Vector2i(at) or not Rect2i(Vector2i.ZERO,Vector2i(page.get_size())).encloses(cell) \
+			or at.x+region.size.x>canvas.x or at.y+region.size.y>canvas.y:
+		errors.append("%s@%d: its page cell %s is not the strip's cell" % [path,int(region.position.x),str(found)])
+		return null
+	return SheetFrame.new(page,cell,Vector2i(at),Vector2i(canvas))
 
 static func _load(path: String) -> Texture2D:
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null

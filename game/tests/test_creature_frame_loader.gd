@@ -86,8 +86,10 @@ func elementals() -> void:
 		var root := ElementalActor.data_root(element)
 		if not Creature.library_exists(root): continue
 		var paths := CreatureFrameLoader.frame_paths(root)
-		check(not paths.is_empty() and Array(paths).all(func(path: String) -> bool: return path.begins_with(root) and ResourceLoader.exists(path))
-			and Array(paths).all(func(path: String) -> bool: return paths.count(path)==1),root+": its strips are named once each and exist (%d)" % paths.size())
+		# Its strips lie in its source version (library.json `strips`, package 7c), its pages in its own folder.
+		var source := LookContract.strips_of(root,JSON.parse_string(FileAccess.get_file_as_string(root+CreatureFrameLoader.LIBRARY_FILE)))
+		check(not paths.is_empty() and Array(paths).all(func(path: String) -> bool: return (path.begins_with(source) or path.begins_with(root)) and ResourceLoader.exists(path))
+			and Array(paths).all(func(path: String) -> bool: return paths.count(path)==1),root+": its strips or pages are named once each and exist (%d)" % paths.size())
 		var built := CreatureLibraryBuilder.build_library(root)
 		var data: Dictionary = built.data
 		check(LookContract.loaded(built),root+": the one builder shows it (%s)" % ", ".join(built.get("errors",PackedStringArray())))
@@ -113,8 +115,10 @@ func figures() -> void:
 		var root := AncientActor.data_root(id)
 		if not Creature.library_exists(root): continue
 		var paths := CreatureFrameLoader.frame_paths(root)
-		check(not paths.is_empty() and Array(paths).all(func(path: String) -> bool: return path.begins_with(root) and ResourceLoader.exists(path))
-			and Array(paths).all(func(path: String) -> bool: return paths.count(path)==1),root+": its strips are named once each and exist (%d)" % paths.size())
+		# Its strips lie in its source version (library.json `strips`, package 7c), its pages in its own folder.
+		var source := LookContract.strips_of(root,JSON.parse_string(FileAccess.get_file_as_string(root+CreatureFrameLoader.LIBRARY_FILE)))
+		check(not paths.is_empty() and Array(paths).all(func(path: String) -> bool: return (path.begins_with(source) or path.begins_with(root)) and ResourceLoader.exists(path))
+			and Array(paths).all(func(path: String) -> bool: return paths.count(path)==1),root+": its strips or pages are named once each and exist (%d)" % paths.size())
 		var built := CreatureLibraryBuilder.build_library(root)
 		check(LookContract.loaded(built),root+": the one builder shows it (%s)" % ", ".join(built.get("errors",PackedStringArray())))
 		if not LookContract.loaded(built): continue
@@ -125,13 +129,15 @@ func figures() -> void:
 			and (built.channel_frames[LookContract.FX] as SpriteFrames).get_animation_names().size()==clips,root+": its base holds the body and its effects in every clip and direction")
 		check(not Array(paths).any(func(path: String) -> bool: return path.contains("/fx/") and not path.contains("/"+default_ground+"/") and not path.contains("/own/")),
 			root+": the base loads no strip of a further ground set")
+		check(not Array(paths).any(func(path: String) -> bool: return path.contains("/sheets/set_")),root+": the base loads no page of a further ground set")
 		for ground: Variant in data.fx.grounds:
 			if str(ground)==default_ground: continue
 			var key := LookContract.set_key(root,str(ground))
 			var set_paths := CreatureFrameLoader.frame_paths(key)
 			var unit := CreatureLibraryBuilder.build_library(key)
 			check(LookContract.loaded(unit) and (unit.frames as SpriteFrames).get_animation_names().size()==clips and not set_paths.is_empty()
-				and Array(set_paths).all(func(path: String) -> bool: return ResourceLoader.exists(path) and path.contains("/fx/") and (path.contains("/"+str(ground)+"/") or path.contains("/own/"))),
+				and Array(set_paths).all(func(path: String) -> bool: return ResourceLoader.exists(path) and ((path.contains("/fx/") and (path.contains("/"+str(ground)+"/") or path.contains("/own/")))
+					or path.contains("/sheets/set_"+str(ground)+"/"))),
 				key+": a ground set's unit names its strips and builds every effects clip")
 		Creature.adopt_library(root,built)
 		check(Creature.library_of(root)==built and not CreatureFrameLoader.unannounced.has(root),root+": a figure takes the adopted library and builds nothing itself")

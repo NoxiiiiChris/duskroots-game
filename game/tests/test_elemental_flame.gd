@@ -137,9 +137,12 @@ func _wakes() -> void:
 	# Its strips' cells drawn on the canvas (package 7b): each fire pass reads
 	# the frame through the reader and counts the noise's texels from the
 	# strip texel its canvas began on.
+	# Its origin is the strip cell's (x - at_x, -at_y), on its strip or on its page alike.
 	var shown := FrameReader.shown_by(actor.visual) as SheetFrame
-	var origin := (shown.region.position-shown.at) if shown!=null else Vector2i(-1,-1)
-	var counted := shown!=null
+	var parts := str(actor.visual.animation).rsplit("_",true,1)
+	var cell: Variant = actor.data.body.get(parts[0],{}).get(parts[1] if parts.size()>1 else "",[]).get(actor.visual.frame) if parts.size()>1 else null
+	var origin := Vector2i(int(cell[0])-int(cell[1]),-int(cell[2])) if cell is Array else Vector2i(-1,-1)
+	var counted := shown!=null and cell is Array
 	for material: ShaderMaterial in [lit,last]:
 		counted = counted and material.get_shader_parameter("frame_reader")==true and material.get_shader_parameter("effect_origin")==origin
 	check(counted,"its fire passes count the strip's texels from the frame's place (%s)" % str(origin))

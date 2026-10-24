@@ -67,6 +67,10 @@ const LAYERED_SCHEMA := 3
 const SCHEMA_KEY := "look_schema"
 ## The part name of a further ground set's unit (set_key).
 const SET_PART := "set:"
+## A packed layered version's library.json key: the source version's folder
+## its strips lie in (package 7c; the pages' source and its frames where its
+## pages are not read).
+const STRIPS_KEY := "strips"
 ## A channel drawn without frames (fire cards: procedural quads): it names no poses.
 const PROCEDURAL := "procedural"
 
@@ -119,8 +123,9 @@ static func layered_channels(root: String, data: Dictionary) -> Array[Dictionary
 	var channels: Array[Dictionary] = []
 	if not (data.get("body") is Dictionary and data.get("directions") is Array and _pair(data.get("frame_size")) and _pair(data.get("pivot"))): return channels
 	var directions: Array = data.directions
+	var strips := strips_of(root,data)
 	var body := {}
-	for clip: String in data.body: body[clip] = _strip_poses(data.body[clip],directions,root+clip+"/",true)
+	for clip: String in data.body: body[clip] = _strip_poses(data.body[clip],directions,strips+clip+"/",true)
 	channels.append({"name":BODY,"role":BODY,"canvas":data.frame_size,"pivot":data.pivot,"ground":OWN_GROUND,"poses":body})
 	var fx: Variant = data.get("fx")
 	var effects := _fx_channel(root,data,str(fx.get("default_ground","")) if fx is Dictionary else "")
@@ -131,7 +136,7 @@ static func layered_channels(root: String, data: Dictionary) -> Array[Dictionary
 			var poses := {}
 			for clip: String in layers.frames:
 				var cells: Variant = layers.frames[clip].get(str(layer)) if layers.frames[clip] is Dictionary else null
-				if cells is Dictionary: poses[clip] = _strip_poses(cells,(cells as Dictionary).keys(),root+"layers/"+str(layer)+"/"+clip+"/",false)
+				if cells is Dictionary: poses[clip] = _strip_poses(cells,(cells as Dictionary).keys(),strips+"layers/"+str(layer)+"/"+clip+"/",false)
 			channels.append({"name":str(layer),"role":LAYER,"canvas":data.frame_size,"pivot":data.pivot,"ground":OWN_GROUND,"poses":poses})
 	return channels
 
@@ -147,9 +152,15 @@ static func _fx_channel(root: String, data: Dictionary, ground: String) -> Dicti
 		var sets: Dictionary = fx.clips[clip].get("frames",{}) if fx.clips[clip] is Dictionary else {}
 		if sets.is_empty(): continue
 		var key: String = ground if sets.has(ground) else str(sets.keys()[0])
-		effects[clip] = _strip_poses(sets[key],data.directions,root+"fx/"+clip+"/"+key+"/",true)
+		effects[clip] = _strip_poses(sets[key],data.directions,strips_of(root,data)+"fx/"+clip+"/"+key+"/",true)
 	return {"name":FX,"role":FX,"canvas":fx.canvas_size,"pivot":[float(data.pivot[0])+float(fx.offset[0]),float(data.pivot[1])+float(fx.offset[1])],
 		"ground":OWN_GROUND,"poses":effects}
+
+## The folder a layered export's strips lie in: its own (`root`), or the
+## source version's a packed version names (STRIPS_KEY, a res:// folder).
+static func strips_of(root: String, data: Dictionary) -> String:
+	var strips: Variant = data.get(STRIPS_KEY)
+	return str(strips) if strips is String and str(strips).begins_with("res://") and str(strips).ends_with("/") else root
 
 ## The key of the unit of `root`'s further ground set `ground`: it loads,
 ## lives and goes on its own (the user, 2026-10-15: only the sets of the
