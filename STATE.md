@@ -19,7 +19,7 @@ test, then the alpha release (Steam Playtest app, date open).
 - Ancients, test stage only: Sylvaroth and Gaiathyr complete.
 - Fragment mobs with lava, audio system and sounds, Dämmerkodex review build.
 - World props batch 1, bare-biome plants, volcanic and basalt sets, rock recolour,
-  water plants; props answer bodies, wind, weather, with touch sounds (`sfx_prop_*`).
+  water plants; props answer bodies, wind, weather, with touch sounds (`sfx_prop_*`); one shared wind (`WorldWind`, shader globals `world_wind_dir`/`world_gust`; A8.5 item 7's foundation).
 - Code graph; mode wheel concept (`tools/ui_concepts/`); setup of 2026-10-06 (lean
   `CLAUDE.md`, role agents, the `workflow-core` mod for model routing and usage).
 
