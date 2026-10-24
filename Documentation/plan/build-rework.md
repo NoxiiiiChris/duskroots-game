@@ -155,8 +155,11 @@ Over the ~600-line rule: `structure_authority.gd` 657,
 BUILT: package 1 moved piece placement into `StructurePieceOps` and the column
 materials into `TerrainMatter`; on 2026-10-24 `structure_authority.gd` has 514
 lines and `terrain_edit_authority.gd` 478.
-`generated_world.gd` is at 606 since package 5c (the structures' admission,
-§2.9), a due split; `rift_tool.gd` and `mode_wheel_hud.gd` are split with
+`generated_world.gd` reached 606 with package 5c (the structures' admission,
+§2.9) and was split before the merge into `main` (user 2026-10-24): its edit
+intents and the reload of the saved edits went into `WorldEditing` (static
+functions over the world; the public entry points stay as one-line
+delegates), 552 lines. `rift_tool.gd` and `mode_wheel_hud.gd` are split with
 package 6.
 
 ## 2. The design (PROPOSED)
