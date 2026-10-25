@@ -1047,6 +1047,26 @@ Package 2 of spells v1 (`Documentation/plan/spells.md` §4): the body clips ever
 | Checked | the master rebuilt and every clip rendered fresh (render QA passed for all 142 renders); all 2456 frames of v5 are pixel-identical in v6 (decoded pixels; one pixel of `turn_left` south-east frame 0 flipped in one render run and was identical again when rendered anew); `motion.json` changes only in `version` and the gait table's additions; the registry changes only the `characters:rifthollow` entry; the six keyed cast clips (160 frames) are pixel-identical to review round 1; the hand anchors pass `hand_anchor_data.check` (520 poses) |
 | Commands | `python3 tools/blender_pixel/gait_specs.py rifthollow`; the master and `build.py` as for v5; `python3 tools/blender_pixel/godot_export.py rifthollow --version v6 --activate`; a mock for review: `build(save=False, save_copy='build/cast_mock/rifthollow_cast.blend')`, `build.py rifthollow <clips> --blend build/cast_mock/rifthollow_cast.blend --out build/cast_mock/out`, `hand_anchor_data.py rifthollow --blend build/cast_mock/rifthollow_cast.blend --exports build/cast_mock/out/exports` |
 
+### Rifthollow (runtime v7, 2026-10-24/25): pull-up and glide
+
+Movement package II's rest (user answers 2026-10-24; mechanics `PlayerLedge`, `PlayerGlide`, world.md §3.2 row "Movement package"). Review 1 showed that hands raised over the big head vanish in its silhouette (the ladder's lesson): the hands grip out beside it. Review 2 approved all four groups (`~/Downloads/Inspo/movement/pullup_glide_r2/`); the climbing figure keeps each pose where the body began it, so the hands stay on the edge (user pick 2026-10-25 on the game capture, `~/Downloads/Inspo/movement/pullup_glide_game/`).
+
+| Clip | Poses (ms) | Phases | Shape |
+|---|---|---|---|
+| `pullup_low` (NE, SE, SW, NW) | 200, 300, 200, 100 | grab 0, pull 1, mantle 2-3 | hands on the edge at chest height, the push up, a knee on the edge, standing (tier 1) |
+| `pullup_high` (NE, SE, SW, NW) | 100, 200, 100, 200, 200, 200, 100 | grab 0, hang 1-2, pull 3-4, mantle 5-6 | the grab out of the jump, the hang with a small swing (upper arms out, forearms up beside the head), the pull with the feet up the wall, the chin over the edge, a knee, standing (tiers 2, 3) |
+| `glide_threads_in`, `glide_threads` (8 directions) | 100, 100; loop 4 x 200 | — | the arms out beside the head with the forearms up hold an umbrella of rift threads (the effect comes after spells v1) |
+| `glide_wings_in`, `glide_wings` (8 directions) | 100, 100; loop 4 x 200 | — | the body leans in, the arms spread wide under wings of rift energy, lifting and falling like a slow beat |
+
+| Point | State |
+|---|---|
+| Poses | `characters/rifthollow/actions_climb.py` (`KEYS`), specs in `character.json`, clip list `CLIPS_2026_10_24_CLIMB` in `godot_export.py`; style neutral |
+| Hang depth | measured on the master (`HAND.L/R` tails): 0.45 m (low grab) and 0.92 m (hang) over the ground, 0.0177 / 0.0133 game m per master m, so `PlayerLedge.HANG_DROPS` 0.6 / 1.22 m |
+| Runtime | `game/assets/runtime/characters/rifthollow/v7/` (3116 frames, 1136 directional clips, 147 clips); the registry points to it; v6 is removed from the repo (user 2026-10-24). Backups in `~/Desktop/Duskroot_Archive/`: `2026-10-24_rifthollow_master_before_climb_clips.blend` sha256 `d1abebb33fbeda1b6a2eb88349a398a99cbc07a68988e644fe7f2b99761ee2d0`, `2026-10-24_rifthollow_v6_runtime.zip` sha256 `6f0b41fc18a59d7a9d3deae8c7abd9acf1ac5abc3905d5db54c0be286bb726d0` (5955 files, read back), both sums in `2026-10-24_rifthollow_before_climb_clips.sha256` |
+| Checked | the master rebuilt and every clip rendered fresh (render QA passed for all 147); all 2976 frames of v6 are pixel-identical in v7 (decoded pixels), `motion.json` changes only in `version`, `hands.json` unchanged; the registry changes only the `characters:rifthollow` entry; five readers of v6's frames (a test, three spell tools, a UI concept tool) point to v7 |
+| Not done | the player's runtime is not packed into 6s sheets yet (its loader reads single frames); the glide effects and their light |
+| Commands | as for v6; mock review: `build(save=False, save_copy='build/pullup_mock/rifthollow_pullup.blend')`, `build.py rifthollow pullup_low pullup_high glide_threads_in glide_threads glide_wings_in glide_wings --blend build/pullup_mock/rifthollow_pullup.blend --out build/pullup_mock/out`; `godot_export.py rifthollow --version v7 --activate` |
+
 ## Hand anchors (pipeline feature, spells v1, 2026-10-16)
 
 Where each hand is in every exported frame, so the game can set the hand glow and a projectile's launch point without guessing from the sprite. `character.json` `"hand_anchors"`: `points` (`{hand: bone}`, the point is the bone's tail: for the Rifthollow `HAND.L`/`HAND.R`, the middle of the round hand), `clips` (fnmatch patterns over the animations: `cast_*`, `walk_to_cast_hold_walk_*`), `hidden_margin_m` (0.11: the hand's own surface lies within this of its middle).

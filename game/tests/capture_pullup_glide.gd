@@ -1,0 +1,212 @@
+extends SceneTree
+## Pull-up and glide review (movement package II, review tool, not a test):
+## the real game at noon on grass with the clips of runtime v7 and every
+## movement mode unlocked. A block is raised beside the player; the figure
+## runs at one of its faces and jumps, and the climb is shot every SHOT_EVERY
+## physics frames (the figure keeps each pose where the body began it, user
+## pick 2026-10-25):
+##   climb_<tier>_<side>  tier low (1.5 m) or high (2.5 m), side the
+##   world axis the figure runs along (+x, -x, +z, -z: the four wall
+##   diagonals on the screen).
+## Then the block grows to a tower and the figure glides off it with each
+## pose set (glide_threads, glide_wings), the jump key held.
+## Usage: Godot --path game --script res://tests/capture_pullup_glide.gd
+## Writes artifacts/pullup-glide/<run>_<nn>.png (1280x800).
+
+const CoverSpot := preload("res://tests/cover_spot.gd")
+const BIOME := "grass"
+const ZOOM := 12.0
+const NOON := 720
+## The block: half its side (columns), searched this many columns round
+## the player with this many free columns round it; an edit raises it by
+## at most RAISE steps.
+const HALF := 3
+const SITE_REACH := 30
+const SITE_MARGIN := 4
+const SITE_TRIES := 40
+const RAISE := 16
+const MATERIAL := "stone_brick"
+## The climbs: [tier, height (steps)] and the sides run along.
+const CLIMBS := [["low",6],["high",10]]
+const SIDES := {"px":Vector3.RIGHT,"nx":Vector3.LEFT,"pz":Vector3.BACK,"nz":Vector3.FORWARD}
+## The tower glided from (steps) and the looks.
+const TOWER := 40
+const LOOKS := ["threads","wings"]
+## The figure starts this far before a face (m) and runs RUN_UP frames
+## before it jumps.
+const APPROACH := 0.9
+const RUN_UP := 4
+const SHOT_EVERY := 3
+const CLIMB_FRAMES := 120
+const GLIDE_FRAMES := 330
+const SETTLE_FRAMES := 40
+
+var app: Node
+var world: GeneratedWorld
+var serial := 0
+var directory := ""
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	root.size = Vector2i(1280,800)
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
+	directory = ProjectSettings.globalize_path("res://../artifacts/pullup-glide")
+	DirAccess.make_dir_recursive_absolute(directory)
+	app = load("res://scenes/main.tscn").instantiate()
+	root.add_child(app)
+	await process_frame
+	if not await CoverSpot.start_in(self,app,BIOME):
+		push_error("The world did not get ready")
+		quit(1)
+		return
+	world = app.world_root
+	app.session.time_frozen = true
+	app.session.world.state.minute = NOON
+	for actor: Node in get_nodes_in_group(GroundCoverField.ACTOR_GROUP):
+		if actor!=app.player: actor.process_mode = Node.PROCESS_MODE_DISABLED
+	app.zoom_target = ZOOM
+	app.camera.size = ZOOM
+	app.player.unlocks = MovementUnlocks.all()
+	# The stage's block is free: no matter, no rift energy.
+	world.authority.cost_check = func(_intent: Dictionary, _planned: Dictionary, _matter: Dictionary) -> String: return ""
+	var home := TerrainEdits.column_at(app.player.position.x,app.player.position.z)
+	var spot: Vector3 = app.player.position
+	# A site whose every column takes the block (a prop on one leaves it short).
+	var centre := Vector2i.ZERO
+	var ground := 0
+	var tried: Array[Vector2i] = []
+	for attempt in range(SITE_TRIES):
+		centre = _site(home,tried)
+		tried.append(centre)
+		ground = world.authority.height(centre)
+		await _raise_to(centre,ground+int(CLIMBS[0][1]))
+		if _whole(centre,ground+int(CLIMBS[0][1])): break
+		print("site ",centre," not whole, the next")
+	print("block at ",centre,", ground ",ground)
+	for climb: Array in CLIMBS:
+		_place(spot)
+		for i in range(SETTLE_FRAMES): await physics_frame
+		await _raise_to(centre,ground+int(climb[1]))
+		for side: String in SIDES:
+			await _climb("climb_%s_%s" % [climb[0],side],centre,ground,SIDES[side])
+	_place(spot)
+	for i in range(SETTLE_FRAMES): await physics_frame
+	await _raise_to(centre,ground+TOWER)
+	for look: String in LOOKS:
+		app.player.glide.look = look
+		await _glide("glide_%s" % look,centre,ground+TOWER)
+	quit(0)
+
+## The nearest block site round `home` not in `tried`: level, unblocked
+## ground.
+func _site(home: Vector2i, tried: Array[Vector2i]) -> Vector2i:
+	for ring in range(HALF+SITE_MARGIN,SITE_REACH):
+		for z in range(-ring,ring+1):
+			for x in range(-ring,ring+1):
+				if maxi(absi(x),absi(z))!=ring: continue
+				var centre := home+Vector2i(x,z)
+				if centre in tried: continue
+				var level := world.authority.height(centre)
+				var free := true
+				for dz in range(-HALF-SITE_MARGIN,HALF+SITE_MARGIN):
+					for dx in range(-HALF-SITE_MARGIN,HALF+SITE_MARGIN):
+						if world.authority.height(centre+Vector2i(dx,dz))!=level: free = false
+				# Props the authority does not report here refuse the raise: the
+				# caller tries the next site then.
+				if free: return centre
+	return home+Vector2i(-10,0)
+
+## Whether every column of the block stands at `level`.
+func _whole(centre: Vector2i, level: int) -> bool:
+	for z in range(-HALF,HALF):
+		for x in range(-HALF,HALF):
+			if world.authority.height(centre+Vector2i(x,z))!=level: return false
+	return true
+
+## Raises (or lowers) the block's columns to `level`, RAISE steps an edit.
+func _raise_to(centre: Vector2i, level: int) -> void:
+	var now := world.authority.height(centre)
+	while now!=level:
+		now = mini(now+RAISE,level) if level>now else level
+		var targets := []
+		for z in range(-HALF,HALF):
+			for x in range(-HALF,HALF): targets.append([centre.x+x,centre.y+z,now])
+		serial += 1
+		var result: Dictionary = world.submit_edit({"intent_id":"pullup_glide:%d" % serial,"actor":"local","op":"set","center":[centre.x,centre.y],"size":1,
+			"style":"hard","base_revision":world.authority.revision(),"targets":targets,"fit":"fill","material":MATERIAL})
+		print("block to ",now,": ",result.ok," ",result.get("reason",""))
+		while not world.jobs_idle(): await process_frame
+	for i in range(SETTLE_FRAMES): await physics_frame
+
+## The figure runs at the block's face against `heading` and jumps; shot
+## until it stands on top.
+func _climb(run: String, centre: Vector2i, ground: int, heading: Vector3) -> void:
+	(app.session.world as DuskrootWorld).rest("local")
+	var middle := Vector3((float(centre.x))*TerrainEdits.COLUMN_METRES,float(ground)*TerrainEdits.STEP_METRES,(float(centre.y))*TerrainEdits.COLUMN_METRES)
+	var start := middle-heading*(float(HALF)*TerrainEdits.COLUMN_METRES+APPROACH)
+	_place(start)
+	for i in range(SETTLE_FRAMES): await physics_frame
+	_press(heading)
+	for i in range(RUN_UP): await physics_frame
+	var event := InputEventAction.new()
+	event.action = "jump"
+	event.pressed = true
+	root.push_input(event)
+	var began := Engine.get_physics_frames()
+	var shots := 0
+	while Engine.get_physics_frames()-began<CLIMB_FRAMES:
+		await physics_frame
+		if app.player.ledge.climbs>0 and not app.player.ledge.active(): _release()
+		if int(Engine.get_physics_frames()-began)>=shots*SHOT_EVERY:
+			await _shoot("%s_%02d" % [run,shots])
+			shots += 1
+	_release()
+	print("%s: %d climbs, at %s" % [run,app.player.ledge.climbs,app.player.position])
+	app.player.ledge.climbs = 0
+
+## The figure runs off the tower's top along +x, the jump key held.
+func _glide(run: String, centre: Vector2i, level: int) -> void:
+	(app.session.world as DuskrootWorld).rest("local")
+	var top := Vector3(float(centre.x+HALF)*TerrainEdits.COLUMN_METRES-APPROACH,float(level)*TerrainEdits.STEP_METRES,float(centre.y)*TerrainEdits.COLUMN_METRES)
+	_place(top)
+	for i in range(SETTLE_FRAMES): await physics_frame
+	_press(Vector3.RIGHT)
+	for i in range(RUN_UP): await physics_frame
+	var event := InputEventAction.new()
+	event.action = "jump"
+	event.pressed = true
+	root.push_input(event)
+	Input.action_press("jump")
+	var began := Engine.get_physics_frames()
+	var shots := 0
+	while Engine.get_physics_frames()-began<GLIDE_FRAMES:
+		await physics_frame
+		if int(Engine.get_physics_frames()-began)>=shots*SHOT_EVERY*2:
+			await _shoot("%s_%02d" % [run,shots])
+			shots += 1
+	_release()
+	print("%s: glided %d, at %s" % [run,app.player.glide.opened,app.player.position])
+
+func _place(at: Vector3) -> void:
+	_release()
+	app.player.reset_local_animation_state()
+	app.player.position = at
+	app.player.velocity = Vector3.ZERO
+	app.last_safe_position = at
+
+## Presses the move keys whose screen vector points along the world heading.
+func _press(heading: Vector3) -> void:
+	var screen := CardinalFacing.world_to_screen(heading.normalized()).normalized()
+	if screen.x>0.0: Input.action_press("move_right",screen.x)
+	if screen.x<0.0: Input.action_press("move_left",-screen.x)
+	if screen.y>0.0: Input.action_press("move_down",screen.y)
+	if screen.y<0.0: Input.action_press("move_up",-screen.y)
+
+func _release() -> void:
+	for action: String in ["move_left","move_right","move_up","move_down","jump"]: Input.action_release(action)
+
+func _shoot(shot: String) -> void:
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("%s/%s.png" % [directory,shot])

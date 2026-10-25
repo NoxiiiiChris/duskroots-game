@@ -39,7 +39,7 @@ sys.path.insert(0, str(HERE))
 import effects  # noqa: E402
 
 REPO = HERE.parents[2]
-RUNTIME = REPO / "game/assets/runtime/characters/rifthollow/v6"
+RUNTIME = REPO / "game/assets/runtime/characters/rifthollow/v7"
 CREATURE_M = 0.0079
 DIRS = ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
 PLAYER_DIRS = {"n": "north", "ne": "north-east", "e": "east", "se": "south-east", "s": "south", "sw": "south-west",

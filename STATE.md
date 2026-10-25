@@ -43,7 +43,7 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## Next
 
-A4.85 the house kit (modular houses from the old 3D library rebuilt in the pixel look, automatic roofs, hammer upgrades, blueprints; base-and-housing.md §7.3), A4.9 (rest of the magic and ash biomes, mockups first), pull-up and glide (movement package II's rest; may start, the build rework is in `main`), world matter W6 after the build rework and before A5 (real sand/snow/ash mass, livelier water; concept and user answers `plan/world-matter.md`),
+A4.85 the house kit (modular houses from the old 3D library rebuilt in the pixel look, automatic roofs, hammer upgrades, blueprints; base-and-housing.md §7.3), A4.9 (rest of the magic and ash biomes, mockups first), pull-up and glide built on `claude/pullup-glide` (mechanics, Rifthollow runtime v7 with their clips; locked until A6; merge on the user's word; the glide effects follow spells v1), world matter W6 after the build rework and before A5 (real sand/snow/ash mass, livelier water; concept and user answers `plan/world-matter.md`),
 then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9.
 
 ## Open points

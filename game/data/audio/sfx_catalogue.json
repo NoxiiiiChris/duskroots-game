@@ -2503,6 +2503,39 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_ply_ledge_grab": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_ledge_grab/sfx_ply_ledge_grab_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_ledge_grab/sfx_ply_ledge_grab_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_ledge_grab/sfx_ply_ledge_grab_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_ledge_grab/sfx_ply_ledge_grab_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_ledge_knee": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_ledge_knee/sfx_ply_ledge_knee_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_ledge_knee/sfx_ply_ledge_knee_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_ledge_knee/sfx_ply_ledge_knee_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_ledge_knee/sfx_ply_ledge_knee_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_ledge_pull": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_ledge_pull/sfx_ply_ledge_pull_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_ledge_pull/sfx_ply_ledge_pull_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_ledge_pull/sfx_ply_ledge_pull_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_ledge_pull/sfx_ply_ledge_pull_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_ply_low_hp_loop": {
   "bus": "SFX",
   "files": [
