@@ -10,8 +10,32 @@
     "source": "Meshy API raw model (tools/meshy, batch firnhauer_pilot), picked and textured by the user 2026-10-25",
     "density": "mob density game_pixel_size 0.0079 (user 2026-10-25), a frame profile large enough for the adult",
     "looks": "user pick 2026-10-25 at the model gate: C+ (creature standard and chunky were rendered beside it)",
-    "glow": "nothing glows yet: the glow band is reserved until the user decides (ice tusks and crystals are candidates)",
-    "model_gate": "form and size approved by the user 2026-10-25 (adult 2.6 m and calf 1.1 m at the shoulder, mob density)"
+    "glow": "user 2026-10-25 at the rig gate's questions: crystals and the ice tusks glow as areas, each with a real light, knowingly against the portals' rule of 2026-10-21 (no flat-glowing crystals); a calm stepped flicker (single crystal faces change brightness, 200-300 ms a step), brighter and with a larger light while threatening, charging and in the frost attacks",
+    "model_gate": "form and size approved by the user 2026-10-25 (adult 2.6 m and calf 1.1 m at the shoulder, mob density)",
+    "rig_gate": "design questions of the rig gate answered by the user 2026-10-25 together with the adult's; nothing built yet",
+    "rig": {
+      "trunk": "a 6-bone chain bent as a wave from root to tip, plus a bone of its own for the folding scoop (opens and folds: scooping, trumpeting)",
+      "tusks_jaw": "both ice tusk pairs rigid on the skull; a jaw bone opens the mouth (trumpeting, grazing, chewing)",
+      "ears_tail": "one bone per ear (laid back, spread at alarm and threat); the tail a 3-bone chain with a wave",
+      "spine_crest": "pelvis, 3 spine bones, neck, head; the crystal crest is rigid and rides the spine bones, so it follows the body's bend in curves",
+      "legs": "four IK legs of three bones each (upper, lower, foot), like every quadruped",
+      "pivot": "one pivot, the ground centre, in all eight directions",
+      "scheme": "the adult's bone scheme with guide points of its own from the calf model; the adult's pose and gait modules at scale 0.42, plus calf clips",
+      "stance": "feet squared like the adult (the calf model's half step is 0.16 m front, 0.18 m hind)"
+    },
+    "gaits": {
+      "set": "herd paces with quicker steps: slow, walk and amble at 0.4/0.8/1.6 m/s with shorter cycles (walk about 8 poses, 0.67 m); no charge, the calf hides",
+      "changes_turns": "taken over from the adult's answers (all gait pairs, 45 degree steps plus quick turns, no hop); confirmed when the calf's gaits are built"
+    },
+    "clips": {
+      "from_adult": "taken over scaled: all idles (base, graze, snow_shower, scent, twitch), dozing standing, the trunk greeting, hurt and exhausted in/hold/out",
+      "own": "trunk_helicopter (very rare), a squeaky alarm call of its own, hide under the mother (in/hold/out), suckle (loop), play buck (rare), plop down (instead of the adult's lie down) with the lying loop and stand up",
+      "end": "never defeated (EnduringVitals): hurt, flees under the mother, rests exhausted and recovers",
+      "pose_style": "the same test sheet as the adult"
+    },
+    "fx": "no environment attacks",
+    "growing": "three stages rendered clean: calf 1.1 m (the calf model), juvenile about 1.8 m (the adult master built smaller and rendered on its own, like the fox juvenile), adult 2.6 m; the mount role is a later package",
+    "sounds": "for the audio backlog only, nothing generated: footfalls by surface (heavy), trumpet, alarm call, calf squeak call, graze and chew, snow shower blow, scoop shove, stomp thud, shockwave crack, ice spikes breaking out, frost breath hiss, charge rumble, tusk impact, hurt, death, exhausted groan, lying-down thump, a quiet crystal shimmer, trunk helicopter whoosh"
   },
   "source_model": {
     "file": "art/blender/creatures/firnhauer/source/firnhauer_calf_source.glb",
