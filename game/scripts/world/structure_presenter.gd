@@ -73,6 +73,7 @@ func configure(owner_world: GeneratedWorld) -> void:
 	add_child(cutaway)
 	depth_view.authority = world.authority
 	depth_view.cave = world.cave!=null
+	depth_view.layout = world.cave
 	_preview_line = MeshInstance3D.new()
 	_preview_line.name = "PlotPreview"
 	_preview_line.material_override = StructureLooks.line_material()

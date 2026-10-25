@@ -100,6 +100,14 @@ cave_cut={
 "type": "float",
 "value": 100000.0
 }
+cave_room={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+cave_room_rim={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 rift_sog={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)

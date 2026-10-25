@@ -50,6 +50,20 @@ const ACROSS := [Vector2i(1,-1),Vector2i(-1,1)]
 const CAVE_CUT_METRES := 1.5
 const CAVE_OFF := 100000.0
 
+## The boss room's own cut (A4.8 boss rooms, user 2026-10-18: a higher cut
+## inside the boss room; 2026-10-25 on the blockout: variant A): while the
+## feet are in a boss hall, its anteroom or the neck between them
+## (CaveLayout.in_boss_area), what stands up to ROOM_CUT_METRES over the
+## hall's floor shows inside the hall's rim, and on its walls where the view
+## ray past them meets no floor of the hall: the far walls rise, the walls on
+## the camera side keep the cave's cut. The shader globals cave_room and
+## cave_room_rim of cutaway.gdshaderinc; ROOM_WALL_METRES is its
+## CAVE_ROOM_WALL.
+const ROOM_CUT_METRES := 4.5
+const ROOM_WALL_METRES := 2.0
+const ROOM_GLOBAL := &"cave_room"
+const RIM_GLOBAL := &"cave_room_rim"
+
 ## The tunnel view (A4.8 tunnels, user 2026-10-10: on the surface the cave
 ## view locally round a figure in a tunnel): a round window of TUNNEL_METRES
 ## round the feet, seen along the view line, in which everything more than
@@ -64,8 +78,10 @@ const TUNNEL_SECONDS := 0.4
 const TUNNEL_LIGHT_SECONDS := 0.6
 
 var authority: TerrainEditAuthority
-## In a cave's world: the cave view instead of the depth view.
+## In a cave's world: the cave view instead of the depth view, and the cave's
+## layout (its boss room's cut; null outside caves).
 var cave := false
+var layout: CaveLayout
 ## The open view {floor (m), band (Vector4: feet x, z, half width, reach)},
 ## {} while off.
 var view := {}
@@ -88,16 +104,48 @@ var _dark_key := ""
 func follow(column: Vector2i, floor_steps: int, at_home: bool, feet: Vector3 = Vector3.ZERO, delta: float = 0.0) -> void:
 	if authority==null: return
 	if not cave and _follow_tunnel(column,feet,delta): return
-	var key := "%s|%d|%s|%d" % [column,floor_steps,at_home,authority.revision()]
+	var in_room := cave and layout!=null and layout.in_boss_area(Vector2(feet.x,feet.z))
+	var key := "%s|%d|%s|%d|%s" % [column,floor_steps,at_home,authority.revision(),in_room]
 	if key==_key: return
 	_key = key
 	var next := {} if at_home else open(authority,column,floor_steps)
 	if cave: next = {"floor":float(floor_steps)*STEP,"band":Vector4.ZERO,"cut":float(floor_steps)*STEP+CAVE_CUT_METRES}
+	if in_room: next.merge(room_view(layout))
 	if next==view: return
 	view = next
 	CutawayGlobals.put("cave_cut",float(view.get("cut",CAVE_OFF)))
+	CutawayGlobals.put(ROOM_GLOBAL,view.get("room",Vector4.ZERO))
+	CutawayGlobals.put(RIM_GLOBAL,view.get("rim",Vector4.ZERO))
 	CutawayGlobals.put("cutaway_view_band",Vector4.ZERO if view.is_empty() else view.band)
 	CutawayGlobals.put("cutaway_view_floor",0.0 if view.is_empty() else view.floor)
+
+## The boss room's own cut of `cave` (its hall's centre, radius and floor,
+## its outline and the room's cut height) as a view's `room` and `rim`; {}
+## without a boss hall.
+static func room_view(cave: CaveLayout) -> Dictionary:
+	if cave==null or cave.boss<0: return {}
+	var hall: Dictionary = cave.rooms[cave.boss]
+	var floor := float(hall.level)*STEP
+	return {"room":Vector4(hall.centre.x,hall.centre.y,float(hall.radius),floor),
+		"rim":Vector4(float(hall.lobes),float(hall.phase),CaveLayout.BOSS_WOBBLE,floor+ROOM_CUT_METRES)}
+
+## Whether a view's boss room cut shows `point` above the cave's cut, as
+## cave_room_shows of cutaway.gdshaderinc decides.
+static func room_shows(of_view: Dictionary, point: Vector3) -> bool:
+	if not of_view.has("room"): return false
+	var room: Vector4 = of_view.room
+	var rim: Vector4 = of_view.rim
+	if room.z<=0.0 or point.y>rim.w: return false
+	var offset := Vector2(point.x-room.x,point.z-room.y)
+	var edge := _rim_at(room,rim,offset)
+	var reach := offset.length()
+	if reach>edge+ROOM_WALL_METRES: return false
+	if reach<edge-ROOM_WALL_METRES: return true
+	var behind := Vector2(point.x,point.z)-Vector2(TOWARD).normalized()*(point.y-room.w)/VIEW_RISE-Vector2(room.x,room.y)
+	return behind.length()>=_rim_at(room,rim,behind)
+
+static func _rim_at(room: Vector4, rim: Vector4, offset: Vector2) -> float:
+	return room.z*(1.0+rim.z*sin(offset.angle()*rim.x+rim.y))
 
 ## The tunnel view round a figure with its `feet` in a hollow of `column`;
 ## it closes where it last stood once the figure is out. True while it is
@@ -137,6 +185,8 @@ func forget() -> void:
 	CutawayGlobals.put("cutaway_view_band",Vector4.ZERO)
 	CutawayGlobals.put("cutaway_view_floor",0.0)
 	CutawayGlobals.put("cave_cut",CAVE_OFF)
+	CutawayGlobals.put(ROOM_GLOBAL,Vector4.ZERO)
+	CutawayGlobals.put(RIM_GLOBAL,Vector4.ZERO)
 
 ## The view for a player on `column` at `floor_steps`, {} unless ground on
 ## the camera side hides them (along the view line through the feet,
@@ -177,7 +227,7 @@ static func _rises(source: TerrainEditAuthority, column: Vector2i, direction: Ve
 ## through it, like the home's cut), as cutaway.gdshaderinc decides.
 func hides(point: Vector3) -> bool:
 	if view.is_empty(): return false
-	if view.has("cut"): return point.y>float(view.cut)
+	if view.has("cut"): return point.y>float(view.cut) and not room_shows(view,point)
 	return band_hides(view.band,float(view.floor),point)
 
 ## Whether the depth view's band (a reach toward the camera) or the tunnel

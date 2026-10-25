@@ -230,6 +230,16 @@ func in_boss(point: Vector2) -> bool:
 	var offset := point-(room.centre as Vector2)
 	return offset.length()<rim_of(room,offset)
 
+## Whether a point (m) lies in the boss hall, its anteroom or the neck
+## between them (where the boss room's own cut shows, DepthCutaway).
+func in_boss_area(point: Vector2) -> bool:
+	if boss<0: return false
+	if in_boss(point): return true
+	var hall_ante: Dictionary = rooms[ante]
+	var offset := point-(hall_ante.centre as Vector2)
+	if offset.length()<rim_of(hall_ante,offset): return true
+	return Geometry2D.get_closest_point_to_segment(point,hall_ante.centre,seal_centre).distance_to(point)<=NECK_RADIUS
+
 ## A room's radius (m) toward `direction` from its centre, with its outline's
 ## wobble (as _disc carves it).
 static func rim_of(room: Dictionary, direction: Vector2) -> float:

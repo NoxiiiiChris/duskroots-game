@@ -6,11 +6,15 @@ extends RefCounted
 ## floor; the cover pillars ring the fighting floor with the way in midway
 ## between two of them; nothing but the seal stands in the way in (a piece
 ## whose angle falls there turns to the sector's edge). Places are given as
-## angles from the far side and
-## shares of the hall's rim toward them, so one template fits every hall; a
-## cave mirrors its template by its seed. A spot the floor does not carry is
-## tried nearer the centre and turned a little; a piece that finds none is
-## left out (the cover pillars are filled up to CaveChamber.PILLARS.x).
+## angles from the far side and shares of the hall's rim toward them, so one
+## template fits every hall. Every cave varies its template by its seed
+## (user 2026-10-25: more variety instead of every room alike): it mirrors
+## it, picks each piece among its variants, shifts the cover pillars and the
+## places a little round the ring and in and out, lets the hero piece wander
+## round the far side, keeps only some of the decoration and scatters the
+## template's extras in its own number and places. A spot the floor does not
+## carry is tried nearer the centre and turned a little; a piece that finds
+## none is left out (the cover pillars are filled up to CaveChamber.PILLARS.x).
 ## Pure data from the world seed and the layout, the same on every host and
 ## visit: safe on worker threads.
 
@@ -30,6 +34,16 @@ const TURN_STEP := 6.0
 ## A cover pillar's spot is tried at its place in the ring and these shares
 ## of a step either way.
 const COVER_SHIFTS := [0.0,0.25,-0.25]
+## The variety per cave: a cover pillar shifts up to COVER_TURN degrees round
+## the ring and COVER_RING (share of the rim) in or out, a place up to
+## PLACE_TURN degrees and PLACE_RING, the hero piece up to HERO_TURN degrees
+## round the far side; a decoration place stands with KEEP_SHARE.
+const COVER_TURN := 12.0
+const COVER_RING := 0.07
+const PLACE_TURN := 10.0
+const PLACE_RING := 0.05
+const HERO_TURN := 30.0
+const KEEP_SHARE := 0.7
 ## A footprint is checked at its middle and this many points on its rim.
 const FOOT_SAMPLES := 8
 ## The shrine stands SHRINE_IN (m) in from the anteroom's rim, beside the way.
@@ -58,10 +72,24 @@ static func plan(seed: WorldSeed, layout: CaveLayout) -> Dictionary:
 	for prop: String in spec.centre: room._add(prop,BossRoomKit.CENTRE,room.hall.centre,0.0)
 	room._add_seal(str(spec.seal))
 	room._add_shrine(str(spec.shrine))
+	# The light islands and hero pieces first, the cover pillars find room
+	# round them (they try other spots of their ring), the decoration last.
+	for place: Dictionary in spec.places:
+		if str(place.role)!=BossRoomKit.DECORATION: room._add_place(rng,place)
 	room._add_cover(rng,spec.cover)
 	for place: Dictionary in spec.places:
-		room._place(str(place.prop),str(place.role),room._off_seal(room._direction(float(place.angle))),float(place.ring),deg_to_rad(float(place.turn)))
+		if str(place.role)==BossRoomKit.DECORATION: room._add_place(rng,place)
+	for extra: Dictionary in spec.extras: room._add_extras(rng,extra)
 	return {"template":template,"props":room.props,"lava":room.lava}
+
+## One of `props`, picked by `rng`.
+static func _pick(rng: RandomNumberGenerator, props: Array) -> String:
+	return str(props[rng.randi_range(0,props.size()-1)])
+
+## A symmetric shift up to `reach` (every draw is made whatever stands, so a
+## cave's later pieces never depend on where earlier ones found room).
+static func _shift(rng: RandomNumberGenerator, reach: float) -> float:
+	return rng.randf_range(-reach,reach)
 
 var layout: CaveLayout
 var hall: Dictionary
@@ -109,14 +137,42 @@ func _add_cover(rng: RandomNumberGenerator, cover: Dictionary) -> void:
 	var count := rng.randi_range(cover.count.x,cover.count.y)
 	var step := TAU/count
 	var placed := 0
+	var picks: Array[String] = []
 	for index in range(count):
+		var prop := _pick(rng,cover.props)
+		picks.append(prop)
+		var turn := deg_to_rad(_shift(rng,COVER_TURN))
+		var ring := float(cover.ring)+_shift(rng,COVER_RING)
 		for shift: float in COVER_SHIFTS:
-			if _place(str(cover.prop),BossRoomKit.COVER,seal_angle+step*(index+0.5+shift),float(cover.ring),0.0,0):
+			if _place(prop,BossRoomKit.COVER,seal_angle+step*(index+0.5+shift)+turn,ring,0.0,0):
 				placed += 1
 				break
 	for index in range(count):
 		if placed>=CaveChamber.PILLARS.x: break
-		if _place(str(cover.prop),BossRoomKit.COVER,seal_angle+step*(index+1.0),float(cover.ring),0.0,0): placed += 1
+		if _place(picks[index],BossRoomKit.COVER,seal_angle+step*(index+1.0),float(cover.ring),0.0,0): placed += 1
+
+## A template's place: its prop picked, shifted a little (the hero round the
+## far side), a decoration kept with KEEP_SHARE; a light island or a hero
+## piece whose shifted spot does not stand takes the template's own.
+func _add_place(rng: RandomNumberGenerator, place: Dictionary) -> void:
+	var prop := _pick(rng,place.props)
+	var role := str(place.role)
+	var turn := _shift(rng,HERO_TURN if role==BossRoomKit.HERO else PLACE_TURN)
+	var ring := float(place.ring)+_shift(rng,PLACE_RING)
+	var decoration := role==BossRoomKit.DECORATION
+	if rng.randf()>=KEEP_SHARE and decoration: return
+	var facing := deg_to_rad(float(place.turn))
+	if _place(prop,role,_off_seal(_direction(float(place.angle)+turn)),ring,facing) or decoration: return
+	_place(prop,role,_off_seal(_direction(float(place.angle))),float(place.ring),facing)
+
+## A template's extras: their number and each one's prop, angle (within the
+## arc round the far side) and ring drawn by the cave.
+func _add_extras(rng: RandomNumberGenerator, extra: Dictionary) -> void:
+	for index in range(rng.randi_range(extra.count.x,extra.count.y)):
+		var prop := _pick(rng,extra.props)
+		var angle := _shift(rng,float(extra.arc))
+		var ring := rng.randf_range(extra.ring.x,extra.ring.y)
+		_place(prop,BossRoomKit.DECORATION,_off_seal(_direction(angle)),ring,0.0)
 
 ## A piece toward `direction` (radians) at `ring`, nudged nearer the centre
 ## and turned where the floor does not carry it; it faces the centre (plus

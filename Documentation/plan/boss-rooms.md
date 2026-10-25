@@ -28,6 +28,10 @@ to tune; what is open is asked in its package.
 | Broken decoration | **Back on the next visit**: gone for the visit only, no save data; cover pillars never break |
 | Old saves | A warden slain under the old rule (its key in the chamber chunk's removed set) **counts as calmed from the first load** with this version and returns 3 game days later; the old entry stays untouched, nothing is rewritten silently |
 | First victory save | **A new per-player block `findings`** in the world save, the start of the Dämmerkodex findings (A7 builds on it); a save without it holds no victory yet, nothing is rewritten |
+| Room cut (2026-10-25, blockout) | **Variant A**: inside the hall and on its far walls up to 4.5 m, the walls on the camera side stay at the cave's 1.5 m wherever they would hide the hall's floor (the whole room high hid the floor and the figure; the plain cut cropped the menhirs) |
+| Lava channel (2026-10-25) | **2 m wide along the far two thirds** of the flame hall's rim, the seal side dry |
+| Cover height (2026-10-25) | **About 2.0 m** (variants 1.85–2.15 m), so a figure behind a pillar is hardly hidden |
+| Variety (2026-10-25) | **"Mehr Varianz anstatt alles gleich aussehend"**, approved on two caves per element: every piece picked among variants of its own shape and size (never scaled at random), an uneven cover ring, the hero piece wandering round the far side, the decoration kept and scattered in each cave's own number and places |
 
 Kept from 2026-10-18 (research, row "Decisions"): 22–26 m through a boss
 footprint for **never-entered caves**, a layout version saved with a cave,
@@ -93,13 +97,14 @@ break-off).
 
 ### 2.4 The room cut
 
-While the player is in the hall or the anteroom, the cave cut rises inside
-the room (start value 4.5 m over the floor, as the tunnel view has its own)
-so that statues, menhirs, columns and the far walls show whole. Proposal to
-be picked on the blockout: the walls on the camera side stay cut at 1.5 m
-wherever they would hide the hall's floor (the view-ray test of the tunnel
-window), the far walls rise. Shaders read it from new globals beside
-`cave_cut`; `DepthCutaway.hides` and the structures' cut follow it.
+While the player is in the hall, the anteroom or the neck between them
+(`CaveLayout.in_boss_area`), the cave cut rises inside the room to 4.5 m over
+the hall's floor so that statues, menhirs, columns and the far walls show
+whole; the walls on the camera side stay cut at 1.5 m wherever the view ray
+past them meets the hall's floor (variant A, picked 2026-10-25). Shaders
+read it from the globals `cave_room` and `cave_room_rim` beside `cave_cut`
+(`cave_room_shows` in `cutaway.gdshaderinc`); `DepthCutaway.room_shows` is
+its twin for the tool's aim, and the structures' cut follows it.
 
 ### 2.5 The warden in its room
 
