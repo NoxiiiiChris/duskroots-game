@@ -24,9 +24,10 @@ extends SpellLightning
 ##     (`chain`, the run's blows decide who).
 ## The cracks keep their shape while they glow (fissures, not flicker); the
 ## dome and the flash take new paths on their bright beats. One mesh
-## (LightningRibbons) and one light; its first beat shows at once, every
-## later one is built over the frames before it (LightningBeat), posed for the
-## moment it shows. It goes with the cave's and a home's
+## (LightningRibbons) and one light; its first beat shows at once (`at`) or
+## is built over the frames before its burst (`ahead`, `burst_now`), every later
+## one over the frames before it (LightningBeat), posed for the moment it
+## shows. It goes with the cave's and a home's
 ## cut, the depth views and the Riss-Sog by the ground under the bite (`foot`,
 ## the rift lightning shader's piece cut). Its flash and the dome's and the
 ## pillar's re-flash take their share of the shared flash budget (FlashGate:
@@ -93,6 +94,10 @@ const DOME_STRIPS_A_JOB := 40
 ## The bite (world), the burst's radius (m).
 var centre := Vector3.ZERO
 var radius := 1.0
+## Made ahead of its moment (`ahead`), it waits for its burst (`burst_now`),
+## nothing shown yet; how long it has waited (s).
+var waiting := false
+var _waited := 0.0
 var _age := 0.0
 var _closing := false
 var _hold_until_ms := 0
@@ -129,6 +134,41 @@ static func at(parent: Node3D, bite: Vector3, ground_y: float, burst_radius: flo
 	burst._lay_cracks(spots)
 	burst._jump()
 	return burst
+
+## A burst made ahead of its moment (spells count run 2026-10-25: built at
+## once its first beat cost the burst's frame its time): at the bite `bite`
+## (world) over the ground at `ground_y`, out to `burst_radius` m, under
+## `parent`, hidden and dark, its first beat built over the frames of the
+## `lead_s` s before it bursts (`burst_now`); `lit` gives it a light.
+static func ahead(parent: Node3D, bite: Vector3, ground_y: float, burst_radius: float, lead_s: float, lit: bool = true) -> BeastBurst:
+	var burst := BeastBurst.new()
+	burst._setup("",lit)
+	burst.name = "BeastBurst"
+	burst.centre = bite
+	burst.radius = burst_radius
+	burst.foot = Vector3(bite.x,ground_y,bite.z)
+	burst.waiting = true
+	burst.visible = false
+	parent.add_child(burst)
+	burst.global_position = burst.foot
+	if burst.light!=null: EffectLights.want(burst.light,0.0)
+	# Its clock reaches 0 as it bursts: the first beat is posed for then.
+	burst._beat_left = maxf(lead_s,0.0)
+	burst._age = -burst._beat_left
+	burst._plan(burst._beat_left)
+	return burst
+
+## The burst made ahead bursts now, its cracks running to `spots` (the rising
+## bolts' ground points, world): what is left of its first beat is built and
+## it shows as `at` shows one (its cracks, still under the bite in that beat,
+## join from the next).
+func burst_now(spots: PackedVector3Array) -> void:
+	waiting = false
+	visible = true
+	_age = 0.0
+	_beat_left = 0.0
+	_lay_cracks(spots)
+	_show()
 
 ## A bolt rises from the ground at `spot` (world): a strike in the rift look,
 ## and the crack running there flares.
@@ -170,6 +210,16 @@ func _setup(element_id: String, lit: bool) -> void:
 		light.light_color = LOOK.mid
 
 func _process(delta: float) -> void:
+	if waiting:
+		# Made ahead: its first beat is built until it bursts; one never let
+		# burst goes after MAX_SECONDS.
+		_waited += delta
+		if _waited>=MAX_SECONDS:
+			stop()
+			return
+		_beat_left = maxf(_beat_left-delta,0.0)
+		_next_beat.work_frame(_beat_left,delta)
+		return
 	if Time.get_ticks_msec()<_hold_until_ms: return
 	_age += delta
 	_beat_left -= delta

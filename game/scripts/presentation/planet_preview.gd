@@ -2,7 +2,9 @@ class_name PlanetPreview
 extends TextureRect
 ## Pixel-globe preview of a world (world-selection contract): a vendored
 ## earth-like PixelPlanets planet (MIT, art/vendor/pixelplanets/provenance.json) in an
-## isolated low-resolution SubViewport, shown nearest-filtered.
+## isolated low-resolution SubViewport, shown nearest-filtered, with our own
+## look layers on it (PlanetLayers: sea glint, cloud shadows, night veins,
+## the air's rim; user 2026-10-24).
 ##
 ## Planet type, palette, light and rotation come only from the descriptor's
 ## preview domain (seed + preview version) through the planet's own RNG:
@@ -25,6 +27,7 @@ const PIXELS := 100
 var pixels := PIXELS
 var viewport: SubViewport
 var planet: Control
+var layers: PlanetLayers
 var planet_type := ""
 var parameters := {}
 
@@ -99,6 +102,7 @@ func show_world(descriptor: WorldDescriptor) -> void:
 		if material.get_shader_parameter("river_cutoff")!=null: material.set_shader_parameter("river_cutoff",parameters.river_cutoff)
 	planet.set_light(parameters.light)
 	planet.set_rotates(parameters.rotation)
+	layers = PlanetLayers.attach(planet,planet_type,pixels,int(parameters.planet_seed))
 
 ## List thumbnails: render a few frames, then keep the still image.
 func freeze_after(frames: int = 4) -> void:
@@ -110,5 +114,6 @@ func clear() -> void:
 	if planet!=null:
 		planet.queue_free()
 		planet = null
+	layers = null
 	planet_type = ""
 	parameters = {}

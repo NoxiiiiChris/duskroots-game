@@ -1691,22 +1691,6 @@
   "en": "Preparing light and sound…",
   "de": "Bereite Licht und Klang vor …"
  },
- "LOAD_PHASE_TERRAIN": {
-  "en": "Terrain",
-  "de": "Gelände"
- },
- "LOAD_PHASE_SPAWN": {
-  "en": "Start",
-  "de": "Startplatz"
- },
- "LOAD_PHASE_SURROUNDINGS": {
-  "en": "Surroundings",
-  "de": "Umgebung"
- },
- "LOAD_PHASE_WARMUP": {
-  "en": "Warm-up",
-  "de": "Vorwärmen"
- },
  "HINT_WORD_CHOOSE": {
   "en": "choose",
   "de": "wählen"
