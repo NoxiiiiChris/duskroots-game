@@ -1,21 +1,21 @@
 {
   "schema": 1,
-  "notes": "Speech and emote bubbles (Documentation/plan/speech-bubbles.md §2, §6). glyph: the art id in assets/runtime/ui/bubbles/v1/manifest.json; night_glyph: shown instead by night (the greeting). seconds: how long the bubble shows; cooldown: seconds before the same creature shows the same emote again (Creature.react). Names: the locale key EMOTE_<ID> in data/localization/ui.json. wheel: the emote wheel's places, clockwise from the top.",
+  "notes": "Speech and emote bubbles (Documentation/plan/speech-bubbles.md §2, §6). glyph: the art id in assets/runtime/ui/bubbles/v1/manifest.json; night_glyph: shown instead by night (the greeting). seconds: how long the bubble shows; cooldown: seconds before the same creature shows the same emote again (Creature.react). Names: the locale key EMOTE_<ID> in data/localization/ui.json. voice: the player figure's sound when a player shows it (the catalogue's gibberish voice by mood, user 2026-10-25); none: silent. Bubbles themselves pop silently. wheel: the emote wheel's places, clockwise from the top.",
   "emotes": {
-    "alert": {"group": "reaction", "glyph": "alert", "seconds": 1.6, "cooldown": 6.0},
-    "question": {"group": "reaction", "glyph": "question", "seconds": 1.6, "cooldown": 6.0},
-    "surprise": {"group": "reaction", "glyph": "surprise", "seconds": 1.6, "cooldown": 6.0},
+    "alert": {"group": "reaction", "glyph": "alert", "seconds": 1.6, "cooldown": 6.0, "voice": "sfx_vox_talk_surprised"},
+    "question": {"group": "reaction", "glyph": "question", "seconds": 1.6, "cooldown": 6.0, "voice": "sfx_vox_talk_question"},
+    "surprise": {"group": "reaction", "glyph": "surprise", "seconds": 1.6, "cooldown": 6.0, "voice": "sfx_vox_talk_surprised"},
     "dots": {"group": "reaction", "glyph": "dots", "seconds": 2.4, "cooldown": 6.0},
-    "heart": {"group": "feeling", "glyph": "heart", "seconds": 2.0, "cooldown": 6.0},
-    "heartbreak": {"group": "feeling", "glyph": "heartbreak", "seconds": 2.0, "cooldown": 6.0},
+    "heart": {"group": "feeling", "glyph": "heart", "seconds": 2.0, "cooldown": 6.0, "voice": "sfx_vox_talk_happy"},
+    "heartbreak": {"group": "feeling", "glyph": "heartbreak", "seconds": 2.0, "cooldown": 6.0, "voice": "sfx_vox_talk_worried"},
     "anger": {"group": "feeling", "glyph": "anger", "seconds": 1.6, "cooldown": 12.0},
-    "sweat": {"group": "feeling", "glyph": "sweat", "seconds": 1.6, "cooldown": 8.0},
-    "sleep": {"group": "state", "glyph": "sleep", "seconds": 3.0, "cooldown": 8.0},
-    "note": {"group": "state", "glyph": "note", "seconds": 3.0, "cooldown": 6.0},
+    "sweat": {"group": "feeling", "glyph": "sweat", "seconds": 1.6, "cooldown": 8.0, "voice": "sfx_vox_talk_worried"},
+    "sleep": {"group": "state", "glyph": "sleep", "seconds": 3.0, "cooldown": 8.0, "voice": "sfx_vox_yawn"},
+    "note": {"group": "state", "glyph": "note", "seconds": 3.0, "cooldown": 6.0, "voice": "sfx_vox_talk_happy"},
     "idea": {"group": "state", "glyph": "idea", "seconds": 2.0, "cooldown": 6.0},
-    "thumb_up": {"group": "social", "glyph": "thumb_up", "seconds": 2.0, "cooldown": 6.0},
-    "thumb_down": {"group": "social", "glyph": "thumb_down", "seconds": 2.0, "cooldown": 6.0},
-    "greet": {"group": "social", "glyph": "greet_sun", "night_glyph": "greet_moon", "seconds": 2.0, "cooldown": 6.0}
+    "thumb_up": {"group": "social", "glyph": "thumb_up", "seconds": 2.0, "cooldown": 6.0, "voice": "sfx_vox_talk_happy"},
+    "thumb_down": {"group": "social", "glyph": "thumb_down", "seconds": 2.0, "cooldown": 6.0, "voice": "sfx_vox_talk_worried"},
+    "greet": {"group": "social", "glyph": "greet_sun", "night_glyph": "greet_moon", "seconds": 2.0, "cooldown": 6.0, "voice": "sfx_vox_talk_happy"}
   },
   "wheel": ["alert", "question", "heart", "thumb_up", "thumb_down", "greet", "note", "sleep"]
 }

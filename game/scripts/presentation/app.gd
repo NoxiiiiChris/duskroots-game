@@ -624,6 +624,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_emoted(event: EmoteEvent) -> void:
 	if player==null or event.actor_id!=session.actor_id: return
 	OverheadBubbles.of(player,OverheadBubbles.PLAYER_HEAD).emote(event.emote_id,OverheadBubbles.EMOTE,session.night_now())
+	var voice := EmoteTable.voice(event.emote_id)
+	if audio!=null and not voice.is_empty(): audio.play(voice)
 
 func set_zoom_target(delta_size: float) -> void:
 	zoom_target = clampf(zoom_target+delta_size,CAMERA_MIN_SIZE,CAMERA_MAX_SIZE)

@@ -120,4 +120,12 @@ func _check_wheel() -> void:
 			var word := DuskrootLocale.t(EmoteTable.name_key(id))
 			if word.is_empty() or word==EmoteTable.name_key(id): names.append("%s/%s" % [id,language])
 	check(names.is_empty(),"every emote has a name in German and English %s" % [names])
+	var catalogue: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/audio/sfx_catalogue.json"))
+	var events: Dictionary = catalogue.get("events",catalogue) if catalogue is Dictionary else {}
+	var unheard: Array[String] = []
+	for id: String in EmoteTable.ids():
+		if not EmoteTable.voice(id).is_empty() and not events.has(str(EmoteTable.voice(id))): unheard.append(str(EmoteTable.voice(id)))
+	for sound: StringName in [EmoteWheel.TICK_SOUND,EmoteWheel.PICK_SOUND]:
+		if not events.has(str(sound)): unheard.append(str(sound))
+	check(unheard.is_empty() and EmoteTable.voice("heart")==&"sfx_vox_talk_happy" and EmoteTable.voice("anger").is_empty(),"every emote voice and wheel sound is in the sound catalogue %s" % [unheard])
 	wheel.queue_free()

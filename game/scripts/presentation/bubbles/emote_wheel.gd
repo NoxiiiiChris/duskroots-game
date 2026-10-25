@@ -34,6 +34,10 @@ const FILL := Color(0.05,0.07,0.12,0.86)
 const RIM := Color("f3ead2")
 const ACCENT := Color("08979e")
 const ARC_POINTS := 48
+## The mode wheel's own sounds (user 2026-10-25): a tick as the pointer
+## moves to another place, the mode sound when a release picks one.
+const TICK_SOUND := &"sfx_ui_wheel_tick"
+const PICK_SOUND := &"sfx_ui_wheel_mode"
 
 var art: BubbleArt
 ## The emotes in the places, clockwise from the top.
@@ -86,7 +90,9 @@ func release(at: float = -1.0) -> String:
 	var choice := picked
 	cancel()
 	if not was_open: return WAVE
-	return places[choice] if choice>=0 and choice<places.size() else ""
+	if choice<0 or choice>=places.size(): return ""
+	_sound(PICK_SOUND)
+	return places[choice]
 
 ## Closed without a pick.
 func cancel() -> void:
@@ -131,7 +137,9 @@ func _process(_delta: float) -> void:
 	if not open: return
 	_pixel = DuskrootUiScale.segment_scale(DuskrootUiScale.render_size(get_viewport()),hud_size,AbilityDisc.LEAST_PIXEL)
 	var view := get_viewport()
+	var before := picked
 	picked = pick_at(view.get_mouse_position(),DuskrootUiScale.stretch_of(view),DuskrootUiScale.render_size(view))
+	if picked!=before and picked>=0: _sound(TICK_SOUND)
 	queue_redraw()
 
 func _draw() -> void:
@@ -151,6 +159,10 @@ func _draw() -> void:
 		var word := DuskrootLocale.t(EmoteTable.name_key(places[picked]))
 		draw_string(font,Vector2(centre.x-NAME_WIDTH*0.5*_pixel,centre.y+(HUB_RADIUS+NAME_DROP)*_pixel+name_px),word,
 			HORIZONTAL_ALIGNMENT_CENTER,NAME_WIDTH*_pixel,name_px,RIM)
+
+func _sound(id: StringName) -> void:
+	var audio := AudioDirector.of(self)
+	if audio!=null: audio.play(id)
 
 ## The emote bubble with emote `id`'s glyph centred on `at`, `texel` screen
 ## pixels per art pixel.
