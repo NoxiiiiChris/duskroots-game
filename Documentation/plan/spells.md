@@ -53,6 +53,25 @@ cautions), ability-icons.md (spell icons).
 | Variants and ultimates | An **own package after spells v1** (`feature/spells-ults`, first ult Dragon-Storm), for players and bosses |
 | Structure | The spell system **extends cleanly, no monolithic classes** (§7) |
 
+### 1.2 Decisions of the improvement plan and the bolt v2 (user, 2026-10-21 to 2026-10-25)
+
+| Topic | Decision |
+|---|---|
+| Bolt flight | **Real gravity**: the launch is solved so a **flat arc** (the low root) meets the 3D point aimed at; out of reach the point is clamped to the greatest reach along the aim. Speed and gravity **per element** as data: earth 11 m/s and 12 m/s², water, frost and nature 14 and 8, flame 16 and 4, sun, moon and star 14 and 2 (2026-10-24). It ends at its range or on the first solid, no time cap |
+| Blocked arc | An arc that would graze an edge or a wall on its way **lifts to the lowest arc that clears it**; aimed at the wall itself it strikes the wall (2026-10-24) |
+| Pierce | Every creature on the arc is struck in the order met, each after the first `pierce_falloff` 0.4 less (100, 60, 36 %); **a spark and a hit marker** on each, the full impact at the end |
+| Earth | The Erdbrocken **hops once and rolls 1.5 m**, striking on its way |
+| Bolt v2 look | The comet-tail cores approved on in-game stills (2026-10-24); the spec's particle trail stays beside the loose sparks |
+| Sustain | A wisp of smoke (flame), steam (frost, water) or dust (earth), none in nature, sun, moon and star; **three motes** orbiting just outside the core (0.26 m, a turn in 0.5 s, one or two texels on the beat); a contact shadow on the ground, under which standing cover darkens as under a creature (2026-10-25) |
+| Names | A name per element: Glutkugel (Ember Orb), Frostsplitter, Wasserperle, Erdbrocken, Rankensame, Sonnenfunke, Mondsichel, Sternsplitter; the id `element_bolt` stays |
+| Aim | The creature **under the cursor by its drawn figure**, with a few pixels of snap, kept while the cursor stays near it (a sticky hover, 2026-10-24); the same pick for hover, the ult's lock and the hit marker; a wall aims at the point on its face |
+| Preview | The bolt shows its **dotted arc** and the ring where it lands, from the trace its flight takes. The ring **lies on the face the spell meets** (ground or wall), cut at an edge, nothing standing over it, no flicker, never running onto a ledge, the ground before a wall or grass; what covers it shows a plainly translucent ring (2026-10-24/25) |
+| Launch | A ring drawing in round the hand, the muzzle bang, a puff, the hand's after-glow and soft light, the camera's kick, the figure's optical recoil, the ground's answer |
+| Lightning | Wilder kinks, a living width, leader and return stroke, crawling forks; a pixel core with a soft halo and an after-image in the lightning shader (Dragon-Storm inherits it) |
+| Flashes, hit stop | One flash limiter (at most 3 a second) for every blow's flash, dimmed past it; a short hit stop (`hit_stop_s` 0.1) on the full discharge, Erdstoß, Bruchwelle's strike and the shield's parry; in co-op the picture holds instead (`PictureHold`) |
+| Particles | They move smoothly; colour and size step on the 100 ms beat; falling ones hop up to three times and roll out |
+| Base | One resolver gives each cast its spell's values (`SpellResolver`; bonuses from A6); `combat.json` stays the one source |
+
 ## 2. Spell set v1
 
 Ids are the file names of the Rissgeflecht source
@@ -62,7 +81,7 @@ per full pool like the slash (`RiftToolFight.SLASHES_PER_POOL` = 80).
 
 | Spell | Form | Combat effect in v1 | Start values (proposal) |
 |---|---|---|---|
-| Element bolt | Stoß | Fast single projectile toward the cursor, element hit | 40 casts per pool · cooldown 0.3 s · damage 14 · 14 m/s · range 9 m · hit reach 0.3 m · push 2 |
+| Element bolt | Stoß | A projectile under gravity on the flat arc to the 3D point aimed at, piercing every creature on it (§1.2), element hit | 40 casts per pool · cooldown 0.3 s · damage 14 · 14 m/s, 8 m/s² (per element §1.2) · range 9 m · hit reach 0.3 m · push 2 (earth 4) · pierce falloff 0.4 · shake 1.5 |
 | Rissentladung | Stoß | Hold 1 s, release: a line toward the 3D point aimed at, over 8 m by the share charged (user 2026-10-17, was 5 m), ending at the first wall or terrain; it pierces every creature on it, each after the nearest taking 25 % less (the Klinge variant; the other focus forms come with A6) | 10 per pool · cooldown 1.2 s · damage 45 · line width 0.6 m · push 6 · pierce falloff 0.25 |
 | Rissschild | Aura | Held: catches one hit or projectile. Raised at the last moment (parry window): throws the attacker back, sends a projectile back | held: 8 per pool per second · parry window 0.2 s from raising · parry push 8 |
 | Glutatem | Stoß (area) | Channel as long as rift energy pays: a cone in front of the figure, ticks damage and burn | 20 per pool per second · cone 3 m, 60° · tick 0.25 s, 6 damage + 1 `burn` stack |
@@ -121,13 +140,20 @@ strike and piercing blow share that endpoint. Creatures still take its
 `pierce_falloff` and never shorten the line.
 
 Only the bolt and Rissentladung show an impact preview in Magie: a small
-ground ring in the cast element's `RiftFx.style` tones, reusing the charge
-runes shader with every segment lit and smaller dimensions. It predicts the
-first impact or the end of reach, projected onto nearby ground. The line's
-reach follows its charge share (at least `min_share`, also before charging);
-the bolt follows its level flight, solid mask and swept creature rule.
-No preview without a valid cursor or supporting ground, on another chosen
-spell, outside Magie, or after contact while the body recovers.
+rune ring in the cast element's `RiftFx.style` tones (the charge runes with
+every segment lit, smaller), the build crystal floating over it; while the
+spell cools down its segments light up in turn. The ring lies on the face the
+spell meets: the ground, or a wall where it strikes one (user 2026-10-24). It
+is projected (a box round the impact, its up axis the face's normal, the ring
+drawn only on what lies within `FACE_BAND_M`, 0.2 m, under one step, of the
+face and faces its way; user 2026-10-25) and drawn a second time, plainly
+translucent, over what covers it, only in the sectors whose rim a probe finds
+on the face: it is cut at an edge and never stands over it. The line's reach
+follows its charge share (at least `min_share`, also before charging); the
+bolt's ring and dotted arc come from the very trace its flight takes, the
+lift over an edge included, so preview and hit agree. No preview without a
+valid cursor or a face under the impact, on another chosen spell, outside
+Magie, or after contact while the body recovers.
 
 ## 4. Cast clips (Blender pixel pipeline, player `rifthollow`)
 
@@ -157,7 +183,7 @@ with pixel-quantised shaders, element effects are Blender flipbooks played by
 
 | Spell | Cast (hand, feet) | Flight / body | Hit |
 |---|---|---|---|
-| Element bolt | launch burst at the hand | **core flipbook per element** (`bolt_<element>/v1`), a half-transparent aura behind it, trail puffs every 0.35 m of its way; v2 (comet tail `fly`, loose sparks, `bolt_<element>/v2`) with the bolt v2 | impact flipbook and a ground mark per element (`impact_<element>`; the flame's mark burns with a light) |
+| Element bolt | a ring drawing in round the hand, the launch burst, muzzle bang, puff, after-glow and a soft hand light (`BoltLaunchFx`) | **comet-tail core per element** on its export's pivot (`bolt_<element>/v2`), a half-transparent aura behind it, loose sparks along its way, the spec's particle trail, a wisp of smoke, steam or dust, three orbiting motes, its contact shadow and light (`ProjectileSustain`); a spark where it pierces | impact flipbook and a ground mark per element (`impact_<element>`; the flame's mark burns with a light); the earth's core hops and rolls first |
 | Rissentladung | lightning crackling at the hand, **five rune segments at the feet** (`dr_fx_charge_runes`), its loop rising with a riser | **real lightning** (`SpellLightning`: fractal path, forks, fibrils, strobe; `dr_fx_rift_lightning`), its own light | a ring running out on the ground, sparks and dust, **rift smoke** (`rift_smoke/v1`) |
 | Rissschild | — | **a sphere round the figure** in two passes (far side with a heat shimmer, near side with lightning veins; `dr_fx_rift_bubble`), arcs crackling out of it, a light | block or parry: it flashes and bursts away from the hit's side with splinters |
 | Glutatem | — | **flame tongues** at the hands and **fire balls** rolling out (`glutatem/v1`, the flame elemental's fire pair), a light | the cone's pulses, `burn` |
@@ -192,21 +218,27 @@ Bruchwelle's target and Erdstoß's front; fire is shader fire
 ## 6. Runtime technique (GL Compatibility)
 
 - **Particles**: only `PixelParticles` (one pooled CPU MultiMesh, texel grid,
-  opaque, unshaded); new effects add presets (`bolt_trail_<element>`,
-  `spell_impact`, `charge_motes`), not systems. No GPUParticles: the
+  opaque, unshaded); new effects add presets (the bolt's trail per element,
+  `puff`, `afterglow`, `wisp`), not systems. No GPUParticles: the
   Compatibility renderer has no pipeline precompilation, and the project's
   warm-up covers shaders it can draw ahead.
 - **Flipbooks**: `SpellSprites`, a pool of `AnimatedSprite3D` per world
   (at most 96) reading creature-format libraries through `CreatureFrameLoader`
-  (packed sheets); unshaded with the sprite depth rule (`dr_fx_spell_sprite`:
-  upright, grounded at its base, flat on the ground); the flame's libraries
-  wear the flame elemental's fire pair. Their sprite look is warmed ahead
-  (`GeneratedLooks`, "spell aura").
+  (packed sheets, each spell row released in `sheet_release.json`, read
+  through `FrameReader` and `dr_fx_spell_sprite.gdshaderinc`, failing closed);
+  unshaded with the sprite depth rule (`dr_fx_spell_sprite`: upright,
+  grounded at its base, flat on the ground); the flame's libraries wear the
+  flame elemental's fire pair. The aura is its own project shader
+  (`dr_fx_spell_aura`), warmed with the others. Sheets against frames:
+  `tests/capture_spell_sheet_compare.gd`.
 - **Rift energy**: own shaders under `game/art/shaders/fx/`:
   `dr_fx_rift_lightning` (premultiplied ribbons), the bubble include with its
   wrappers (shield far and near, Bruchwelle's dome) and the runes include with
-  its wrappers (the charge runes, the impact ring's ghost pass, plainly
-  translucent: no see-through dithering, user 2026-10-21).
+  its wrappers (the charge runes; the impact ring's projection,
+  `dr_fx_aim_runes_decal`, a box that finds the surface from the depth
+  texture as the burn mark does; its ghost pass, plainly translucent: no
+  see-through dithering, user 2026-10-21); the arc preview's dots
+  (`dr_fx_aim_arc`).
 - **Light**: creature-side and spell effect lights only through
   `EffectLights.want()` (at most 6 at once); a blow's flash through
   `WorldGlows` (its own pool of 4). What glows gives real light.
@@ -247,13 +279,22 @@ the spells already have a JSON source and behaviour inside resources breaks
   serialisable event {spell, origin, target, tick}; a projectile's flight
   follows from origin, target and speed alone; randomness only in the
   presentation.
-- **Bolt flight** follows the amber splinter's rule (`elemental_splinter.gd`:
-  level flight along its heading over the ground, `solid_between` stops it on
-  props, cliffs and pieces, it breaks on its first contact or at its range),
-  with a swept segment so it cannot pass a body between two ticks (§7.1).
-- **Projectiles**: `MobProjectile` gets a hit side (the player, or creatures
-  through `WorldImpacts.bystanders`) instead of a parallel class; `ElementBolt`
-  is its subclass with the core per element.
+- **Bolt flight**: the `ballistic` flight of its ProjectileSpec
+  (`game/data/projectiles/element_bolt.json`). `BallisticPath` is pure and
+  static (the launch velocity on the low root, the reach clamp, position and
+  velocity at a time, the pieces); `BallisticFlight` is one flight: `aimed`,
+  `cleared` (a grazing arc lifted to the lowest that clears), `advance`
+  (0.25 m pieces: what is solid first, then every creature met, in order,
+  with its falloff share; hops and the roll), `trace` (the same without a
+  blow, for the preview); a flight past three times its path ends (fail-safe).
+  Speed, gravity, hops and roll come per element through `SpellSpec.for_element`.
+- **Projectiles**: `MobProjectile` has a hit side (the player, or creatures)
+  instead of a parallel class. The bolt is a `MobProjectile` made from the
+  spec `element_bolt`, pooled by its caster (`magic.bolts`), its core per
+  element through CreatureLook. What it carries in flight is its spec's
+  `sustain` block (`ProjectileSustainSpec`, refused whole when wrong), shown
+  by its `ProjectileSustain` part; its shadow takes a free slot of the cover's
+  actor shadows (`GroundCoverField.SHADOW_GROUP`: shadow only, no push).
 - **Presentation** (user 2026-10-18: extends cleanly, no monolithic classes):
   one `SpellFx` per caster owns a presenter per kind under
   `presentation/spells/` (`LineSpellFx`, `ShieldSpellFx`, `ConeSpellFx`,
@@ -261,18 +302,27 @@ the spells already have a JSON source and behaviour inside resources breaks
   sounds and tuning. `SpellSound` holds only the playback and loop mechanics
   (keys carry the caster's id), `SpellBubbleMesh` the bubble mesh and its
   passes. `SpellSprites` keeps the pool, playback and burning marks; its
-  `BoltTrailFx` follows bolts. Kinds keep gameplay and library preparation and
+  `BoltTrailFx` follows bolts (aura, sparks, the pierce spark, the impact),
+  `BoltLaunchFx` makes their launch; `SpellAimPreview` and `SpellArcPreview`
+  draw the ring and the dotted arc. Kinds keep gameplay and library preparation and
   reach their presenter only through `magic.fx`. A new kind adds its class
   (SpellKinds) and, when it shows something new, its presenter.
-- **Aim queries**: `SpellQueries` owns the solid and ground rays;
-  `SpellSprites.ground_at` delegates to it. `Spell` defaults
-  `tracks_release_aim()`, `has_impact_preview()` and `impact_point(...)`;
-  `LineSpell` shares one private endpoint path between preview and release.
-  Bolt prediction reuses `MobProjectile.first_creature_in` and
-  `ElementBolt.share_to`, stepping by the spec's speed at the physics rate.
-  `SpellAuthority.charge_share` reads the pending kind's share rule, including
-  a frozen charge. `SpellFx` lazily owns one `SpellAimPreview` per caster and
-  clears its quad on hide/drop/clear.
+- **Aim**: `CombatAim` picks the creature under the cursor by its drawn
+  figure (its frame's cell, `SNAP_PX` 6, a kept hover within `KEEP_PX` 12),
+  else the point on a wall's face or the ground; hover, the ult's lock and
+  the hit marker (`HitMarks`) share the pick. `SpellQueries` owns the solid
+  and ground rays and the bolt's way (`bolt_way`: its flight's `cleared` and
+  `trace`); `SpellSprites.ground_at` delegates to it. `Spell` defaults
+  `tracks_release_aim()`, `has_impact_preview()`, `aims_at_ground()` and
+  `impact(...)` ({point, normal, path}); `LineSpell` shares one endpoint path
+  between preview and release. `SpellAuthority.charge_share` reads the
+  pending kind's share rule, including a frozen charge. `SpellFx` lazily owns
+  one `SpellAimPreview` and one `SpellArcPreview` per caster and clears them
+  on hide, drop and clear.
+- **Resolved values**: a cast keeps its spell's values as resolved for its
+  caster (`SpellResolver`, pure; `SpellAuthority.spec_for(actor, spell_id)`,
+  and per cast `spec_of(cast)`, `kind_of(cast)`), so a flight reads its own
+  values, not the book's.
 - **Sounds**: 32 events `sfx_spl_*` (sfx-master-plan §4.13, category `spl`);
   each presenter owns its ids and loop tuning, `AudioDirector` gives a loop a
   fade-in, a start in its take and a shape (`shape_loop`) and lets it fade
@@ -404,15 +454,22 @@ package, pushed after each; merge into `main` only on the user's word.
 the QOL round played and approved (§1.1); count run 2026-10-18 (one compile in
 play, the aura look, fixed; the held shield costs nothing measurable; the
 break wave's release peak moved out of its frame); audio done (32 events,
-approved); the restructure into presenters done; docs in this pass. Left:
-**the bolt v2** once CreatureLook is in main (its `ElementBolt` becomes
-`MobProjectile` with a ProjectileSpec, so `SpellQueries.bolt_end` moves onto
-it), then the merge into main on the user's word.
+approved); the restructure into presenters done.
+
+**State (2026-10-25):** the improvement plan's packages 1 to 5 (base and
+resolver, aim and lock, flash limiter and lightning, launch kit, limiter
+wiring and hit stop) and the bolt v2 (sheets, look, ballistic flight with
+pierce, the dotted arc, the earth's hop and roll, the aim fixes, the ring on
+the face, the sustain) are built, played and approved (§1.2); the
+Dragon-Storm ult branch is merged in (ults.md), and so is main. Left: the
+count run over them by the performance contact, then the merge into main on
+the user's word.
 
 ## 9. Open (asked in their package)
 
-The bolt v2 (comet tail, aim at the 3D point, piercing with falloff); spell
-levels (Glutatem grows with them); variants and ultimates (own package,
-`feature/spells-ults`); hit stop (asked with the ultimates); the pad binding
-for holding (LT as the right button's twin, build rework); the bolt's icon;
-riders of sun, moon and star (A6).
+Spell levels (Glutatem grows with them); further variants and ultimates
+(ults.md); the bolt's ground behaviour per element (fire puddle, rime patch,
+splash ring, thorn vines) on the GroundEffect system with the creature chain;
+the hit marker's outline in CreatureLook's frame shader; "flash off" (A9); the
+pad binding for holding (LT as the right button's twin, build rework); the
+bolt's icon; riders of sun, moon and star (A6).
