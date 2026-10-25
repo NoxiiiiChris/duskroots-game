@@ -506,8 +506,21 @@ commands = [
     ('hit-stop-tests', ['--headless', '--script', 'res://tests/test_hit_stop.gd']),
     # The player HUD on a stage of its own: parts, vials, portrait, status row, plaque.
     ('hud-vitals-tests', ['--headless', '--script', 'res://tests/test_hud_vitals.gd']),
-    # The hint over something to use: the interact input's icon, per device.
+    # The hint over something to use: the interact input's icon, per device, in its speech bubble.
     ('interact-prompt-tests', ['--headless', '--script', 'res://tests/test_interact_prompt.gd']),
+    # Speech and emote bubbles (speech-bubbles.md): the art's manifest, the pop,
+    # bob, loop and close on the beat, one bubble per head by priority, every
+    # tool message fitting a bubble in both languages, fails closed without art.
+    ('world-bubble-tests', ['--headless', '--script', 'res://tests/test_world_bubble.gd']),
+    # Creature reactions: one shared Creature.react with cooldowns for every kind,
+    # its bubble at the bar's head, every hook and state table naming known emotes.
+    ('creature-react-tests', ['--headless', '--script', 'res://tests/test_creature_react.gd']),
+    # The rift tool's words over the player: the new mode or layer name and each
+    # tool message sent once to the player's bubble, the HUD's own text without it.
+    ('bubble-routing-tests', ['--headless', '--script', 'res://tests/test_bubble_routing.gd']),
+    # Player emotes: EmoteEvent round trip and checks, the repeat gap, the
+    # session's send and apply, V tap and hold, the wheel's places and names.
+    ('emote-wheel-tests', ['--headless', '--script', 'res://tests/test_emote_wheel.gd']),
     # The creatures' health bars: who shows, the fade, the pale rest of a blow, the names.
     ('mob-bar-tests', ['--headless', '--script', 'res://tests/test_mob_bars.gd']),
     # Animals take a blow's damage but are never defeated: exhaustion, recovery, a spared companion.

@@ -140,6 +140,7 @@ func _init() -> void:
 	# Its head pulled in it does not flinch; an attack it was in resumes in the fight.
 	flinch_resume = {"threaten":"fight","strike":"fight","windup":"fight","ram":"fight","ram_hit":"fight","ram_out":"fight","slam":"fight",
 		"shell_in":"","shell_hold":"","shell_out":"","rest":"feed","stroll":"feed"}
+	reactions = {"threaten":"alert","slam":"anger","strike":"anger","windup":"anger"}
 
 ## It walks only by its gaits: without them in its export it fails closed.
 func _ready() -> void:
@@ -291,6 +292,7 @@ func _tick_fight(delta: float) -> void:
 	# user 2026-10-16) is let go at once.
 	if calm_timer>=CALM_DOWN or not is_instance_valid(player) or player_guarded():
 		angered = false
+		react("question")
 		set_state("feed" if has_vein() else "stroll")
 		return
 	var to := to_player()

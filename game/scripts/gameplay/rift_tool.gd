@@ -111,6 +111,9 @@ var path: Array[Vector2i] = []
 var base_level := 0
 var element := ""
 var message := ""
+## Counts the messages said, so the presentation sends each one once to the
+## player's speech bubble (transient).
+var message_serial := 0
 var last_result: Dictionary = {}
 var _message_time := 0.0
 var _serial := 0
@@ -542,6 +545,11 @@ func say(text: String) -> void:
 	if text.is_empty(): return
 	message = text
 	_message_time = MESSAGE_SECONDS
+	message_serial += 1
+
+## Seconds the current message still stands.
+func message_left() -> float:
+	return _message_time if not message.is_empty() else 0.0
 
 func _process(delta: float) -> void:
 	if app==null or world==null: return

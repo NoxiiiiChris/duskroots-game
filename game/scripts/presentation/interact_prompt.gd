@@ -9,6 +9,10 @@ extends Node3D
 ## It moves on the world's beat (user 2026-10-14): it pops in when it
 ## appears, bobs a texel and is pressed now and then (a texel below its rest,
 ## darker), in whole texels of a whole number of screen pixels each.
+## The key sits inside a small speech bubble (user 2026-10-24,
+## Documentation/plan/speech-bubbles.md §4): the bubble pops and bobs with
+## it, the key alone sinks when pressed. Without bubble art (BubbleArt) the
+## key shows alone, as before.
 
 const ACTION := "interact"
 ## World metres per texel of the icon (user 2026-10-14: 1.4 times the old
@@ -32,15 +36,32 @@ const LABEL_FONT_SIZE := 64
 const LABEL_PIXEL_SIZE := 0.0112
 const LABEL_OUTLINE := 12
 const LABEL_COLOUR := Color("f6e7b8")
+## Texels between the bubble's outline and the key (x, y).
+const KEY_PAD := Vector2i(3,2)
+const BUBBLE_PRIORITY := Material.RENDER_PRIORITY_MAX-2
 
 var icon: Sprite3D
 var label: Label3D
+## The bubble round the key, and its art (null: the key shows alone).
+var bubble: Sprite3D
+var bubble_art: BubbleArt
 var _shown := ""
 ## The beat it last appeared on, and what its motion was set to last.
 var _appeared := 0
 var _placed := Vector3(-1.0,-1.0,-1.0)
 
 func _init() -> void:
+	bubble_art = BubbleArt.shared()
+	bubble = Sprite3D.new()
+	bubble.name = "Bubble"
+	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	bubble.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	bubble.no_depth_test = true
+	bubble.render_priority = BUBBLE_PRIORITY
+	bubble.shaded = false
+	bubble.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bubble.visible = false
+	add_child(bubble)
 	icon = Sprite3D.new()
 	icon.name = "Icon"
 	icon.pixel_size = PIXEL_SIZE
@@ -92,6 +113,10 @@ static func pressed(beat: int) -> bool:
 ## Texels it stands over its rest on `beat` (under it while pressed).
 static func lift(beat: int) -> int:
 	if pressed(beat): return -PRESS_DEPTH
+	return bob(beat)
+
+## Texels its bob lifts it on `beat`, pressed or not (speech bubbles bob alike).
+static func bob(beat: int) -> int:
 	@warning_ignore("integer_division")
 	return BOB_TEXELS if posmod(beat/BOB_BEATS,2)==0 else 0
 
@@ -116,6 +141,7 @@ func place(beat: int, pixels_per_metre: float) -> void:
 	_placed = next
 	icon.pixel_size = size
 	icon.offset.y = next.y
+	_place_bubble(size,float(bob(beat)))
 	icon.modulate = PRESS_SHADE if pressed(beat) else Color.WHITE
 	label.pixel_size = LABEL_PIXEL_SIZE*size/PIXEL_SIZE
 	label.offset.y = next.y*size/label.pixel_size
@@ -123,14 +149,16 @@ func place(beat: int, pixels_per_metre: float) -> void:
 
 func _process(_delta: float) -> void:
 	if not is_visible_in_tree(): return
-	place(beat_now(),DamageNumbers.pixels_per_metre(get_viewport()))
 	var input := input_on(HintLine.device)
 	# A device without a binding keeps showing the other one's.
 	if input.is_empty(): input = input_on(HintLine.DEVICE_PAD if HintLine.device==HintLine.DEVICE_KEYBOARD else HintLine.DEVICE_KEYBOARD)
 	var key := "%s|%s" % [input,InputIcons.connected_pad() if input.begins_with("joy_") else ""]
-	if key==_shown: return
-	_shown = key
-	show_input(input)
+	if key!=_shown:
+		_shown = key
+		show_input(input)
+	# Placed after the input is shown, so a bubble grown round a new key never
+	# stands a frame unplaced.
+	place(beat_now(),DamageNumbers.pixels_per_metre(get_viewport()))
 
 ## Shows `input` as its icon, or as its settings label where it has none.
 func show_input(input: String) -> void:
@@ -139,3 +167,24 @@ func show_input(input: String) -> void:
 	icon.visible = texture!=null
 	label.visible = texture==null and not input.is_empty()
 	if label.visible: label.text = SettingsSchema.input_label(input)
+	_wrap_bubble()
+
+## The bubble's body round what shows: the key icon, or its label measured
+## in the bubble's texels; none without art or without anything shown.
+func _wrap_bubble() -> void:
+	var inside := Vector2i.ZERO
+	if icon.visible: inside = Vector2i(icon.texture.get_width(),icon.texture.get_height())
+	elif label.visible:
+		var text := label.font.get_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,LABEL_FONT_SIZE)*LABEL_PIXEL_SIZE/PIXEL_SIZE
+		inside = Vector2i(ceili(text.x),ceili(text.y))
+	bubble.visible = bubble_art!=null and inside!=Vector2i.ZERO
+	if not bubble.visible: return
+	bubble.texture = bubble_art.body_texture(inside+2*KEY_PAD+Vector2i(2,2))
+	_placed = Vector3(-1.0,-1.0,-1.0)
+
+## The bubble at the key's texel size, its body centred on the key (its tail
+## hangs below), lifted by the bob alone.
+func _place_bubble(size: float, rise: float) -> void:
+	if not bubble.visible: return
+	bubble.pixel_size = size
+	bubble.offset.y = -bubble_art.tail_below()*0.5+rise

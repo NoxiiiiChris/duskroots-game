@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "notes": "Speech and emote bubbles (Documentation/plan/speech-bubbles.md, user 2026-10-24). Every shape is geometry in Blender under one orthographic front camera (elevation 0) and the shared toon light; px_m metres per output pixel. Units of 'glyphs' and 'bubbles' are output pixels, x right, y up, origin at the frame centre. Ramps run shadow, base, light, highlight; the colours are taken from the HUD's shipped parts (hud/v2, bars/v1).",
+  "px_m": 0.01,
+  "supersample": 8,
+  "camera_distance": 20.0,
+  "camera_elevation_deg": 0.0,
+  "tone_cuts": [0.72, 1.1, 1.32],
+  "glyph_frame": [12, 12],
+  "grow_scales": [0.56, 0.8, 1.0],
+  "glyph_outline": [1, 4, 8],
+  "outline": {"light": [243, 234, 210]},
+  "materials": {
+    "body": {"id": [20, 200, 40], "ramp": [[7, 11, 19], [14, 21, 35], [7, 97, 107], [8, 151, 158]]},
+    "paper": {"id": [40, 200, 40], "ramp": [[184, 171, 140], [243, 234, 210], [251, 246, 232], [255, 255, 255]]},
+    "gold": {"id": [60, 200, 40], "ramp": [[159, 101, 42], [220, 157, 61], [251, 222, 87], [250, 237, 172]]},
+    "teal": {"id": [80, 200, 40], "ramp": [[7, 97, 107], [8, 151, 158], [42, 240, 203], [148, 252, 248]]},
+    "red": {"id": [100, 200, 40], "ramp": [[132, 2, 10], [183, 2, 11], [236, 11, 18], [252, 140, 112]]},
+    "blue": {"id": [120, 200, 40], "ramp": [[17, 75, 169], [71, 151, 246], [109, 177, 250], [204, 226, 252]]},
+    "sleep": {"id": [140, 200, 40], "ramp": [[109, 177, 250], [204, 226, 252], [232, 241, 253], [255, 255, 255]]},
+    "moon": {"id": [160, 200, 40], "ramp": [[173, 121, 53], [199, 164, 100], [244, 225, 169], [248, 236, 195]]}
+  },
+  "glyphs": {
+    "alert": {"parts": [["bang", "gold", [0, 0], 1.0]]},
+    "question": {"parts": [["query", "teal", [0, 0], 1.0]]},
+    "surprise": {"parts": [["bang", "gold", [-2.6, 0], 0.82], ["query", "teal", [2.1, 0], 0.82]]},
+    "dots": {"parts": [["dot3", "paper", [0, -2.4], 1.0]], "loop": [[1], [1, 2], [1, 2, 3]], "loop_kind": "show"},
+    "heart": {"parts": [["heart", "red", [0, 0.2], 1.0]]},
+    "heartbreak": {"parts": [["heart_left", "blue", [-0.6, 0.2], 1.0], ["heart_right", "blue", [0.6, 0.2], 1.0]]},
+    "anger": {"parts": [["vein", "red", [0, 0], 1.0]]},
+    "sweat": {"parts": [["drop", "blue", [0, 0], 1.0]]},
+    "sleep": {"parts": [["zzz", "sleep", [0, 0], 1.0]], "loop": [[1], [1, 2], [2]], "loop_kind": "show"},
+    "note": {"parts": [["note", "teal", [0, 0], 1.0]], "loop": [[-12, 0], [0, 1], [12, 0], [0, 1]], "loop_kind": "turn"},
+    "idea": {"parts": [["crystal", "teal", [0, -0.4], 1.0], ["sparkles", "paper", [0, 0], 1.0]]},
+    "thumb_up": {"parts": [["thumb", "paper", [0, 0], 1.0]]},
+    "thumb_down": {"parts": [["thumb", "paper", [0, 0], 1.0]], "turn_deg": 180},
+    "greet_sun": {"parts": [["sun", "gold", [0, 0], 1.0]]},
+    "greet_moon": {"parts": [["moon", "moon", [0, 0], 1.0]]}
+  },
+  "glyph_bevel": 1.3,
+  "glyph_extrude": 0.6,
+  "bubbles": {
+    "bevel": 1.0,
+    "extrude": 1.0,
+    "tail": {"top": 4.0, "tip": 2.0, "rows": 2},
+    "emote": {"frame": [16, 16], "body": [14, 12], "top_row": 1, "radius": 3.0},
+    "nine": {"frame": [32, 20], "body": [28, 13], "top_row": 1, "radius": 3.0, "corner": 5}
+  }
+}

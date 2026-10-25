@@ -2126,5 +2126,61 @@
  "MAT_WHIRL_CORE_STAR": {
   "en": "Whirl Core (Star)",
   "de": "Wirbelkern (Stern)"
+ },
+ "EMOTE_ALERT": {
+  "en": "Hey!",
+  "de": "Hey!"
+ },
+ "EMOTE_QUESTION": {
+  "en": "Huh?",
+  "de": "Hä?"
+ },
+ "EMOTE_SURPRISE": {
+  "en": "What?!",
+  "de": "Was?!"
+ },
+ "EMOTE_DOTS": {
+  "en": "Hmm …",
+  "de": "Hm …"
+ },
+ "EMOTE_HEART": {
+  "en": "Heart",
+  "de": "Herz"
+ },
+ "EMOTE_HEARTBREAK": {
+  "en": "Broken heart",
+  "de": "Gebrochenes Herz"
+ },
+ "EMOTE_ANGER": {
+  "en": "Angry",
+  "de": "Wütend"
+ },
+ "EMOTE_SWEAT": {
+  "en": "Nervous",
+  "de": "Nervös"
+ },
+ "EMOTE_SLEEP": {
+  "en": "Sleepy",
+  "de": "Müde"
+ },
+ "EMOTE_NOTE": {
+  "en": "Humming",
+  "de": "Summen"
+ },
+ "EMOTE_IDEA": {
+  "en": "Idea",
+  "de": "Idee"
+ },
+ "EMOTE_THUMB_UP": {
+  "en": "Thumbs up",
+  "de": "Daumen hoch"
+ },
+ "EMOTE_THUMB_DOWN": {
+  "en": "Thumbs down",
+  "de": "Daumen runter"
+ },
+ "EMOTE_GREET": {
+  "en": "Greet",
+  "de": "Grüßen"
  }
 }

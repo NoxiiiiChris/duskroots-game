@@ -228,6 +228,7 @@ func take_hit(amount: float, from: Vector3, element: String = "", push: float = 
 	contact.knock(from,push)
 	rest_phase = ""
 	state = State.WARY
+	react("sweat")
 	var taken := vitals.take(amount,element)
 	if taken>0.0: _voice.hurt(self)
 	return taken
@@ -279,8 +280,10 @@ func _think(delta: float) -> void:
 		State.IDLE, State.WANDER:
 			if hectic:
 				state = State.WARY
+				react("alert")
 			elif distance<=CURIOUS_RADIUS:
 				state = State.CURIOUS
+				react("alert")
 			elif state==State.IDLE and timer<=0.0 and walker.resting():
 				_choose_idle_action()
 			elif state==State.WANDER:
@@ -293,6 +296,7 @@ func _think(delta: float) -> void:
 					way = to_target
 					gait = wander_gait
 		State.REST:
+			if rest_kind=="sleep" and rest_phase=="loop": react("sleep")
 			# Startled foxes bolt at once; otherwise they stand up first.
 			if hectic:
 				rest_phase = ""
@@ -308,6 +312,7 @@ func _think(delta: float) -> void:
 			elif distance>CURIOUS_RADIUS*1.3:
 				state = State.IDLE
 				timer = 1.0
+				react("question")
 			elif distance>COMFORT_DISTANCE+(COMFORT_SLACK if walker.resting() else 0.0):
 				way = to_player
 			else:
@@ -316,6 +321,7 @@ func _think(delta: float) -> void:
 			if distance>=SAFE_DISTANCE or (not _player_hectic() and distance>WARY_RADIUS):
 				state = State.IDLE
 				timer = 1.5
+				react("question")
 			else:
 				way = -to_player
 				gait = GAIT_WEARY if vitals.exhausted() else GAIT_FLEE

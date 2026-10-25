@@ -84,9 +84,11 @@ static func track(from: Node, record: Entity, body: Node3D, head: float, fights:
 ## Shows a creature's health on the HUD: damage numbers over its head and,
 ## unless `bar` is false, its bar (track). A body not yet in the world (one
 ## placed before add_child) is shown once it enters, so every spawn order
-## works. The one entry point for creatures.
+## works. The one entry point for creatures; its head is the creature's
+## (Creature.head), so its speech bubble stands where its bar does.
 static func show_creature(record: Entity, body: Node3D, head: float, fights: Callable, boss: bool = false, bar: bool = true) -> void:
 	if record==null or body==null: return
+	if body is Creature and head>0.0 and is_finite(head): (body as Creature).head = head
 	if not body.is_inside_tree():
 		body.tree_entered.connect(func() -> void: show_creature(record,body,head,fights,boss,bar),CONNECT_ONE_SHOT)
 		return
