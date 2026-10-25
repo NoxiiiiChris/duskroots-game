@@ -120,6 +120,9 @@ func _start() -> void:
 	check(app.player.controls_enabled and app.player.is_physics_processing(),"the player moves")
 	await _ticks(SETTLE_TICKS)
 	check(app.player.unlocks!=null and app.player.unlocks.pullup_tier==0 and not app.player.unlocks.glide,"without the test switch nothing is unlocked")
+	# The climb's sounds are in the catalogue (user 2026-10-25).
+	for id: StringName in PlayerAirPoses.LEDGE_SOUNDS.values():
+		check(app.audio!=null and app.audio.catalogue.stream(id)!=null,"the sound %s builds" % id)
 	# Runtime v7 brings the clips: the climbs and glides run with them.
 	for clip: String in [PlayerLedge.LOW_CLIP,PlayerLedge.HIGH_CLIP]:
 		for facing: String in ["north-east","south-east","south-west","north-west"]:

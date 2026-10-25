@@ -8,6 +8,9 @@ extends RefCounted
 ## PlayerPhases); these only pick frames and end the landings.
 
 const AssetCatalog := preload("res://scripts/assets/asset_loader.gd")
+## The sound each phase of a ledge climb starts with (user 2026-10-25; the
+## hang has none).
+const LEDGE_SOUNDS := {"grab":&"sfx_ply_ledge_grab","pull":&"sfx_ply_ledge_pull","mantle":&"sfx_ply_ledge_knee"}
 
 ## The owning player (player.gd has no class_name, so it stays untyped).
 var player
@@ -17,9 +20,11 @@ var player
 ## where the figure stands from the body.
 var ledge_offset := Vector3.ZERO
 var _character := ""
-# The pose shown (phase and frame) and where the body began it.
+# The pose shown (phase and frame) and where the body began it; the phase
+# whose sound has played.
 var _ledge_pose := -1
 var _ledge_from := Vector3.ZERO
+var _ledge_phase := ""
 
 func _init(owner: CharacterBody3D, character: String) -> void:
 	player = owner
@@ -69,6 +74,10 @@ func ledge() -> void:
 	var climb: PlayerLedge = player.ledge
 	var clip: String = climb.clip+"_"+player.facing
 	if not player.visual.sprite_frames.has_animation(clip): return
+	if climb.phase_name()!=_ledge_phase:
+		_ledge_phase = climb.phase_name()
+		var audio := AudioDirector.of(player)
+		if audio!=null and LEDGE_SOUNDS.has(_ledge_phase): audio.play(LEDGE_SOUNDS[_ledge_phase])
 	var span: Array = AssetCatalog.clip_phases("characters",_character,climb.clip).get(climb.phase_name(),[])
 	if span.is_empty(): return
 	if player.visual.animation!=clip:
@@ -86,6 +95,7 @@ func ledge() -> void:
 ## No climb: the figure is on the body again.
 func end_ledge() -> void:
 	_ledge_pose = -1
+	_ledge_phase = ""
 	ledge_offset = Vector3.ZERO
 
 ## The glide (PlayerGlide): its opening by the time glided, then its loop.
