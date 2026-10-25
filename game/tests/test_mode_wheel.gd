@@ -457,7 +457,7 @@ func _check_reach() -> void:
 			var title := RiftToolWheel.entry_name(list,id)
 			check(not title.is_empty() and title!=title.to_upper(),"%s %s has a name (%s)" % [list,id,title])
 			# A disc of its own; a material that is an element has its element's disc.
-			check(AbilityIcons.texture(ModeWheelHud.entry_disc(list,id))!=null,"%s %s has a disc (%s)" % [list,id,ModeWheelHud.entry_disc(list,id)])
+			check(AbilityIcons.texture(ModeWheelDiscs.entry_disc(list,id))!=null,"%s %s has a disc (%s)" % [list,id,ModeWheelDiscs.entry_disc(list,id)])
 	# The ability icons: every fight icon in the rift colour and in every element's.
 	var sheet := AbilityIcons.atlas()
 	check(sheet!=null and AbilityIcons.side()==ICON_SIDE and AbilityIcons.icons().size()==ICON_COUNT and AbilityIcons.icons().slice(0,ModeWheel.FORMS.size())==ModeWheel.FORMS,
@@ -477,7 +477,7 @@ func _check_reach() -> void:
 		and AbilityIcons.parse_index("{\"size\":48,\"icons\":[\"a\"],\"colours\":[\"rift\"],\"bound\":{\"b\":\"rift\"}}").is_empty()
 		and not AbilityIcons.parse_index("{\"size\":48,\"icons\":[\"a\"],\"colours\":[\"rift\"]}").is_empty(),"a missing icon and a malformed index fail closed")
 	# Magie's layers show a stand-in until their own discs come (spells.md §7).
-	for list: String in ModeWheelHud.LAYER_KEYS: check(AbilityIcons.texture(ModeWheelHud.layer_disc(list,"flame"))!=null,"layer %s has a disc" % list)
+	for list: String in ModeWheelHud.LAYER_KEYS: check(AbilityIcons.texture(ModeWheelDiscs.layer_disc(list,"flame"))!=null,"layer %s has a disc" % list)
 	for part: String in [WheelChain.SOCKET,WheelChain.CHOSEN,WheelChain.HUB,WheelChain.SMALL]: check(WheelChain.part(part)!=null,"the chain has its %s" % part)
 	check(WheelChain.part("no such")==null,"a missing chain part fails closed")
 	# The chest's casket is stacked from its segments, a row of compartments per row of the chest.
@@ -493,7 +493,7 @@ func _check_reach() -> void:
 		"a socket frames a disc (%d px)" % WheelChain.part(WheelChain.SOCKET).get_width())
 	for element: String in Entity.BASE_ELEMENTS:
 		check(AbilityIcons.bound("element_"+element)==AbilityIcons.RIFT and AbilityIcons.texture(RiftUiArt.ingredient(MaterialRegistry.ELEMENT_PREFIX+element))!=null,"element %s has its disc" % element)
-	for mode: String in ModeWheel.MODES: check(AbilityIcons.texture(ModeWheelHud.MODE_DISC+mode)!=null,"mode %s has a disc" % mode)
+	for mode: String in ModeWheel.MODES: check(AbilityIcons.texture(ModeWheelDiscs.MODE_DISC+mode)!=null,"mode %s has a disc" % mode)
 	check(AbilityIcons.texture(AbilityDisc.LOCK_ICON)!=null,"the padlock is in the atlas")
 	check(AbilityIcons.bound("mat_stone")==AbilityIcons.RIFT and AbilityIcons.texture("mat_stone","flame")==AbilityIcons.texture("mat_stone"),"a material keeps its own colours")
 	for element: String in ["nature","earth","water","flame","frost"]: check(ElementSymbols.has(element),"Magie has the element symbol of %s for its hub" % element)
@@ -506,40 +506,40 @@ func _check_hud() -> void:
 	hud.configure(tool)
 	tool.set_action("shape")
 	tool.dial.choose(ModeWheel.TEMPLATE,"wall")
-	check(hud.status_line().begins_with("Wall") and hud.status_line().contains("hard"),"the status line names what the use button does (%s)" % hud.status_line())
-	check(hud.costs()==[["earth",0,int(STOCK.earth)]],"a stroke that is not drawn yet shows the stock of its material (%s)" % str(hud.costs()))
+	check(ModeWheelTexts.status_line(tool).begins_with("Wall") and ModeWheelTexts.status_line(tool).contains("hard"),"the status line names what the use button does (%s)" % ModeWheelTexts.status_line(tool))
+	check(ModeWheelTexts.costs(tool)==[["earth",0,int(STOCK.earth)]],"a stroke that is not drawn yet shows the stock of its material (%s)" % str(ModeWheelTexts.costs(tool)))
 	tool.using = true
 	tool.need = 60
 	tool.have = 40
-	check(hud.costs()==[["earth",60,40]],"a drawn stroke shows cost / stock")
+	check(ModeWheelTexts.costs(tool)==[["earth",60,40]],"a drawn stroke shows cost / stock")
 	tool.using = false
 	tool.set_build("door")
 	tool.cost_preview = {"wood":6}
-	check(hud.status_line()=="Door" and hud.costs()==[["wood",6,int(STOCK.wood)]],"a piece shows its name and its materials")
+	check(ModeWheelTexts.status_line(tool)=="Door" and ModeWheelTexts.costs(tool)==[["wood",6,int(STOCK.wood)]],"a piece shows its name and its materials")
 	tool.cost_preview = {}
 	tool.set_action("dissolve")
-	check(hud.status_line().begins_with("Dissolve") and hud.costs().is_empty(),"dissolving charges no material")
+	check(ModeWheelTexts.status_line(tool).begins_with("Dissolve") and ModeWheelTexts.costs(tool).is_empty(),"dissolving charges no material")
 	tool.set_action("fight")
-	check(hud.status_line().is_empty(),"fight mode does not repeat the entry's label")
+	check(ModeWheelTexts.status_line(tool).is_empty(),"fight mode does not repeat the entry's label")
 	tool.set_action("bind")
-	check(hud.status_line().contains("A7") and hud.costs().is_empty(),"a locked mode names its phase and charges nothing")
+	check(ModeWheelTexts.status_line(tool).contains("A7") and ModeWheelTexts.costs(tool).is_empty(),"a locked mode names its phase and charges nothing")
 	# The fight discs: the attack is ready, a form to come is locked, an empty
 	# pool starves the attack and a slash's cooldown veils it in steps.
 	var vitals: PlayerVitalsState = tool.app.session.world.vitals
-	check(hud.disc_state(ModeWheel.FORM,ModeWheel.STRIKE)==AbilityDisc.State.READY and hud.disc_state(ModeWheel.FORM,"blade")==AbilityDisc.State.LOCKED,"the attack's disc is ready, a form to come is locked")
+	check(ModeWheelDiscs.disc_state(tool,ModeWheel.FORM,ModeWheel.STRIKE)==AbilityDisc.State.READY and ModeWheelDiscs.disc_state(tool,ModeWheel.FORM,"blade")==AbilityDisc.State.LOCKED,"the attack's disc is ready, a form to come is locked")
 	vitals.rift_energy = 0.0
-	check(hud.disc_state(ModeWheel.FORM,ModeWheel.STRIKE)==AbilityDisc.State.STARVED and hud.disc_state(ModeWheel.FORM,"blade")==AbilityDisc.State.LOCKED,"an empty pool starves the attack; a locked form stays locked")
+	check(ModeWheelDiscs.disc_state(tool,ModeWheel.FORM,ModeWheel.STRIKE)==AbilityDisc.State.STARVED and ModeWheelDiscs.disc_state(tool,ModeWheel.FORM,"blade")==AbilityDisc.State.LOCKED,"an empty pool starves the attack; a locked form stays locked")
 	vitals.rift_energy = RiftToolFight.slash_cost(vitals.rift_energy_max)
-	check(hud.disc_state(ModeWheel.FORM,ModeWheel.STRIKE)==AbilityDisc.State.READY,"a pool that holds one slash is enough")
+	check(ModeWheelDiscs.disc_state(tool,ModeWheel.FORM,ModeWheel.STRIKE)==AbilityDisc.State.READY,"a pool that holds one slash is enough")
 	var veil: Array[int] = []
 	for left: float in [RiftToolFight.COOLDOWN,0.3,0.2,0.1,0.0]: veil.append(AbilityDisc.veil_steps(left,RiftToolFight.COOLDOWN))
 	check(veil==[8,7,5,3,0],"a slash's cooldown veil leaves in steps on the world's beat (%s)" % str(veil))
 	check(AbilityDisc.veil_steps(4.0,8.0)==4 and AbilityDisc.veil_steps(0.01,8.0)==1 and AbilityDisc.veil_steps(1.0,0.0)==0,"a long cooldown leaves in eighths; none has no veil")
-	check(hud.disc_veil(ModeWheel.FORM,ModeWheel.STRIKE)==0 and hud.disc_veil(ModeWheel.FORM,"blade")==0,"a rested attack has no veil")
+	check(ModeWheelDiscs.disc_veil(tool,ModeWheel.FORM,ModeWheel.STRIKE)==0 and ModeWheelDiscs.disc_veil(tool,ModeWheel.FORM,"blade")==0,"a rested attack has no veil")
 	tool.fight._cooldown = 0.2
-	check(hud.disc_veil(ModeWheel.FORM,ModeWheel.STRIKE)==5 and hud.disc_veil(ModeWheel.FORM,"blade")==0,"the veil follows the slash's cooldown; another form has none")
+	check(ModeWheelDiscs.disc_veil(tool,ModeWheel.FORM,ModeWheel.STRIKE)==5 and ModeWheelDiscs.disc_veil(tool,ModeWheel.FORM,"blade")==0,"the veil follows the slash's cooldown; another form has none")
 	tool.fight.tick(0.2)
-	check(hud.disc_veil(ModeWheel.FORM,ModeWheel.STRIKE)==0,"the veil is gone when the cooldown is")
+	check(ModeWheelDiscs.disc_veil(tool,ModeWheel.FORM,ModeWheel.STRIKE)==0,"the veil is gone when the cooldown is")
 	# Opening and collapsing move in steps of one animation frame.
 	tool.set_action("shape")
 	wheel.touch()

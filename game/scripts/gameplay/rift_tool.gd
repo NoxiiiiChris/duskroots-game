@@ -130,6 +130,9 @@ var pipette := RiftToolPick.new()
 ## The mode wheel: its input and facts (`dial`) and its selection (`wheel`).
 var dial := RiftToolWheel.new()
 var wheel: ModeWheel = dial.state
+## Its input events (RiftToolInput, split in A4.8 part 8), wired at once
+## (tests read events of a tool that was never configured).
+var keys := RiftToolInput.new(self)
 var pad := false
 var focus: Node3D
 var beam: MeshInstance3D
@@ -149,20 +152,14 @@ var removing := {}
 ## A4.5 level lock: on, and the locked surface step.
 var level_lock := false
 var lock_level := 0
-## A4.5 QOL: the 0.5 m grid is shown (N / pad Back held GRID_HOLD s; a
-## short Back opens the fusion panel), the cursor is out of reach.
+## A4.5 QOL: the 0.5 m grid is shown (N / pad Back held
+## RiftToolInput.GRID_HOLD s; a short Back opens the fusion panel), the
+## cursor is out of reach.
 var grid_on := false
-const GRID_HOLD := 0.5
-## Pad Back held this long opens the Rissgeflecht (user 2026-10-15).
-const RIFTWEAVE_HOLD := 1.2
-var _back_time := -1.0
-var _back_fired := false
 var _far := false
 ## The pad reticle drops onto the highest surface below this height (m)
 ## over the player's feet: the floor or roof they stand on, not the one above.
 const PAD_HEAD := 1.9
-## Pad LB was held for a chord (undo/redo, a stroke): no rotation on release.
-var _chorded := false
 ## Game-time clock of the crystal's bob and spin (frame-exact under a fixed
 ## frame rate, e.g. promo captures; wall-clock time would stutter there).
 var _clock := 0.0
@@ -238,85 +235,10 @@ func _active() -> bool:
 func _input(event: InputEvent) -> void:
 	if _active() and handle(event): get_viewport().set_input_as_handled()
 
-## Reads one input event of the active tool; true when the tool used it.
+## Reads one input event of the active tool; true when the tool used it
+## (RiftToolInput).
 func handle(event: InputEvent) -> bool:
-	if event is InputEventMouseMotion: pad = false
-	elif event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value)>0.3: pad = true
-	var handled := true
-	if using and (_right_click(event) or event.is_action_pressed("menu") or event.is_action_pressed("tool_cancel")):
-		# A started stroke is dropped (user 2026-09-27): RMB, Esc or pad B;
-		# nothing is built, the layer and the pause menu stay as they are.
-		_cancel()
-		say(DuskrootLocale.t("TOOL_CANCELLED"))
-	elif event.is_action_pressed("tool_use"):
-		_chorded = _chorded or Input.is_action_pressed("tool_chord")
-		_begin()
-	elif event.is_action_released("tool_use"):
-		_end()
-	elif event.is_action_pressed("tool_ult") or _ult_chord(event):
-		# The ult key (user 2026-10-18: X, on the pad LB held with RB): the
-		# equipped ult in Kampf and Magie (ults, Documentation/plan/ults.md).
-		if event is InputEventJoypadButton: _chorded = true
-		magic.ult()
-	elif event.is_action_pressed("tool_undo") or (_chord(event) and event.is_action_pressed("wheel_entry_prev")):
-		_chorded = true
-		step_back(true)
-	elif event.is_action_pressed("tool_redo") or (_chord(event) and event.is_action_pressed("wheel_entry_next")):
-		_chorded = true
-		step_back(false)
-	elif event.is_action_pressed("tool_pick") or (event.is_action_pressed("sit") and Input.is_action_pressed("tool_chord")):
-		_chorded = true
-		pick()
-	elif event.is_action_pressed("tool_grid"):
-		toggle_grid()
-	elif event.is_action_pressed("tool_back"):
-		_back_time = 0.0
-		_back_fired = false
-	elif event.is_action_released("tool_back"):
-		# A short press opens the fusion panel (held: the grid, see _process).
-		if _back_time>=0.0 and not _back_fired and app.fusion!=null: app.fusion.toggle()
-		_back_time = -1.0
-	elif event.is_action_pressed("tool_size_up") or (_chord(event) and event.is_action_pressed("wheel_layer_prev")):
-		_chorded = _chorded or _chord(event)
-		_size(1)
-	elif event.is_action_pressed("tool_size_down") or (_chord(event) and event.is_action_pressed("wheel_layer_next")):
-		_chorded = _chorded or _chord(event)
-		_size(-1)
-	elif event.is_action_pressed("tool_style"):
-		toggle_style()
-	elif event.is_action_pressed("tool_level_lock"):
-		toggle_lock()
-	elif event is InputEventJoypadButton and event.is_action_pressed("tool_chord"):
-		_chorded = false
-		handled = false
-	elif event is InputEventJoypadButton and event.is_action_released("tool_rotate"):
-		if not _chorded: rotate_build()
-		_chorded = false
-	elif event.is_action_pressed("tool_rotate") and not event is InputEventJoypadButton:
-		rotate_build()
-	elif using and InputBindings.is_wheel(event) and event.pressed and not InputBindings.is_wheel_zoom(event):
-		# While a stroke is drawn the wheel picks its height (Graben: its
-		# slope) instead of an entry.
-		var dir := 1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1
-		if digging(): digger.adjust_slope(dir)
-		else: adjust_steps(dir)
-	else:
-		handled = dial.handle(event)
-	return handled
-
-## The size keys: the height, or Graben's width before the drag and its
-## slope while it is dragged (the pad's chord sends them too).
-func _size(dir: int) -> void:
-	if not digging(): adjust_steps(dir)
-	elif using: digger.adjust_slope(dir)
-	else: digger.adjust_width(dir)
-
-func _right_click(event: InputEvent) -> bool:
-	return event is InputEventMouseButton and event.is_action_pressed("wheel_layer_next")
-
-## True for a pad button pressed while the chord key (LB) is held.
-func _chord(event: InputEvent) -> bool:
-	return event is InputEventJoypadButton and Input.is_action_pressed("tool_chord")
+	return keys.handle(event)
 
 ## N / pad Back held: shows or hides the 0.5 m grid around the cursor.
 func toggle_grid() -> void:
@@ -434,11 +356,6 @@ func _cancel() -> void:
 	path.clear()
 	removing = {}
 	if app!=null and app.audio!=null: app.audio.stop_loop(&"rift_lasso")
-
-## Whether `event` is the pad's ult chord: RB (sprint) pressed while LB
-## (the tool's chord key) is held, in a mode an ult is cast in.
-func _ult_chord(event: InputEvent) -> bool:
-	return event is InputEventJoypadButton and event.is_action_pressed("sprint") and Input.is_action_pressed("tool_chord") and ult_mode()
 
 ## Whether the tool is in a mode the ult key casts in (Kampf, Magie): there
 ## the pad's LB with RB is the ult, not a sprint (LocalPlayerInput's veto).
@@ -575,17 +492,9 @@ func _process(delta: float) -> void:
 		_cancel()
 		# A held spell ends, what it showed goes (a menu, a panel, the world closing).
 		magic.drop()
-		_back_time = -1.0
+		keys.back_time = -1.0
 		return
-	if _back_time>=0.0:
-		_back_time += delta
-		if _back_time>=GRID_HOLD and not _back_fired:
-			_back_fired = true
-			toggle_grid()
-		var riftweave: Variant = app.get("riftweave")   # the app wires its screen in with the world
-		if _back_time>=RIFTWEAVE_HOLD and _back_fired and riftweave is RiftweaveScreen and not riftweave.is_open():
-			_back_time = -1.0
-			if riftweave.open(): toggle_grid()   # the grid of the first stage goes back
+	keys.hold(delta)
 	fight.tick(delta)
 	_veto_sprint()
 	magic.tick(delta,current_mode())
