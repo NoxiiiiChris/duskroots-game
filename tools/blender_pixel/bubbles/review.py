@@ -21,7 +21,9 @@ FONT = GAME / "art/fonts/PixelifySans.ttf"
 FONT_PX = 11            # Pixelify's design pixel is ~1/11 em: one font pixel per bubble texel
 TEXT_COLOUR = (243, 234, 210)
 TEXT_PAD = (4, 3)       # texels between the outline and the text (x, y); WorldBubble.TEXT_PAD
-TEXT_WIDTH = 96         # wrap width in texels; WorldBubble.TEXT_WIDTH
+TEXT_WIDTH = 120        # wrap width in texels; WorldBubble.TEXT_WIDTH
+MEASURE = 8             # widths measured at this many times FONT_PX, as WorldBubble.MEASURE_SCALE (hinting
+                        # narrows or widens the font at 11 px; the game draws it at 11 px per texel pixel)
 LINE_STEP = 10          # texels from one text line to the next
 CAP = 7                 # Pixelify's cap height and descender at FONT_PX (texels)
 DESCENT = 2
@@ -37,6 +39,9 @@ LOCALE = GAME / "data/localization/ui.json"
 SAMPLES = ["WHEEL_MODE_BUILD", "WHEEL_LAYER_TEMPLATE", "TOOL_PICK_NONE", "TOOL_DIG_NOTHING"]
 LANGUAGES = ("de", "en")
 SCALES = (1, 2, 3)
+# text at the screen pixels per texel the game draws it with (one pixel per texel is too far out to read,
+# and hinting at 11 px differs between Pillow and Godot)
+TEXT_SCALES = (2, 3, 4)
 MARGIN = 6
 LABEL = (230, 230, 230)
 
@@ -78,11 +83,15 @@ def nine(sheet: Image.Image, manifest: dict, width: int, height: int) -> Image.I
     return out
 
 
-def wrap(text: str, font: ImageFont.FreeTypeFont) -> list[str]:
+def width(text: str, measure: ImageFont.FreeTypeFont) -> int:
+    return -(-int(measure.getlength(text) * 1000) // (MEASURE * 1000))
+
+
+def wrap(text: str, measure: ImageFont.FreeTypeFont) -> list[str]:
     lines, line = [], ""
     for word in text.split():
         trial = f"{line} {word}".strip()
-        if font.getlength(trial) <= TEXT_WIDTH or not line:
+        if width(trial, measure) <= TEXT_WIDTH or not line:
             line = trial
         else:
             lines.append(line)
@@ -90,16 +99,21 @@ def wrap(text: str, font: ImageFont.FreeTypeFont) -> list[str]:
     return lines + [line]
 
 
-def text_bubble(sheet: Image.Image, manifest: dict, text: str, font: ImageFont.FreeTypeFont) -> Image.Image:
-    lines = wrap(text, font)
-    width = max(int(font.getlength(line)) for line in lines)
+def text_bubble(sheet: Image.Image, manifest: dict, text: str, scale: int) -> Image.Image:
+    """The text bubble at `scale` screen pixels per texel: the art grown in whole pixels, the text drawn at
+    FONT_PX * scale as the game draws it."""
+    measure = ImageFont.truetype(str(FONT), FONT_PX * MEASURE)
+    lines = wrap(text, measure)
+    wide = max(width(line, measure) for line in lines)
     height = (len(lines) - 1) * LINE_STEP + CAP + DESCENT
-    body = nine(sheet, manifest, width + 2 * TEXT_PAD[0] + 2, height + 2 * TEXT_PAD[1] + 2)
+    body = nine(sheet, manifest, wide + 2 * TEXT_PAD[0] + 2, height + 2 * TEXT_PAD[1] + 2)
+    body = body.resize((body.width * scale, body.height * scale), Image.NEAREST)
     draw = ImageDraw.Draw(body)
     draw.fontmode = "1"
+    font = ImageFont.truetype(str(FONT), FONT_PX * scale)
     for i, line in enumerate(lines):
-        draw.text((TEXT_PAD[0] + 1, 1 + TEXT_PAD[1] + CAP + i * LINE_STEP), line, font=font, fill=TEXT_COLOUR,
-                  anchor="ls")
+        draw.text(((TEXT_PAD[0] + 1) * scale, (1 + TEXT_PAD[1] + CAP + i * LINE_STEP) * scale), line, font=font,
+                  fill=TEXT_COLOUR, anchor="ls")
     return body
 
 
@@ -126,13 +140,15 @@ def ground(width: int, height: int, kind: str) -> Image.Image:
     return out
 
 
-def strip(items: list[Image.Image], scale: int, kind: str, gap: int = 4) -> Image.Image:
-    width = sum(i.width for i in items) * scale + gap * scale * (len(items) + 1)
-    height = max(i.height for i in items) * scale + 2 * gap * scale
+def strip(items: list[Image.Image], scale: int, kind: str, gap: int = 4, grow: bool = True) -> Image.Image:
+    """`items` side by side on a ground; `grow`: grown by `scale` here (else they come at their scale)."""
+    times = scale if grow else 1
+    width = sum(i.width for i in items) * times + gap * scale * (len(items) + 1)
+    height = max(i.height for i in items) * times + 2 * gap * scale
     out = ground(width, height, kind)
     x = gap * scale
     for item in items:
-        big = item.resize((item.width * scale, item.height * scale), Image.NEAREST)
+        big = item.resize((item.width * times, item.height * times), Image.NEAREST)
         out.alpha_composite(big, (x, gap * scale + (height - 2 * gap * scale - big.height)))
         x += big.width + gap * scale
     return out
@@ -141,7 +157,6 @@ def strip(items: list[Image.Image], scale: int, kind: str, gap: int = 4) -> Imag
 def main() -> None:
     manifest = json.loads((BUILD / "manifest.json").read_text())
     sheet = Image.open(BUILD / manifest["sheet"]).convert("RGBA")
-    font = ImageFont.truetype(str(FONT), FONT_PX)
     rows: list[tuple[str, Image.Image]] = []
     glyph_names = list(manifest["glyphs"])
     full = [emote(sheet, manifest, crop(sheet, manifest["glyphs"][g]["grow"][-1])) for g in glyph_names]
@@ -160,11 +175,13 @@ def main() -> None:
     rows.append(("3x  (second half)", strip(steps[half:], 3, "ground_grass_a", 2)))
     locale = json.loads(LOCALE.read_text())
     for language in LANGUAGES:
-        texts = [text_bubble(sheet, manifest, locale[key][language], font) for key in SAMPLES] + [key_bubble(sheet, manifest)]
-        for scale in SCALES:
+        for scale in TEXT_SCALES:
+            key = key_bubble(sheet, manifest)
+            texts = [text_bubble(sheet, manifest, locale[k][language], scale) for k in SAMPLES]
+            texts.append(key.resize((key.width * scale, key.height * scale), Image.NEAREST))
             for kind in ("ground_grass_a", "hud"):
                 rows.append((f"{scale}x  text bubbles ({language}, Pixelify) and the interact prompt  ({kind})",
-                             strip(texts, scale, kind)))
+                             strip(texts, scale, kind, grow=False)))
     label_font = ImageFont.load_default()
     width = max(r.width for _, r in rows) + 2 * MARGIN
     height = sum(r.height + 14 for _, r in rows) + 2 * MARGIN

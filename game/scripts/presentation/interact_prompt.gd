@@ -92,6 +92,10 @@ static func pressed(beat: int) -> bool:
 ## Texels it stands over its rest on `beat` (under it while pressed).
 static func lift(beat: int) -> int:
 	if pressed(beat): return -PRESS_DEPTH
+	return bob(beat)
+
+## Texels its bob lifts it on `beat`, pressed or not (speech bubbles bob alike).
+static func bob(beat: int) -> int:
 	@warning_ignore("integer_division")
 	return BOB_TEXELS if posmod(beat/BOB_BEATS,2)==0 else 0
 

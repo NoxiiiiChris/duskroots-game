@@ -489,6 +489,10 @@ commands = [
     ('hud-vitals-tests', ['--headless', '--script', 'res://tests/test_hud_vitals.gd']),
     # The hint over something to use: the interact input's icon, per device.
     ('interact-prompt-tests', ['--headless', '--script', 'res://tests/test_interact_prompt.gd']),
+    # Speech and emote bubbles (speech-bubbles.md): the art's manifest, the pop,
+    # bob, loop and close on the beat, one bubble per head by priority, every
+    # tool message fitting a bubble in both languages, fails closed without art.
+    ('world-bubble-tests', ['--headless', '--script', 'res://tests/test_world_bubble.gd']),
     # The creatures' health bars: who shows, the fade, the pale rest of a blow, the names.
     ('mob-bar-tests', ['--headless', '--script', 'res://tests/test_mob_bars.gd']),
     # Animals take a blow's damage but are never defeated: exhaustion, recovery, a spared companion.
