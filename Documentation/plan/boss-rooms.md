@@ -35,6 +35,10 @@ to tune; what is open is asked in its package.
 | Calm look (2026-10-25) | **A cold heap, the rest stays**: while the warden is calm its heap lies dark and cold (earth: the amber out; flame: the ember bed out), the seal is dark and open, the hall's light islands stay lit |
 | Shrine (2026-10-25) | **Ready or calm**: it glows while the warden is there to be challenged and is dark while it is calm |
 | Target (2026-10-25) | **The nearest player in the hall**, kept until another stands clearly nearer (no back and forth) |
+| Calm bound (2026-10-25) | **256 calms at once stay the bound**: a calm sits in the world's list of defeated spawns (256 entries); a creature's cooldown never gives a calm up, a list full of calms gives up the one that returns soonest (it would take more than four wardens a minute) |
+| Schema 10 (2026-10-25) | **Released**: every player record carries its `findings` block; a schema 9 save gains an empty block on load (the file changes with the next save only); the golden save of `test_save_identity.gd` re-recorded |
+| Old victories (2026-10-25) | **Not a first victory**: a warden slain under the old rule counts as calmed only; the findings start empty, the first victory with this version counts |
+| Late joiner (2026-10-25, BR5) | **The warden and its encounter now**: its whole state (state, phase, health, the fight clock, the running attack, its hands, the encounter) reaches a late joiner; its effects in flight and thrown splinters come with A5, where their replication is designed for every creature together |
 
 Kept from 2026-10-18 (research, row "Decisions"): 22–26 m through a boss
 footprint for **never-entered caves**, a layout version saved with a cave,

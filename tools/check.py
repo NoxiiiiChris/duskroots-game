@@ -292,6 +292,10 @@ commands = [
     # health by the players in its hall, the rewards, the first victory in
     # the findings block of save schema 10).
     ('warden-encounter-tests', ['--headless', '--script', 'res://tests/test_warden_encounter.gd']),
+    # A4.8 boss rooms BR5: a warden fights from its data alone where nothing
+    # is drawn, the very fight of one that is shown (the creature trace's
+    # scenario, its lines compared), its splinters flying unseen.
+    ('elemental-unseen-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_elemental_unseen.gd']),
     # A4.8: everything drawn in the world goes with the cave view and the
     # Riss-Sog (world pieces, the particle pool, creatures by their ground,
     # followed pieces, the creature shaders' raster line).

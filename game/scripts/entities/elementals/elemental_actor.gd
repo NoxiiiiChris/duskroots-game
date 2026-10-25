@@ -90,6 +90,11 @@ var data: Dictionary
 var runtime: Dictionary
 var look: ElementalFigure
 var visual: AnimatedSprite3D
+## Whether it is shown (its library can be shown). Where nothing is drawn
+## (LookContract.draws: a headless host) one whose frames are not there
+## fights unseen from its library's data: no look, no pieces (A4.8 boss rooms
+## BR5, user 2026-10-25).
+var drawn := true
 var fight: ElementalFight
 var player: CharacterBody3D
 var hands: ElementalHands
@@ -162,17 +167,23 @@ func _ready() -> void:
 	# pieces it shows (hands, columns, splinters) are shown from it.
 	CreatureLibraries.own(root,self,BASE_ROLE)
 	data = library.data
-	look = ElementalFigure.new()
-	add_child(look)
-	# Fails closed: a kind it does not know or a library it cannot show leaves it inert.
-	if spec==null or not LookContract.loaded(library) or not data.has("layers") or not look.configure(library):
+	drawn = LookContract.loaded(library)
+	if drawn:
+		look = ElementalFigure.new()
+		add_child(look)
+	# Fails closed: a kind it does not know, a library without its layers or one
+	# it cannot show leaves it inert; where nothing is drawn one whose pictures
+	# alone are missing fights unseen, its data whole (ElementalExport).
+	var unseen := not drawn and not LookContract.draws() and LookContract.pictures_missing(root,library) and ElementalExport.fights_from(data,element)
+	if spec==null or not data.has("layers") or (not drawn and not unseen) or (drawn and not look.configure(library)):
 		push_warning("ElementalActor: no layered library for "+element)
 		data = {}
 		set_process(false)
 		set_physics_process(false)
 		return
 	runtime = data.runtime
-	visual = look.visual
+	if drawn: visual = look.visual
+	else: set_process(false)
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = body_radius()
