@@ -256,6 +256,10 @@ func _check_impacts() -> void:
 	var wall_basis := SpellAimPreview.box_basis(on_wall.normal)
 	check(wall_basis.y.normalized().is_equal_approx(Vector3.LEFT) and is_zero_approx(wall_basis.x.normalized().y) and absf(wall_basis.determinant())>0.0,
 		"on a wall its box's up axis is the wall's, its across axis level")
+	# User 2026-10-25: the ring ran onto a ledge before the wall and onto the ground as stripes. The box
+	# reaches less than a step each side of the face, so a step's face beside it stays bare.
+	check(is_equal_approx(wall_basis.y.length(),SpellAimPreview.FACE_BAND_M*2.0) and SpellAimPreview.FACE_BAND_M<TerrainEdits.STEP_METRES,
+		"the projection box reaches under a step each side of the face")
 	# 0.25 m before the floor's edge (x = 20) the translucent ring's outer edge would reach 0.03 m past it: the
 	# sectors that would are let go (user 2026-10-24: nothing stands over; Codex 2026-10-24).
 	var near_edge := SpellAimPreview.held_sectors(scene.get_world_3d().direct_space_state,Vector3(FLOOR_SIZE.x*0.5-0.25,0.0,0.0),SpellAimPreview.face_axes(Vector3.UP))
@@ -405,8 +409,7 @@ func _check_preview() -> void:
 		check(ghost.shader==SpellAimPreview.GHOST_SHADER and ghost.render_priority<material.render_priority
 			and int(ghost.get_shader_parameter("sectors_held"))==SpellAimPreview.ALL_HELD,
 			"a translucent ring shows it through what covers it, drawn first, every sector held on open ground")
-		var on_face := quad.global_position-quad.global_basis.y.normalized()*(SpellAimPreview.ABOVE_M-SpellAimPreview.BELOW_M)*0.5
-		check(magic.aim_point is Vector3 and (magic.aim_point as Vector3).is_equal_approx(on_face)
+		check(magic.aim_point is Vector3 and (magic.aim_point as Vector3).is_equal_approx(quad.global_position)
 			and not magic.aim_hidden,"the build crystal floats over the same point")
 		# The bolt's way is a dotted arc (spells improvement plan, user 2026-10-21); the discharge has none.
 		var points := fx._arc_preview._path.size() if id=="element_bolt" and _arc_shown() else 0

@@ -4,9 +4,10 @@ extends RefCounted
 ## crystal floating over it (RiftTool; user 2026-10-18), on the surface the
 ## spell meets there (user 2026-10-24: projected right, on a wall where it
 ## meets one, cut at an edge instead of standing over it, no flicker):
-##   * projected (dr_fx_aim_runes_decal): a box at the impact, its up axis
-##     the surface's, the ring drawn on what lies in it and faces that way
-##     and on what stands up from it (grass, cover), cut at an edge;
+##   * projected (dr_fx_aim_runes_decal): a thin box round the impact, its
+##     up axis the surface's, the ring drawn only on what lies in it and
+##     faces that way, cut at an edge (user 2026-10-25: not run onto a ledge,
+##     the ground before a wall or grass as stripes);
 ##   * seen through what covers it (dr_fx_aim_runes_ghost, drawn first): flat
 ##     on that face, plainly translucent (user 2026-10-21: no see-through
 ##     dithering), only in the sectors whose face a probe finds under them,
@@ -18,18 +19,16 @@ const SHADER := preload("res://art/shaders/fx/dr_fx_aim_runes_decal.gdshader")
 const GHOST_SHADER := preload("res://art/shaders/fx/dr_fx_aim_runes_ghost.gdshader")
 
 ## Its own smaller ring and the box's width (m), and how far along the
-## surface's normal the box reaches below the face (m: little, so a lower
-## step past an edge stays bare) and above it (m: the grass and cover
-## standing on it wear the ring).
+## surface's normal the box reaches each side of the face (m: under one
+## terrain or building step, so a step's face beside it stays bare).
 const INNER_M := 0.18
 const OUTER_M := 0.28
 const QUAD_M := 0.64
-const BELOW_M := 0.25
-const ABOVE_M := 0.8
+const FACE_BAND_M := 0.2
 ## The ghost's sectors round the ring (dr_fx_charge_runes' SECTORS_HELD),
 ## probed along the ring's outer edge at each sector's two ends and middle
-## (so no part of it stands over an edge; Codex 2026-10-24), within BELOW_M
-## of the face, for what holds a face there (what the spells stop on).
+## (so no part of it stands over an edge; Codex 2026-10-24), within
+## FACE_BAND_M of the face, for what holds a face there (what the spells stop on).
 const SECTORS := 16
 const PROBES_PER_SECTOR := 3
 const PROBE_MASK := PhysicsLayers.GROUND|PhysicsLayers.STRUCTURES|PhysicsLayers.CLIFFS|PhysicsLayers.PIECES
@@ -73,7 +72,7 @@ func show_at(world: Node3D, point: Vector3, element: String, ready: float = 1.0,
 		for material: ShaderMaterial in _materials(): material.set_shader_parameter("lit",float(lit))
 		_lit = lit
 	var axes := face_axes(normal)
-	quad.global_transform = Transform3D(box_basis(normal),point+axes.y*(ABOVE_M-BELOW_M)*0.5)
+	quad.global_transform = Transform3D(box_basis(normal),point)
 	var on_face := Transform3D(axes,point)
 	ghost.global_transform = on_face
 	if not on_face.is_equal_approx(_probed):
@@ -93,11 +92,11 @@ static func face_axes(normal: Vector3) -> Basis:
 ## The projection box's axes for a surface facing `normal`, scaled to the box.
 static func box_basis(normal: Vector3) -> Basis:
 	var axes := face_axes(normal)
-	return Basis(axes.x*QUAD_M,axes.y*(BELOW_M+ABOVE_M),axes.z*QUAD_M)
+	return Basis(axes.x*QUAD_M,axes.y*FACE_BAND_M*2.0,axes.z*QUAD_M)
 
 ## The sectors of a ring at `point` on the face with `axes` that have a face
 ## under their whole outer edge (a bit each, from the across axis toward the
-## ahead axis), within BELOW_M of the face. ALL_HELD without a space to probe.
+## ahead axis), within FACE_BAND_M of the face. ALL_HELD without a space to probe.
 static func held_sectors(space: PhysicsDirectSpaceState3D, point: Vector3, axes: Basis) -> int:
 	if space==null: return ALL_HELD
 	var held := 0
@@ -106,7 +105,7 @@ static func held_sectors(space: PhysicsDirectSpaceState3D, point: Vector3, axes:
 		for probe in range(PROBES_PER_SECTOR):
 			var turn := (float(sector)+float(probe)/(PROBES_PER_SECTOR-1))/SECTORS*TAU
 			var at := point+(axes.x*cos(turn)+axes.z*sin(turn))*OUTER_M
-			if space.intersect_ray(PhysicsRayQueryParameters3D.create(at+axes.y*BELOW_M,at-axes.y*BELOW_M,PROBE_MASK)).is_empty():
+			if space.intersect_ray(PhysicsRayQueryParameters3D.create(at+axes.y*FACE_BAND_M,at-axes.y*FACE_BAND_M,PROBE_MASK)).is_empty():
 				whole = false
 				break
 		if whole: held |= 1<<sector
@@ -141,8 +140,6 @@ func _ring_material(shader: Shader) -> ShaderMaterial:
 	material.set_shader_parameter("texel",SpellBubbleMesh.SHIELD_TEXEL)
 	material.set_shader_parameter("lit",float(LineSpellFx.RUNES))
 	material.set_shader_parameter("full",0.0)
-	material.set_shader_parameter("below_m",BELOW_M)
-	material.set_shader_parameter("above_m",ABOVE_M)
 	return material
 
 ## Hiding retires both nodes; a caster owns none while it aims at nothing.

@@ -52,12 +52,10 @@ const float GHOST_ALPHA = 0.3;
 #endif
 #ifdef AIM_DECAL
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
-// How far the box reaches below and above the face along its up axis (m): little below (a lower
-// step past an edge stays bare), more above (the cover standing on the face).
-uniform float below_m = 0.25;
-uniform float above_m = 0.8;
-// How much a surface must face the box's up axis to wear the ring below its face (its normal
-// against it); one standing up from the face (grass, cover) wears it whatever way it faces.
+// How much a surface must face the box's up axis to wear the ring (its normal against it): only
+// the face itself and what lies flush with it, never a ledge, the ground before a wall or a blade
+// of grass (user 2026-10-25: the ring ran onto them as stripes); what covers the face shows the
+// ghost ring instead.
 const float DECAL_FACING = 0.7;
 #endif
 
@@ -74,8 +72,7 @@ void fragment() {
 	vec3 local = (inverse(MODEL_MATRIX) * vec4(world, 1.0)).xyz;
 	if (any(greaterThan(abs(local), vec3(0.5)))) discard;
 	vec3 facing = normalize(cross(dFdy(world), dFdx(world)));
-	float rise = (local.y + 0.5) * (below_m + above_m) - below_m;
-	if (rise < 0.0 && abs(dot(facing, normalize(MODEL_MATRIX[1].xyz))) < DECAL_FACING) discard;
+	if (abs(dot(facing, normalize(MODEL_MATRIX[1].xyz))) < DECAL_FACING) discard;
 	vec2 at = ((floor(local.xz * size / texel)) + 0.5) * texel;
 #else
 	vec2 at = ((floor((UV - 0.5) * size / texel)) + 0.5) * texel;
