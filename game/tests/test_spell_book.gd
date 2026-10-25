@@ -129,6 +129,8 @@ func _check_bounds() -> void:
 	check(SpellSpec.from_data("",_entry({}))==null and SpellSpec.from_data("test","bolt")==null,"no id or no entry fails closed")
 	check(SpellSpec.from_data("test",_entry({"casts_per_pool":0,"hold_casts_per_pool_s":5}))==null,"a bolt that costs nothing at its start fails closed")
 	check(SpellSpec.from_data("test",_entry({"range_m":null}))==null and SpellSpec.from_data("test",_entry({"speed_mps":"fast"}))==null,"a bolt without its flight values fails closed")
+	# The broken text makes the engine report its parse error: announced for the suite's error check.
+	print("EXPECTED ERROR: Parse JSON failed.")
 	check(SpellBook.parse("{\"version\":2,\"spells\":{}}").is_empty() and SpellBook.parse("not json").is_empty(),"another version or broken text loads nothing")
 	var mixed := SpellBook.parse(JSON.stringify({"version":SpellBook.VERSION,"spells":{"good":_entry({}),"bad":_entry({"kind":"meteor"})}}))
 	check(mixed.has("good") and not mixed.has("bad") and SpellBook.rejected==(["bad"] as Array[String]),"a broken entry is left out and named, the rest loads")
