@@ -1,0 +1,96 @@
+"""Firnhauer pose parts (pure Python; keyed by actions.py). The calf uses the same parts on its own rig, its
+distances scaled (characters/firnhauer_calf/actions.py).
+
+Pose = {bone: {"rot": (x, y, z) degrees local XYZ, "loc": (x, y, z), "scale": (x, y, z)}}.
+Bone axes of the rig as built (creature_rig.roll_bone; .L = +X, the mammoth faces -Y; rig_scheme.py):
+- COG stands on the ground (local Y = up, Z = forward): loc y lifts or lowers the body, loc z pushes it
+  forward, rot x + leans it forward, rot z + banks it to its right. Never scaled (no squash on IK legs).
+- Flat bones (local Z = up): SPINE.1-3, NECK, HEAD point forward (rot x + lifts the front, rot z + turns it to
+  the left), PELVIS points back (rot x + lifts the rear, rot z + swings the rear to its right). JAW points
+  forward and down: rot x - opens the mouth. SCOOP (the trunk's tip) points forward: rot x + folds it up.
+- Steep bones (local Z = forward): TRUNK.1-6 hang down (rot x + curls the trunk forward and up, rot z + swings
+  it to the model's left), TAIL.1-3 hang back and down (rot x - lifts the tail back, rot z + swings it to the
+  left), EAR.L / EAR.R hang out and down (rot x - lays an ear back, rot z + spreads EAR.L, rot z - spreads
+  EAR.R).
+- IK_LEG_{F,H}.{L,R} own the feet (local X = the model's right, Y = forward, Z = up): loc (right, forward, up).
+  LEG_*_FOOT.* hangs on its control.
+
+The stance (decided at the rig gate's questions, user 2026-10-25): the feet squared, each under its leg's
+root (the model stands in a half step, front feet 0.68 m apart along the body, hind 0.16 m), and the body a
+little lower so the pillar legs stand slightly bent (STANCE_DROP). Every clip stands on it; pose values are
+offsets from it.
+"""
+from __future__ import annotations
+
+import dataclasses
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+if str(HERE.parents[1]) not in sys.path:
+    sys.path.insert(0, str(HERE.parents[1]))
+import creature_reach as cr  # noqa: E402
+
+STANCE_DROP = 0.08          # adult master m the body stands below the rig's rest height (legs slightly bent)
+TRUNK = tuple(f"TRUNK.{k}" for k in range(1, 7))
+TRUNK_CURL_SHARE = (0.5, 0.7, 0.85, 1.0, 1.1, 1.2)   # a trunk curl grows from the root to the tip
+TAIL = ("TAIL.1", "TAIL.2", "TAIL.3")
+TAIL_SHARE = (0.6, 1.0, 1.3)
+
+
+def squared_feet(char: dict) -> dict[str, tuple[float, float]]:
+    """Each foot moved along the body until it stands under its leg's root: {limb: (inward, forward)}."""
+    return {limb["name"]: (0.0, limb["paw"][1] - limb["root"][1]) for limb in char["rig_setup"]["plan"]["limbs"]}
+
+
+@dataclasses.dataclass(frozen=True)
+class Body:
+    """The pose parts of one rig: `scale` turns the adult's distances into this rig's (the calf)."""
+    char: dict
+    scale: float = 1.0
+
+    @property
+    def legs(self) -> cr.Legs:
+        return cr.Legs.of(self.char, forward_girdles=("SPINE.1",), stance_feet=squared_feet(self.char))
+
+    def p(self, drop: float = 0.0, lean: float = 0.0, roll: float = 0.0, shift: float = 0.0,
+          pelvis: tuple = (0, 0, 0), spine: tuple = (0, 0, 0), withers: tuple = (0, 0, 0), neck: tuple = (0, 0, 0),
+          head: tuple = (0, 0, 0), jaw: float = 0.0, ears: tuple = (0.0, 0.0), ear_l: tuple | None = None,
+          ear_r: tuple | None = None, trunk: tuple = (0.0, 0.0), scoop: float = 0.0, tail: tuple = (0.0, 0.0),
+          tail_wave: float = 0.0, feet: dict | None = None) -> dict:
+        """A pose on the stance: drop = COG down (adult m), lean = forward lean (deg), roll = bank to its right,
+        shift = COG forward (adult m); pelvis / spine (SPINE.1) / withers (SPINE.2 and SPINE.3 alike) / neck /
+        head = rot (x pitch, y, z turn) deg; jaw = mouth open (deg); ears = (laid back, spread) of both, ear_l /
+        ear_r one ear's own (back, spread); trunk = (curl forward and up, swing to the model's left) shared out
+        from root to tip; scoop = the tip folded up (deg, - = opened down); tail = (lift back, swing to the left),
+        tail_wave = a sideways S-wave along the tail (deg); feet = {limb: (forward, up) or (inward, forward, up)}
+        adult m off the stance (up from the ground: each control stands rig_setup.pad_float lower, as the model's
+        pads float a little above its ground)."""
+        s = self.scale
+        pose = {"COG": {"loc": (0.0, -(STANCE_DROP + drop) * s, shift * s), "rot": (lean, 0.0, roll)}}
+        for bone, rot in (("PELVIS", pelvis), ("SPINE.1", spine), ("SPINE.2", withers), ("SPINE.3", withers),
+                          ("NECK", neck), ("HEAD", head)):
+            if any(rot):
+                pose[bone] = {"rot": tuple(rot)}
+        if jaw:
+            pose["JAW"] = {"rot": (-jaw, 0.0, 0.0)}
+        for bone, own, sign in (("EAR.L", ear_l, 1.0), ("EAR.R", ear_r, -1.0)):
+            back, spread = own if own is not None else ears
+            if back or spread:
+                pose[bone] = {"rot": (-back, 0.0, sign * spread)}
+        if any(trunk):
+            for bone, share in zip(TRUNK, TRUNK_CURL_SHARE):
+                pose[bone] = {"rot": (trunk[0] * share, 0.0, trunk[1] * share)}
+        if scoop:
+            pose["SCOOP"] = {"rot": (scoop, 0.0, 0.0)}
+        if any(tail) or tail_wave:
+            for k, (bone, share) in enumerate(zip(TAIL, TAIL_SHARE)):
+                wave = tail_wave * (1 if k % 2 == 0 else -1)
+                pose[bone] = {"rot": (-tail[0] * share, 0.0, tail[1] * share + wave)}
+        pad = self.char["rig_setup"]["pad_float"]
+        planted = {limb: (0.0, 0.0, 0.0) for limb in pad}
+        for limb, value in (feet or {}).items():
+            planted[limb] = tuple(v * s for v in (value if len(value) == 3 else (0.0, *value)))
+        pose.update(self.legs.foot_offsets({limb: (inward, fwd, up - pad[limb])
+                                            for limb, (inward, fwd, up) in planted.items()}))
+        return pose
