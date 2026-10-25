@@ -96,6 +96,27 @@ rows are candidates whose role is still open.
 Still downloading at intake time (not archived yet): `Meshy_AI_Norway_Spruce_1_1020130350_texture.glb`
 (4.5 M triangles, a tree) and `Meshy_AI_Verdant_Sentinel_1019164025_texture.glb` (1.9 M triangles).
 
+## Meshy API: the Firnhauer pilot (2026-10-25)
+
+The first raw models made through `tools/meshy/meshy_generate.py`, on the user's paid plan (the user owns
+them). The plan is `Documentation/prompts/meshy/firnhauer_pilot.json`. The inputs are the approved Codex
+references in `art/blender/creatures/firnhauer/reference/`. The steps were image to 3D mesh only (two adult
+variants, one calf), then the user's pick (adult variant 1, the calf), then a retexture of the pick from
+the same reference. That cost 80 credits in total (the manifest's `consumed_credits`).
+
+Every original (all variants, thumbnails, `manifest.json`, `SHA256SUMS`) is in
+`~/Desktop/Duskroot_Archive/source_models/2026-10-20_meshy_firnhauer_pilot/`. The archive folder carries the
+plan's date; the run itself was on 2026-10-25.
+
+| Repo file (LFS) | sha256 | Meshy tasks (mesh, texture) | Use |
+|---|---|---|---|
+| `art/blender/creatures/firnhauer/source/firnhauer_adult_source.glb` | `1ba3955652ad240622163ea90fb1f76500f7ff14da94c4579e544ec8b0fb5eb9` | `01a1739d-52d8-74e0-8f1f-ab1dea6b731f`, `01a173a7-4c46-72db-8d84-ee48cd07e35a` | Firnhauer adult (2.6 m at the shoulder), the master pilot |
+| `art/blender/creatures/firnhauer/source/firnhauer_calf_source.glb` | `755babb9c71140c7ad8ff10c79203703f210f899655b7664143cbb6b4e31c63b` | `01a173a0-f518-7133-93fd-4f4e35320e50`, `01a173a8-6b61-7417-809d-a88a7dd9dc78` | Firnhauer calf (1.1 m at the shoulder) |
+
+Both files hold one unnamed mesh (about 31k triangles, a 2k base-colour JPEG) and no armature. Each is 2 GLB
+units long along glTF Z; which end faces front is checked on the first clay turnaround. The pipeline builds its
+own rig from guide points (Meshy rigs bipeds only).
+
 ## Fish references of 2026-10-23 (CC0, reference only)
 
 Fetched for the fish palette (user 2026-10-23: "fetch fitting models from the internet"; downloads approved
