@@ -89,6 +89,8 @@ var _data: Dictionary = {}
 var _skim_state: CreatureLookState
 ## Its light while it flies (its spec's; EffectLights).
 var light: OmniLight3D
+## What it carries while it flies (its spec's sustain; made at its first flight).
+var sustain: ProjectileSustain
 ## The tint it wears where its spec takes its thrower's colour.
 var tint := Color.WHITE
 ## The key ramp it wears round the ground's colour (from, to; empty: as
@@ -137,8 +139,8 @@ static func made(from_spec: ProjectileSpec, form_index: int = 0, thrower_element
 ## Sends a flight under gravity (a spell's bolt) of `shot`: from its `from`
 ## on the low arc that meets its aim (BallisticFlight), with the shot's
 ## speed, gravity, range, reach, height, blow, push and pierce falloff, in
-## its element's core, trail and light. A pooled one flies again from the
-## start. Add it to the tree first.
+## its element's core, trail, light and what it carries (ProjectileSustain).
+## A pooled one flies again from the start. Add it to the tree first.
 func fly(shot: ProjectileLaunch) -> void:
 	hits = Hits.CREATURES if spec.hits=="creatures" else Hits.PLAYER
 	element = shot.element
@@ -166,6 +168,11 @@ func fly(shot: ProjectileLaunch) -> void:
 	launch(shot.thrower,shot.from,arc_flight.aim,shot.amount,shot.status,shot.blow_name,shot.size)
 	velocity = arc_flight.launch
 	if spec.light_range>0.0 and particle_colours.size()>1: _glow(particle_colours[1],spec.light_range,spec.light_energy)
+	if spec.sustain!=null and is_physics_processing():
+		if sustain==null:
+			sustain = ProjectileSustain.new()
+			add_child(sustain)
+		sustain.start(spec.sustain,shot.element,particle_colours)
 
 ## Sends a ground flight of `shot` toward `to` (its spec's speed, range,
 ## reach and settling; the shot's ground point, the height it is let go at,
@@ -572,6 +579,7 @@ func _retire() -> void:
 		queue_free()
 		return
 	if light!=null: EffectLights.want(light,0.0)
+	if sustain!=null: sustain.stop()
 	visible = false
 	set_physics_process(false)
 	retired.emit(self)

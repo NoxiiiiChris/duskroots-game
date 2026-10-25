@@ -11,7 +11,7 @@ extends Node3D
 ## emitted at.
 ## Use: emit(preset, position, colours[, amount scale, direction]). Presets
 ## live in PRESETS (chunks, dust, place, sparkle, footstep, stomp, splash, embers,
-## rime, ripple, wake, trail_ring, bow, displace, crust, puff, afterglow);
+## rime, ripple, wake, trail_ring, bow, displace, crust, puff, afterglow, wisp);
 ## new effects add a preset, not a new system. Spell presets step
 ## their look on the world's beat (spells improvement plan, user 2026-10-21:
 ## motion smooth, colour, size and fade stepped on the 100 ms beat).
@@ -63,6 +63,10 @@ const PRESETS := {
 	# size on the beat.
 	"puff":{"count":6,"speed":[0.25,0.6],"up":[0.15,0.4],"gravity":-0.3,"drag":3.0,"life":[0.3,0.5],"size":[2,4],"shade":0.0,"jitter":0.06,"steps":true,"ramp":true},
 	"afterglow":{"count":3,"speed":[0.05,0.15],"up":[0.1,0.3],"gravity":-0.4,"drag":1.5,"life":[0.3,0.5],"size":[1,1],"shade":0.3,"jitter":0.05,"steps":true,"ramp":true},
+	# The smoke, steam or dust a bolt draws behind it (bolt v2 sustain, user
+	# 2026-10-25): a few puffs left where it flew, rising slowly and drifting
+	# back, stepping through their ramp on the beat.
+	"wisp":{"count":1,"speed":[0.05,0.15],"up":[0.15,0.35],"gravity":-0.5,"drag":2.5,"life":[0.45,0.8],"size":[3,5],"shade":0.0,"jitter":0.04,"steps":true,"ramp":true},
 }
 ## Random offset (m) round a burst's spawn point.
 const JITTER := 0.12

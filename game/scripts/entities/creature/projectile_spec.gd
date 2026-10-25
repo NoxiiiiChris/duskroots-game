@@ -2,7 +2,7 @@ class_name ProjectileSpec
 extends RefCounted
 ## One kind of thing flung, as data (Documentation/plan/creature-architecture.md
 ## 7.2/7.3, user 2026-10-17): `game/data/projectiles/<id>.json` names its
-## export, look, flight, ground query, trail, break, colouring rule, damage
+## export, look, flight, ground query, trail, sustain, break, colouring rule, damage
 ## element and what it does on a hit. One MobProjectile reads it; a creature's
 ## attack names the spec's id. Read once per id and shared (immutable: nothing
 ## writes a spec after it is read). Unknown data is refused whole (fails
@@ -93,6 +93,8 @@ var trail_particles := {}
 var trail_from_style := false
 var trail_every := 0.0
 var trail_colours: Array[Color] = []
+## What it carries while it flies (wisp, motes, contact shadow; null: none).
+var sustain: ProjectileSustainSpec
 var break_weight := 0.0
 var break_reach := 0.0
 var break_scale := 0.0
@@ -248,6 +250,9 @@ func _read(data: Dictionary, spec_id: String) -> PackedStringArray:
 	for colour: Variant in (colours if colours is Array else []):
 		if colour is Array and (colour as Array).size()==3: trail_colours.append(Color8(int(colour[0]),int(colour[1]),int(colour[2])))
 		else: errors.append("trail colour %s" % str(colour))
+	if data.has("sustain"):
+		sustain = ProjectileSustainSpec.read(data.sustain,errors)
+		if flight!="ballistic": errors.append("a sustain on a %s flight" % flight)
 	var breaks: Dictionary = data.get("break",{}) if data.get("break") is Dictionary else {}
 	break_weight = _positive(breaks,"weight",errors)
 	break_reach = _positive(breaks,"reach",errors)

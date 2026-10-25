@@ -231,6 +231,46 @@ func _check_bolt() -> void:
 	bolt.set_physics_process(false)
 	check(bolt.hits==MobProjectile.Hits.CREATURES and bolt.element=="flame" and bolt.damage==spec.value("damage") and bolt.effects.size()==1,
 		"a fired bolt strikes creatures with the spell's damage and its element's rider")
+	# Bolt v2 sustain (user 2026-10-25): three motes round its core and its contact shadow beside its wisp.
+	var sustain := bolt.sustain
+	check(sustain!=null and sustain.visible and sustain.is_processing() and sustain.motes!=null and sustain.motes.multimesh.instance_count==3 and sustain.contact_shadow!=null,
+		"a flying bolt carries three motes and its contact shadow")
+	var floor_body := _body(PhysicsLayers.GROUND,Vector3(3.0,0.2,3.0),Vector3(0.0,-0.1,0.0))
+	await physics_frame
+	await physics_frame
+	if sustain!=null:
+		sustain._physics_process(FRAME)
+		sustain._process(FRAME)
+		check(is_equal_approx(sustain.ground,0.0) and sustain.contact_shadow.visible and is_equal_approx(sustain.contact_shadow.global_position.y,ContactShadow.GROUND_LIFT)
+			and is_equal_approx(sustain.contact_shadow.global_position.x,hand.x) and sustain.contact_shadow.scale.x<BoltSpell.bolt_spec().sustain.shadow_size.x,
+			"its shadow lies on the ground under it, smaller for its height")
+	floor_body.free()
+	await physics_frame
+	if sustain!=null:
+		sustain._physics_process(FRAME)
+		sustain._process(FRAME)
+		check(is_nan(sustain.ground) and not sustain.contact_shadow.visible,"with no ground within its reach it casts none")
+		check(sustain.is_in_group(GroundCoverField.SHADOW_GROUP),"its shadow darkens the cover too, as a creature's (user 2026-10-25)")
+		var field := GroundCoverField.new()
+		root.add_child(field)
+		check(field._shadow_casters(hand,GroundCoverField.MAX_ACTORS).is_empty(),"the cover takes no shadow that does not show")
+		floor_body = _body(PhysicsLayers.GROUND,Vector3(3.0,0.2,3.0),Vector3(0.0,-0.1,0.0))
+		await physics_frame
+		sustain._physics_process(FRAME)
+		sustain._process(FRAME)
+		check(field._shadow_casters(hand,GroundCoverField.MAX_ACTORS)==([sustain] as Array[Node3D]) and field._shadow_casters(hand,0).is_empty(),
+			"the cover takes a shown shadow into a free slot, none when no slot is left")
+		field.free()
+		floor_body.free()
+		await physics_frame
+	var first := ProjectileSustain.mote_offset(0,3,0.0,0.15,0.5)
+	var second := ProjectileSustain.mote_offset(1,3,0.0,0.15,0.5)
+	var half := ProjectileSustain.mote_offset(0,3,0.25,0.15,0.5)
+	check(absf(first.x-0.15)<=PixelParticles.TEXEL and absf(half.x+0.15)<=PixelParticles.TEXEL and is_zero_approx(first.y) and absf(first.angle_to(second)-TAU/3.0)<0.2,
+		"its motes orbit level with the ground, evenly spaced, a turn in their turn time")
+	var twinkle: Array[int] = [1,2]
+	check(ProjectileSustain.mote_texels(0,0.0,twinkle)!=ProjectileSustain.mote_texels(0,PixelParticles.BEAT_S,twinkle)
+		and ProjectileSustain.mote_texels(0,0.0,twinkle)!=ProjectileSustain.mote_texels(1,0.0,twinkle),"they twinkle between their sizes on the beat, out of step")
 	var ticks := _fly(bolt)
 	check(target.hits.size()==1 and float(target.hits[0].amount)==spec.value("damage") and target.hits[0].element=="flame"
 		and target.hits[0].attacker==caster and is_equal_approx(float(target.hits[0].push),spec.push_for("flame")),"it hits the creature it was aimed at once, as its caster")
@@ -239,6 +279,8 @@ func _check_bolt() -> void:
 	check(caster.hits.is_empty(),"never its caster")
 	check(target.contact.status.has("burn") and behind.contact.status.has("burn"),"its rider burns each creature it hit")
 	check(not bolt.visible and not bolt.is_physics_processing() and retired==[bolt] and EffectLights.shown()==0,"it goes back to its pool dark and still")
+	check(sustain==null or (not sustain.visible and not sustain.is_processing() and not sustain.is_physics_processing() and not sustain.is_in_group(GroundCoverField.SHADOW_GROUP)),
+		"what it carried stops with it, its shadow off the cover")
 	check(absf(bolt.flown-spec.value("range_m"))<0.001 and bolt.global_position.y<hand.y-0.1,"with nothing solid it breaks at its range, fallen under its gravity (%.2f m)" % bolt.global_position.y)
 	# A wall stops it, and no creature behind it is hit.
 	var wall := _body(PhysicsLayers.SOLID_PROPS,Vector3(0.4,3.0,3.0),Vector3(-3.0,0.0,0.0))

@@ -80,6 +80,10 @@ func _bolt() -> void:
 	var flame := RiftFx.style("flame")
 	check(bolt.colours_for("flame")==([flame.core,flame.mid,flame.edge] as Array[Color]),"element bolt: its trail in the element's style")
 	check(bolt.light_range>0.0 and bolt.light_energy>0.0,"element bolt: what glows gives real light")
+	var sustain := bolt.sustain
+	check(sustain!=null and sustain.wisp_particle=="wisp" and sustain.wisp_for("flame").size()==3 and sustain.wisp_for("frost").size()==3 and sustain.wisp_for("water").size()==3
+		and sustain.wisp_for("earth").size()==3 and sustain.wisp_for("nature").is_empty() and sustain.wisp_for("star").is_empty() and sustain.mote_count==3 and sustain.shadow_size.x>0.0,
+		"element bolt: smoke, steam or dust behind it in flame, frost, water and earth only, three motes and its contact shadow (user 2026-10-25)")
 	var good: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProjectileSpec.FOLDER+"element_bolt.json"))
 	var asks := good.duplicate(true)
 	asks.ground_query = "top"
@@ -90,11 +94,18 @@ func _bolt() -> void:
 	for broken: Array in [["hits","everyone"],["hits","player"],["pooled","false"],["light",{"range":-1.0,"energy":0.9}],["light",{"range":2.4}],
 			["trail",{"particle":{"flame":"embers"},"every":0.04,"colours":"element_style"}],["trail",{"particle":{"flame":"no_such_particle","fallback":"sparkle"},"every":0.04,"colours":"element_style"}],
 			["trail",{"particle":{"fallback":"sparkle"},"every":0.04,"colours":"element_stlye"}],["look",{"shading":"unlit","depth_radius":0.0,"anchor":"middle"}],
-			["look",{"shading":ProjectileSpec.EXPORT_GLOW,"channel":"fx","anchor":ProjectileSpec.ANCHOR_PIVOT}]]:
+			["look",{"shading":ProjectileSpec.EXPORT_GLOW,"channel":"fx","anchor":ProjectileSpec.ANCHOR_PIVOT}],["sustain","none"],
+			["sustain",{"wisp":{"particle":"no_such_particle","every":0.03,"colours":{"flame":[[1,2,3],[1,2,3],[1,2,3]]}}}],
+			["sustain",{"wisp":{"particle":"wisp","every":0.03,"colours":{"void":[[1,2,3]]}}}],["sustain",{"wisp":{"particle":"wisp","every":0.03,"colours":{"flame":[[1,2]]}}}],
+			["sustain",{"motes":{"count":0,"radius_m":0.15,"turn_s":0.5,"texels":[1,2]}}],["sustain",{"motes":{"count":3,"radius_m":0.15,"turn_s":0.5,"texels":[2,1]}}],
+			["sustain",{"shadow":{"size_m":[0.28],"reach_m":3.0}}],["sustain",{"shadow":{"size_m":[0.28,0.14],"reach_m":0.0}}]]:
 		var wrong := good.duplicate(true)
 		wrong[broken[0]] = broken[1]
 		check(not ProjectileSpec.new()._read(wrong,"element_bolt").is_empty(),"a bolt with %s %s is refused" % [str(broken[0]),str(broken[1])])
 	check(ProjectileSpec.new()._read(good,"element_bolt").is_empty(),"the bolt's own data reads clean")
+	var shard: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProjectileSpec.FOLDER+"ice_shard.json"))
+	shard.sustain = good.sustain
+	check(not ProjectileSpec.new()._read(shard,"ice_shard").is_empty(),"a sustain on a flight that does not show it is refused")
 
 ## An Elemental's splinter (package 6, user 2026-10-20): a ground flight of
 ## one export per element in its thrower's own look, a mob's projectile.
