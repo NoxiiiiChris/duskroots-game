@@ -12,7 +12,7 @@ bubble sizes), kept outside the repository. It is a reference only: nothing
 of it is copied, traced or shipped; the art is rebuilt in the Blender pixel
 pipeline.
 
-## 1. Decisions (user, 2026-10-24)
+## 1. Decisions (user, 2026-10-24 and 2026-10-25)
 
 | Topic | Decision |
 |---|---|
@@ -26,6 +26,9 @@ pipeline.
 | Font | Text bubbles use **Pixelify** (the lore and world font, `DuskrootTypography.LORE_*`), mixed case, set on whole texels |
 | Emote wheel | **One ring of 8 places**: `!`, `?`, heart, thumb up, thumb down, greeting, note, Zzz (clockwise from the top). The other emotes stay mob reactions |
 | Greeting | **One emote** `greet`: the sun by day, the moon by night, after the world clock |
+| Languages | Every text in German and English: bubble texts are measured per language, the emote names live in `data/localization/ui.json` |
+| Art (2026-10-25) | The review sheet is **approved**: shipped as `game/assets/runtime/ui/bubbles/v1/` with a dated backup |
+| Sounds (2026-10-25) | Bubbles **appear silently** (hints, messages, reactions, the prompt); a player's emote speaks with the figure's **existing gibberish voice by mood** (`emotes.json` `voice`); the emote wheel uses the **mode wheel's** tick and mode sounds. Nothing generated |
 
 ## 2. Emote ids
 
@@ -152,7 +155,7 @@ Named constants (code) or per-emote values (`emotes.json`):
 
 ## 8. Open
 
-- Pop and emote sounds: asked through `Documentation/audio/sfx-backlog.md`,
-  not decided.
-- The art itself: the review sheet (B1) is approved by the user before it
-  ships.
+- The emote wheel's gamepad button, with the open pad question of A5.5.
+- Other players' bubbles (A5): `DuskrootSession.apply_emote` takes their
+  events; their bodies' bubbles come with the remote bodies.
+- NPC barks in bubbles (A7.5, `villages-and-npcs.md`) reuse `OverheadBubbles`.
