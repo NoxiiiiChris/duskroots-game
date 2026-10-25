@@ -5,7 +5,8 @@ extends SceneTree
 ## every clip in every direction; the pivot is the body's middle inside the
 ## frame; `runtime.swim` names a length, the paces in m/s, the loops and the
 ## jumpers' phases; a glowing morph names its glow colour; the sheets are
-## packed but not released (F2 releases them after the window A/B).
+## packed and released, each release holding the export's sheets.json and
+## library.json (F2b: window A/B passed, user release 2026-10-25).
 
 const RUNTIME := "res://assets/runtime/creatures/"
 const KINDS: Array[String] = ["trout","perch","pike","carp","wels","grayling","rudd","sturgeon","bullhead","cave_tetra","cave_loach","veil","lantern"]
@@ -73,4 +74,4 @@ func _check_export(kind: String, morph: String, root: String, released: Dictiona
 	check((kind in RESTERS)==bool(swim.get("rests",false)),"%s: a rest only for the bottom fish" % name)
 	check((str(data.element) in GLOWING)==data.has("glow"),"%s: a glow colour only for a glowing element" % name)
 	check(FileAccess.file_exists(root+"sheets.json"),"%s has its sheets" % name)
-	check(not released.has(root),"%s: its sheets are not released yet (F2)" % name)
+	check(released.has(root) and CreatureSheets.holds(root),"%s: its sheets are released and the release holds" % name)
