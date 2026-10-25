@@ -6,8 +6,8 @@ extends RefCounted
 ## and its fill, which stands in the track at `track(bar)` (texels of the
 ## frame). A missing part fails closed (null: nothing is drawn). The liquid on
 ## the fills is the shared shader LIQUID_SHADER. The loading bar's parts
-## (load_*.png, sheet L1) stay in the folder unused since the loading ring
-## (user 2026-10-24).
+## (load_*.png, sheet L1) left the folder with the loading ring (user
+## 2026-10-24/25; backup in ~/Desktop/Duskroot_Archive).
 
 const FOLDER := "res://assets/runtime/ui/bars/v1/"
 const INDEX := "index.json"
