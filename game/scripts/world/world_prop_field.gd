@@ -26,8 +26,8 @@ var clearings: Array = []
 ## Columns solid props block (count per column) and per chunk key.
 var _prop_columns := {}
 var _chunk_props := {}
-## A cave's warden chamber, planned once per cave: {cave, of: CaveChamber.of}.
-var _chamber := {}
+## The pieces of a cave's warden chamber (its pillars or its boss room).
+var chamber_props := ChamberProps.new()
 ## Dissolvable props and rift remnants (A3): key -> {key, node, prop, chunk,
 ## columns, remnant, and for an ore vein its yield}; column -> keys standing
 ## on it; chunk key -> keys.
@@ -100,11 +100,11 @@ func place(body: StaticBody3D, coord: ChunkCoord, only: Dictionary = {}) -> void
 		_forget_touch(key)
 	var chunk := Vector2i(coord.x,coord.y)
 	# A cave's rock carries none of the overworld's props, only its finds, its
-	# warden chamber's pillars and its lava pools' light.
+	# warden chamber's pieces and its lava pools' light.
 	if world.cave!=null:
 		_place_finds(body,key,chunk,only)
 		if only.is_empty():
-			_place_pillars(body,key,chunk)
+			chamber_props.place(self,body,key,chunk)
 			_place_lava_lights(body,key,chunk)
 		return
 	var ruins: Array[Dictionary] = []
@@ -219,25 +219,6 @@ func _place_finds(body: StaticBody3D, key: String, chunk: Vector2i, only: Dictio
 			if str(find.kind)!=CaveFinds.ORE: return
 			_register_prop(key,{"key":find_key,"node":node,"prop":{"category":CaveFinds.ORE},"chunk":chunk,"columns":[column],
 				"remnant":{},"yield":{str(find.ore):int(find.units)}}))
-
-## The pillars of a cave's warden chamber (CaveChamber) that stand on this
-## chunk, on the ground as it is: protected like ruins (they block the
-## columns under them and never dissolve; user 2026-10-16), none under a
-## plate.
-func _place_pillars(body: StaticBody3D, key: String, chunk: Vector2i) -> void:
-	if world.finds==null: return
-	if _chamber.is_empty() or _chamber.get("cave")!=world.cave: _chamber = {"cave":world.cave,"of":CaveChamber.of(world.runtime.seed,world.finds)}
-	var chamber: Dictionary = _chamber.of
-	var pillars: Array = chamber.get("pillars",[])
-	for index in range(pillars.size()):
-		var spot: Vector2 = pillars[index]
-		if CaveChamber.chunk_of(spot)!=chunk: continue
-		world.queue_job("prop",key,func() -> void:
-			var column := TerrainEdits.column_at(spot.x,spot.y)
-			if _plated(column): return
-			var node := CavePillarLook.build(Vector3(spot.x,float(world.authority.height(column))*TerrainEdits.STEP_METRES,spot.y)-body.global_position,index)
-			body.add_child(node)
-			_claim_disc(key,spot,CaveChamber.PILLAR_RADIUS))
 
 ## The warm lights of a cave's lava pools (CaveLavaLight) whose melt lies on
 ## this chunk, over the pool's floor; each goes with the cave cut by a

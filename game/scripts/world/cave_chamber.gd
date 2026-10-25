@@ -40,8 +40,9 @@ const TIER_NAMES := {1:"medium",2:"hard"}
 ## without a hall beyond the arrival: {room, centre (m), radius (m), level
 ## (steps), storey, element, key (SLAIN_KEY), chunk (of its centre), pillars
 ## (Array[Vector2], m)}; a boss hall (CaveLayout.BOSS_VERSION on) adds its
-## anteroom's room (ante) and the seal (seal: its centre, inward: the way
-## into the hall, along: the way across the neck).
+## anteroom's room (ante), the seal (seal: its centre, inward: the way into
+## the hall, along: the way across the neck) and its room plan (BossRoom:
+## template, props, lava), whose cover pillars are its pillars.
 static func of(seed: WorldSeed, finds: CaveFinds) -> Dictionary:
 	if seed==null or finds==null or finds.layout==null: return {}
 	var layout := finds.layout
@@ -49,6 +50,7 @@ static func of(seed: WorldSeed, finds: CaveFinds) -> Dictionary:
 	if deepest<0: return {}
 	var hall: Dictionary = layout.rooms[deepest]
 	var centre: Vector2 = hall.centre
+	if layout.boss==deepest: return _boss(seed,layout,hall)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed.domain_hash("cave-chamber","%s|%d" % [layout.id,layout.tier]).substr(0,15).hex_to_int()
 	var count := rng.randi_range(PILLARS.x,PILLARS.y)
@@ -60,10 +62,20 @@ static func of(seed: WorldSeed, finds: CaveFinds) -> Dictionary:
 	for index in range(count):
 		if pillars.size()>=PILLARS.x: break
 		_place(pillars,layout,finds,hall,turn,count,index,[GAP])
-	var chamber := {"room":deepest,"centre":centre,"radius":float(hall.radius),"level":int(hall.level),"storey":int(hall.storey),
+	return {"room":deepest,"centre":centre,"radius":float(hall.radius),"level":int(hall.level),"storey":int(hall.storey),
 		"element":layout.element,"key":SLAIN_KEY % layout.id,"chunk":chunk_of(centre),"pillars":pillars}
-	if layout.boss==deepest: chamber.merge({"ante":layout.ante,"seal":layout.seal_centre,"inward":layout.seal_inward,"along":layout.seal_along})
-	return chamber
+
+## A boss hall's chamber: its room plan, its cover pillars as its pillars.
+static func _boss(seed: WorldSeed, layout: CaveLayout, hall: Dictionary) -> Dictionary:
+	var room := BossRoom.plan(seed,layout)
+	var pillars: Array[Vector2] = []
+	for prop: Dictionary in room.props:
+		if str(prop.role)==BossRoomKit.COVER: pillars.append(Vector2(prop.x,prop.z))
+	var centre: Vector2 = hall.centre
+	return {"room":layout.boss,"centre":centre,"radius":float(hall.radius),"level":int(hall.level),"storey":int(hall.storey),
+		"element":layout.element,"key":SLAIN_KEY % layout.id,"chunk":chunk_of(centre),"pillars":pillars,
+		"ante":layout.ante,"seal":layout.seal_centre,"inward":layout.seal_inward,"along":layout.seal_along,
+		"template":room.template,"props":room.props,"lava":room.lava}
 
 ## The `index`th of `count` pillars round the hall, at the first of its
 ## `nudges` and RINGS that carries one; none where nothing does.

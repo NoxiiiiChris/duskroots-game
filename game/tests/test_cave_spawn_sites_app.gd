@@ -4,7 +4,8 @@ extends SceneTree
 ## frost,
 ##   * the chamber's pillars stand on its floor, solid, and block the columns
 ##     under them for edits; an element without a built warden leaves them
-##     standing in an empty chamber;
+##     standing in an empty chamber; a boss room's pieces all stand and the
+##     columns under each solid piece's collision are blocked;
 ##   * the earth warden rests as a heap on the chamber's centre, its chamber
 ##     the hall, named by its chamber, woken only by a player on its level;
 ##     slain, its key lies in the chunk's removed set and a new
@@ -26,6 +27,11 @@ const QUIET_FRAMES := 30
 const NEAR := 0.3
 ## A visited floor: the player is set this far over it (m).
 const VISIT_LIFT := 0.2
+## A collision footprint is probed at its middle and FOOT_SAMPLES points
+## round its edge, FOOT_INSET of the way out; the seal's frame has two posts.
+const FOOT_SAMPLES := 8
+const FOOT_INSET := 0.98
+const GATE_POSTS := 2
 const TEST_SPIDER := "hohlspinne@test:9"
 ## The tier of a medium cave.
 const MEDIUM := 1
@@ -79,8 +85,9 @@ func _earth(rift: Dictionary) -> void:
 	_check_lit(cave)
 	var creatures := _check_shelter(cave)
 	await _visit(chamber.centre,int(chamber.level))
-	await _settled(func() -> bool: return is_instance_valid(residents.warden) and _pillars(cave).size()==(chamber.pillars as Array).size())
+	await _settled(func() -> bool: return is_instance_valid(residents.warden) and _placed(cave,chamber))
 	_check_pillars(cave,chamber)
+	_check_room(cave,chamber)
 	var warden: Node3D = residents.warden
 	check(is_instance_valid(warden),"the warden stands in its chamber")
 	if is_instance_valid(warden):
@@ -139,8 +146,9 @@ func _frost(rift: Dictionary) -> void:
 	check(not chamber.is_empty(),"its chamber is planned")
 	if chamber.is_empty(): return
 	await _visit(chamber.centre,int(chamber.level))
-	await _settled(func() -> bool: return _pillars(cave).size()==(chamber.pillars as Array).size())
+	await _settled(func() -> bool: return _placed(cave,chamber))
 	_check_pillars(cave,chamber)
+	_check_room(cave,chamber)
 	check(not is_instance_valid(residents.warden),"no warden while frost's is not built: an empty chamber")
 	check(app.spaces.leave(),"the player steps back")
 	await _travel()
@@ -218,6 +226,44 @@ func _check_dark(cave: GeneratedWorld) -> bool:
 
 func _pillars(cave: GeneratedWorld) -> Array:
 	return cave.find_children("ChamberPillar*","StaticBody3D",true,false)
+
+## A boss room's pieces (BossRoomLook): the cover pillars and the others.
+func _room_pieces(cave: GeneratedWorld) -> Array:
+	return _pillars(cave)+cave.find_children("BossProp_*","Node3D",true,false)
+
+## Whether every piece of the chamber stands (a boss room's all, else its pillars).
+func _placed(cave: GeneratedWorld, chamber: Dictionary) -> bool:
+	if chamber.has("props"): return _room_pieces(cave).size()==(chamber.props as Array).size()
+	return _pillars(cave).size()==(chamber.pillars as Array).size()
+
+## A boss room: every piece stands, and the columns under each solid piece's
+## collision (the seal's two posts, a lying slab's corners too) are blocked
+## for edits (Codex 2026-10-25: the claim once held the middle only).
+func _check_room(cave: GeneratedWorld, chamber: Dictionary) -> void:
+	if not chamber.has("props"): return
+	var pieces := _room_pieces(cave)
+	check(pieces.size()==(chamber.props as Array).size(),"the room's pieces stand (%d of %d)" % [pieces.size(),(chamber.props as Array).size()])
+	var shapes := 0
+	for piece: Node3D in pieces:
+		if not piece is StaticBody3D: continue
+		for shape: CollisionShape3D in piece.find_children("*","CollisionShape3D",false,false):
+			shapes += 1
+			var open := _footprint(shape).filter(func(point: Vector3) -> bool: return not cave.prop_field.blocks(TerrainEdits.column_at(point.x,point.z)))
+			check(open.is_empty(),"no edit under %s (%d of its footprint's points open)" % [piece.name,open.size()])
+	check(shapes>=(chamber.pillars as Array).size()+GATE_POSTS,"the room's solid pieces have their collision (%d shapes)" % shapes)
+
+## Points of a collision shape's footprint (world, a little inside its edge):
+## a cylinder's middle and rim, a box's middle and corners.
+static func _footprint(shape: CollisionShape3D) -> Array[Vector3]:
+	var points: Array[Vector3] = [shape.global_position]
+	var form := shape.shape
+	if form is CylinderShape3D:
+		var radius := (form as CylinderShape3D).radius*FOOT_INSET
+		for step in range(FOOT_SAMPLES): points.append(shape.global_transform*Vector3(cos(TAU*step/FOOT_SAMPLES)*radius,0.0,sin(TAU*step/FOOT_SAMPLES)*radius))
+	elif form is BoxShape3D:
+		var half := (form as BoxShape3D).size*0.5*FOOT_INSET
+		for corner: Vector2 in [Vector2(1,1),Vector2(1,-1),Vector2(-1,1),Vector2(-1,-1)]: points.append(shape.global_transform*Vector3(half.x*corner.x,0.0,half.z*corner.y))
+	return points
 
 ## Sets the player onto a floor (no hops: a cave's rooms lie far below each
 ## other) and waits for the ground round it to stream in.
