@@ -14,7 +14,10 @@ extends SceneTree
 ##     rim in the far arc and off the way in; unique keys; the same plan
 ##     again; the chamber's pillars are its cover pieces;
 ##   * rooms of one template lay their pieces out in their own ways (user
-##     2026-10-25: more variety).
+##     2026-10-25: more variety);
+##   * the hall is a shelter (CaveSpawns.in_shelter, through_shelter) and lies
+##     within a chunk of its centre, so its warden stays resident while
+##     anybody fights in it.
 ##
 ## Run: Godot --path game --headless --script res://tests/test_boss_room.gd
 
@@ -52,6 +55,7 @@ func check(ok: bool, message: String) -> void:
 
 func run() -> void:
 	_kit()
+	_hall_steps()
 	_plans()
 	for template: String in _rooms:
 		var distinct := (_signatures[template] as Dictionary).size()
@@ -70,6 +74,21 @@ func _kit() -> void:
 		for place: Dictionary in spec.places: used.append_array(place.props)
 		for extra: Dictionary in spec.extras: used.append_array(extra.props)
 		check(used.all(func(prop: Variant) -> bool: return BossRoomKit.PROPS.has(str(prop))),"kit: every prop of %s is in the kit" % template)
+
+## A warden inside its hall's rim never steps past it, even on a step nearer
+## its home (the rim's lobes; Codex's counterexample of 2026-10-25: radius
+## 12 m, wobble 4 %, five lobes, phase 0, body 0.5 m, from (11.49 m, 0) to
+## (11.48 m, -0.04)); one outside comes back on any step nearer home.
+func _hall_steps() -> void:
+	var room := {"kind":CaveLayout.BOSS,"centre":Vector2.ZERO,"radius":12.0,"lobes":5,"phase":0.0}
+	var in_hall := func(point: Vector2, inset: float) -> bool: return point.length()<CaveLayout.rim_of(room,point)-inset
+	var before := Vector2.from_angle(0.0)*11.49
+	var next := Vector2.from_angle(-0.04)*11.48
+	check(bool(in_hall.call(before,0.5)) and not bool(in_hall.call(next,0.5)),"hall step: the counterexample leaves the inset rim on a step nearer home")
+	check(not ElementalWay.hall_step(in_hall,before,next,Vector2.ZERO,0.5),"hall step: a warden inside never steps past the rim")
+	check(ElementalWay.hall_step(in_hall,before,before*0.9,Vector2.ZERO,0.5),"hall step: a step inward inside the rim stands")
+	var outside := Vector2(14.0,0.0)
+	check(ElementalWay.hall_step(in_hall,outside,outside*0.95,Vector2.ZERO,0.5) and not ElementalWay.hall_step(in_hall,outside,outside*1.05,Vector2.ZERO,0.5),"hall step: one outside comes back on a step nearer home, never further out")
 
 func _plans() -> void:
 	for seed_index in range(SEEDS.size()):
@@ -146,6 +165,18 @@ func _room(seed: WorldSeed, plan: CavePlan, label: String) -> void:
 				check(false,label+": lava cell %s lies near the rim in the far arc, off the way in" % cell)
 				break
 	else: check(lava.is_empty(),label+": no lava")
+	# The hall is a shelter, and its warden's chunk stays resident while
+	# anybody stands in it (within a chunk of the hall's centre).
+	var floor_y := float(hall.level)*CaveLayout.STEP
+	check(CaveSpawns.in_shelter(layout,Vector3(centre.x,floor_y,centre.y)) and not CaveSpawns.in_shelter(layout,Vector3(centre.x,floor_y+CaveSpawns.SHELTER_RISE+1.0,centre.y)),label+": the hall's floor is a shelter, the storeys above are not")
+	check(not CaveSpawns.in_shelter(layout,Vector3(ante.centre.x,floor_y,ante.centre.y)),label+": the anteroom is not")
+	var across := Vector2(float(hall.radius)*2.0,0.0)
+	check(CaveSpawns.shelter_storey(layout,int(hall.storey)) and CaveSpawns.through_shelter(layout,centre-across,centre+across),label+": its storey keeps its swarms' ways out of it")
+	var farthest := 0.0
+	for cell: Vector2i in layout.cells():
+		var middle := (Vector2(cell)+Vector2(0.5,0.5))*CaveLayout.CELL
+		if layout.in_boss(middle): farthest = maxf(farthest,middle.distance_to(centre)+CaveLayout.CELL*0.5)
+	check(farthest<ChunkRuntimeCoordinator.CHUNK_METRES,label+": the hall lies within a chunk of its centre (%.1f m)" % farthest)
 	var keys := {}
 	for prop: Dictionary in props: keys[prop.key] = true
 	check(keys.size()==props.size(),label+": unique keys")

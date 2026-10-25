@@ -223,12 +223,12 @@ func chamber_room() -> int:
 	return deepest
 
 ## Whether a point (m) lies in the boss hall: past the seal, inside the
-## hall's rim. False without a boss hall.
-func in_boss(point: Vector2) -> bool:
+## hall's rim (and `inset` m inside it). False without a boss hall.
+func in_boss(point: Vector2, inset: float = 0.0) -> bool:
 	if boss<0: return false
 	var room: Dictionary = rooms[boss]
 	var offset := point-(room.centre as Vector2)
-	return offset.length()<rim_of(room,offset)
+	return offset.length()<rim_of(room,offset)-inset
 
 ## Whether a point (m) lies in the boss hall, its anteroom or the neck
 ## between them (where the boss room's own cut shows, DepthCutaway).

@@ -143,6 +143,32 @@ static func through_arrival(layout: CaveLayout, from: Vector2, to: Vector2) -> b
 	var nearest := Geometry2D.get_closest_point_to_segment(hall.centre,from,to)
 	return nearest.distance_to(hall.centre)<=float(hall.radius)*SHELTER_REACH
 
+## Whether `point` lies in a shelter of `layout`: its arrival hall, or its
+## boss hall (A4.8 boss rooms, user 2026-10-24: hunters break off at the seal,
+## wild creatures never wander in; on the hall's floor and SHELTER_RISE round
+## it).
+static func in_shelter(layout: CaveLayout, point: Vector3) -> bool:
+	if in_arrival(layout,point): return true
+	if layout==null or layout.boss<0: return false
+	var floor := float(layout.rooms[layout.boss].level)*CaveLayout.STEP
+	return absf(point.y-floor)<=SHELTER_RISE and layout.in_boss(Vector2(point.x,point.z))
+
+## Whether a storey holds a shelter (the arrival hall's, a boss hall's): a
+## swarm of that storey keeps its legs out of them (through_shelter).
+static func shelter_storey(layout: CaveLayout, storey: int) -> bool:
+	if layout==null or layout.rooms.is_empty(): return false
+	if storey==int(layout.rooms[ARRIVAL_ROOM].storey): return true
+	return layout.boss>=0 and storey==int(layout.rooms[layout.boss].storey)
+
+## Whether the way from `from` to `to` (m) leads through a shelter: the
+## arrival hall, or the boss hall (its widest rim round its centre).
+static func through_shelter(layout: CaveLayout, from: Vector2, to: Vector2) -> bool:
+	if through_arrival(layout,from,to): return true
+	if layout==null or layout.boss<0: return false
+	var hall: Dictionary = layout.rooms[layout.boss]
+	var nearest := Geometry2D.get_closest_point_to_segment(hall.centre,from,to)
+	return nearest.distance_to(hall.centre)<=float(hall.radius)*(1.0+CaveLayout.BOSS_WOBBLE)
+
 ## The plan as it stands with the veins still `left` (CaveFinds.left): an
 ## Erzknacker whose vein was mined moves to the nearest vein of its storey
 ## that still stands and no other Erzknacker lives at (user 2026-10-16),

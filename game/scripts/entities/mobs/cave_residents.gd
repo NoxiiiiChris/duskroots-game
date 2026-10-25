@@ -10,7 +10,8 @@ extends Node3D
 ## is no time of day, so they are always there and never rest.
 ## The warden is the elemental of the rift's element (ElementalActor; only the
 ## built ones, ElementalActor.VERSIONS): a heap at its chamber's centre that
-## wakes when the player enters the hall. Slain, its key joins the removed
+## wakes when the player enters the hall (a boss hall: crosses its seal, and
+## it keeps to the hall, ElementalWay.hall). Slain, its key joins the removed
 ## set of its chamber's chunk (TerrainEditAuthority.retire), saved with the
 ## cave: on every later visit its heap lies there, dead, for good.
 ## Every cave creature (the fragment spawner's kinds too) spawns only once
@@ -142,7 +143,7 @@ func _spawn_slimes(key: String, spawn: Dictionary) -> void:
 			if brain!=null:
 				brain.clock = func() -> int: return NO_CLOCK
 				brain.avoid = func(point: Vector3) -> bool:
-					return director.on_plot(point) or director.world.near_built_light(point) or CaveSpawns.in_arrival(director.world.cave,point)
+					return director.on_plot(point) or director.world.near_built_light(point) or CaveSpawns.in_shelter(director.world.cave,point)
 		if brain==null: continue
 		pack.append(brain)
 		stood.append(Vector2(brain.home.x,brain.home.z))
@@ -164,6 +165,12 @@ func _spawn_warden() -> void:
 	warden = ElementalActor.spawn(app,world.cave.element,Vector3(centre.x,floor,centre.y),"south",str(CaveChamber.TIER_NAMES.get(world.cave.tier,"medium")),str(chamber.key))
 	if warden==null: return
 	warden.chamber_m = float(chamber.radius)
+	# A boss hall's warden keeps to its hall and wakes when a player crosses
+	# the seal (A4.8 boss rooms); the players are the local one until A5.
+	var layout := world.cave
+	if layout.boss==int(chamber.room):
+		warden.way.hall = func(point: Vector2, inset: float) -> bool: return layout.in_boss(point,inset)
+		warden.way.bodies = func() -> Array: return [app.player] if is_instance_valid(app.player) else []
 	if world.edits.is_removed(chamber.chunk,str(chamber.key)):
 		warden.restore({"state":"dead"})
 		return

@@ -7,7 +7,9 @@ extends SceneTree
 ##     standing in an empty chamber; a boss room's pieces all stand and the
 ##     columns under each solid piece's collision are blocked;
 ##   * the earth warden rests as a heap on the chamber's centre, its chamber
-##     the hall, named by its chamber, woken only by a player on its level;
+##     the hall, named by its chamber, woken only by a player on its level
+##     (in a boss hall: past the seal, not in the anteroom; that player its
+##     target);
 ##     slain, its key lies in the chunk's removed set and a new
 ##     visit finds its heap dead; a failed library leaves the chamber empty;
 ##   * the cave's slimes stand in the rift's element with no time of day, and
@@ -32,6 +34,8 @@ const VISIT_LIFT := 0.2
 const FOOT_SAMPLES := 8
 const FOOT_INSET := 0.98
 const GATE_POSTS := 2
+## A step (m) past the seal into the boss hall.
+const SEAL_STEP := 1.0
 const TEST_SPIDER := "hohlspinne@test:9"
 ## The tier of a medium cave.
 const MEDIUM := 1
@@ -103,6 +107,15 @@ func _earth(rift: Dictionary) -> void:
 		check(bool((warden.get("way") as ElementalWay).player_inside(false)),"a player beside it on its floor is in its chamber")
 		app.player.global_position = home+Vector3(1.0,CaveLayout.STEP*float(CaveLayout.WALL_STEPS)*4.0,0.0)
 		check(not bool((warden.get("way") as ElementalWay).player_inside(false)),"a player on a storey above is not")
+		# A boss hall's warden wakes when the seal is crossed (A4.8 boss rooms).
+		var layout: CaveLayout = cave.cave
+		if layout.boss>=0:
+			var ante: Dictionary = layout.rooms[layout.ante]
+			app.player.global_position = Vector3(ante.centre.x,home.y,ante.centre.y)
+			check(not bool((warden.get("way") as ElementalWay).player_inside(false)),"a player in the anteroom has not crossed the seal")
+			var past := layout.seal_centre+layout.seal_inward*SEAL_STEP
+			app.player.global_position = Vector3(past.x,home.y,past.y)
+			check(bool((warden.get("way") as ElementalWay).player_inside(false)) and warden.get("player")==app.player,"a player past the seal is in its hall and its target")
 		app.player.global_position = stood
 	creatures += _check_shelter(cave)
 	await _check_slimes(cave)

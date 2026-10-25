@@ -32,6 +32,9 @@ to tune; what is open is asked in its package.
 | Lava channel (2026-10-25) | **2 m wide along the far two thirds** of the flame hall's rim, the seal side dry |
 | Cover height (2026-10-25) | **About 2.0 m** (variants 1.85–2.15 m), so a figure behind a pillar is hardly hidden |
 | Variety (2026-10-25) | **"Mehr Varianz anstatt alles gleich aussehend"**, approved on two caves per element: every piece picked among variants of its own shape and size (never scaled at random), an uneven cover ring, the hero piece wandering round the far side, the decoration kept and scattered in each cave's own number and places |
+| Calm look (2026-10-25) | **A cold heap, the rest stays**: while the warden is calm its heap lies dark and cold (earth: the amber out; flame: the ember bed out), the seal is dark and open, the hall's light islands stay lit |
+| Shrine (2026-10-25) | **Ready or calm**: it glows while the warden is there to be challenged and is dark while it is calm |
+| Target (2026-10-25) | **The nearest player in the hall**, kept until another stands clearly nearer (no back and forth) |
 
 Kept from 2026-10-18 (research, row "Decisions"): 22–26 m through a boss
 footprint for **never-entered caves**, a layout version saved with a cave,
