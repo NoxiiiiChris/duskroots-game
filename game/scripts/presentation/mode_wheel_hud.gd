@@ -6,8 +6,11 @@ extends Control
 ## the active layer with the chosen one at a fixed pointer; beside it stand the
 ## entry's name, what the use button does and cost / stock. At rest it
 ## collapses to hub and chosen entry. It only reads the tool's ModeWheel.
-## Drawn in native pixels scaled like the HUD; angles in degrees, clockwise
-## from +x.
+## The name hint after a switch and the tool's messages go to the speech
+## bubble over the player (OverheadBubbles, user 2026-10-24: a hint shows
+## only the new name); the HUD draws them only where no bubble can show them.
+## The matter flashes stay in the HUD. Drawn in native pixels scaled like the
+## HUD; angles in degrees, clockwise from +x.
 
 const ACCENT := RiftToolHud.ACCENT
 const IDLE := RiftToolHud.IDLE
@@ -169,8 +172,21 @@ var _open_age: float = 0.0
 var _seen_amounts: Dictionary = {}
 ## Material -> [delta, seconds left].
 var _flashes: Dictionary = {}
+## The wheel's last hint and the tool's last message sent to the player's
+## bubble, and whether the bubble shows them (the HUD then does not draw them).
+var _hint_seen := 0
+var hint_in_bubble := false
+var _message_seen := 0
+var message_in_bubble := false
 
 func configure(owner_tool: RiftTool) -> void:
+	# A new tool (another space): its counters start from what it has said so
+	# far, and nothing of the old tool's stands in a bubble.
+	if owner_tool!=tool and owner_tool!=null:
+		_hint_seen = owner_tool.wheel.hint_serial
+		_message_seen = owner_tool.message_serial
+		hint_in_bubble = false
+		message_in_bubble = false
 	tool = owner_tool
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -212,6 +228,38 @@ func step(delta: float) -> void:
 		_open = move_toward(_open,target,OPEN_STEP)
 		_open_age = 0.0
 	_track_matter(delta)
+	_route_hint()
+	_route_message()
+
+## Sends a new name hint to the player's bubble once.
+func _route_hint() -> void:
+	var wheel := tool.wheel
+	if wheel.hint_serial==_hint_seen: return
+	_hint_seen = wheel.hint_serial
+	var text := hint_text(wheel)
+	var bubbles := player_bubbles()
+	hint_in_bubble = text.is_empty() or (bubbles!=null and wheel.hint_left>0.0 and bubbles.say(text,OverheadBubbles.HINT,wheel.hint_left))
+
+## Sends a new tool message to the player's bubble once, for the time the
+## message still stands (RiftTool.MESSAGE_SECONDS when fresh).
+func _route_message() -> void:
+	if tool.message_serial==_message_seen: return
+	_message_seen = tool.message_serial
+	var bubbles := player_bubbles()
+	var left := tool.message_left()
+	message_in_bubble = bubbles!=null and not tool.message.is_empty() and left>0.0 and bubbles.say(tool.message,OverheadBubbles.HINT,left)
+
+## The name a hint shows: the mode after a mode switch, the layer after a
+## layer switch ("" in a mode with one layer, which shows no hint).
+static func hint_text(wheel: ModeWheel) -> String:
+	if wheel.hint==ModeWheel.HINT_MODE: return DuskrootLocale.t(MODE_KEYS[wheel.mode_id()])
+	if wheel.layers().size()<2 or wheel.list().is_empty(): return ""
+	return DuskrootLocale.t(LAYER_KEYS[wheel.list()])
+
+## The bubbles over the player, or null without a player.
+func player_bubbles() -> OverheadBubbles:
+	var player: Variant = tool.app.get("player") if tool.app!=null else null
+	return OverheadBubbles.of(player,OverheadBubbles.PLAYER_HEAD) if player is Node3D else null
 
 func _track_matter(delta: float) -> void:
 	var memory := tool.matter()
@@ -511,8 +559,8 @@ func _draw_status(c: Vector2, wheel: ModeWheel, list: String, alpha: float) -> v
 		_material(str(cost[0]),Vector2(x,at.y-COST_ICON_RISE),alpha)
 		x -= AbilityDisc.SIZE*0.5+COST_GAP
 	_right(Vector2(x,at.y),status_line(),STATUS_SIZE,Color(IDLE,alpha))
-	if wheel.hint_left>0.0: _draw_hint(at-Vector2(0,HINT_RISE),wheel)
-	if not tool.message.is_empty(): _right(at-Vector2(0,MESSAGE_RISE),tool.message,STATUS_SIZE,WARN,bold)
+	if wheel.hint_left>0.0 and not hint_in_bubble: _draw_hint(at-Vector2(0,HINT_RISE),wheel)
+	if not tool.message.is_empty() and not message_in_bubble: _right(at-Vector2(0,MESSAGE_RISE),tool.message,STATUS_SIZE,WARN,bold)
 
 ## What the use button does with the current selection (it does not repeat
 ## the entry's label in fight mode).

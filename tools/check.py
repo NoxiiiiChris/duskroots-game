@@ -496,6 +496,9 @@ commands = [
     # Creature reactions: one shared Creature.react with cooldowns for every kind,
     # its bubble at the bar's head, every hook and state table naming known emotes.
     ('creature-react-tests', ['--headless', '--script', 'res://tests/test_creature_react.gd']),
+    # The rift tool's words over the player: the new mode or layer name and each
+    # tool message sent once to the player's bubble, the HUD's own text without it.
+    ('bubble-routing-tests', ['--headless', '--script', 'res://tests/test_bubble_routing.gd']),
     # The creatures' health bars: who shows, the fade, the pale rest of a blow, the names.
     ('mob-bar-tests', ['--headless', '--script', 'res://tests/test_mob_bars.gd']),
     # Animals take a blow's damage but are never defeated: exhaustion, recovery, a spared companion.
