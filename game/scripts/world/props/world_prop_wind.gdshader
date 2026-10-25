@@ -3,6 +3,7 @@ render_mode cull_disabled, depth_draw_opaque;
 #include "res://art/shaders/world/cutaway.gdshaderinc"
 #include "res://art/shaders/world/cave_memory.gdshaderinc"
 #include "res://scripts/world/wind_gusts.gdshaderinc"
+#include "res://scripts/world/liquid_waves.gdshaderinc"
 // Upright (Y-billboard) pixel-art prop with wind sway. Geometry never bends:
 // each texel row is shifted by a whole number of texels, more towards the
 // top (trunks stay planted), on stepped time, so the sprite keeps crisp
@@ -73,6 +74,12 @@ uniform float gust_share = 0.5;
 uniform float swell = 0.0;
 uniform float swell_rate = 0.9;
 uniform float flow = 0.0;
+// A plant standing in still open water (waves 1, WorldWaterPlants.WAVES);
+// every water plant (swell, flow or waves) also leans with the surface waves
+// that reach it (W0, liquid_waves.gdshaderinc): wave_lean_px texels at its
+// top per unit of the waves' slope, along the screen's right.
+uniform float waves = 0.0;
+uniform float wave_lean_px = 8.0;
 // Shakes (WorldPropScatter.shake: a blow struck the ground nearby): x, z,
 // start time (s, the clock of prop_shake_now) and radius (m; 0 = unused). A
 // prop inside one rocks for shake_seconds, harder the nearer it stands, in
@@ -115,6 +122,7 @@ uniform float base_clearance = 0.08;
 uniform float light_steps = 4.0;
 varying float phase;
 varying float shake;
+varying float wave_lean;
 varying vec3 lit_normal;
 varying vec3 right_axis;
 varying vec3 facing_axis;
@@ -139,6 +147,7 @@ void vertex() {
 	right_axis = right;
 	facing_axis = facing;
 	phase = dot(NODE_POSITION_WORLD.xz, vec2(0.37, 0.23));
+	wave_lean = swell + flow + waves > 0.0 ? dot(liquid_wave_slope(NODE_POSITION_WORLD.xz), right.xz) * wave_lean_px : 0.0;
 	shake = 0.0;
 	for (int i = 0; i < 16; i++) {
 		vec4 s = shakes[i];
@@ -170,7 +179,7 @@ void fragment() {
 	float gust = wind_gust(NODE_POSITION_WORLD.xz, t, 0.0) * wind_side(right_axis.xz);
 	float moved = mix((wave + gust * gust_share) * world_wind * pow(up, 1.8), sin(t * swell_rate + phase) * pow(up, 1.1), swell);
 	// Never beyond the quad's spare texels (wind and a shake together).
-	float shift = clamp(floor(moved * sway * max_sway_px + shake * shake_px * max(sway, stiff_share) * pow(up, 1.2) + 0.5), -pad, pad);
+	float shift = clamp(floor(moved * sway * max_sway_px + shake * shake_px * max(sway, stiff_share) * pow(up, 1.2) + wave_lean * pow(up, 1.1) + 0.5), -pad, pad);
 	float sx = tx - shift;
 	if (mirrored) sx = tex_width - 1.0 - sx;
 	if (sx < 0.0 || sx >= tex_width) discard;

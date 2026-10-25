@@ -330,6 +330,12 @@ commands = [
     # Water plants (2026-10-08): the scatter's water layer on the natural
     # terrain (determinism, habitats, depth ranges, special and frozen water).
     ('water-plant-tests', ['--headless', '--script', 'res://tests/test_water_plants.gd']),
+    # Reactive water (W0, 2026-10-24): the wave sources' slots and layout,
+    # rings while standing, waterlines, and the water shaders compiling.
+    ('liquid-ripple-tests', ['--headless', '--script', 'res://tests/test_liquid_ripples.gd']),
+    # The floating figure's waterline (W0): the sprite shader compiles with it
+    # and finds it by the tint the pipeline bakes into the swim clips.
+    ('swim-waterline-tests', ['--headless', '--script', 'res://tests/test_swim_waterline.gd']),
     # Props answer passing bodies (2026-10-08): who is touched and how, soft
     # bushes, the touched props round a body, the shader's shake slots.
     ('prop-touch-tests', ['--headless', '--script', 'res://tests/test_prop_touches.gd']),
@@ -346,6 +352,14 @@ commands = [
     # single frame pixel for pixel, on the same canvas.
     ('creature-sheet-tests', ['--headless', '--script', 'res://tests/test_creature_sheets.gd']),
     ('frame-reader-tests', ['--headless', '--script', 'res://tests/test_frame_reader.gd']),
+    # The creature look part (creature-architecture.md sections 6, 12, 13):
+    # the contract's channels, poses and backends, the one builder.
+    ('creature-look-contract-tests', ['--headless', '--script', 'res://tests/test_creature_look_contract.gd']),
+    # Ground effects as data (section 11): specs, placing, groups, looks,
+    # the cave cut and the slag's light.
+    ('ground-effect-tests', ['--headless', '--script', 'res://tests/test_ground_effect.gd']),
+    # An Ancient's ground sets: owning, the release radius, a set before its base.
+    ('ancient-ground-tests', ['--headless', '--script', 'res://tests/test_ancient_ground.gd']),
     # The terrain's shadow walls: one under each rim of the flat tops, and
     # the thinned rims of the fast step within their slack.
     ('terrain-shadow-mesh-tests', ['--headless', '--script', 'res://tests/test_terrain_shadow_mesh.gd']),
@@ -450,6 +464,13 @@ commands = [
     # The player's trajectory (player simulation plan, P1): scripted input on
     # a fixed stage against the golden record; one tick per frame.
     ('player-motion-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_motion.gd']),
+    # Movement package II: the step hop, narrow holes and caught bodies on
+    # real terrain, and swimming; one tick per frame.
+    ('player-step-speed-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_step_speed.gd']),
+    ('player-swim-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_swim.gd']),
+    # The rescue hop's way (regression, Codex 2026-10-24): a low ceiling
+    # flattens it, a wall between rules the place out.
+    ('player-unstuck-arc-tests', ['--headless', '--script', 'res://tests/test_player_unstuck_arc.gd']),
     # The scripted moves the base drives (a ladder's climb and its release),
     # on a test world: what the trajectory test's stage cannot show.
     ('scripted-move-tests', ['--headless', '--script', 'res://tests/test_scripted_moves.gd']),

@@ -8,7 +8,10 @@ extends SceneTree
 ## and water), once per weather of `--weather`.
 ## Usage: Godot --path game --script res://tests/capture_water_plants.gd -- [--seed=<digits>] [--zoom=<camera size>]
 ##        [--weather=<clear|cloudy|rain>[,...]] [--frames=<n>] [--walk=<frames kept>] [--gap=<frames between kept ones>]
-##        [--lead] [--mob=<moosling|fadenfuchs>] [--biome=<start biome>] <name>=<x>,<z>|here[><x>,<z> | >@<category or prop id prefix>] [...]
+##        [--lead] [--mob=<moosling|fadenfuchs>] [--biome=<start biome>] [--waves=<strength>[,...]]
+##        <name>=<x>,<z>|here[><x>,<z> | >@<category or prop id prefix>] [...]
+## `--waves`: the surface waves' strength (LiquidRipples.strength, W0 look
+## variants); each one is captured in turn, its name after the weather's.
 ## `here`: where the player stands (the start, with `--biome` in that biome).
 ## `>`: the point walked towards; `>@bush`, `>@tree`, `>@cactus`...: the
 ## nearest such prop to the point instead, the body starting APPROACH metres
@@ -53,6 +56,7 @@ func run() -> void:
 	var lead := false
 	var mob := ""
 	var biome := ""
+	var strengths := PackedStringArray([""])
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--seed="): seed_text = argument.trim_prefix("--seed=")
 		elif argument.begins_with("--zoom="): zoom = float(argument.trim_prefix("--zoom="))
@@ -65,6 +69,7 @@ func run() -> void:
 		elif argument.begins_with("--mob="): mob = argument.trim_prefix("--mob=")
 		elif argument.begins_with("--frames="): frames = int(argument.trim_prefix("--frames="))
 		elif argument.begins_with("--walk="): walk = int(argument.trim_prefix("--walk="))
+		elif argument.begins_with("--waves="): strengths = argument.trim_prefix("--waves=").split(",")
 		elif argument.contains("="): spots[argument.get_slice("=",0)] = argument.get_slice("=",1)
 	root.size = Vector2i(1280,800)
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
@@ -112,12 +117,15 @@ func run() -> void:
 			if brain is Node and is_instance_valid(brain): (brain as Node).process_mode = Node.PROCESS_MODE_DISABLED
 		for weather: String in weathers:
 			if not weather.is_empty(): app.session.world.state.weather = weather
-			for i in range(SETTLE_FRAMES): await process_frame
-			var tag := "%s/game_%s_%s%s" % [directory,seed_text,name,"" if weather.is_empty() else "_"+weather]
-			await _shot(tag+".png")
-			for frame in range(frames):
-				for i in range(frame_gap): await process_frame
-				await _shot("%s_f%d.png" % [tag,frame+1])
+			for strength: String in strengths:
+				var wake := LiquidWake.of(self)
+				if not strength.is_empty() and wake!=null: wake.ripples.strength = float(strength)
+				for i in range(SETTLE_FRAMES): await process_frame
+				var tag := "%s/game_%s_%s%s%s" % [directory,seed_text,name,"" if weather.is_empty() else "_"+weather,"" if strength.is_empty() else "_w"+strength]
+				await _shot(tag+".png")
+				for frame in range(frames):
+					for i in range(frame_gap): await process_frame
+					await _shot("%s_f%d.png" % [tag,frame+1])
 		print("Captured %s at %s (gait '%s', %d props touched)" % [name,app.player.position,world.gait_at(app.player.position),world.prop_field.touched(app.player.position,0.3).size()])
 		if heading.is_zero_approx(): continue
 		var body: CharacterBody3D = app.player if mob.is_empty() else _spawn(app,mob,stand)

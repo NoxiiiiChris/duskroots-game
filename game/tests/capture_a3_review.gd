@@ -69,7 +69,7 @@ func run() -> void:
 	var ghost := origin+row*3
 	tool.target_column = ghost
 	tool._begin()
-	for cell: Vector2i in _rect(ghost,Vector2i(6,4)): tool._extend(cell)
+	for cell: Vector2i in _rect(ghost,Vector2i(6,4)): tool.strokes.extend(cell)
 	tool.ghosts.clear()
 	tool.ghosts.update()
 	await _shot("ghost_preview",false)
@@ -79,7 +79,7 @@ func run() -> void:
 	tool.steps = 4
 	tool.target_column = origin-row*2
 	tool._begin()
-	for cell: Vector2i in _rect(origin-row*2,Vector2i(6,4)): tool._extend(cell)
+	for cell: Vector2i in _rect(origin-row*2,Vector2i(6,4)): tool.strokes.extend(cell)
 	tool.ghosts.clear()
 	tool.ghosts.update()
 	await _shot("dissolve_preview",false)
@@ -90,7 +90,7 @@ func run() -> void:
 	var pit := origin-row*2
 	tool.target_column = pit
 	tool._begin()
-	for cell: Vector2i in _rect(pit,Vector2i(6,4)): tool._extend(cell)
+	for cell: Vector2i in _rect(pit,Vector2i(6,4)): tool.strokes.extend(cell)
 	tool._end()
 	for i in range(6): await process_frame
 	print("Dissolve result ",tool.last_result.get("ok",false)," ",tool.last_result.get("reason","")," particles ",app.particles.active)
@@ -146,7 +146,7 @@ func _block(at: Vector2i, id: String, steps: int) -> void:
 	tool.target_column = at
 	tool._begin()
 	tool.base_level = app.world_root.authority.natural.column(at).x
-	for cell: Vector2i in [at+Vector2i(1,0),at+Vector2i(1,1),at+Vector2i(0,1)]: tool._extend(cell)
+	for cell: Vector2i in [at+Vector2i(1,0),at+Vector2i(1,1),at+Vector2i(0,1)]: tool.strokes.extend(cell)
 	tool._end()
 	if not tool.last_result.get("ok",false): print("Block ",id," rejected: ",tool.last_result.get("reason",""))
 	for i in range(600):

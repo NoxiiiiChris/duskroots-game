@@ -110,12 +110,14 @@ func idle_state(gait: String) -> String:
 ## The figure's offset this frame. Swimming floats it with its anchor at the
 ## water surface; the swim clips carry their own underwater look, so the
 ## sprite's depth then reaches as far toward the camera as the prone body
-## and the game's water never covers it a second time.
+## and the game's water never covers it a second time; their baked
+## waterline then foams and laps (W0, PlayerFigure.set_afloat).
 func update_float() -> Vector3:
 	var afloat: bool = player.gait=="swim" and not is_nan(player.water_level)
 	if afloat!=_afloat:
 		_afloat = afloat
 		player.figure.set_depth_radius(SWIM_DEPTH_RADIUS if afloat else player.SPRITE_DEPTH_RADIUS)
+		player.figure.set_afloat(afloat)
 	return Vector3.UP*(player.water_level-player.global_position.y) if afloat else Vector3.ZERO
 
 ## Called every physics frame while the player is grounded and standing or

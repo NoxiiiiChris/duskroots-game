@@ -71,9 +71,9 @@ func _stroke(mode: int, style: String, material: String, start: Vector2i, size: 
 	tool.target_column = start
 	tool._begin()
 	for y in range(size.y):
-		for x in range(size.x): tool._extend(start+Vector2i(x if y%2==0 else size.x-1-x,y))
-	tool._extend(start+Vector2i(0,size.y-1))
-	tool._extend(start+Vector2i(0,1))
+		for x in range(size.x): tool.strokes.extend(start+Vector2i(x if y%2==0 else size.x-1-x,y))
+	tool.strokes.extend(start+Vector2i(0,size.y-1))
+	tool.strokes.extend(start+Vector2i(0,1))
 	tool._end()
 	print("Stroke ",["shape","dissolve"][mode]," ",style," -> ",tool.last_result.get("ok",false)," ",tool.last_result.get("reason",""))
 	for i in range(600):

@@ -10,6 +10,11 @@ const MAX_LIMIT := 10000.0
 ## stays for later actions.
 const SPRINT_COST_PER_SECOND := 0.0
 const SPRINT_JUMP_COST := 0.0
+## Swimming fast with the sprint key empties a full default bar in about
+## SWIM_SPRINT_SECONDS (user 2026-10-23, movement package II); land
+## sprinting stays free.
+const SWIM_SPRINT_SECONDS := 20.0
+const SWIM_SPRINT_COST_PER_SECOND := DEFAULT_MAX/SWIM_SPRINT_SECONDS
 ## Sprinting may only restart above this, so an empty bar cannot flicker.
 const SPRINT_RESTART_MIN := 15.0
 const RECOVERY_DELAY := 1.2
@@ -54,16 +59,18 @@ func as_data() -> Dictionary:
 		"stamina":stamina,"stamina_max":stamina_max,"recovery_delay":recovery_delay,"revision":revision}
 
 ## Advances exertion by one authority step. Returns whether sprinting is
-## authorized for this step; with no stamina the fallback is walking.
+## authorized for this step; with no stamina the fallback is walking (in
+## deep water, `swimming`: the plain swim).
 var rift_delay := 0.0
 
-func exert(delta: float, wants_sprint: bool) -> bool:
+func exert(delta: float, wants_sprint: bool, swimming: bool = false) -> bool:
 	if not is_finite(delta) or delta<=0.0 or delta>1.0: return sprinting
 	_recover_rift(delta)
-	var allowed := wants_sprint and (SPRINT_COST_PER_SECOND<=0.0 or (stamina>0.0 and (sprinting or stamina>=SPRINT_RESTART_MIN)))
+	var cost := SWIM_SPRINT_COST_PER_SECOND if swimming else SPRINT_COST_PER_SECOND
+	var allowed := wants_sprint and (cost<=0.0 or (stamina>0.0 and (sprinting or stamina>=SPRINT_RESTART_MIN)))
 	var before := [stamina,recovery_delay]
-	if allowed and SPRINT_COST_PER_SECOND>0.0:
-		stamina = maxf(0.0,stamina-SPRINT_COST_PER_SECOND*delta)
+	if allowed and cost>0.0:
+		stamina = maxf(0.0,stamina-cost*delta)
 		recovery_delay = RECOVERY_DELAY
 	elif recovery_delay>0.0:
 		recovery_delay = maxf(0.0,recovery_delay-delta)

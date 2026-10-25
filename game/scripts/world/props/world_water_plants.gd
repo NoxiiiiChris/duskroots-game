@@ -248,15 +248,19 @@ static func _near_pond(ponds: Array[Dictionary], x: float, z: float) -> bool:
 
 ## How the water moves a candidate's sprite (world_prop_wind.gdshader): ""
 ## in the air (the wind's), "swell" under water, "flow" standing in running
-## water (a brook, a river's current); "" for a prop that is no water plant.
+## water (a brook, a river's current), "waves" standing in still open water
+## (W0, user 2026-10-24: it bobs as the surface waves reach it); "" for a
+## prop that is no water plant. Every water motion answers the waves.
 const SWELL := "swell"
 const FLOW := "flow"
+const WAVES := "waves"
 
 static func motion_of(candidate: Dictionary) -> String:
 	var water: Dictionary = candidate.get("water",{})
 	if water.is_empty(): return ""
 	if str(candidate.get("habitat",""))==BED: return SWELL
-	return FLOW if float(water.depth)>0.0 and not water.still and not water.frozen else ""
+	if float(water.depth)<=0.0 or water.frozen: return ""
+	return WAVES if water.still else FLOW
 
 ## The height (m) a floating plant lies at: AFLOAT_LIFT over the surface of
 ## its lake or pond.

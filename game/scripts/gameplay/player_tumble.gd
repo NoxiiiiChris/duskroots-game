@@ -33,7 +33,7 @@ func begin() -> void:
 	player.cast.finish()
 	player.stop_sitting()
 	player.clips.interrupt()
-	player.reset_fall_state()
+	player.fall_watch.reset_state()
 	if player.jump_landing: player.jump_phase = PlayerPhases.Jump.NONE
 	player.velocity.x = 0.0
 	player.velocity.z = 0.0

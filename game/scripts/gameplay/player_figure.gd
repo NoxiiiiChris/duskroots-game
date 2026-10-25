@@ -150,6 +150,11 @@ func set_depth_radius(radius: float) -> void:
 	for material: ShaderMaterial in [sprite_material,occluded_material,player.glow.material]:
 		if material!=null: material.set_shader_parameter("depth_radius",radius)
 
+## Whether the figure floats (its swim clips' baked waterline foams and
+## laps: dr_character_sprite.gdshader, W0).
+func set_afloat(on: bool) -> void:
+	if sprite_material!=null: sprite_material.set_shader_parameter("afloat",on)
+
 ## The dissolve's look on the sprite; the outline hides meanwhile.
 func show_dissolve(amount: float) -> void:
 	sprite_material.set_shader_parameter("dissolve",amount)
