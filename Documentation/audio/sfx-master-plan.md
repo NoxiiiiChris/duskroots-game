@@ -322,6 +322,9 @@ length) · **Loop** · **Infl** (prompt influence) · **Bus** · **Prio** ·
 | `sfx_ply_skid_wood` | braking from a sprint / run turn on wood | 3 | 0.6 | no | 0.6 | SFX | P | Leather boots skidding to a stop on old wooden floor planks, a short sliding scrape that stops abruptly, close-mic, dry, no reverb, isolated game foley |
 | `sfx_ply_skid_ash` | braking from a sprint / run turn on ash | 3 | 0.6 | no | 0.6 | SFX | P | Leather boots skidding to a stop on volcanic ash and brittle slag, a short sliding scrape that stops abruptly, close-mic, dry, no reverb, isolated game foley |
 | `sfx_ply_skid_water` | braking from a sprint / run turn on water | 3 | 0.6 | no | 0.6 | SFX | P | Leather boots splashing to a stop through ankle-deep calm water, a short sliding scrape that stops abruptly, close-mic, dry, no reverb, isolated game foley |
+| `sfx_ply_ledge_grab` | the hands catch a ledge (pull-up grab, PlayerLedge) | 4 | 0.5 | no | 0.6 | SFX | P | Two hands in soft leather slapping onto a rough stone ledge and gripping it, a short firm smack with a little grit, close-mic, dry, no reverb, isolated game foley |
+| `sfx_ply_ledge_pull` | the body pulls itself up the edge (pull-up pull) | 4 | 0.8 | no | 0.6 | SFX | P | A small person hauling the body up over a rough stone edge, leather clothes stretching and creaking, boots scraping the rock face, close-mic, dry, no voice, no reverb, isolated game foley |
+| `sfx_ply_ledge_knee` | a knee onto the edge, then standing up (pull-up mantle) | 4 | 0.6 | no | 0.6 | SFX | P | A knee in soft leather trousers landing on a flat stone edge with a dull short thud and a small grit scrape, then a light boot step, close-mic, dry, no reverb, isolated game foley |
 
 ### 4.9 Rifthollow voice (player and NPCs; pitch per NPC)
 

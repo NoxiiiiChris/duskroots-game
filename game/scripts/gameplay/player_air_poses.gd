@@ -2,15 +2,29 @@ class_name PlayerAirPoses
 extends RefCounted
 ## The airborne poses of the player's figure, moved out of player.gd
 ## (2026-09-30, file size): the jump clip driven by its phases and the
-## vertical speed, the ledge-fall hold and landings, and the step hop. The
+## vertical speed, the ledge-fall hold and landings, the step hop, the ledge
+## pull-up and the glide (movement package II, 2026-10-24). The
 ## Player owns the state (jump_*, fall_*, step_* and their phases,
 ## PlayerPhases); these only pick frames and end the landings.
 
 const AssetCatalog := preload("res://scripts/assets/asset_loader.gd")
+## The sound each phase of a ledge climb starts with (user 2026-10-25; the
+## hang has none).
+const LEDGE_SOUNDS := {"grab":&"sfx_ply_ledge_grab","pull":&"sfx_ply_ledge_pull","mantle":&"sfx_ply_ledge_knee"}
 
 ## The owning player (player.gd has no class_name, so it stays untyped).
 var player
+## The climbing figure stays where the body began each pose, so its hands
+## keep to the edge while the body and the camera rise smoothly (user pick
+## 2026-10-25 on the game capture, over a figure riding on the body):
+## where the figure stands from the body.
+var ledge_offset := Vector3.ZERO
 var _character := ""
+# The pose shown (phase and frame) and where the body began it; the phase
+# whose sound has played.
+var _ledge_pose := -1
+var _ledge_from := Vector3.ZERO
+var _ledge_phase := ""
 
 func _init(owner: CharacterBody3D, character: String) -> void:
 	player = owner
@@ -53,6 +67,56 @@ func jump(delta: float) -> void:
 		else:
 			index = int(phases.rise_hold) if player.velocity.y>0.0 else int(phases.fall_hold)
 	player.visual.set_frame_and_progress(index,0.0)
+
+## The ledge pull-up (PlayerLedge): its clip's frame by the running phase
+## and the time into it.
+func ledge() -> void:
+	var climb: PlayerLedge = player.ledge
+	var clip: String = climb.clip+"_"+player.facing
+	if not player.visual.sprite_frames.has_animation(clip): return
+	if climb.phase_name()!=_ledge_phase:
+		_ledge_phase = climb.phase_name()
+		var audio := AudioDirector.of(player)
+		if audio!=null and LEDGE_SOUNDS.has(_ledge_phase): audio.play(LEDGE_SOUNDS[_ledge_phase])
+	var span: Array = AssetCatalog.clip_phases("characters",_character,climb.clip).get(climb.phase_name(),[])
+	if span.is_empty(): return
+	if player.visual.animation!=clip:
+		player.visual.animation = clip
+	player.visual.speed_scale = 1.0
+	player.visual.pause()
+	var frame := int(timed_frame(clip,span,climb.elapsed)[0])
+	player.visual.set_frame_and_progress(frame,0.0)
+	var pose: int = climb.phase*PlayerLedge.Phase.size()+frame
+	if pose!=_ledge_pose:
+		_ledge_pose = pose
+		_ledge_from = player.global_position
+	ledge_offset = _ledge_from-player.global_position
+
+## No climb: the figure is on the body again.
+func end_ledge() -> void:
+	_ledge_pose = -1
+	_ledge_phase = ""
+	ledge_offset = Vector3.ZERO
+
+## The glide (PlayerGlide): its opening by the time glided, then its loop.
+func glide() -> void:
+	var glider: PlayerGlide = player.glide
+	var opening: String = glider.opening()+"_"+player.facing
+	if player.visual.sprite_frames.has_animation(opening):
+		var count: int = player.visual.sprite_frames.get_frame_count(opening)
+		var shown := timed_frame(opening,[0,count-1],glider.elapsed)
+		if not shown[1]:
+			if player.visual.animation!=opening:
+				player.visual.animation = opening
+			player.visual.speed_scale = 1.0
+			player.visual.pause()
+			player.visual.set_frame_and_progress(int(shown[0]),0.0)
+			return
+	var held: String = glider.clip()+"_"+player.facing
+	if not player.visual.sprite_frames.has_animation(held): return
+	player.visual.speed_scale = 1.0
+	if player.visual.animation!=held or not player.visual.is_playing():
+		player.visual.play(held)
 
 func fall(delta: float) -> void:
 	var clip: String = "fall_"+player.facing

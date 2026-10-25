@@ -22,7 +22,7 @@ ROWS = ["s", "sw", "w", "nw", "n", "ne", "e", "se"]
 LABEL_H = 14
 GAP = 6
 TEXT = (235, 235, 235)
-PLAYER = REPO / "game/assets/runtime/characters/rifthollow/v6/animations/idle/south/frame_00.png"
+PLAYER = REPO / "game/assets/runtime/characters/rifthollow/v7/animations/idle/south/frame_00.png"
 PLAYER_M_PER_PX = 3.4 / 192.0
 CREATURE_M_PER_PX = 0.0079
 
