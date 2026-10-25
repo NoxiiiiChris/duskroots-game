@@ -80,16 +80,36 @@ func set_companion(spawn_id: String, element: String) -> bool:
 	return true
 
 ## Records a defeated spawn; expired entries are pruned to keep saves bounded.
+## A full list gives up the creature's entry that returns soonest, or refuses
+## the new one when it would return first: a creature comes back early,
+## nothing that waits longer is lost. A cave's warden's calm (its key begins
+## with CaveChamber.WARDEN_PREFIX; three game days) is never given up for a
+## creature's cooldown (Codex 2026-10-25); a list full of calms gives up the
+## one that returns soonest (user 2026-10-25: 256 calms at once would take
+## more than four wardens a minute, so the bound stays).
 func mark_defeated(spawn_id: String, respawn_at: int, generation: int) -> bool:
 	if state.is_empty() or spawn_id.is_empty() or spawn_id.length()>64: return false
 	var defeated: Dictionary = state.mobs.defeated
 	var now := total_minutes()
 	for key: String in defeated.keys():
 		if int(defeated[key].respawn_at)<=now: defeated.erase(key)
-	if defeated.size()>=MAX_DEFEATED and not defeated.has(spawn_id): return false
+	if defeated.size()>=MAX_DEFEATED and not defeated.has(spawn_id):
+		var soonest := _soonest_defeated(defeated,false)
+		if soonest.is_empty() and spawn_id.begins_with(CaveChamber.WARDEN_PREFIX): soonest = _soonest_defeated(defeated,true)
+		if soonest.is_empty() or int(defeated[soonest].respawn_at)>=respawn_at: return false
+		defeated.erase(soonest)
 	defeated[spawn_id] = {"respawn_at":maxi(respawn_at,0),"generation":clampi(generation,0,1000000)}
 	_touch()
 	return true
+
+## The entry of `defeated` that returns soonest among the creatures' (among
+## the wardens', `wardens`); "" without one.
+static func _soonest_defeated(defeated: Dictionary, wardens: bool) -> String:
+	var soonest := ""
+	for key: String in defeated:
+		if key.begins_with(CaveChamber.WARDEN_PREFIX)!=wardens: continue
+		if soonest.is_empty() or int(defeated[key].respawn_at)<int(defeated[soonest].respawn_at): soonest = key
+	return soonest
 
 func defeated_entry(spawn_id: String) -> Dictionary:
 	return state.mobs.defeated.get(spawn_id,{}) if not state.is_empty() else {}

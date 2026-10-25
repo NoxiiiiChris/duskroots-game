@@ -29,9 +29,13 @@ const WALL_CLEAR := 1.0
 ## Placeholder pillars, as on the elementals' test stage (ElementalStage).
 const PILLAR_RADIUS := 0.45
 const PILLAR_HEIGHT := 2.4
-## The key a slain warden leaves in its chamber's chunk's removed set
-## (TerrainEdits.remove): its heap stays for good, saved with the cave.
-const SLAIN_KEY := "warden@%s"
+## The warden's key: its calm and return lie under it in the world's list of
+## defeated spawns (CaveResidents, A4.8 boss rooms, user 2026-10-24). Under
+## the old rule a slain warden left it in its chamber's chunk's removed set
+## for good; such a key reads as calmed once (CaveResidents.READ_KEY). Its
+## calm is never given up for a creature's cooldown (DuskrootWorld.mark_defeated).
+const WARDEN_PREFIX := "warden@"
+const SLAIN_KEY := WARDEN_PREFIX+"%s"
 ## Its tier as the elemental names it (ElementalActor.tier; its ore by tier
 ## is ElementalDrops.ORE).
 const TIER_NAMES := {1:"medium",2:"hard"}

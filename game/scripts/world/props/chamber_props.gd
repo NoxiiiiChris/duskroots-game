@@ -17,6 +17,18 @@ const CLAIM_SLACK := 0.05
 
 ## The cave's chamber, planned once per cave: {cave, of: CaveChamber.of}.
 var _chamber := {}
+## The state its seal and shrine show (BossRoomLook.READY, FIGHT, CALM), also
+## on those built later, as their chunks come in.
+var room_state := BossRoomLook.CALM
+
+## Shows `state` on the boss room's seal and shrine (CaveResidents: its
+## warden ready, fighting or calm; CALM without a warden).
+func show(field: WorldPropField, state: String) -> void:
+	room_state = state
+	if field.world==null or not field.world.is_inside_tree(): return
+	var tree := field.world.get_tree()
+	for node: Node in tree.get_nodes_in_group(BossRoomLook.SEAL_GROUP)+tree.get_nodes_in_group(BossRoomLook.SHRINE_GROUP):
+		if field.world.is_ancestor_of(node): BossRoomLook.show_state(node as Node3D,state)
 
 ## The chamber of `field`'s cave (CaveChamber.of, planned once per cave).
 func chamber(field: WorldPropField) -> Dictionary:
@@ -29,7 +41,7 @@ func chamber(field: WorldPropField) -> Dictionary:
 func place(field: WorldPropField, body: StaticBody3D, key: String, chunk: Vector2i) -> void:
 	if field.world.finds==null: return
 	var of := chamber(field)
-	if of.has("props"): _place_room(field,body,key,chunk,of)
+	if of.has("props"): _place_room(field,body,key,chunk,of,self)
 	else: _place_pillars(field,body,key,chunk,of)
 
 static func _place_pillars(field: WorldPropField, body: StaticBody3D, key: String, chunk: Vector2i, of: Dictionary) -> void:
@@ -45,10 +57,13 @@ static func _place_pillars(field: WorldPropField, body: StaticBody3D, key: Strin
 			body.add_child(node)
 			field._claim_disc(key,spot,CaveChamber.PILLAR_RADIUS))
 
-static func _place_room(field: WorldPropField, body: StaticBody3D, key: String, chunk: Vector2i, of: Dictionary) -> void:
+## A boss room's pieces on this chunk; the seal and the shrine show the room's
+## state as they come in (`props_of`: the ChamberProps that holds it).
+static func _place_room(field: WorldPropField, body: StaticBody3D, key: String, chunk: Vector2i, of: Dictionary, props_of: ChamberProps) -> void:
 	var world := field.world
 	var props: Array = of.props
 	var across: Vector2 = of.along
+	var held: WeakRef = weakref(props_of)
 	for index in range(props.size()):
 		var prop: Dictionary = props[index]
 		var spot := Vector2(prop.x,prop.z)
@@ -57,5 +72,8 @@ static func _place_room(field: WorldPropField, body: StaticBody3D, key: String, 
 			var column := TerrainEdits.column_at(spot.x,spot.y)
 			if field._plated(column): return
 			var foot := Vector3(spot.x,float(world.authority.height(column))*TerrainEdits.STEP_METRES,spot.y)
-			body.add_child(BossRoomLook.build(prop,foot-body.global_position,across,index))
+			var node := BossRoomLook.build(prop,foot-body.global_position,across,index)
+			body.add_child(node)
+			var holder := held.get_ref() as ChamberProps
+			if holder!=null and node.has_meta(BossRoomLook.PROP_META): BossRoomLook.show_state(node,holder.room_state)
 			field._claim_disc(key,spot,BossRoomKit.reach(str(prop.prop))+CLAIM_SLACK))

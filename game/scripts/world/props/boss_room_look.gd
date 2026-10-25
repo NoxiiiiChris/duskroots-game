@@ -13,6 +13,22 @@ extends RefCounted
 const SHADER := preload("res://art/shaders/world/dr_world_cave_pillar.gdshader")
 const NAME := "BossProp_%s_%d"
 const SIDES := 8
+## The room's state the seal and the shrine show (user 2026-10-25; set by
+## CaveResidents through ChamberProps.show): the warden READY to be
+## challenged, in a FIGHT, or CALM (an empty chamber's too). The seal is lit in
+## a fight only, dim when ready and dark when calm; the shrine glows while the
+## warden is there and is dark while it is calm. What is lit glows in its kit
+## prop's lit_colour with a small real light (STATE_LIGHT: reach m, energy).
+const READY := "ready"
+const FIGHT := "fight"
+const CALM := "calm"
+const SEAL_GROUP := &"boss_room_seal"
+const SHRINE_GROUP := &"boss_room_shrine"
+const STATE_LIGHT := Vector2(2.5,0.8)
+## How far a dark seal or shrine falls below its tone (share kept).
+const DARK_SHARE := 0.55
+const LIT_NAME := "StateGlow"
+const PROP_META := &"boss_prop"
 ## The seal's band: its height over the posts' and its thickness (m).
 const BAND_SHARE := 0.85
 const BAND_THICKNESS := 0.08
@@ -58,8 +74,39 @@ static func build(prop: Dictionary, foot: Vector3, across: Vector2, index: int) 
 		glow.position.y = height*LIGHT_LIFT
 		root.add_child(glow)
 		CutawayPieces.follow(glow,root)
+	var role := str(prop.role)
+	if role==BossRoomKit.SEAL or role==BossRoomKit.SHRINE:
+		root.add_to_group(SEAL_GROUP if role==BossRoomKit.SEAL else SHRINE_GROUP)
+		root.set_meta(PROP_META,str(prop.prop))
+		var lit := OmniLight3D.new()
+		lit.name = LIT_NAME
+		lit.light_color = kit.get("lit_colour",kit.colour)
+		lit.light_energy = STATE_LIGHT.y
+		lit.omni_range = STATE_LIGHT.x
+		lit.shadow_enabled = false
+		lit.light_specular = 0.0
+		lit.position.y = height*LIGHT_LIFT
+		lit.visible = false
+		root.add_child(lit)
+		CutawayPieces.follow(lit,root)
 	root.position = foot
 	return root
+
+## Shows `state` (READY, FIGHT, CALM) on a seal or a shrine built by `build`.
+static func show_state(node: Node3D, state: String) -> void:
+	var kit: Dictionary = BossRoomKit.PROPS.get(str(node.get_meta(PROP_META,"")),{})
+	if kit.is_empty(): return
+	var lit := state==FIGHT if node.is_in_group(SEAL_GROUP) else state!=CALM
+	var dark := state==CALM
+	var base: Color = kit.colour
+	var tone: Color = (kit.get("lit_colour",base) as Color) if lit else (base*DARK_SHARE if dark else base)
+	tone.a = 1.0
+	for part: Node in node.get_children():
+		var form := (part as MeshInstance3D).mesh as PrimitiveMesh if part is MeshInstance3D else null
+		var made := form.material as ShaderMaterial if form!=null else null
+		if made!=null: made.set_shader_parameter("colour",tone)
+	var glow := node.get_node_or_null(LIT_NAME) as OmniLight3D
+	if glow!=null: glow.visible = lit
 
 static func _cylinder(radius: float, height: float) -> CylinderMesh:
 	var form := CylinderMesh.new()

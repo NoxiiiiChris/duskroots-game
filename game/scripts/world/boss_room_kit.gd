@@ -43,15 +43,17 @@ const SEAL := "seal"
 const SHRINE := "shrine"
 
 ## id -> {shape, radius (m), height (m), solid, light: Vector2 (reach m,
-## energy; ZERO without), colour (the placeholder's), light_colour}.
+## energy; ZERO without), colour (the placeholder's), light_colour, and for
+## the seal and the shrine lit_colour (the tone they show while lit,
+## BossRoomLook.show_state)}.
 const PROPS := {
 	"rune_circle":{"shape":FLAT,"radius":2.2,"height":0.04,"solid":false,"light":Vector2.ZERO,"colour":Color("6c5a3e")},
 	"rune_circle_cold":{"shape":FLAT,"radius":2.2,"height":0.04,"solid":false,"light":Vector2.ZERO,"colour":Color("4c4e52")},
 	"dead_heap":{"shape":UPRIGHT,"radius":0.9,"height":0.6,"solid":true,"light":Vector2.ZERO,"colour":Color("5e5f60")},
-	"shrine":{"shape":UPRIGHT,"radius":0.55,"height":1.2,"solid":true,"light":Vector2.ZERO,"colour":Color("6a6058")},
-	"seal_earth":{"shape":GATE,"radius":0.3,"height":2.4,"solid":true,"light":Vector2.ZERO,"colour":Color("7a6a50")},
-	"seal_flame":{"shape":GATE,"radius":0.3,"height":2.2,"solid":true,"light":Vector2.ZERO,"colour":Color("2e2a30")},
-	"seal_empty":{"shape":GATE,"radius":0.3,"height":2.2,"solid":true,"light":Vector2.ZERO,"colour":Color("5c5a58")},
+	"shrine":{"shape":UPRIGHT,"radius":0.55,"height":1.2,"solid":true,"light":Vector2.ZERO,"colour":Color("6a6058"),"lit_colour":Color("e8d8a0")},
+	"seal_earth":{"shape":GATE,"radius":0.3,"height":2.4,"solid":true,"light":Vector2.ZERO,"colour":Color("7a6a50"),"lit_colour":Color("ffc060")},
+	"seal_flame":{"shape":GATE,"radius":0.3,"height":2.2,"solid":true,"light":Vector2.ZERO,"colour":Color("2e2a30"),"lit_colour":Color("ff8a3c")},
+	"seal_empty":{"shape":GATE,"radius":0.3,"height":2.2,"solid":true,"light":Vector2.ZERO,"colour":Color("5c5a58"),"lit_colour":Color("5c5a58")},
 	"pale_crystal":{"shape":UPRIGHT,"radius":0.4,"height":0.9,"solid":true,"light":Vector2(3.0,0.9),"colour":Color("b4c8d8"),"light_colour":Color("c8dcf0")},
 	"rubble_a":{"shape":UPRIGHT,"radius":0.3,"height":0.25,"solid":false,"light":Vector2.ZERO,"colour":Color("625650")},
 	"rubble_b":{"shape":FLAT,"radius":0.45,"height":0.18,"solid":false,"light":Vector2.ZERO,"colour":Color("5a504a")},

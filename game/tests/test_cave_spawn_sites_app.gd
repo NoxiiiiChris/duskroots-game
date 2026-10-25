@@ -10,8 +10,16 @@ extends SceneTree
 ##     the hall, named by its chamber, woken only by a player on its level
 ##     (in a boss hall: past the seal, not in the anteroom; that player its
 ##     target);
-##     slain, its key lies in the chunk's removed set and a new
-##     visit finds its heap dead; a failed library leaves the chamber empty;
+##     its room shows it ready, then the fight once it wakes; calmed, its
+##     return lies three game days ahead in the world's list of defeated
+##     spawns (never in the removed set), its heap lies cold and its room calm
+##     for the rest of the visit, and on a later visit after the calm it rests
+##     again; a key of the old rule (slain for good) reads as calmed once,
+##     from the first load, its return kept in a mark beside it (enough on
+##     its own); a full list of defeated spawns gives up a creature's
+##     soonest return for a calm and never a calm for a creature, a list
+##     full of calms its soonest calm; a failed library leaves the chamber
+##     empty;
 ##   * the cave's slimes stand in the rift's element with no time of day, and
 ##     every cave creature keeps out of the arrival hall (the shelter);
 ##   * a Hohlspinne's site in a light island stays empty, a dark one does not;
@@ -36,6 +44,8 @@ const FOOT_INSET := 0.98
 const GATE_POSTS := 2
 ## A step (m) past the seal into the boss hall.
 const SEAL_STEP := 1.0
+## A calm's last game minutes, shorter than any creature's cooldown.
+const CALM_LEFT := 10
 const TEST_SPIDER := "hohlspinne@test:9"
 ## The tier of a medium cave.
 const MEDIUM := 1
@@ -134,14 +144,7 @@ func _earth(rift: Dictionary) -> void:
 	residents.call("_spawn_warden")
 	warden = residents.warden
 	check(is_instance_valid(warden) and str(warden.get("state"))=="rest","and comes back as a heap with it")
-	# Slain: its heap stays, and a new visit finds it dead.
-	if is_instance_valid(warden):
-		residents.call("_on_warden_slain",warden,{})
-		check(cave.edits.is_removed(chamber.chunk,str(chamber.key)),"a slain warden's key lies in its chunk's removed set")
-		residents.call("clear")
-		await process_frame
-		residents.call("_spawn_warden")
-		check(is_instance_valid(residents.warden) and str(residents.warden.get("state"))=="dead","its heap lies dead on the next visit")
+	if is_instance_valid(warden): await _check_calm(cave,residents,chamber)
 	check(app.spaces.leave(),"the player steps back")
 	await _travel()
 
@@ -165,6 +168,112 @@ func _frost(rift: Dictionary) -> void:
 	check(not is_instance_valid(residents.warden),"no warden while frost's is not built: an empty chamber")
 	check(app.spaces.leave(),"the player steps back")
 	await _travel()
+
+## Calm and return (A4.8 boss rooms, user 2026-10-24/25), from a resting
+## warden with the player back beside it. The director's and the world's
+## records are set as a later visit or an old save would find them.
+func _check_calm(cave: GeneratedWorld, residents: Node, chamber: Dictionary) -> void:
+	await _visit(chamber.centre,int(chamber.level))
+	await _settled(func() -> bool: return _placed(cave,chamber))
+	await _respawn(residents)
+	var key := str(chamber.key)
+	var props: Object = cave.prop_field.chamber_props
+	var constants: Dictionary = residents.get_script().get_script_constant_map()
+	var calm_minutes := int(constants.CALM_MINUTES)
+	# Untyped: the world is asked by name only.
+	var world: Object = app.mobs.authority
+	var boss := chamber.has("props")
+	check(not boss or (_room_lights(cave,BossRoomLook.SEAL_GROUP).size()>0 and _room_lights(cave,BossRoomLook.SHRINE_GROUP).size()>0),"a boss room has its seal and its shrine")
+	check(str(props.get("room_state"))==BossRoomLook.READY and _room_shows(cave,BossRoomLook.READY),"a resting warden's room shows it ready (the shrine lit, the seal not)")
+	var warden: Node3D = residents.warden
+	for frame in range(SETTLE_FRAMES):
+		if str(warden.get("state"))!="rest": break
+		await physics_frame
+	check(str(props.get("room_state"))==BossRoomLook.FIGHT and _room_shows(cave,BossRoomLook.FIGHT),"woken by the player beside it, its room shows the fight (the seal lit; %s)" % warden.get("state"))
+	residents.call("_on_warden_calmed",warden,{})
+	var entry: Dictionary = world.call("defeated_entry",key)
+	check(int(entry.get("respawn_at",-1))==int(world.call("total_minutes"))+calm_minutes,"calmed, its return lies three game days ahead in the world's list (%s)" % str(entry))
+	check(not cave.edits.is_removed(chamber.chunk,key),"its key stays out of the removed set: it comes back")
+	await _respawn(residents)
+	check(is_instance_valid(residents.warden) and str(residents.warden.get("state"))=="dead","its heap lies cold for the rest of the visit")
+	check(str(props.get("room_state"))==BossRoomLook.CALM and _room_shows(cave,BossRoomLook.CALM),"and its room shows it calm (the seal and the shrine dark)")
+	# A later visit after the calm.
+	app.mobs.visit_defeated.erase(key)
+	app.mobs.defeated_until[key] = int(world.call("total_minutes"))
+	await _respawn(residents)
+	check(is_instance_valid(residents.warden) and str(residents.warden.get("state"))=="rest" and str(props.get("room_state"))==BossRoomLook.READY,"after its calm it rests again on a later visit")
+	# An old save: its key in the removed set, no calm in the world's list.
+	(world.get("state").mobs.defeated as Dictionary).erase(key)
+	app.mobs.defeated_until.erase(key)
+	app.mobs.visit_defeated.erase(key)
+	cave.authority.retire(chamber.chunk,key)
+	await _respawn(residents)
+	var now := int(world.call("total_minutes"))
+	var mark := str(constants.READ_KEY) % cave.cave.id+str(now+calm_minutes)
+	check(is_instance_valid(residents.warden) and str(residents.warden.get("state"))=="dead","a warden slain under the old rule lies calm from the first load")
+	check(cave.edits.is_removed(chamber.chunk,mark) and cave.edits.is_removed(chamber.chunk,key),"a mark beside the old key holds its return three game days on; the old key stays")
+	# Only the cave's edits saved (they go first, Codex 2026-10-25): the mark
+	# alone keeps the calm, and it is read once.
+	app.mobs.defeated_until.erase(key)
+	app.mobs.visit_defeated.erase(key)
+	await _respawn(residents)
+	check(is_instance_valid(residents.warden) and str(residents.warden.get("state"))=="dead" and _marks(cave,chamber,constants)==1,"a load that finds the mark alone keeps it calm")
+	# Its return come: the mark set to now.
+	(cave.edits.removed(chamber.chunk) as Dictionary).erase(mark)
+	cave.authority.retire(chamber.chunk,str(constants.READ_KEY) % cave.cave.id+str(now))
+	app.mobs.defeated_until.erase(key)
+	await _respawn(residents)
+	check(is_instance_valid(residents.warden) and str(residents.warden.get("state"))=="rest" and _marks(cave,chamber,constants)==1,"after that calm it rests again, its old key read once")
+	# A full list of defeated spawns gives up its soonest return for a calm
+	# (Codex 2026-10-25: a full list once lost it).
+	var defeated: Dictionary = world.get("state").mobs.defeated
+	var most := int(world.get_script().get_script_constant_map().MAX_DEFEATED)
+	now = int(world.call("total_minutes"))
+	defeated.clear()
+	for index in range(most): defeated["filler:%d" % index] = {"respawn_at":now+1+index,"generation":1}
+	residents.call("_on_warden_calmed",residents.warden,{})
+	check(int(world.call("defeated_entry",key).get("respawn_at",-1))==now+calm_minutes and defeated.size()==most and not defeated.has("filler:0"),"a full list gives up its soonest return for the calm")
+	check(not bool(world.call("mark_defeated","early",now+1,1)) and defeated.size()==most and not defeated.has("early"),"and refuses one that would come back before all the others")
+	# Creatures' cooldowns after it never give the calm up, not even one that
+	# returns before them all (Codex 2026-10-25).
+	defeated[key].respawn_at = now+CALM_LEFT
+	for index in range(most): world.call("mark_defeated","later:%d" % index,now+CaveSpawns.RESPAWN_MINUTES,1)
+	check(int(world.call("defeated_entry",key).get("respawn_at",-1))==now+CALM_LEFT and defeated.size()==most,"creatures' cooldowns after it never give the calm up, not even its last minutes")
+	# A list full of calms gives up the one that returns soonest (user
+	# 2026-10-25: the bound of 256 calms at once stays).
+	defeated.clear()
+	for index in range(most): defeated[CaveChamber.SLAIN_KEY % ("test.%d" % index)] = {"respawn_at":now+CALM_LEFT+index,"generation":1}
+	residents.call("_on_warden_calmed",residents.warden,{})
+	check(int(world.call("defeated_entry",key).get("respawn_at",-1))==now+calm_minutes and defeated.size()==most and not defeated.has(CaveChamber.SLAIN_KEY % "test.0"),"a list full of calms gives up the one that returns soonest")
+	defeated.clear()
+	# Left calm (calmed on this visit): no fight while the player steps back.
+	await _respawn(residents)
+## How many READ_KEY marks lie in the chamber's chunk.
+func _marks(cave: GeneratedWorld, chamber: Dictionary, constants: Dictionary) -> int:
+	var prefix := str(constants.READ_KEY) % cave.cave.id
+	return (cave.edits.removed(chamber.chunk) as Dictionary).keys().filter(func(mark: Variant) -> bool: return str(mark).begins_with(prefix)).size()
+
+## The warden spawned anew, as on another visit.
+func _respawn(residents: Node) -> void:
+	residents.call("clear")
+	await process_frame
+	residents.call("_spawn_warden")
+
+## The state lights of the cave's seals or shrines (BossRoomLook groups).
+func _room_lights(cave: GeneratedWorld, group: StringName) -> Array[OmniLight3D]:
+	var lights: Array[OmniLight3D] = []
+	for node: Node in get_nodes_in_group(group):
+		var glow := node.get_node_or_null(BossRoomLook.LIT_NAME) as OmniLight3D
+		if cave.is_ancestor_of(node) and glow!=null: lights.append(glow)
+	return lights
+
+## Whether the room's seal and shrine show `state`: the seal lit in a fight
+## only, the shrine unless its warden is calm (true without a boss room).
+func _room_shows(cave: GeneratedWorld, state: String) -> bool:
+	var seal_lit := state==BossRoomLook.FIGHT
+	var shrine_lit := state!=BossRoomLook.CALM
+	return _room_lights(cave,BossRoomLook.SEAL_GROUP).all(func(glow: OmniLight3D) -> bool: return glow.visible==seal_lit) \
+		and _room_lights(cave,BossRoomLook.SHRINE_GROUP).all(func(glow: OmniLight3D) -> bool: return glow.visible==shrine_lit)
 
 func _check_pillars(cave: GeneratedWorld, chamber: Dictionary) -> void:
 	var pillars := _pillars(cave)

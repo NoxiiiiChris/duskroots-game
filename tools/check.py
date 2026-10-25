@@ -275,8 +275,19 @@ commands = [
     # A4.8: creature spawn sites (the warden's chamber and its pillars, cave
     # slimes, the arrival hall's shelter, the moving Erzknacker, the slain heap).
     ('cave-spawn-site-tests', ['--headless', '--script', 'res://tests/test_cave_spawn_sites.gd']),
-    # A4.8: the spawn sites in the real app (an earth and a frost cave of tier 1).
+    # A4.8: the spawn sites in the real app (an earth and a frost cave of tier
+    # 1), the boss room's pieces, the warden's calm and return, the room's states.
     ('cave-spawn-site-app-tests', ['--headless', '--script', 'res://tests/test_cave_spawn_sites_app.gd']),
+    # A4.8 boss rooms: a cave's layout version (cave.json; version 1 byte for
+    # byte, version 2's boss hall, refused versions, the version file).
+    ('cave-layout-version-tests', ['--headless', '--script', 'res://tests/test_cave_layout_versions.gd']),
+    # A4.8 boss rooms: the room kit and plan (every built warden's template,
+    # the pieces on the hall's floor, the seal's way, variety), the hall's
+    # steps and its shelter.
+    ('boss-room-tests', ['--headless', '--script', 'res://tests/test_boss_room.gd']),
+    # A4.8 boss rooms: the room's own cave cut (variant A) and the pieces that
+    # go with it.
+    ('boss-room-cut-tests', ['--headless', '--script', 'res://tests/test_boss_room_cut.gd']),
     # A4.8: everything drawn in the world goes with the cave view and the
     # Riss-Sog (world pieces, the particle pool, creatures by their ground,
     # followed pieces, the creature shaders' raster line).
