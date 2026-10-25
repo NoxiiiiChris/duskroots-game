@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-RUNTIME = REPO / "game/assets/runtime/characters/rifthollow/v6"
+RUNTIME = REPO / "game/assets/runtime/characters/rifthollow/v7"
 CLIP, FACING, POSE = "cast_flick_right", "east", 1
 CREATURE_M = 0.0079
 ANCHOR = (48, 64)

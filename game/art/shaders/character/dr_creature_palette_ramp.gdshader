@@ -13,6 +13,7 @@ render_mode cull_disabled, depth_prepass_alpha, specular_disabled;
 #include "res://art/shaders/character/dr_sprite_depth.gdshaderinc"
 #include "res://art/shaders/character/dr_frame_texel.gdshaderinc"
 #include "res://art/shaders/world/cutaway.gdshaderinc"
+#include "res://art/shaders/character/dr_creature_water.gdshaderinc"
 
 // Measured 2026-10-03: in the Compatibility renderer the sampler returns the
 // stored sRGB values (with and without source_color) and ALBEDO is read as sRGB.
@@ -56,6 +57,7 @@ vec3 srgb_to_linear(vec3 c) {
 
 void vertex() {
 	DR_SPRITE_WORLD_VERTEX
+	DR_CREATURE_WATER_VERTEX
 }
 
 void fragment() {
@@ -82,6 +84,10 @@ void fragment() {
 	vec3 hot = mix(mix(glow_ember.rgb, glow_colour.rgb, level), vec3(1.0), flash * 0.7);
 	ALBEDO = srgb_to_linear(col) * (1.0 - glow);
 	EMISSION = vec3(eye * eye_glow) + hot * glow;
+	// Under water it is tinted like the swimming player (dr_creature_water).
+	float wet = dr_creature_under_water();
+	ALBEDO = mix(ALBEDO, water_tint, wet);
+	EMISSION *= 1.0 - wet;
 	DR_SPRITE_WORLD_NORMAL
 	ALPHA = c.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;

@@ -51,7 +51,7 @@ WATER_PLANTS = REPO / "game" / "assets" / "runtime" / "world" / "props" / "aquat
 PLANTS = ("reed", "lily_pads_a", "seagrass_a", "kelp_a", "finger_coral")   # beside the fish on the overview
 CUTS_FILE = "cuts.json"          # the morph's tone cuts, taken from its rest pose
 PROP_M_PER_PX = 1.0 / cp.PX_PER_METRE   # world props render at the props' density
-PLAYER = REPO / "game" / "assets" / "runtime" / "characters" / "rifthollow" / "v6" / "animations"
+PLAYER = REPO / "game" / "assets" / "runtime" / "characters" / "rifthollow" / "v7" / "animations"
 PLAYER_POSES = ("idle", "swim_idle")   # the player beside the fish, at the same density (3.4 m / 192 px)
 FONT_FILE, FONT_SIZE = "/System/Library/Fonts/Helvetica.ttc", 13   # the sheets' labels need umlauts
 
