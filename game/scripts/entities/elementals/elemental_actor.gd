@@ -374,6 +374,7 @@ func _tick_rest(_delta: float) -> void:
 	if way.player_inside(false): set_state("assemble")
 
 func _enter_assemble() -> void:
+	react("alert")
 	play("assemble")
 	sound("assemble",global_position)
 
@@ -391,6 +392,7 @@ func _tick_ready(_delta: float) -> void:
 		# It lets go only with both hands at its body.
 		if not hands.home(): return
 		_leaving = true
+		react("question")
 		set_state("glide" if ElementalWay.flat(home-global_position).length()>HOME_M else "fall_apart")
 		return
 	_leaving = false
@@ -401,7 +403,9 @@ func _tick_ready(_delta: float) -> void:
 	# A hand on its way back is waited for.
 	if hands.returning(): return
 	var attack := fight.choose(to.length())
-	if not attack.is_empty(): set_state(attack)
+	if not attack.is_empty():
+		react("anger")
+		set_state(attack)
 	elif to.length()>APPROACH_M: set_state("glide")
 
 func _enter_turn() -> void:

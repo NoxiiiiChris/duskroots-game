@@ -493,6 +493,9 @@ commands = [
     # bob, loop and close on the beat, one bubble per head by priority, every
     # tool message fitting a bubble in both languages, fails closed without art.
     ('world-bubble-tests', ['--headless', '--script', 'res://tests/test_world_bubble.gd']),
+    # Creature reactions: one shared Creature.react with cooldowns for every kind,
+    # its bubble at the bar's head, every hook and state table naming known emotes.
+    ('creature-react-tests', ['--headless', '--script', 'res://tests/test_creature_react.gd']),
     # The creatures' health bars: who shows, the fade, the pale rest of a blow, the names.
     ('mob-bar-tests', ['--headless', '--script', 'res://tests/test_mob_bars.gd']),
     # Animals take a blow's damage but are never defeated: exhaustion, recovery, a spared companion.

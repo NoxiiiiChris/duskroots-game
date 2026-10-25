@@ -112,7 +112,20 @@ priority replaces the shown bubble (the newest wins).
 | Creature starts an attack | `anger` | the kind's attack start (once per fight through the cooldown) |
 | Creature flees hurt | `sweat` | the kind's flight after a blow |
 
-The kinds' exact spots are listed in B5's commit and in §8 once inventoried.
+Where each kind calls `react` (B5; a hook may call every tick, the cooldown
+gates it):
+
+| Kind | Spots | Lost | Rest | Taming | Attack | Flees hurt |
+|---|---|---|---|---|---|---|
+| Slime (`SlimeBrain`) | `_give_chase` | chase given up (two ways) | while asleep | – | lunge, spit | – |
+| Moosling | wary or curious | back to idle | – | trust reaches the need: heart; `tame()` heart, refused near it: broken heart | – | a blow |
+| Fadenfuchs | wary or curious | back to idle | while sleeping (rest loop) | – (later) | – | a blow |
+| Fragment mobs (`FragmentMob.set_state` and a `reactions` table per kind; out of a recoil only fleeing shows) | Glutkäfer alert, Eisschnepfe alert, Hohlspinne hunt / descend / wall leap, Erzknacker threaten | Glutkäfer and Hohlspinne home, Eisschnepfe circle, Kiesel-Molch and Erzknacker calming down (a line each) | Hohlspinne rest (and while resting) | – | bite, spit, dive, shards, frost feather, stomp, wind-up, slam, strike, web | Eisschnepfe retreat, Hohlspinne back off, Glimmfalter flee |
+| Elementals (`ElementalActor`) | assembling (the player enters) | leaving | – (a heap, no sleep) | – | an attack chosen | – |
+| Ancients | – (scripted stage actors) | | | | | |
+
+Their head height: the one each kind hands `MobBars.show_creature` (its
+bar's), else the top of its collision shape (`Creature.head_height`).
 
 ## 6. Timing and cooldowns
 
@@ -143,4 +156,3 @@ Named constants (code) or per-emote values (`emotes.json`):
   not decided.
 - The art itself: the review sheet (B1) is approved by the user before it
   ships.
-- The kinds' hook spots (B5 inventory) are added here with B5.
