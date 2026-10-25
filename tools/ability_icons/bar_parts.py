@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cut the loading bar and the HUD's experience bar out of their generated sheets, as a new version folder.
+"""Cut the HUD's experience bar out of its generated sheet, as a new version folder.
 
 Two Codex sheets on flat magenta (user 2026-10-14: Codex draws these two;
 briefing prompts/hud_bars_v1.md, made by panel_sheet.py): L1, the loading
@@ -11,11 +11,17 @@ picture is snapped at its sheet's own pixel pitch, magenta keyed out. A bar
 becomes its frame (the empty picture) and its fill (the full picture inside
 the track, whose columns the game reveals as the value grows).
 
+The loading bar is retired (user 2026-10-24: the loading screen shows its
+progress as the rift ring); its parts left bars/v1 on 2026-10-25 (backup
+~/Desktop/Duskroot_Archive/2026-10-25_hud_bars_v1_before_load_parts_removal.zip).
+L1 is still read: it is the v1 folder's source of record, and --preview
+shows its variants.
+
   bar_parts.py L1 X1 --preview OUT.png        every variant enlarged, nothing written
-  bar_parts.py L1 X1 --load A --xp B [VERSION]  writes game/assets/runtime/ui/bars/VERSION
+  bar_parts.py L1 X1 --xp B [VERSION]         writes game/assets/runtime/ui/bars/VERSION
                                               (never over an existing one) and a dated
                                               backup of sheets and export outside game/
-  bar_parts.py L1 X1 --load A --xp B [VERSION] --check   the runtime folder matches the sheets
+  bar_parts.py L1 X1 --xp B [VERSION] --check   the runtime folder matches the sheets
 """
 from __future__ import annotations
 
@@ -151,14 +157,10 @@ def build(load_sheet: Path, xp_sheet: Path) -> dict[str, dict[str, Image.Image]]
     return result
 
 
-def shipped(built: dict[str, dict[str, Image.Image]], load: str, xp: str) -> dict[str, Image.Image]:
-    """The parts of the chosen variants under their runtime names."""
-    crystal = "crystal_a" if load == "A" else "crystal_b"
-    pieces_of = built["load_pieces"]
-    chosen_load, chosen_xp = built[f"load_{load}"], built[f"xp_{xp}"]
-    return {"load_frame": chosen_load["frame"], "load_fill": chosen_load["fill"], "load_crystal": pieces_of[crystal],
-            "load_mark_dull": pieces_of["mark_dull"], "load_mark_lit": pieces_of["mark_lit"],
-            "xp_frame": chosen_xp["frame"], "xp_fill": chosen_xp["fill"]}
+def shipped(built: dict[str, dict[str, Image.Image]], xp: str) -> dict[str, Image.Image]:
+    """The parts of the chosen variant under their runtime names."""
+    chosen_xp = built[f"xp_{xp}"]
+    return {"xp_frame": chosen_xp["frame"], "xp_fill": chosen_xp["fill"]}
 
 
 def track_of(built: dict[str, dict[str, Image.Image]], name: str) -> list[int]:
@@ -202,7 +204,6 @@ def main() -> None:
     parser.add_argument("load_sheet", type=Path, help="L1, the loading bar")
     parser.add_argument("xp_sheet", type=Path, help="X1, the experience bar")
     parser.add_argument("version", nargs="?", default=SHIPPED)
-    parser.add_argument("--load", choices=LOAD_VARIANTS, help="the loading bar's variant the user chose")
     parser.add_argument("--xp", choices=XP_VARIANTS, help="the experience bar's variant the user chose")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--preview", type=Path, help="write every variant enlarged and stop")
@@ -212,13 +213,12 @@ def main() -> None:
     if arguments.preview:
         preview(built, arguments.preview)
         return
-    if not arguments.load or not arguments.xp: parts_export.fail("--load and --xp name the approved variants")
-    parts, folder = shipped(built, arguments.load, arguments.xp), RUNTIME / arguments.version
+    if not arguments.xp: parts_export.fail("--xp names the approved variant")
+    parts, folder = shipped(built, arguments.xp), RUNTIME / arguments.version
     if arguments.check:
         parts_export.check(folder, arguments.load_sheet, parts, (arguments.xp_sheet,))
         return
-    extra = {"tracks": {"load": track_of(built, f"load_{arguments.load}"), "xp": track_of(built, f"xp_{arguments.xp}")},
-             "variants": {"load": arguments.load, "xp": arguments.xp}}
+    extra = {"tracks": {"xp": track_of(built, f"xp_{arguments.xp}")}, "variants": {"xp": arguments.xp}}
     parts_export.write(folder, arguments.load_sheet, parts, arguments.archive, "hud_bars", (arguments.xp_sheet,), extra)
 
 

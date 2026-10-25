@@ -73,7 +73,8 @@ func charge(intent: Dictionary, planned: Dictionary, summary: Dictionary) -> Str
 		notes.append(DuskrootLocale.t("TOOL_LEARNED_MATERIAL") % DuskrootLocale.t("MAT_"+learned_id.to_upper()))
 	if trimmed or (int(summary.raised_steps)>0 and planned.size()>0 and _short(intent,planned)):
 		notes.append(DuskrootLocale.t("TOOL_NO_MATERIAL"))
-	if not notes.is_empty(): tool.say(" · ".join(notes.filter(func(n: String) -> bool: return not n.is_empty())))
+	# A discovery (a learned material, a find) keeps the line in the HUD.
+	if not notes.is_empty(): tool.say(" · ".join(notes.filter(func(n: String) -> bool: return not n.is_empty())),not discovered)
 	fx_props = (summary.props as Array).duplicate()
 	return ""
 
@@ -157,7 +158,7 @@ func _take_find(actor: String, find: Dictionary, gains: Dictionary) -> String:
 				taught = DuskrootLocale.t("BASE_LEARNED_PIECE") % DuskrootLocale.t("FURN_"+piece.to_upper())
 				break
 	if find.kind=="splinter": return taught
-	if not taught.is_empty(): tool.say(taught)
+	if not taught.is_empty(): tool.say(taught,false)
 	if find.kind=="shape":
 		for shape: String in MaterialRegistry.DISCOVERABLE_SHAPES:
 			if not memory.has_shape(shape) and authority.learn_shape(actor,shape):
@@ -205,7 +206,7 @@ func discover(cells: Array[Vector2i]) -> void:
 		if tool.app.session.world.learn_shape(tool.actor(),shape):
 			notes.append(DuskrootLocale.t("TOOL_LEARNED_SHAPE") % RiftToolWheel.entry_name(ModeWheel.TEMPLATE,shape))
 	if not notes.is_empty():
-		tool.say(" · ".join(notes))
+		tool.say(" · ".join(notes),false)
 		tool.changed.emit()
 		if tool.app.audio!=null: tool.app.audio.play(&"sfx_note_discovery")
 

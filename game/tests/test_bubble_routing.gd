@@ -1,10 +1,10 @@
 extends SceneTree
 ## The rift tool's words over the player (Documentation/plan/speech-bubbles.md
-## §4, user 2026-10-24): a mode or layer switch sends only the new name to
-## the speech bubble over the player for ModeWheel.HINT_SECONDS, a tool
-## message for RiftTool.MESSAGE_SECONDS, each once; the HUD then draws
-## neither, and keeps both where no bubble can show them (no art, no player).
-## The matter flashes stay in the HUD.
+## §4, user 2026-10-24/25): a tool message goes once to the speech bubble over
+## the player for RiftTool.MESSAGE_SECONDS and the HUD does not draw it; a
+## discovery (new material, shape, piece, recipe, find) and the mode or layer
+## hint after a switch stay in the HUD, as does a message no bubble can show
+## (no art, no player). The matter flashes stay in the HUD.
 
 const STOCK := {"earth":40}
 const HUD_TEST := preload("res://tests/test_mode_wheel.gd")
@@ -53,28 +53,27 @@ func run() -> void:
 	var hud := ModeWheelHud.new()
 	hud.configure(tool)
 	tool.wheel.set_mode(ModeWheel.MODES.find(ModeWheel.FIGHT))
-	hud.step(0.0)
-	var fight := DuskrootLocale.t(ModeWheelHud.MODE_KEYS[ModeWheel.FIGHT])
-	check(hud.hint_in_bubble and bubbles.bubble.lines==PackedStringArray([fight]),"a mode switch sends only the new mode's name to the player's bubble (%s)" % [bubbles.bubble.lines])
-	check(bubbles.bubble.closes-bubbles.bubble.appeared==ceili(ModeWheel.HINT_SECONDS*1000.0/InteractPrompt.BEAT_MS),"for the hint's time")
-	var shown := bubbles.bubble.appeared
-	hud.step(0.0)
-	check(bubbles.bubble.appeared==shown,"a hint is sent once")
 	tool.wheel.set_mode(ModeWheel.MODES.find(ModeWheel.BUILD))
 	tool.wheel.switch_layer(1)
 	hud.step(0.0)
-	var layer := DuskrootLocale.t(ModeWheelHud.LAYER_KEYS[tool.wheel.list()])
-	check(bubbles.bubble.lines==PackedStringArray([layer]),"a layer switch sends only the new layer's name (%s)" % [bubbles.bubble.lines])
+	check(tool.wheel.hint_left>0.0 and not bubbles.showing(),"a mode or layer switch keeps its hint in the HUD, the bubble stays empty")
 	tool.say(DuskrootLocale.t("TOOL_PICK_NONE"))
 	hud.step(0.0)
 	check(hud.message_in_bubble and " ".join(bubbles.bubble.lines)==DuskrootLocale.t("TOOL_PICK_NONE"),"a tool message goes to the player's bubble")
 	check(bubbles.bubble.closes-bubbles.bubble.appeared==ceili(RiftTool.MESSAGE_SECONDS*1000.0/InteractPrompt.BEAT_MS),"for the message's time")
+	var learned := DuskrootLocale.t("TOOL_LEARNED_MATERIAL") % DuskrootLocale.t("MAT_CLAY")
+	tool.say(learned,false)
+	hud.step(0.0)
+	check(not hud.message_in_bubble and tool.message==learned and " ".join(bubbles.bubble.lines)==DuskrootLocale.t("TOOL_PICK_NONE"),"a discovery stays in the HUD and leaves the bubble as it was")
+	tool.say(DuskrootLocale.t("TOOL_NO_ENERGY"))
+	hud.step(0.0)
+	check(hud.message_in_bubble and " ".join(bubbles.bubble.lines)==DuskrootLocale.t("TOOL_NO_ENERGY"),"the next tool message goes to the bubble again")
 	# The HUD carried into another space: the new tool's first message goes to
 	# the bubble although its counter equals the old tool's.
 	var next := _tool(null)
 	next.app.player = player
 	hud.configure(next)
-	check(not hud.hint_in_bubble and not hud.message_in_bubble,"a new tool starts with nothing of the old one in the bubble")
+	check(not hud.message_in_bubble,"a new tool starts with nothing of the old one in the bubble")
 	for i in range(tool.message_serial-1): next.say("x")
 	next.say(DuskrootLocale.t("TOOL_GRID_ON"))
 	check(next.message_serial==tool.message_serial,"both tools have said as many messages")
@@ -87,7 +86,7 @@ func run() -> void:
 	bare.wheel.set_mode(ModeWheel.MODES.find(ModeWheel.FIGHT))
 	bare.say(DuskrootLocale.t("TOOL_PICK_NONE"))
 	bare_hud.step(0.0)
-	check(not bare_hud.hint_in_bubble and not bare_hud.message_in_bubble,"without a player the HUD keeps hint and message")
+	check(not bare_hud.message_in_bubble,"without a player the HUD keeps the message")
 	var artless := Node3D.new()
 	var plain := _tool(artless)
 	OverheadBubbles.of(artless,OverheadBubbles.PLAYER_HEAD).bubble.art = null
@@ -96,7 +95,7 @@ func run() -> void:
 	plain.wheel.set_mode(ModeWheel.MODES.find(ModeWheel.MAGIC))
 	plain.say(DuskrootLocale.t("TOOL_PICK_NONE"))
 	plain_hud.step(0.0)
-	check(not plain_hud.hint_in_bubble and not plain_hud.message_in_bubble,"without bubble art the HUD keeps them too")
+	check(not plain_hud.message_in_bubble,"without bubble art the HUD keeps it too")
 	for made_hud: ModeWheelHud in [hud,bare_hud,plain_hud]: made_hud.free()
 	await process_frame
 	print("BUBBLE ROUTING TESTS: %d checks, %d failures" % [checks,failures])

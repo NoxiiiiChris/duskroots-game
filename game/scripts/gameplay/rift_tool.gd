@@ -112,8 +112,10 @@ var base_level := 0
 var element := ""
 var message := ""
 ## Counts the messages said, so the presentation sends each one once to the
-## player's speech bubble (transient).
+## player's speech bubble (transient); whether the current one goes there
+## (a discovery stays in the HUD, user 2026-10-25).
 var message_serial := 0
+var message_to_bubble := true
 var last_result: Dictionary = {}
 var _message_time := 0.0
 var _serial := 0
@@ -546,9 +548,13 @@ func read_trace(actor: String, ancient: String) -> bool:
 	if app.audio!=null: app.audio.play(&"sfx_note_ancient_teaser")
 	return true
 
-func say(text: String) -> void:
+## Shows `text` for MESSAGE_SECONDS: in the speech bubble over the player,
+## or with `to_bubble` false in the HUD (discoveries: new material, shape,
+## piece, recipe, a find).
+func say(text: String, to_bubble: bool = true) -> void:
 	if text.is_empty(): return
 	message = text
+	message_to_bubble = to_bubble
 	_message_time = MESSAGE_SECONDS
 	message_serial += 1
 

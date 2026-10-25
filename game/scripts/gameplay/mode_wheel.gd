@@ -74,9 +74,6 @@ var unlocked: Array[String] = []
 var rest: float = 0.0
 var hint: String = ""
 var hint_left: float = 0.0
-## Counts the hints shown, so the presentation sends each new one once to the
-## player's speech bubble (transient, like the timers).
-var hint_serial: int = 0
 var turn_dir: int = 0
 var turn_age: float = 0.0
 var switch_age: float = 0.0
@@ -233,7 +230,6 @@ func from_dict(data: Dictionary) -> void:
 func _show_hint(kind: String) -> void:
 	hint = kind
 	hint_left = HINT_SECONDS
-	hint_serial += 1
 
 ## The first usable layer from `index` on, walking in `dir`; `index` itself
 ## (wrapped) when none is.
