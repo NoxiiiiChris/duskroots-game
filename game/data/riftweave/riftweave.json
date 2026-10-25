@@ -2395,8 +2395,8 @@
     "en": "Break Wave"
    },
    "text": {
-    "de": "Ein Ring von 3 m um den Zielpunkt löst eine Stufe auf, gibt die Materie und lässt Wesen taumeln.",
-    "en": "A ring of 3 m around the target dissolves one step, yields the matter and makes beings stagger."
+    "de": "Ein Ring von {radius_m} m um den Zielpunkt löst eine Stufe auf, gibt die Materie und lässt Wesen taumeln.",
+    "en": "A ring of {radius_m} m around the target dissolves one step, yields the matter and makes beings stagger."
    },
    "levels": [
     {
@@ -2472,8 +2472,8 @@
     "en": "Rift Discharge"
    },
    "text": {
-    "de": "Geladener Angriff (1 Sekunde halten). Klinge: Durchstoß 5 m durch alle Gegner. Wucht: Schockring 3 m. Faden: Wirbel, der alles in 4 m fesselt. Splitter: Speer 14 m weit.",
-    "en": "Charged attack (hold 1 second). Blade: pierce 5 m through all enemies. Force: shock ring 3 m. Thread: whirl that binds everything within 4 m. Shard: spear 14 m long."
+    "de": "Geladener Angriff ({charge_s|Sekunde|Sekunden} halten). Klinge: Durchstoß {length_m} m durch alle Gegner. Wucht: Schockring 3 m. Faden: Wirbel, der alles in 4 m fesselt. Splitter: Speer 14 m weit.",
+    "en": "Charged attack (hold {charge_s|second|seconds}). Blade: pierce {length_m} m through all enemies. Force: shock ring 3 m. Thread: whirl that binds everything within 4 m. Shard: spear 14 m long."
    },
    "levels": [
     {

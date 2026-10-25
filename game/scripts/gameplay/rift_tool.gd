@@ -173,6 +173,7 @@ func configure(owner_app: Node) -> void:
 	fight.tool = self
 	magic.tool = self
 	digger.tool = self
+	_veto_sprint()
 	pipette.tool = self
 	dial.tool = self
 	world = app.world_root
@@ -250,6 +251,11 @@ func handle(event: InputEvent) -> bool:
 		_begin()
 	elif event.is_action_released("tool_use"):
 		_end()
+	elif event.is_action_pressed("tool_ult") or _ult_chord(event):
+		# The ult key (user 2026-10-18: X, on the pad LB held with RB): the
+		# equipped ult in Kampf and Magie (ults, Documentation/plan/ults.md).
+		if event is InputEventJoypadButton: _chorded = true
+		magic.ult()
 	elif event.is_action_pressed("tool_undo") or (_chord(event) and event.is_action_pressed("wheel_entry_prev")):
 		_chorded = true
 		step_back(true)
@@ -427,6 +433,28 @@ func _cancel() -> void:
 	removing = {}
 	if app!=null and app.audio!=null: app.audio.stop_loop(&"rift_lasso")
 
+## Whether `event` is the pad's ult chord: RB (sprint) pressed while LB
+## (the tool's chord key) is held, in a mode an ult is cast in.
+func _ult_chord(event: InputEvent) -> bool:
+	return event is InputEventJoypadButton and event.is_action_pressed("sprint") and Input.is_action_pressed("tool_chord") and ult_mode()
+
+## Whether the tool is in a mode the ult key casts in (Kampf, Magie): there
+## the pad's LB with RB is the ult, not a sprint (LocalPlayerInput's veto).
+func ult_mode() -> bool:
+	return current_mode() in [ModeWheel.FIGHT,ModeWheel.MAGIC]
+
+## The body's input hears no sprint while the pad's ult chord holds RB (LB
+## held in Kampf or Magie): there RB is the ult's, not the sprint's.
+func _veto_sprint() -> void:
+	var player: Variant = app.get("player") if app!=null else null
+	var input := (player as Node).get_node_or_null(LocalPlayerInput.NODE_NAME) as LocalPlayerInput if player is Node and is_instance_valid(player) else null
+	# The tool at work claims it (a cave's tool from the parked overworld's).
+	if input!=null and input.sprint_veto.get_object()!=self: input.sprint_veto = _sprint_vetoed
+
+## Whether the pad's ult chord holds the sprint back (LB+RB in Fight and Magic).
+func _sprint_vetoed() -> bool:
+	return is_inside_tree() and Input.is_action_pressed("tool_chord") and ult_mode()
+
 func _begin() -> void:
 	var why := dial.refusal()
 	if not why.is_empty():
@@ -548,7 +576,8 @@ func _process(delta: float) -> void:
 			_back_time = -1.0
 			if riftweave.open(): toggle_grid()   # the grid of the first stage goes back
 	fight.tick(delta)
-	magic.tick(delta,current_mode()==ModeWheel.MAGIC)
+	_veto_sprint()
+	magic.tick(delta,current_mode())
 	dial.tick(delta)
 	_message_time = maxf(0.0,_message_time-delta)
 	if _message_time<=0.0: message = ""
@@ -580,9 +609,16 @@ func _process(delta: float) -> void:
 		var lift := FOCUS_HOVER+0.04*sin(time*2.2)
 		focus.global_position = Vector3((cell.x+0.5)*TerrainEdits.COLUMN_METRES,float(target_level)*TerrainEdits.STEP_METRES+lift,
 			(cell.y+0.5)*TerrainEdits.COLUMN_METRES)
+	elif magic.aim_point is Vector3:
+		# A spell aimed in Magie: the crystal floats over where it lands, its
+		# rune ring under it (user 2026-10-18; RiftToolMagic._preview_frame).
+		focus.basis = Basis.from_scale(Vector3.ONE*RiftFx.FOCUS_SCALE)
+		focus.global_position = (magic.aim_point as Vector3)+Vector3.UP*(FOCUS_HOVER+0.04*sin(time*2.2))
 	else:
 		focus.basis = Basis.from_scale(Vector3.ONE*RiftFx.FOCUS_SCALE)
 		focus.global_position = hand
+	# It goes with a spell's impact until the next aim.
+	focus.visible = not magic.aim_hidden
 	(focus.get_node("Orbit") as Node3D).rotation.y = time*1.6
 	(focus.get_node("Crystal") as Node3D).rotation.y = time*0.7
 	beam.visible = using and terrain_mode()

@@ -285,7 +285,8 @@ signal player_healed(player_id: String, amount: float)
 ## Authority-side damage; clients never submit health results.
 func damage_player(player_id: String, amount: float, element: String = "", steady: bool = false) -> bool:
 	var owner: PlayerVitalsState = vitals.get(player_id)
-	if owner==null or not owner.take_damage(amount): return false
+	# Nothing harms a player whose ult forms (SpellAuthority.untouchable).
+	if owner==null or spells.untouchable(player_id) or not owner.take_damage(amount): return false
 	state.players[player_id].vitals = owner.as_data()
 	player_hurt.emit(player_id,amount,element,steady)
 	return true
@@ -303,7 +304,10 @@ func _store_effects(player_id: String) -> void:
 func apply_effect(player_id: String, id: String, duration: float, magnitude: float, source: String = "", dir: Vector2 = Vector2.ZERO, hit: bool = false) -> bool:
 	var running: StatusEffects = effects.get(player_id)
 	var owner: PlayerVitalsState = vitals.get(player_id)
-	if running==null or owner==null or not owner.alive() or not running.apply(id,duration,magnitude,source,dir,hit): return false
+	if running==null or owner==null or not owner.alive(): return false
+	# A forming ult takes no harmful effect (a burn, a chill, a push).
+	if spells.untouchable(player_id) and not bool(StatusEffects.DEFS.get(id,{}).get("buff",false)): return false
+	if not running.apply(id,duration,magnitude,source,dir,hit): return false
 	_store_effects(player_id)
 	return true
 
@@ -404,6 +408,8 @@ func defeat(player_id: String) -> Dictionary:
 	owner.respawn()
 	state.players[player_id].vitals = owner.as_data()
 	_clear_effects(player_id)
+	# A death empties the ult meter (ults, user 2026-10-18).
+	spells.meter.forget(player_id)
 	return share
 
 ## Comfort steps (A4.5, user 2026-09-28): HP per second and the total rift

@@ -483,8 +483,27 @@ commands = [
     # Status effects: stacks, elements, pair rules, records and the 8 -> 9 reader.
     ('status-effect-tests', ['--headless', '--script', 'res://tests/test_status_effects.gd']),
     ('spell-book-tests', ['--headless', '--script', 'res://tests/test_spell_book.gd']),
+    # The spell resolver: focus-form shapes, modifiers, a cast's snapshot, spell numbers in texts.
+    ('spell-resolver-tests', ['--headless', '--script', 'res://tests/test_spell_resolver.gd']),
     ('spell-bolt-tests', ['--headless', '--script', 'res://tests/test_spell_bolt.gd']),
     ('spell-cast-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_spell_cast.gd']),
+    ('spell-sprites-tests', ['--headless', '--script', 'res://tests/test_spell_sprites.gd']),
+    ('spell-fx-tests', ['--headless', '--script', 'res://tests/test_spell_fx.gd']),
+    # The rift lightning: its look, its leader, beats built ahead, steady past the flash budget.
+    ('spell-lightning-tests', ['--headless', '--script', 'res://tests/test_spell_lightning.gd']),
+    # At most three bright flashes a second on screen, shared by every source.
+    ('flash-limiter-tests', ['--headless', '--script', 'res://tests/test_flash_limiter.gd']),
+    ('spell-aim-tests', ['--headless', '--script', 'res://tests/test_spell_aim.gd']),
+    # Where an attack is aimed: the creature under the pointer, a wall's foot, a prop's ground; hit marks.
+    ('combat-aim-tests', ['--headless', '--script', 'res://tests/test_combat_aim.gd']),
+    # The bolt's launch kit: the charge at the hand, its light, puff, ground answer and after-glow.
+    ('bolt-launch-tests', ['--headless', '--script', 'res://tests/test_bolt_launch.gd']),
+    # PixelParticles' spell options: colour and size stepped on the beat, the ramp, the hops on the ground.
+    ('pixel-particles-tests', ['--headless', '--script', 'res://tests/test_pixel_particles.gd']),
+    # The figure's optical recoil: whole texels against the shot, home on the beat.
+    ('player-recoil-tests', ['--headless', '--script', 'res://tests/test_player_recoil.gd']),
+    # Strong hits hold the world a beat: alone the time scale, in co-op the effects' picture.
+    ('hit-stop-tests', ['--headless', '--script', 'res://tests/test_hit_stop.gd']),
     # The player HUD on a stage of its own: parts, vials, portrait, status row, plaque.
     ('hud-vitals-tests', ['--headless', '--script', 'res://tests/test_hud_vitals.gd']),
     # The hint over something to use: the interact input's icon, per device, in its speech bubble.

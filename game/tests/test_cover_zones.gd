@@ -230,8 +230,13 @@ func _spots() -> void:
 			if k>=(spec[1] as Array).size():
 				if code!=TerrainBare.NO_KIND: wrong += 1
 				continue
-			var drawn := str(TerrainBare.KINDS[str(spec[1][k][0])])
-			if code!=(TerrainBare.SETS.find(drawn) if not drawn.is_empty() else TerrainBare.COVER_KIND): wrong += 1
+			var entry: Array = spec[1][k]
+			var drawn := str(TerrainBare.KINDS[str(entry[0])])
+			var worn := float(entry[2]) if entry.size()>2 else 0.0
+			var expected := TerrainBare.SETS.find(drawn) if not drawn.is_empty() else (TerrainBare.slot(biome) if worn>0.0 else TerrainBare.COVER_KIND)
+			if code!=expected: wrong += 1
+			var share: float = (material.get_shader_parameter("spot_wear") as PackedFloat32Array)[slot*TerrainBare.MOST_KINDS+k]
+			if absf(share-(1.0 if not drawn.is_empty() else worn))>EPSILON: wrong += 1
 		if not (spec[1] as Array).is_empty() and absf(upto[slot*TerrainBare.MOST_KINDS+(spec[1] as Array).size()-1]-1.0)>EPSILON: wrong += 1
 	check(wrong==0,"the tops' spot uniforms mirror SPOTS (%d wrong)" % wrong)
 

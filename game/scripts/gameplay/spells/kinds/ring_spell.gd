@@ -5,18 +5,38 @@ extends SlamSpell
 ## the tool's reach); every creature inside its circle is struck and staggers;
 ## the ground of its rim dissolves one step through a normal cut intent whose
 ## energy the spell pays (one grant bound to that intent id, retired after
-## its submission either way), its matter credited. Rim columns dissolve only
+## its submission either way), its matter credited; the cut waits until the
+## ring gets to the rim (SpellLightning.ring_out_s), out of the release frame (count run
+## 2026-10-18: the terrain submit was most of it). Rim columns dissolve only
 ## at the target's level (never a roof over a tunnel) and within the tool's
-## reach; plots stay protected (TerrainEditAuthority skips them).
+## reach; plots stay protected (TerrainEditAuthority skips them). It shows as
+## a mix (user 2026-10-18): a bolt from above with its ring running out to the
+## rim, a pressure wave opening over the circle and a hail of bolts striking
+## the ground inside it (SpellFx.break_wave), and dust bursting round the rim
+## as the ring gets there (feel pass 2's flipbook).
 
 ## The width of the rim's furrow round the radius (m), and how close to the
 ## target's level a rim column's ground must lie to dissolve (m).
 const BAND_M := TerrainEdits.COLUMN_METRES
 const LEVEL_SLACK_M := 1.0
+## How far above and below the target's level its hail of bolts looks for
+## the ground (m).
+const GROUND_ABOVE_M := 2.0
+const GROUND_BELOW_M := 3.0
+
+func tracks_release_aim() -> bool:
+	return true
+
+## Its ring lies on the ground: aimed at a wall, at the floor in front of it.
+func aims_at_ground() -> bool:
+	return true
+
+func prepare(magic: RiftToolMagic, _element: String) -> void:
+	magic.own_library(RingSpellFx.DUST_ROLE,RingSpellFx.DUST_ROOT)
 
 func settle_release(spells: SpellAuthority, _world: DuskrootWorld, actor: String, cast: Dictionary, release: Dictionary) -> String:
 	var from: Vector3 = release.from
-	var aimed: Vector3 = cast.target
+	var aimed: Vector3 = release.aim
 	var offset := Vector3(aimed.x-from.x,0.0,aimed.z-from.z).limit_length(spec.value("target_range_m"))
 	release["target"] = Vector3(from.x+offset.x,aimed.y,from.z+offset.z)
 	spells.note_ring(actor,int(cast.id))
@@ -24,28 +44,52 @@ func settle_release(spells: SpellAuthority, _world: DuskrootWorld, actor: String
 
 func release(magic: RiftToolMagic, cast: Dictionary, release: Dictionary) -> void:
 	var tool := magic.tool
-	var player: Node3D = tool.app.player
 	var element := str(release.element)
 	var target: Vector3 = release.target
 	var radius := spec.value("radius_m")
 	var spells := magic.authority()
 	# A target pulled in to the range lies on the ground there, not at the
 	# height of the far spot aimed at.
-	var aimed: Vector3 = cast.target
+	var aimed: Vector3 = release.aim
 	if tool.world!=null and tool.world.authority!=null and Vector2(aimed.x-target.x,aimed.z-target.z).length()>TerrainEdits.COLUMN_METRES:
 		target.y = float(tool.world.authority.height(_column(target)))*TerrainEdits.STEP_METRES
-	slam(magic,element,target,radius)
+	var sprites := magic.sprites()
+	var ground_at := func(at: Vector3) -> float:
+		return sprites.ground_at(at,GROUND_ABOVE_M,GROUND_BELOW_M) if sprites!=null else target.y
+	var shown := magic.fx.break_wave(target,radius,element,ground_at)
+	if sprites!=null: magic.fx.ring_dust(sprites,target,radius,ground_at)
+	slam(magic,element,target,radius,{},shown)
 	if spells==null: return
 	if tool.world==null or tool.world.authority==null:
 		spells.retire_dissolve(tool.actor())
 		return
+	# The rim dissolves as the ring gets there (after the strike's leader):
+	# its cut leaves the release frame (count run 2026-10-18, user: "Schnitt
+	# mit dem Ring").
+	var world: Node3D = tool.world
+	var actor := tool.actor()
+	later(world,SpellLightning.ring_out_s(),func() -> void:
+		if magic.tool!=null and magic.tool.world==world: _cut(magic,int(cast.id),target,radius)
+		else: spells.retire_dissolve(actor))
+
+## The rim's cut round `target`, once the ring got there: the columns of the
+## rim at the target's level within the tool's reach from where the caster
+## stands now, one step down through one intent the wave's grant pays.
+func _cut(magic: RiftToolMagic, cast_id: int, target: Vector3, radius: float) -> void:
+	var tool := magic.tool
+	var spells := magic.authority()
+	if spells==null: return
+	if tool.world==null or tool.world.authority==null or tool.app==null or tool.app.player==null:
+		spells.retire_dissolve(tool.actor())
+		return
+	var player: Node3D = tool.app.player
 	var feet := Vector2(player.global_position.x,player.global_position.z)
 	var level := target.y
 	var targets := ring_targets(target,radius,BAND_M,tool.world.authority.height).filter(func(column: Array) -> bool:
 		var place := (Vector2(float(column[0]),float(column[1]))+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
 		return feet.distance_to(place)<=TerrainEditAuthority.REACH_METRES and absf((float(column[2])+1.0)*TerrainEdits.STEP_METRES-level)<=LEVEL_SLACK_M)
 	var intent_id := tool.intent_id("spell")
-	if targets.is_empty() or not spells.grant_dissolve(tool.actor(),int(cast.id),intent_id):
+	if targets.is_empty() or not spells.grant_dissolve(tool.actor(),cast_id,intent_id):
 		spells.retire_dissolve(tool.actor())
 		return
 	var centre := _column(target)

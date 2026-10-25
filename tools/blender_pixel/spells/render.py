@@ -6,10 +6,10 @@
 Builds each pose of the effect fresh from its module (effects.py names it: a function of the pose returning a
 geom.Mesh), turns it to each of the eight directions under the creature render rig (blender_render_rig: the 25
 degree orthographic camera, key and rim light) and renders one data frame per pose and direction. A data frame
-is no picture: its emission writes R = the heat of a glowing part or the toon light of a lit one, G = the post
-class, B = the view depth, alpha = coverage (Raw view transform, one sample, no filter, so nothing blends). The
-post (post.py) turns it into pixel art in the element's ramp. Writes <out>/raw/p<pose>_<dir>.png and
-<out>/raw/manifest.json.
+is no picture: its emission writes R = the heat of a glowing part or the toon light of a lit one (times one
+less its shade), G = the post class, B = the view depth, alpha = coverage (Raw view transform, one sample, no
+filter, so nothing blends). The post (post.py) turns it into pixel art in the element's ramp. Writes
+<out>/raw/p<pose>_<dir>.png and <out>/raw/manifest.json.
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ ROOT = "SPELL_ROOT"
 DEPTH_SPAN_M = 3.0
 # R channel of a lit part: the rig's diffuse light (key + rim reach ~1.16) over LIGHT_SPAN
 LIGHT_SPAN = 1.25
-CLASS_STEP = 17          # G = class * 17 / 255: sixteen classes, exact in eight bits
+CLASS_STEP = 8           # G = class * 8 / 255: thirty-two classes, exact in eight bits
 
 
 def _node(nt, kind: str, loc=(0, 0), **inputs):
@@ -77,6 +77,7 @@ def data_material(camera_distance: float) -> bpy.types.Material:
     view = _attr(nt, "view", (-900, 100)).outputs["Fac"]
     lit = _attr(nt, "lit", (-900, -100)).outputs["Fac"]
     cls = _attr(nt, "cls", (-900, -300)).outputs["Fac"]
+    shade = _attr(nt, "shade", (-900, -900)).outputs["Fac"]
     weight = _node(nt, "ShaderNodeLayerWeight", (-900, 500), Blend=0.5)
     facing = _math(nt, "SUBTRACT", 1.0, weight.outputs["Facing"], (-700, 500))
     # heat * (1 - view + view * facing)
@@ -91,6 +92,8 @@ def data_material(camera_distance: float) -> bpy.types.Material:
     bw.location = (-550, -500)
     nt.links.new(to_rgb.outputs["Color"], bw.inputs[0])
     light = _math(nt, "DIVIDE", bw.outputs[0], LIGHT_SPAN, (-400, -500), clamp=True)
+    # a lit part's light times one less its shade (dirt, strata, a darker stone; 0 keeps the light)
+    light = _math(nt, "MULTIPLY", light, _math(nt, "SUBTRACT", 1.0, shade, (-550, -900)), (-300, -600))
     mix = nt.nodes.new("ShaderNodeMix")
     mix.data_type = "FLOAT"
     mix.location = (-200, 0)
@@ -121,7 +124,8 @@ def to_object(mesh_data, name: str, root, material) -> bpy.types.Object:
     me.from_pydata(mesh_data.verts, [], mesh_data.tris)
     me.update()
     me.polygons.foreach_set("use_smooth", mesh_data.smooth)
-    for attr, domain, values in (("heat", "POINT", mesh_data.heat), ("cls", "FACE", mesh_data.cls),
+    for attr, domain, values in (("heat", "POINT", mesh_data.heat), ("shade", "POINT", mesh_data.shade),
+                                 ("cls", "FACE", mesh_data.cls),
                                  ("view", "FACE", mesh_data.view), ("lit", "FACE", mesh_data.lit)):
         a = me.attributes.new(attr, "FLOAT", domain)
         a.data.foreach_set("value", [float(v) for v in values])

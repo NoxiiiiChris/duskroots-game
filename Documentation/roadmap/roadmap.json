@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-10-24",
+  "updated": "2026-10-25",
   "title": "Duskroots roadmap",
   "subtitle": "From today to the closed Playtest (Spring 2027) and the alpha release",
   "summary": "Binding product plan (restructured with the user on 2026-09-30). This roadmap holds the order, status, exit criteria and open questions; the decisions and specifications behind each area live in Documentation/plan/ (section numbers of the former single-file plan kept). Every open design, gameplay, art or scope point is asked, not decided.",
@@ -252,7 +252,7 @@
         "Edge cues W3 (user 2026-10-23, picked on captures from a comparison page; in main 2026-10-24, world.md §3.2 \"Edge cues\"): edges whose wall faces away from the camera read as ground going on, so all three cues are drawn: a foot shadow on the lower ground where it shows again past the top (a global height map of the floors, TerrainEdgeHeights, kept per world by TerrainShadowField; ground the cutaway hides casts none), a strong rim where the drop faces away with a softer line on single 0.25 m steps (takes back 2026-10-07), and a height tint relative to the player's height (4 % per 0.5 m, at most 3 steps). One include for the tops, the built tops, the grass tufts and the snow/sand layer; uniforms and two shader globals, no new program, no extra pass.",
         "No see-through raster (user 2026-10-21; built in a5af58c91 with its follow-up 5ad844644, in main since 2026-10-24, world.md §3.2, build-rework.md §2.8): what hides the player is never thinned on a pixel raster any more but hidden whole with a hard edge: the depth view, the tunnel window (5.5 m round the feet) and the cellar, which is cut like a room over the ground in front of it out to its floor's view ray, with caps; every piece keeps its collision in a cut. The Riss-Sog's raster and the cave memory's stepped rim stay. It supersedes the depth view's raster of 2026-10-08 and the cellar's half-transparent terrain of 2026-09-28.",
         "Build rework, looks and ores (user 2026-10-23/24, on the captures in artifacts/build_rework/; build-rework.md §2.13): the looks of packages 5a to 5c fit; package 7 (ores) comes before 6, and 6 only once feature/spells-v1 and feature/spells-ults are in main (both change the tool's and the wheel's files). The ore blocks look as proposed: copper plates with verdigris seams, riveted iron with rust, polished silver with a shine, dark stone with violet veins; the Dämmerstein's veins glow and pulse in hard steps, and each cluster of touching Dämmerstein blocks casts one real light inside the eight-nearest budget (read on the renderer and approved 2026-10-24) and is a light island like a lamp (2026-10-24: hostile mobs keep 4 m away, the cold does not reach it); a cluster across a chunk border lights and shelters once per chunk part (2026-10-24, on Codex's finding). Their icons were picked picture by picture (atlas v6); the v5 runtime folder went on the user's word.",
-        "Ground cover W1 + W4 (W1 bug 2026-10-23; W4 picked by the user 2026-10-24 on captures, looks A4, B3, C2; in main 2026-10-24, world.md §3.2 \"Ground cover follows the ground and varies\"): snow, sand and ash layers follow dug terrain (one height ray per 0.5 m column; no layer over a dug or raised column, water or a terrace edge). Grass gets six short and six tall heights, meadow zones of short, middling and high grass over about 18 m and transitions (over 1 m toward edges, dug columns, rocks, water and bare ground the cover thins and grows lower); swamp and desert get heights, zones and transitions, the swamp's reeds still reach the water's edge. Bare spots of about 1 to 6 m on open grass, grove and forest ground (spot share 0.22, about 12 % of the ground): earth and gravel (forest floor in the forest) drawn by the tops, moss and trampled ground by the cover; props keep off every spot; magic stays out until it is generated."
+        "Ground cover W1 + W4 (W1 bug 2026-10-23; W4 picked by the user 2026-10-24 on captures, looks A4, B3, C2, D5; in main 2026-10-24, world.md §3.2 \"Ground cover follows the ground and varies\"): snow, sand and ash layers follow dug terrain (one height ray per 0.5 m column; no layer over a dug or raised column, water or a terrace edge). Grass gets six short and six tall heights, meadow zones of short, middling and high grass over about 18 m and transitions (over 1 m toward edges, dug columns, rocks, water and bare ground the cover thins and grows lower); swamp and desert get heights, zones and transitions, the swamp's reeds still reach the water's edge. Bare spots of about 1 to 6 m on open grass, grove and forest ground (spot share 0.22, about 12 % of the ground): earth and gravel (forest floor in the forest) drawn by the tops, moss (dense lime-green cushions) and trampled ground (flat dry blades, the earth wearing through; look D5) by the cover; props keep off every spot; magic stays out until it is generated."
       ],
       "exit": [
         "Spike with captures per form and cave mockups approved by the user before the build.",
@@ -783,6 +783,51 @@
         {
           "label": "Promo README",
           "path": "promo/tiktok/README.md"
+        }
+      ]
+    },
+    {
+      "id": "spells",
+      "name": "Spells",
+      "session": "Zauber v1 (feature/spells-v1)",
+      "status": "Spells v1, started 2026-10-16 so combat can be tested before A6: the element bolt (an own core per element) and five spells of the Rissgeflecht (Rissentladung, Rissschild, Glutatem, Erdstoß, Bruchwelle) in the mode Magie behind the developer switch (which also makes them free). Built and played with the user on feature/spells-v1 (unmerged): Rifthollow cast clips with hand anchors (runtime v6, in main), Blender effect flipbooks in packed sheets, real lightning, the shield as a sphere with arcs and shimmer, Bruchwelle's pressure wave and hail, Erdstoß's spikes, Glutatem's flame tongues and fire balls, camera shake, charge runes at the feet, 32 sounds whose loops follow the spell; the Rissentladung aims at the 3D point at the release, pierces with falloff and ends at the first wall; the bolt and the Rissentladung show their impact (the build crystal over it, a rune ring under it); the code a kind per class with a presenter per kind (user 2026-10-18: extends cleanly, no monolithic classes). Count run 2026-10-18 clean (one compile fixed, the held shield costs nothing measurable, the break wave's release peak moved out of its frame). Since 2026-10-21 (the improvement plan and the bolt v2, played and approved): a resolver per cast, the aim by the creature's drawn figure with a sticky hover, a shared flash limiter and hit stop, wilder lightning, the launch kit; the bolt v2 as a projectile spec under gravity (a flat arc per element, lifted over an edge, piercing with falloff 0.4, the earth hopping and rolling) with its dotted arc, the ring on the face it meets (cut at an edge, a translucent ring through cover) and its sustain (wisp, three motes, contact shadow, the cover darkening under it); the Dragon-Storm ult branch and main merged in (2026-10-25).",
+      "queue": [
+        "The count run over the improvement packages and the bolt v2 by the performance contact.",
+        "The merge of spells v1 into main on the user's word.",
+        "The bolt's ground behaviour per element (fire puddle, rime patch, splash ring, thorn vines) on the GroundEffect system; the hit marker's outline in CreatureLook's frame shader.",
+        "Spell variants and ultimates: see their own track (ults).",
+        "Spell levels and the Rissgeflecht's rules with A6 (Glutatem grows with its level; the focus forms' variants of the rift spells)."
+      ],
+      "links": [
+        {
+          "label": "Spells v1",
+          "path": "Documentation/plan/spells.md"
+        },
+        {
+          "label": "Combat",
+          "path": "Documentation/plan/combat.md"
+        }
+      ]
+    },
+    {
+      "id": "ults",
+      "name": "Spell variants & ultimates",
+      "session": "Ults (feature/spells-ults)",
+      "status": "The first ultimate, the Dragon-Storm (user 2026-10-18/20), built on feature/spells-ults (unmerged; after spells v1, on the user's word): a horned head of rift lightning, four caster heights, cast with its own key (X, the pad's LB+RB) in Kampf and Magie from a full ult meter (damage dealt at a streak's multiplier; the developer switch keeps it full); it forms in a storm in a solo slow motion between cinema bands (the HUD fades, the world darkens to about 55 % and sounds muffled), roars, rushes along the ground with its serpent body and glowing trail, pierces with falloff, bites its target, bursts (dome, pillar, shockwave, cracks, a burn mark that fades), and bolts rise round it, leaping on as chain lightning; the camera keeps the whole spell in the picture and punches in at the impact; 7 sounds (a dragon's voice under thunder). Code: Spell -> UltimateSpell -> BeastSpell, the dragon a data entry; the run on the host (BeastFlight, LightningBeast), the look built over the frames before each beat. Look, size and moment approved by the user on the flame elemental's stage, the sounds on the listening page.",
+      "queue": [
+        "The merge into main after spells v1, on the user's word.",
+        "The HUD's fourth vial for the ult meter (user 2026-10-20: later): a fourth socket after stamina, its liquid following the meter, a fitting symbol for every ult from its data, built to scale; asked when built: the symbols, the liquid's colour, the full state, the socket's place (ults.md section 7, ability-icons.md section 10).",
+        "The A9 switch 'screen shake off' also quiets the ult's punch.",
+        "Later (decided): an own cast clip, chains between spells, the unlock through the Rissgeflecht (A6), boss ultimates."
+      ],
+      "links": [
+        {
+          "label": "Ults",
+          "path": "Documentation/plan/ults.md"
+        },
+        {
+          "label": "Spells v1",
+          "path": "Documentation/plan/spells.md"
         }
       ]
     }
