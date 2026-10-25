@@ -32,6 +32,7 @@ const CATEGORY_MIX := {
 	"amb": {"gain_db": 0.0, "pitch": 1.0, "volume": 0.0},
 	"cave": {"gain_db": -4.0, "pitch": 1.03, "volume": 1.0},
 	"prop": {"gain_db": -11.0, "pitch": 1.07, "volume": 2.0},
+	"spl": {"gain_db": -7.0, "pitch": 1.04, "volume": 1.0},
 }
 const DEFAULT_MIX := {"gain_db": -8.0, "pitch": 1.03, "volume": 1.0}
 

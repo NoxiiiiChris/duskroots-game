@@ -23,7 +23,9 @@ const BINDINGS := {
 	# A4.5 QOL (user 2026-09-28): the 0.5 m grid around the cursor.
 	"tool_grid":[KEY_N],
 	# The Rissgeflecht (user 2026-10-15); on the pad Back held, see RiftTool.
-	"riftweave":[KEY_K]
+	"riftweave":[KEY_K],
+	# The ult key (user 2026-10-18; on the pad LB held with RB: RiftTool).
+	"tool_ult":[KEY_X]
 }
 
 ## Ctrl + key (macOS also Cmd + key), matched by the key's label so that

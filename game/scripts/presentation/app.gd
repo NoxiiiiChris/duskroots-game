@@ -343,6 +343,8 @@ func close_world(save: bool) -> bool:
 	set_world_paused(false)
 	started = false
 	world_ready = false
+	var dip := WorldLightDip.of(self,false)
+	if dip!=null: dip.clear()
 	if riftweave!=null:
 		riftweave.close()   # gives back the tool layer
 		riftweave.configure(self,riftweave.tree,CAMERA_DEFAULT_SIZE)   # the next world starts afresh
@@ -532,11 +534,19 @@ func _process(delta: float) -> void:
 	_hide_loading_world()
 	if started and player!=null:
 		focus = focus.lerp(player.position+Vector3(0,0,-1),1.0-exp(-4.5*delta))
+		var ult_framing := UltFraming.of(self,false)
 		if riftweave!=null and riftweave.framing.active():
 			# The Rissgeflecht frames the figure: its zoom and a shift, in steps.
 			camera.size = riftweave.framing.size(zoom_target)
 			var axes := camera.global_transform.basis
 			camera_shift = riftweave.framing.shift(axes.x,axes.y,camera.size,player.position,focus)
+		elif ult_framing!=null and ult_framing.active():
+			# An ult's moment keeps its whole spell in the picture (UltFraming).
+			var view := get_viewport().get_visible_rect().size
+			var axes := camera.global_transform.basis
+			ult_framing.frame(zoom_target,axes.x,axes.y,focus,view.x/maxf(view.y,1.0))
+			camera.size = ult_framing.size if ult_framing.active() else zoom_target
+			camera_shift = ult_framing.shift
 		else:
 			camera.size = lerpf(camera.size,zoom_target,1.0-exp(-CAMERA_ZOOM_SMOOTHING*delta))
 			camera_shift = Vector3.ZERO
@@ -689,6 +699,9 @@ func apply_atmosphere(night_factor: float) -> void:
 		player.glow.set_depth(dark)
 	if world_root != null:
 		world_root.set_night_factor(night_factor)
+	# A moment's darkening (an ult's storm) dims what this set (WorldLightDip).
+	var dip := WorldLightDip.of(self,false)
+	if dip!=null: dip.apply(environment_settings,sun)
 
 func panel_style(color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()

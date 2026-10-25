@@ -1,0 +1,274 @@
+{
+ "schema_version": 2,
+ "character": "glutatem",
+ "version": "v1",
+ "source": "duskroot_blender_pixel_pipeline",
+ "profile": "duskroot_pixel_creature_96",
+ "kind": "breath",
+ "element": "flame",
+ "frame_size": [
+  360,
+  288
+ ],
+ "pivot": [
+  180,
+  192
+ ],
+ "pixel_size": 0.0079,
+ "texel": 2,
+ "directions": [
+  "south",
+  "south-west",
+  "west",
+  "north-west",
+  "north",
+  "north-east",
+  "east",
+  "south-east"
+ ],
+ "loop": {
+  "tongue": true,
+  "ball_a": false,
+  "ball_b": false,
+  "ball_c": false
+ },
+ "timing_ms": {
+  "tongue": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "ball_a": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "ball_b": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "ball_c": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ]
+ },
+ "height_px": {
+  "tongue": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ball_a": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ball_b": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "ball_c": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "movement_weights": {
+  "tongue": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "ball_a": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "ball_b": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "ball_c": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "events": {},
+ "frame_semantics": {
+  "tongue": [
+   "pose_0",
+   "pose_1",
+   "pose_2",
+   "pose_3",
+   "pose_4",
+   "pose_5"
+  ],
+  "ball_a": [
+   "pose_0",
+   "pose_1",
+   "pose_2",
+   "pose_3",
+   "pose_4",
+   "pose_5",
+   "pose_6",
+   "pose_7",
+   "pose_8",
+   "pose_9"
+  ],
+  "ball_b": [
+   "pose_0",
+   "pose_1",
+   "pose_2",
+   "pose_3",
+   "pose_4",
+   "pose_5",
+   "pose_6",
+   "pose_7",
+   "pose_8",
+   "pose_9"
+  ],
+  "ball_c": [
+   "pose_0",
+   "pose_1",
+   "pose_2",
+   "pose_3",
+   "pose_4",
+   "pose_5",
+   "pose_6",
+   "pose_7",
+   "pose_8",
+   "pose_9"
+  ]
+ },
+ "pose_style": {
+  "tongue": "neutral",
+  "ball_a": "neutral",
+  "ball_b": "neutral",
+  "ball_c": "neutral"
+ },
+ "phases": {},
+ "runtime": {
+  "fire_heats": [
+   [
+    126,
+    19,
+    24
+   ],
+   [
+    173,
+    24,
+    22
+   ],
+   [
+    245,
+    51,
+    23
+   ],
+   [
+    250,
+    147,
+    26
+   ],
+   [
+    252,
+    218,
+    108
+   ],
+   [
+    252,
+    244,
+    194
+   ]
+  ],
+  "tongue_clip": "tongue",
+  "ball_clips": [
+   "ball_a",
+   "ball_b",
+   "ball_c"
+  ],
+  "balls_per_beat": 2,
+  "travel_s": 0.7,
+  "start_m": 0.25,
+  "reach_m": 2.6,
+  "spread_deg": 25.0,
+  "ease": "start_m + (reach_m - start_m) * (1 - (1 - min(age / travel_s, 1)) ** 1.6)",
+  "note": "tongue: loops at the hands (the midpoint of cast_charge_hold's two hands) while the breath is held, drawn in the aim's direction; ball_a/b/c: balls_per_beat set at the hands every 100 ms beat, the variants in turn, each heading off the aim by a fixed sequence within spread_deg and moved out along the ground by `ease` at the hands' height, drawn in the direction nearest its own heading, played once; sorted by their ground point, the newer on top"
+ }
+}
