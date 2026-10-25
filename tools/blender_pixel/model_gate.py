@@ -1,7 +1,9 @@
 """Model-gate review sheet for a creature (plain Python + Pillow).
 
     python3 tools/blender_pixel/model_gate.py <creature> [--scale 2] [--looks]
-    -> build/sprites/<creature>/model_gate.png (--looks: look_compare.png, rows A + style variants + reference)
+    -> build/sprites/<creature>/model_gate.png (--looks: look_compare.png, rows A + style variants + reference;
+       a C+ variant ("post": "cplus") reads build/sprites/<creature>/pixel/<variant>/static, posted by
+       creature_layers.post_character from the static render with its data pass)
 
 Three rows per direction column (S, SE, E, NE, N, NW, W, SW): the clay turnaround
 (clay_poses.py --animation static, angles 0..315 in the same order), the static pixel render
@@ -21,6 +23,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+import creature_layers
 from creature_reference import NAMES
 
 TOOLS = Path(__file__).resolve().parent
@@ -43,7 +46,12 @@ def build(creature: str, scale: int, looks: bool = False) -> Path:
     cell = frame * scale
     if looks:
         variants = char.get("style_variants", {})
-        pixel_rows = [("A Standard", out_dir)] + [(v["label"], sprites / f"{creature}_{k}") for k, v in variants.items()]
+        # a creature-post variant has its own sheet build (build.py --style-variant), a C+ variant its frames
+        # from creature_layers.post_character (its look key)
+        pixel_rows = [("A Standard", out_dir)] + [
+            (v["label"], k if v.get("post") == creature_layers.POST_CPLUS else sprites / f"{creature}_{k}")
+            for k, v in variants.items()]
+        static_raw = json.loads((out_dir / "renders" / "raw" / "static" / "manifest.json").read_text())
         rows = [label for label, _ in pixel_rows] + ["Referenz"]
     else:
         clay = Image.open(out_dir / "clay_static.png").convert("RGBA")
@@ -62,7 +70,11 @@ def build(creature: str, scale: int, looks: bool = False) -> Path:
         tiles = [] if looks else [clay.crop((c * clay_size, 0, (c + 1) * clay_size, clay_size))
                                   .resize((cell, cell), Image.LANCZOS)]
         for _label, root in pixel_rows:
-            pix = root / "exports" / "frames" / "static" / tok[direction] / f"{creature}_static_{tok[direction]}_000.png"
+            if isinstance(root, str):   # a C+ look: posted by creature_layers from the static render
+                raw = static_raw["frames"][direction][0]
+                pix = creature_layers.pixel_frame(creature, f"{root}/static", raw)
+            else:
+                pix = root / "exports" / "frames" / "static" / tok[direction] / f"{creature}_static_{tok[direction]}_000.png"
             tiles.append(Image.open(pix).convert("RGBA").resize((cell, cell), Image.NEAREST))
         ref = REPO / char["reference_dir"] / f"{NAMES[direction]}.png"
         tiles.append(Image.open(ref).convert("RGBA").resize((cell, cell), Image.NEAREST) if ref.exists() else None)

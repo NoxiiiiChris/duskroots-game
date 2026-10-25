@@ -60,6 +60,7 @@ DUST_SATURATION_LOSS = 0.5         # brightening dust by `lighten` 1 would drop 
 FX_OWN, FX_GROUND, FX_DUST = "own", "ground", "dust"   # what an effect pixel is made of
 DEPTH_EDGE = (0, 255)    # high depth bytes at the ends of the data pass range: the depth is clipped there
 REST_CLIP = "stance"     # derive reads the rest pose
+STATIC_CLIP = "static"   # ... or, for a figure without a rig yet (the model gate), its static render
 
 
 class Frame:
@@ -326,14 +327,17 @@ def _terrain_colours(ground_set: str) -> list[tuple]:
 
 # ------------------------------------------------------------------ derive
 def derive(character: str) -> dict:
-    """From the rest pose (all directions): the body materials (median cut of the normalised albedo into
+    """From the rest pose (all directions; the static render of a figure without a rig): the body materials (median cut of the normalised albedo into
     "clusters" materials, base = the median-luma member leaned like a C+ prop material), the body cuts (light
     quantiles at world_props.CUTS, fixed from then on) and, when a look uses the creature post, its palette
     (median cut of the toon frames plus the bands)."""
     path = TOOLS / "characters" / character / "character.json"
     char = json.loads(path.read_text())
     profile = json.loads((TOOLS / "profiles" / f"{char['profile']}.json").read_text())
-    raw = REPO / "build" / "sprites" / character / "renders" / "raw" / REST_CLIP
+    raws = REPO / "build" / "sprites" / character / "renders" / "raw"
+    raw = raws / REST_CLIP
+    if not (raw / "manifest.json").exists() and "rig_setup" not in char:
+        raw = raws / STATIC_CLIP   # no rig, no stance clip: the model gate's static render is the rest pose
     man = json.loads((raw / "manifest.json").read_text())
     frame = Frame(char, profile, man["data"])
     albedo, light, toon = [], [], []
