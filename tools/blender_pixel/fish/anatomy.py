@@ -199,6 +199,7 @@ class Model:
     vert_s: list[float] = field(default_factory=list)   # body position of every vertex (the swim rig's weights)
     vert_root: list[int] = field(default_factory=list)  # a fin vertex: the vertex at its ray's root; else -1
     snout_y: float = 0.0                                 # y of the snout tip after centring (swim.py: s from y)
+    axis_z: float = 0.0                                  # height of the body's axis after lifting (the export's pivot)
 
     def vert(self, p: Vec, s: float, root: int = -1) -> int:
         self.verts.append(p)
@@ -486,4 +487,5 @@ def build(a: Anatomy) -> Model:
     dz, dy = -min(zs), -(min(ys) + max(ys)) / 2
     model.verts = [(x, y + dy, z + dz) for x, y, z in model.verts]
     model.snout_y = body.y(0.0) + dy
+    model.axis_z = dz
     return model
