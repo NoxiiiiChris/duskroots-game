@@ -50,6 +50,9 @@ const RUSH_FADE_IN_S := 0.15
 
 var figure: FigureLightning
 var burst_shown: BeastBurst
+## The burst built ahead while the head bites (BeastBurst.ahead), shown at
+## the burst (spells count run 2026-10-25).
+var _burst_ahead: BeastBurst
 var _spec: SpellSpec
 var _sprites: SpellSprites
 var _heading := Vector3.RIGHT
@@ -107,12 +110,15 @@ func rush(at: Vector3, heading: Vector3, ground: Vector3, rushing: bool, caster_
 	if audio!=null and not _rush_key.is_empty() and not audio.is_looping(_rush_key) and UltHush.bus_now(self).is_empty():
 		audio.start_loop(_rush_key,SOUND_RUSH,figure,0.0,RUSH_FADE_IN_S)
 
-## It reached its target: it bites.
-func bite() -> void:
+## It reached its target: it bites over the ground at `at`, where it bursts
+## bite_s later; its burst's first beat is built over the frames between.
+func bite(at: Vector3) -> void:
 	_stop_rush()
 	if figure==null or not is_instance_valid(figure): return
 	figure.bite()
 	_sound(SOUND_BITE,figure.bite_point())
+	_drop_ahead()
+	if _spec!=null: _burst_ahead = BeastBurst.ahead(self,figure.bite_point(),at.y,_spec.value("burst_radius_m"),_spec.value("bite_s"))
 
 ## The burst at `at` (the ground where it bit) out to `radius`, its cracks
 ## running to `spots`; the world stops for `hit_stop` s (solo) or the picture holds.
@@ -121,7 +127,9 @@ func burst(at: Vector3, radius: float, spots: PackedVector3Array, cast_id: int, 
 	if figure!=null and is_instance_valid(figure):
 		bite = figure.bite_point()
 		figure.release()
-	burst_shown = BeastBurst.at(self,bite,at.y,radius,spots)
+	burst_shown = _ahead_for(bite,at.y,radius)
+	if burst_shown!=null: burst_shown.burst_now(spots)
+	else: burst_shown = BeastBurst.at(self,bite,at.y,radius,spots)
 	_sound(SOUND_BURST,at)
 	# Its thunder rolls over the whole scene (not positional).
 	var audio := AudioDirector.of(self)
@@ -150,6 +158,7 @@ func chain(from: Vector3, to: Vector3) -> void:
 ## The run is over: what it left glows out by itself.
 func finish() -> void:
 	_stop_rush()
+	_drop_ahead()
 	if figure!=null and is_instance_valid(figure) and figure.phase!=FigureLightning.Phase.GONE: figure.release()
 	if burst_shown!=null and is_instance_valid(burst_shown): burst_shown.close()
 	figure = null
@@ -158,6 +167,7 @@ func finish() -> void:
 ## A forming that ended unreleased: what showed goes at once.
 func clear() -> void:
 	_stop_rush()
+	_drop_ahead()
 	if figure!=null and is_instance_valid(figure): figure.stop()
 	figure = null
 
@@ -170,6 +180,7 @@ func drop() -> void:
 		elif child is BurnMark: child.queue_free()
 	figure = null
 	burst_shown = null
+	_burst_ahead = null
 
 ## Where the figure stands (its box's corners) and the impact's ground round
 ## the bite, for the caster's camera (UltFraming; the pillar and the sky's
@@ -204,6 +215,21 @@ func _on_struck(bolt: SpellLightning, id: StringName, at: Vector3) -> void:
 		_sound(id,at)
 		return
 	bolt.struck.connect(_sound.bind(id,at,&""),CONNECT_ONE_SHOT)
+
+## The burst built ahead when it is the one for the bite `bite` over the
+## ground at `ground_y` out to `radius` (else none, and it goes).
+func _ahead_for(bite: Vector3, ground_y: float, radius: float) -> BeastBurst:
+	var made := _burst_ahead
+	_burst_ahead = null
+	if made==null or not is_instance_valid(made): return null
+	if made.waiting and made.centre.is_equal_approx(bite) and is_equal_approx(made.foot.y,ground_y) and is_equal_approx(made.radius,radius): return made
+	made.stop()
+	return null
+
+## The burst built ahead goes unshown (the run ended or bites again).
+func _drop_ahead() -> void:
+	if _burst_ahead!=null and is_instance_valid(_burst_ahead): _burst_ahead.stop()
+	_burst_ahead = null
 
 func _stop_rush() -> void:
 	var audio := AudioDirector.of(self)
