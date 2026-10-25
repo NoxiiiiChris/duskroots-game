@@ -69,6 +69,7 @@ func _init() -> void:
 	glow_strength = GLOW_STRENGTH
 	footfall_weight = FOOTFALL_WEIGHT
 	flinch_resume = {"sit":"takeoff","land":"takeoff","takeoff":"flee","fly":"flee"}
+	reactions = {"flee":"sweat"}
 
 ## It flies only by its flight table: without it in its export it fails closed.
 func _ready() -> void:

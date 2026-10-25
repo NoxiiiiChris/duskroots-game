@@ -132,6 +132,7 @@ Decided for the game (user 2026-10-24):
 - **Look under water.** A sprite shader tints a fish towards the water's colour by its depth and hides it with a
   hard edge below a limit (no screen filter, no raster); jumpers break the surface with spray and rings.
 - **Wild fish are not saved;** they are rebuilt from the seed like every wild creature.
+- **F1 runtime export (built 2026-10-25, in `main` since 2026-10-25; user answers 2026-10-24):** the morphs are forms of one kind (the Slime's pattern): `game/assets/runtime/creatures/fish_<kind>/v1/` is the first morph, `v1_<morph>/` each other, the plain `library.json` (schema 2) names them in `forms` (label, element, plain, glow colour of a glowing element); the pivot is the body's middle (the axis over the fish's lowest point, `anatomy.Model.axis_z`); `runtime.swim` holds the length, the paces in m/s, the turns, the loops, a jumper's phases and whether a bottom fish rests; the strength and reach of a glowing kind's real light are decided with the depth look (F5). 30 folders, 7,496 frames byte-identical to the approved review export, each packed into 6s sheets (one page each, imports pinned); the sheets are released with F2 after the window comparison. Tool `tools/blender_pixel/fish/export_fish.py`; tests `test_fish_libraries.gd`, `test_fish.py`.
 
 Pulled ahead (user 2026-10-24), independent of package 7: **W0 "reactive water"**: rings round standing figures,
 a waterline foam rim, a wave field on the one water surface, drift plants bobbing on it and a pile-up wave and
@@ -218,6 +219,33 @@ WP2 as built:
   out of lava (a flame slime is at home in it since 2026-10-09: it neither
   burns nor stops); Moosling and Fadenfuchs keep out of lava but take no
   damage (they have no hurt or death path).
+- **Deep water** (movement package II, user 2026-10-23/24/25; `ActorWater`,
+  `game/scripts/entities/contact/actor_water.gd`, one per contact, built
+  2026-10-25): deep water's lids (`PhysicsLayers.DEEP_WATER`) hold every mob;
+  only a water form (at home in `WATER`: the water Slime) passes them, floats
+  with 15 % of its height under the surface and hops there as on land, steered
+  by its own mind. Any other body a shove carries in floats sunk (two thirds
+  of its height under, head and back out) and paddles to the nearest bank at
+  0.6 m/s with its walk clip whatever its mind wants (`ActorContact.steer`):
+  Moosling and Fadenfuchs with their walk, the fragment mobs with their
+  slowest gait in a state of their own (`paddle`: a recoil plays its hurt
+  clip to its end first; ashore it takes up its fight with the player, else
+  what it did, as after a flinch), the Slime hopping (its hops and lunges go
+  through the same steering, `SlimeMotion._move`); at a bank it can climb it
+  hops out. The bank
+  is looked for in rings round the body in a fixed order, one whose way
+  through the water is free; a bank it comes no 0.1 m nearer within 2 s is
+  given up for the next (noted in the log); a flier aloft passes over deep
+  water. By itself no body that is no water
+  form steps into water deeper than it stands in (a filled pit has no lids).
+  Under water its sprite is tinted like the swimming player: every creature
+  shader includes `dr_creature_water.gdshaderinc` and `CreatureLook` sets its
+  water line from the contact (the albedo half toward the player's water
+  colour, glows dimmed). Every mob also walks over a gap narrower than its
+  body (`MobFooting.bridged`, the player's rule since 2026-10-23). Not yet:
+  Ancients and Elementals float but neither paddle nor are tinted (their
+  `LayeredFigure` holds no contact); own swim clips may come with A7. Checked
+  by `game/tests/test_mob_water.gd` and `game/tests/test_mob_footing.gd`.
 - **Companion** (tamed Moosling): jumps to the player only beyond 30 m (was
   22 m, and also whenever it was stuck for 1.2 s or the player stood on
   another level); blocked by a cliff or wall it now waits 2 s and tries again.

@@ -13,7 +13,7 @@ const SPRITE_SHADER := "res://art/shaders/character/dr_character_sprite.gdshader
 const UNIFORMS := ["afloat","submerged_tint","submerged_mix","lap_texels"]
 ## The player's pipeline settings (outside the game folder).
 const CHARACTER_JSON := "res://../tools/blender_pixel/characters/rifthollow/character.json"
-const CLIPS := "res://assets/runtime/characters/rifthollow/v6/animations/"
+const CLIPS := "res://assets/runtime/characters/rifthollow/v7/animations/"
 const SWIM_CLIPS: Array[String] = ["swim","swim_idle"]
 const DRY_CLIPS: Array[String] = ["idle","walk","wade","run"]
 const DIRECTIONS: Array[String] = ["north","north-east","east","south-east","south","south-west","west","north-west"]

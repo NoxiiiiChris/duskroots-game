@@ -6,7 +6,8 @@ extends SceneTree
 ## it; one shot at the default zoom and one close-up per look. Looks come
 ## from a JSON file ({"name": style}, GroundCover.STYLES entries with the
 ## cell as [w, h]); "current" (the set's STYLES entry) is always shot first.
-## COVER_POND=1 stands beside the nearest pond of the biome instead.
+## COVER_POND=1 stands beside the nearest pond of the biome instead,
+## COVER_AT=x,z at that ground point.
 ## COVER_AS=<set> shows the biome (and the biomes sharing its set) as
 ## another covered set, ground tiles included (a biome the world does not
 ## generate yet, e.g. magic on grass). COVER_NIGHT=1 adds a close-up at night,
@@ -18,7 +19,7 @@ extends SceneTree
 ## before the world opens, so every chunk's top takes them).
 ## Usage: COVER_BIOME=swamp [COVER_LOOKS=/path/looks.json] [COVER_POND=1]
 ##   [COVER_AS=magic] [COVER_NIGHT=1] [COVER_DROP=1] [COVER_DIG=1]
-##   [COVER_SPOTS=/path/name.json]
+##   [COVER_SPOTS=/path/name.json] [COVER_AT=x,z]
 ##   Godot --path game --script res://tests/capture_cover_looks.gd
 ## Writes artifacts/cover-looks/<set>[_pond][_dug][_<spots name>]_<look>_<zoom|night>.png
 ## (1280x800; <set> is the stand-in when COVER_AS is given).
@@ -90,11 +91,14 @@ func run() -> void:
 	var generator: TerracedWorldGenerator = app.world_root.runtime.generator
 	var pond := OS.get_environment("COVER_POND")=="1"
 	var spot: Variant = CoverSpot.find_pond(generator,app.player.position,biome) if pond else app.player.position
+	var at := OS.get_environment("COVER_AT").split(",")
+	var placed := at.size()==2
+	if placed: spot = Vector3(float(at[0]),app.player.position.y,float(at[1]))
 	if spot==null:
 		push_error("No %s pond within %d chunks" % [biome,CoverSpot.POND_CHUNKS])
 		quit(1)
 		return
-	if pond: await CoverSpot.go(self,app,spot)
+	if pond or placed: await CoverSpot.go(self,app,spot)
 	while not world.jobs_idle(): await process_frame
 	var dug := OS.get_environment("COVER_DIG")=="1"
 	if dug: await _dig(spot)

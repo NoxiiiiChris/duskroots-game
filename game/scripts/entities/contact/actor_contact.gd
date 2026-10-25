@@ -2,10 +2,12 @@ class_name ActorContact
 extends RefCounted
 ## How a creature's body meets the world, one rule for every mob (user
 ## 2026-10-01): it stands on the ground under it, also when a rift edit moves
-## that ground; it hops up steps and falls down drops instead of jumping with
-## them; it wades and trudges as slowly as the player (WorldGait), keeps out of
-## lava or burns in it, is thrown back by a blow (launch) and blocks terrain
-## edits by its real body radius.
+## that ground, and walks over a gap narrower than itself (2026-10-25,
+## MobFooting.bridged); it hops up steps and falls down drops instead of jumping with
+## them; it wades and trudges as slowly as the player (WorldGait), floats in
+## water deeper than it stands in and paddles ashore unless water is its home
+## (ActorWater, 2026-10-25), keeps out of lava or burns in it, is thrown back
+## by a blow (launch) and blocks terrain edits by its real body radius.
 ## Pure rules on the body's place and the world's queries (MobFooting,
 ## WorldRoot), so the same runs on a host; what is seen and heard follows its
 ## signals (Footfalls.follow) and its lift().
@@ -37,6 +39,9 @@ const HOP_LOOKAHEAD := 0.32
 const HOP_WINDUP_S := 0.1
 const HOP_CLEARANCE := 0.15
 const HOP_MIN_SPEED := 1.6
+## A hop out of deep water clears the bank by this much (m): high enough for
+## the body to pass over the bank's wall before it comes down.
+const CLIMB_OUT_CLEARANCE := 0.3
 ## How far beyond its body a creature looks for lava ahead (m).
 const LAVA_LOOKAHEAD := 0.3
 ## A step into water counts after this long on dry ground (s): no splashing
@@ -95,6 +100,9 @@ var _push := Vector3.ZERO
 var _push_left := 0.0
 ## A shove has taken the cliff rails out of the body's way.
 var _rails_open := false
+## Water deeper than the body stands in: its float, its way ashore, deep
+## water's lids (ActorWater).
+var water: ActorWater
 ## The first settle has looked where the body's physics body was registered;
 ## where the body stood when its contact was made (it entered the world).
 var _placed := false
@@ -123,6 +131,7 @@ func _init(owner_body: CharacterBody3D, body_radius: float, ground_probe: Callab
 	body = owner_body
 	radius = body_radius
 	ground = ground_probe
+	water = ActorWater.new(self)
 	body.add_to_group(GROUP)
 	body.set_meta(RADIUS_META,radius)
 	body.set_meta(CONTACT_META,self)
@@ -187,6 +196,10 @@ func guard(before: Vector3) -> Vector3:
 
 func airborne() -> bool:
 	return air==Air.JUMP or air==Air.FALL
+
+## A blow's shove still carries the body.
+func shoved() -> bool:
+	return _push_left>0.0
 
 ## The body was set down somewhere else (a spawn, a teleport): on the ground
 ## there, nothing to ease or to fall.
@@ -261,6 +274,7 @@ func launch(velocity: Vector3) -> void:
 	_push = Vector3(velocity.x,0.0,velocity.z)
 	_push_left = PUSH_SECONDS
 	_open_rails(not aloft)
+	water.open(not aloft)
 	if aloft or _push.length()<LAUNCH_MIN_SPEED: return
 	if not airborne():
 		air_y = body.global_position.y
@@ -271,10 +285,17 @@ func launch(velocity: Vector3) -> void:
 
 ## The ground velocity the body takes this step for the wanted one: none
 ## while it gathers for a hop, the hop's own while it is in the air.
-func steer(wanted: Vector2) -> Vector2:
+## `beyond`: a step longer than the usual look ahead (m; a lunge's pose).
+func steer(wanted: Vector2, beyond: float = 0.0) -> Vector2:
 	match air:
 		Air.WINDUP: return Vector2.ZERO
 		Air.JUMP: return Vector2(_hop_motion.x,_hop_motion.z)
+	# Shoved into deep water, it paddles ashore whatever its mind wants; by
+	# itself it takes no step into water deeper than it stands in.
+	if paddling():
+		var way := shore_way()
+		return Vector2(way.x,way.z)*ActorWater.PADDLE_SPEED
+	if air==Air.NONE and water.deep_ahead(Vector3(wanted.x,0.0,wanted.y),beyond): return Vector2.ZERO
 	return wanted
 
 ## After the horizontal move: the body takes the ground's height. Walking
@@ -288,14 +309,31 @@ func settle(delta: float, move: Vector3 = Vector3.ZERO, may_hop: bool = true) ->
 	elif not airborne(): _open_rails(false)
 	var previous := body.global_position.y
 	var here := ground_y(body.global_position.x,body.global_position.z)
-	body.global_position.y = here
+	# Over a gap narrower than the body it walks on at its level (MobFooting.bridged).
+	if not airborne() and here<previous-MobFooting.BRIDGE_DEPTH and MobFooting.bridged(ground,body.global_position.x,body.global_position.z,previous,radius):
+		here = previous
+	# Water deeper than it stands in holds it at its float height.
+	water.update(here,delta)
+	if water.swimming and not airborne():
+		here = move_toward(previous,water.float_y,minf(absf(water.float_y-previous)*ActorWater.FLOAT_RATE,ActorWater.FLOAT_SPEED)*delta)
+	elif water.swimming:
+		here = water.float_y
+	# A hop out of the water carries the body itself over the bank's wall
+	# (on land a hop is the sprite's: the body snaps onto the ground).
+	body.global_position.y = maxf(here,air_y) if water.swimming and airborne() else here
 	_ease = move_toward(_ease,0.0,EASE_M_PER_S*delta)
 	_watch_water(delta)
+	water.open(water.wanted())
 	if aloft:
 		air = Air.NONE
 		return
 	match air:
 		Air.NONE:
+			# Afloat it neither hops nor falls: the water holds it; paddling, it
+			# hops out onto the bank ahead (a rescue: whatever may_hop says).
+			if water.swimming:
+				if water.paddling(): _climb_out(here,water.shore_way())
+				return
 			if may_hop and move.length_squared()>0.0 and _gather(here,move): return
 			var fell := previous-here
 			if fell>=STEP_MIN:
@@ -329,7 +367,10 @@ func _shove(delta: float) -> void:
 ## mask as it goes (a flier that lands) takes it from here, so the rails
 ## stay open while a shove carries it.
 func walk_mask() -> int:
-	return PhysicsLayers.MOB_MASK&~PhysicsLayers.CLIFF_RAILS if _rails_open else PhysicsLayers.MOB_MASK
+	var mask := PhysicsLayers.MOB_MASK
+	if _rails_open: mask &= ~PhysicsLayers.CLIFF_RAILS
+	if water.is_open(): mask &= ~PhysicsLayers.DEEP_WATER
+	return mask
 
 ## A mob never walks off a cliff by itself, but a shove knocks it over the
 ## edge (user 2026-10-01): the rails that hold it stand open while a shove
@@ -340,6 +381,17 @@ func _open_rails(open: bool) -> void:
 	if open: body.collision_mask &= ~PhysicsLayers.CLIFF_RAILS
 	# Only a body that still walks gets them back (a flier took off meanwhile).
 	elif body.collision_mask&PhysicsLayers.CLIFFS: body.collision_mask |= PhysicsLayers.CLIFF_RAILS
+
+# --- water ------------------------------------------------------------------------
+
+## Whether the body paddles ashore (ActorWater): it swims and water is not
+## its home.
+func paddling() -> bool:
+	return water.paddling()
+
+## The way to the bank it paddles to (ground plane, unit), ZERO without one.
+func shore_way() -> Vector3:
+	return water.shore_way()
 
 ## Begins a hop when the ground ahead rises by a step the body can climb; it
 ## flies on at the pace it had, at least HOP_MIN_SPEED.
@@ -356,6 +408,25 @@ func _gather(here: float, move: Vector3) -> bool:
 	air_start_y = here
 	air_vy = sqrt(2.0*PlayerScript.GRAVITY*(rise+HOP_CLEARANCE))
 	_hop_motion = move.normalized()*maxf(HOP_MIN_SPEED,Vector2(body.velocity.x,body.velocity.z).length())
+	return true
+
+## Paddling at a bank it can climb (up to MobFooting.CLIMB over the float,
+## with room for the raised body to move onto it), it hops out: the hop of
+## `_gather` from the water, past the bank's wall it floats against.
+func _climb_out(here: float, way: Vector3) -> bool:
+	if way.length_squared()<=0.0: return false
+	var reach := way.normalized()*(radius+HOP_LOOKAHEAD)
+	var ahead := body.global_position+reach
+	var rise := ground_y(ahead.x,ahead.z)-here
+	if rise<=0.0 or rise>MobFooting.CLIMB: return false
+	var raised := body.global_transform.translated(Vector3.UP*(rise+CLIMB_OUT_CLEARANCE))
+	if body.test_move(body.global_transform,Vector3.UP*(rise+CLIMB_OUT_CLEARANCE)) or body.test_move(raised,reach): return false
+	air = Air.WINDUP
+	air_time = 0.0
+	air_y = here
+	air_start_y = here
+	air_vy = sqrt(2.0*PlayerScript.GRAVITY*(rise+CLIMB_OUT_CLEARANCE))
+	_hop_motion = way.normalized()*maxf(HOP_MIN_SPEED,ActorWater.PADDLE_SPEED)
 	return true
 
 func _land(here: float) -> void:

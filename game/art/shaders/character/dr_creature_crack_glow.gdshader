@@ -11,6 +11,7 @@ render_mode cull_disabled, depth_prepass_alpha, specular_disabled;
 #include "res://art/shaders/character/dr_sprite_depth.gdshaderinc"
 #include "res://art/shaders/character/dr_frame_texel.gdshaderinc"
 #include "res://art/shaders/world/cutaway.gdshaderinc"
+#include "res://art/shaders/character/dr_creature_water.gdshaderinc"
 
 // The exact crack colour is matched both on the sampled values and after
 // linear_to_srgb: depending on the renderer the source_color sampler returns the
@@ -48,6 +49,7 @@ vec3 srgb_to_linear(vec3 c) {
 
 void vertex() {
 	DR_SPRITE_WORLD_VERTEX
+	DR_CREATURE_WATER_VERTEX
 }
 
 void fragment() {
@@ -77,6 +79,10 @@ void fragment() {
 	}
 	ALBEDO = mix(body, srgb_to_linear(core) * 0.25, crack);
 	EMISSION = srgb_to_linear(core) * crack_glow * crack + body * swap_glow * swapped * (1.0 - crack);
+	// Under water it is tinted like the swimming player (dr_creature_water).
+	float wet = dr_creature_under_water();
+	ALBEDO = mix(ALBEDO, water_tint, wet);
+	EMISSION *= 1.0 - wet;
 	DR_SPRITE_WORLD_NORMAL
 	ALPHA = c.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;

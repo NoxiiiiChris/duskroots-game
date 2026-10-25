@@ -468,9 +468,17 @@ commands = [
     # real terrain, and swimming; one tick per frame.
     ('player-step-speed-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_step_speed.gd']),
     ('player-swim-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_swim.gd']),
+    # The mobs' part of it (2026-10-25): narrow holes walked over by every
+    # mob; deep water's lids, a shoved mob floating sunk and paddling ashore
+    # past blocked banks (a real Slime too), the water form, the tint.
+    ('mob-footing-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_mob_footing.gd']),
+    ('mob-water-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_mob_water.gd']),
     # The rescue hop's way (regression, Codex 2026-10-24): a low ceiling
     # flattens it, a wall between rules the place out.
     ('player-unstuck-arc-tests', ['--headless', '--script', 'res://tests/test_player_unstuck_arc.gd']),
+    # The ledge pull-up by tiers and the glide (movement package II, locked
+    # until A6): the mechanics without their clips; one tick per frame.
+    ('player-pullup-glide-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_pullup_glide.gd']),
     # The scripted moves the base drives (a ladder's climb and its release),
     # on a test world: what the trajectory test's stage cannot show.
     ('scripted-move-tests', ['--headless', '--script', 'res://tests/test_scripted_moves.gd']),
@@ -483,12 +491,44 @@ commands = [
     # Status effects: stacks, elements, pair rules, records and the 8 -> 9 reader.
     ('status-effect-tests', ['--headless', '--script', 'res://tests/test_status_effects.gd']),
     ('spell-book-tests', ['--headless', '--script', 'res://tests/test_spell_book.gd']),
+    # The spell resolver: focus-form shapes, modifiers, a cast's snapshot, spell numbers in texts.
+    ('spell-resolver-tests', ['--headless', '--script', 'res://tests/test_spell_resolver.gd']),
     ('spell-bolt-tests', ['--headless', '--script', 'res://tests/test_spell_bolt.gd']),
     ('spell-cast-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_spell_cast.gd']),
+    ('spell-sprites-tests', ['--headless', '--script', 'res://tests/test_spell_sprites.gd']),
+    ('spell-fx-tests', ['--headless', '--script', 'res://tests/test_spell_fx.gd']),
+    # The rift lightning: its look, its leader, beats built ahead, steady past the flash budget.
+    ('spell-lightning-tests', ['--headless', '--script', 'res://tests/test_spell_lightning.gd']),
+    # At most three bright flashes a second on screen, shared by every source.
+    ('flash-limiter-tests', ['--headless', '--script', 'res://tests/test_flash_limiter.gd']),
+    ('spell-aim-tests', ['--headless', '--script', 'res://tests/test_spell_aim.gd']),
+    # Where an attack is aimed: the creature under the pointer, a wall's foot, a prop's ground; hit marks.
+    ('combat-aim-tests', ['--headless', '--script', 'res://tests/test_combat_aim.gd']),
+    # The bolt's launch kit: the charge at the hand, its light, puff, ground answer and after-glow.
+    ('bolt-launch-tests', ['--headless', '--script', 'res://tests/test_bolt_launch.gd']),
+    # PixelParticles' spell options: colour and size stepped on the beat, the ramp, the hops on the ground.
+    ('pixel-particles-tests', ['--headless', '--script', 'res://tests/test_pixel_particles.gd']),
+    # The figure's optical recoil: whole texels against the shot, home on the beat.
+    ('player-recoil-tests', ['--headless', '--script', 'res://tests/test_player_recoil.gd']),
+    # Strong hits hold the world a beat: alone the time scale, in co-op the effects' picture.
+    ('hit-stop-tests', ['--headless', '--script', 'res://tests/test_hit_stop.gd']),
     # The player HUD on a stage of its own: parts, vials, portrait, status row, plaque.
     ('hud-vitals-tests', ['--headless', '--script', 'res://tests/test_hud_vitals.gd']),
-    # The hint over something to use: the interact input's icon, per device.
+    # The hint over something to use: the interact input's icon, per device, in its speech bubble.
     ('interact-prompt-tests', ['--headless', '--script', 'res://tests/test_interact_prompt.gd']),
+    # Speech and emote bubbles (speech-bubbles.md): the art's manifest, the pop,
+    # bob, loop and close on the beat, one bubble per head by priority, every
+    # tool message fitting a bubble in both languages, fails closed without art.
+    ('world-bubble-tests', ['--headless', '--script', 'res://tests/test_world_bubble.gd']),
+    # Creature reactions: one shared Creature.react with cooldowns for every kind,
+    # its bubble at the bar's head, every hook and state table naming known emotes.
+    ('creature-react-tests', ['--headless', '--script', 'res://tests/test_creature_react.gd']),
+    # The rift tool's words over the player: the new mode or layer name and each
+    # tool message sent once to the player's bubble, the HUD's own text without it.
+    ('bubble-routing-tests', ['--headless', '--script', 'res://tests/test_bubble_routing.gd']),
+    # Player emotes: EmoteEvent round trip and checks, the repeat gap, the
+    # session's send and apply, V tap and hold, the wheel's places and names.
+    ('emote-wheel-tests', ['--headless', '--script', 'res://tests/test_emote_wheel.gd']),
     # The creatures' health bars: who shows, the fade, the pale rest of a blow, the names.
     ('mob-bar-tests', ['--headless', '--script', 'res://tests/test_mob_bars.gd']),
     # Animals take a blow's damage but are never defeated: exhaustion, recovery, a spared companion.

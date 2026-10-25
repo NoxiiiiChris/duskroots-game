@@ -17,6 +17,13 @@ const OCCLUDED_SHADER := preload("res://art/shaders/character/dr_character_occlu
 ## Farthest drop the ground blob shadow follows (m).
 const SHADOW_REACH := 6.0
 const IDLE_BREATH_CYCLES_PER_SECOND := 0.32
+## The optical recoil (spells improvement plan, package 4a; user 2026-10-21):
+## as a projectile leaves the hand the drawing jolts this many whole texels on
+## screen against the shot and steps home on the beat over RECOIL_BEATS
+## beats. Only the sprite's offset on its pivot moves; the body, its physics
+## and the ground shadow stay.
+const RECOIL_TEXELS := 2.0
+const RECOIL_BEATS := 2
 
 ## The owning player (player.gd has no class_name, so it stays untyped).
 var player
@@ -25,6 +32,12 @@ var sprite_material: ShaderMaterial
 var occluded_material: ShaderMaterial
 var idle_breath_elapsed := 0.0
 var _asset_error_reported := false
+## The sprite's offset on its pivot (AssetCatalog.apply_pivot), the recoil's
+## direction on screen, its beats left and the time left in its beat (s).
+var pivot_offset := Vector2.ZERO
+var _recoil_screen := Vector2.ZERO
+var _recoil_beats := 0
+var _recoil_beat_left := 0.0
 
 func _init(owner: CharacterBody3D) -> void:
 	player = owner
@@ -43,6 +56,7 @@ func build_sprite() -> void:
 	player.visual.pixel_size = AssetCatalog.render_pixel_size("characters",player.CHARACTER_ID,player.VISUAL_LOGICAL_HEIGHT)
 	player.visual.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	AssetCatalog.apply_pivot(player.visual,"characters",player.CHARACTER_ID)
+	pivot_offset = player.visual.offset
 	player.visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	player.visual.no_depth_test = false
 	player.visual.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
@@ -164,12 +178,39 @@ func breathe(delta: float, idle: bool) -> void:
 		player.visual.scale = Vector3.ONE
 
 ## Where the sprite stands on the body this tick (the edge sit's lip, the
-## swimmer's float); the ground shadow stays under it.
+## swimmer's float), a recoil's jolt on its pivot; the ground shadow stays
+## under it.
 func place(offset: Vector3) -> void:
 	player.visual.rotation = Vector3.ZERO
 	player.visual.position = offset
+	_step_recoil(player.get_physics_process_delta_time())
+	player.visual.offset = pivot_offset+recoil_texels()
 	player.contact_shadow.position.x = offset.x
 	player.contact_shadow.position.z = offset.z
+
+## The drawing jolts against a shot along `heading` (a world direction; its
+## height ignored); the next places step it home.
+func recoil(heading: Vector3) -> void:
+	var screen := CardinalFacing.world_to_screen(Vector3(heading.x,0.0,heading.z))
+	if screen.length_squared()<0.0001: return
+	_recoil_screen = -screen.normalized()
+	_recoil_beats = RECOIL_BEATS
+	_recoil_beat_left = PlayerStride.BEAT_S
+
+## The recoil's jolt now (texels on the sprite's offset, y up): whole texels,
+## fewer each beat, none once it is over.
+func recoil_texels() -> Vector2:
+	if _recoil_beats<=0: return Vector2.ZERO
+	var screen := (_recoil_screen*RECOIL_TEXELS*float(_recoil_beats)/float(RECOIL_BEATS)).round()
+	return Vector2(screen.x,-screen.y)
+
+## The recoil `delta` s on: one beat fewer each beat.
+func _step_recoil(delta: float) -> void:
+	if _recoil_beats<=0: return
+	_recoil_beat_left -= delta
+	while _recoil_beat_left<=0.0 and _recoil_beats>0:
+		_recoil_beats -= 1
+		_recoil_beat_left += PlayerStride.BEAT_S
 
 ## The outline takes the sprite's frame and place.
 func sync_outline() -> void:
@@ -178,3 +219,4 @@ func sync_outline() -> void:
 	outline.rotation = Vector3.ZERO
 	outline.scale = player.visual.scale
 	outline.position = player.visual.position
+	outline.offset = player.visual.offset

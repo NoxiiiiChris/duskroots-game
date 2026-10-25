@@ -9,6 +9,7 @@ render_mode blend_add, unshaded, cull_disabled, depth_draw_never, specular_disab
 #include "res://art/shaders/character/dr_sprite_depth.gdshaderinc"
 #include "res://art/shaders/character/dr_frame_texel.gdshaderinc"
 #include "res://art/shaders/world/cutaway.gdshaderinc"
+#include "res://art/shaders/character/dr_creature_water.gdshaderinc"
 
 // Unset (before the first frame is handed over) it draws nothing, never a white quad.
 uniform sampler2D frame_texture : source_color, filter_nearest, hint_default_transparent;
@@ -58,6 +59,7 @@ float is_crack(vec2 uv) {
 
 void vertex() {
 	DR_SPRITE_WORLD_VERTEX
+	DR_CREATURE_WATER_VERTEX
 }
 
 void fragment() {
@@ -81,7 +83,8 @@ void fragment() {
 		// a ring round the body, not a veil over it
 		falloff *= 1.0 - step(0.5, dr_frame_read(frame_texture, uv).a);
 	}
-	ALBEDO = srgb_to_linear(element_tint.rgb) * halo_strength * falloff;
+	// Under water its ring dims like its glow (dr_creature_water).
+	ALBEDO = srgb_to_linear(element_tint.rgb) * halo_strength * falloff * (1.0 - dr_creature_under_water());
 	ALPHA = 1.0;
 	// Never sinks into what stands behind or beside it (dr_sprite_depth).
 	DEPTH = ground_depth

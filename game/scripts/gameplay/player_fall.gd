@@ -26,14 +26,21 @@ func _init(owner: CharacterBody3D) -> void:
 ## The body was moved by something other than its own motion (a respawn, a
 ## ladder, a bed, the streaming guard, a passage): its time in the air does
 ## not count, nor its stand over a gap (PlayerStep), a rescue hop it was in
-## (PlayerUnstuck) or its swim (PlayerSwim: the next tick reads the water
-## anew).
+## (PlayerUnstuck), its swim (PlayerSwim: the next tick reads the water
+## anew), a climb (PlayerLedge) or a glide (PlayerGlide).
 func forget() -> void:
 	_top = NAN
 	player.bridged = false
 	player.support_y = NAN
 	if player.unstuck!=null: player.unstuck.reset()
 	if player.swim!=null: player.swim.leave()
+	if player.ledge!=null: player.ledge.reset()
+	if player.glide!=null: player.glide.stop()
+
+## The fall counts from the body's height now (a glide brakes it: PlayerGlide).
+func hold_top() -> void:
+	_top = player.position.y
+	player.fall_start_y = player.position.y
 
 ## Ends the ledge fall's and the step hop's phases (moved out of player.gd,
 ## movement package II): the body stands as if it had never left the ground.
@@ -59,7 +66,7 @@ func watch() -> void:
 # Walking off an edge: after a short airborne delay the fall clip takes over;
 # the landing strength follows the drop height. Jumps never enter this path.
 func update(delta: float) -> void:
-	if player.jump_active or player.jump_landing or player.step_hop_active or not player.has_directional_clip("fall"):
+	if player.jump_active or player.jump_landing or player.step_hop_active or player.ledge.active() or player.glide.active or not player.has_directional_clip("fall"):
 		if player.fall_active or player.fall_landing: reset_state()
 		return
 	var phases := AssetCatalog.clip_phases("characters",player.CHARACTER_ID,"fall")

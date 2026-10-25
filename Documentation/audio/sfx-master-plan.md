@@ -76,7 +76,7 @@ generated with the **ElevenLabs Sound Effects API** (user decision
 (fusion), `bld` (building/furniture), `cft` (planned crafting), `ui`,
 `codex`, `map`, `note` (notifications), `ply` (player feedback/status),
 `vox` (Rifthollow voice), `cr` (creatures), `mys` (mystery), `cave`,
-`prop` (props a body passes).
+`prop` (props a body passes), `spl` (spells).
 
 ## 4. Catalogue
 
@@ -322,6 +322,9 @@ length) · **Loop** · **Infl** (prompt influence) · **Bus** · **Prio** ·
 | `sfx_ply_skid_wood` | braking from a sprint / run turn on wood | 3 | 0.6 | no | 0.6 | SFX | P | Leather boots skidding to a stop on old wooden floor planks, a short sliding scrape that stops abruptly, close-mic, dry, no reverb, isolated game foley |
 | `sfx_ply_skid_ash` | braking from a sprint / run turn on ash | 3 | 0.6 | no | 0.6 | SFX | P | Leather boots skidding to a stop on volcanic ash and brittle slag, a short sliding scrape that stops abruptly, close-mic, dry, no reverb, isolated game foley |
 | `sfx_ply_skid_water` | braking from a sprint / run turn on water | 3 | 0.6 | no | 0.6 | SFX | P | Leather boots splashing to a stop through ankle-deep calm water, a short sliding scrape that stops abruptly, close-mic, dry, no reverb, isolated game foley |
+| `sfx_ply_ledge_grab` | the hands catch a ledge (pull-up grab, PlayerLedge) | 4 | 0.5 | no | 0.6 | SFX | P | Two hands in soft leather slapping onto a rough stone ledge and gripping it, a short firm smack with a little grit, close-mic, dry, no reverb, isolated game foley |
+| `sfx_ply_ledge_pull` | the body pulls itself up the edge (pull-up pull) | 4 | 0.8 | no | 0.6 | SFX | P | A small person hauling the body up over a rough stone edge, leather clothes stretching and creaking, boots scraping the rock face, close-mic, dry, no voice, no reverb, isolated game foley |
+| `sfx_ply_ledge_knee` | a knee onto the edge, then standing up (pull-up mantle) | 4 | 0.6 | no | 0.6 | SFX | P | A knee in soft leather trousers landing on a flat stone edge with a dull short thud and a small grit scrape, then a light boot step, close-mic, dry, no reverb, isolated game foley |
 
 ### 4.9 Rifthollow voice (player and NPCs; pitch per NPC)
 
@@ -551,6 +554,92 @@ Played by `PropTouches` when a moving body touches a prop.
 | `sfx_prop_bump_tree` | a body runs into a tree | 3 | 0.7 | no | 0.6 | SFX | P | A small person bumping a shoulder into a tree trunk, dull soft wooden thud followed by a short shiver of leaves above, close-mic, dry, no reverb, isolated game foley |
 | `sfx_prop_bump_cactus` | a body runs into a cactus | 3 | 0.6 | no | 0.6 | SFX | P | A small person bumping into a thick fleshy cactus, dull hollow watery thump with a light scratch of spines on leather, close-mic, dry, no reverb, isolated game foley |
 | `sfx_prop_leaf_plop` | floating leaves are pushed aside | 3 | 0.5 | no | 0.6 | SFX | P | A floating lily pad pushed aside on calm pond water, single small soft plop and a tiny lapping ripple, close-mic, dry, no reverb, isolated game foley |
+
+### 4.13 Spells (spells v1, user 2026-10-18)
+
+The six spells of v1 (Documentation/plan/spells.md). The rift spells
+(Rissentladung, Rissschild, Bruchwelle) sound electric: a deep hum, crackling
+arcs and thunder (user 2026-10-18: the first, crystalline takes "scratched like
+glass"; no glass or crystal in the rift prompts); fire is a deep roar, never a
+hiss (the first flame takes were too shrill). The
+element spells have a family per element (the bolt's cast and break per
+element, Glutatem's fire, Erdstoß's earth). Bruchwelle's rim dissolving keeps
+the rift tool's own `sfx_rift_dissolve`; an empty pool keeps
+`sfx_rift_energy_empty`. Played by the spells' presentation (SpellFx and the
+spell kinds) through `AudioDirector`, in the world at the spell.
+
+| ID | Trigger | Var | Sec | Loop | Infl | Bus | Prio | Prompt |
+|---|---|---|---|---|---|---|---|---|
+| `sfx_spl_discharge_charge` | the Rissentladung charges (loop while held) | 1 | 6 | yes | 0.4 | SFX | P | Continuous building electric charge, deep humming buzz and low crackling arcs swelling with power, warm and heavy, no glass, no crystal, no high-pitched scratching, clearly audible, full and present, no music, no voices |
+| `sfx_spl_discharge_rune` | a charge rune lights up at the feet | 3 | 0.5 | no | 0.5 | SFX | P | Short deep electric pulse, a single low spark snap with a soft warm thump, no glass, no high-pitched tones, very short, close-mic, dry, isolated |
+| `sfx_spl_discharge_full` | the charge is full (an accent the instant the last rune lights) | 2 | 0.6 | no | 0.5 | SFX | P | Sharp punchy electric snap the instant a charge is full, a short crackling burst of sparks with a deep heavy thump, immediate attack, warm and powerful, no glass, no crystal, no high-pitched tones, very short, close-mic, dry, isolated |
+| `sfx_spl_discharge_riser` | the Rissentladung charges: a riser over the charge's second (charge_s 1.0) beside the loop, ending in the full accent | 3 | 1 | no | 0.4 | SFX | P | Rising electric charge-up over one second, deep humming buzz climbing steadily in pitch and intensity with crackling arcs building to a peak at the very end, warm and heavy, no glass, no crystal, no high-pitched scratching, clearly audible, full and present, dry |
+| `sfx_spl_discharge_release` | the Rissentladung strikes | 4 | 1.5 | no | 0.5 | SFX | P | Powerful lightning bolt fired from a hand, heavy electric crack and deep rumbling thunder boom, crackling arcs, warm and powerful, no glass, no crystal, no high-pitched scratching, dry |
+| `sfx_spl_shield_raise` | the Rissschild is raised | 3 | 0.8 | no | 0.5 | SFX | P | Electric energy sphere forming around a person, deep humming buzz swelling up with soft crackling arcs, warm, no glass, no crystal, no high-pitched tones, short, dry |
+| `sfx_spl_shield_loop` | the Rissschild is held (loop) | 1 | 6 | yes | 0.4 | SFX | P | Steady deep humming electric energy shield, low resonant buzz with soft crackling arcs around the listener, warm, no glass, no crystal, no high-pitched tones, continuous, clearly audible, full and present, no music, no voices |
+| `sfx_spl_shield_parry` | the shield parries a hit | 3 | 0.8 | no | 0.5 | SFX | P | Perfectly timed parry on an energy shield, punchy electric snap with a deep resonant clang, warm, no glass, no high-pitched ringing, short, dry |
+| `sfx_spl_shield_block` | the shield blocks a hit | 3 | 0.7 | no | 0.5 | SFX | P | Heavy blow striking an electric energy shield, deep crackling thud with a low resonant hum, warm, no glass, no high-pitched tones, short, dry |
+| `sfx_spl_shield_break` | the shield breaks | 3 | 1 | no | 0.5 | SFX | P | Electric energy shield bursting apart, deep crackling boom with sparks fizzling out, warm, no glass, no crystal, no high-pitched tones, short, dry |
+| `sfx_spl_wave_strike` | Bruchwelle strikes from above | 4 | 2 | no | 0.5 | SFX | P | Huge lightning bolt slamming down into the ground, explosive electric crack and deep thunder boom, a heavy shockwave rumbling outward, warm and powerful, no glass, no crystal, no high-pitched scratching, dry |
+| `sfx_spl_wave_hail` | a hail bolt of Bruchwelle strikes | 4 | 0.6 | no | 0.5 | SFX | P | Small lightning strike hitting the ground, short punchy electric snap with a low thump, no glass, no high-pitched tones, dry |
+| `sfx_spl_lightning_leader` | a rift strike's leader grows, before its return stroke (Rissentladung, Bruchwelle's strike; the strike's own sound comes with the return stroke, user 2026-10-23) | 4 | 0.5 | no | 0.5 | SFX | P | Short deep electric crackle rising the instant before a lightning strike, low buzzing static charge with soft popping sparks building toward a crack, warm and heavy, low-mid tone, no hiss, no glass, no crystal, no high-pitched tones, very short, close-mic, dry, isolated |
+| `sfx_spl_bolt_flame_cast` | element bolt of flame leaves the hand | 4 | 0.7 | no | 0.5 | SFX | P | Fireball hurled from a hand, deep roaring whoosh of flame with low rumbling crackle, warm, no hiss, no high-pitched tones, short, dry |
+| `sfx_spl_bolt_flame_hit` | element bolt of flame breaks | 4 | 0.8 | no | 0.5 | SFX | P | Fireball bursting on impact, deep explosive whump of flame with low crackling embers, warm, no hiss, no high-pitched tones, short, dry |
+| `sfx_spl_bolt_frost_cast` | element bolt of frost leaves the hand | 4 | 0.7 | no | 0.5 | SFX | P | Ice shard hurled from a hand, cold hissing whoosh with crisp crystal ice chimes, short, dry |
+| `sfx_spl_bolt_frost_hit` | element bolt of frost breaks | 4 | 0.8 | no | 0.5 | SFX | P | Ice shard shattering on impact, sharp crystalline crack and tinkling ice fragments, short, dry |
+| `sfx_spl_bolt_water_cast` | element bolt of water leaves the hand | 4 | 0.7 | no | 0.5 | SFX | P | Orb of water hurled from a hand, rushing liquid whoosh with a bubbling gurgle, short, dry |
+| `sfx_spl_bolt_water_hit` | element bolt of water breaks | 4 | 0.8 | no | 0.5 | SFX | P | Orb of water bursting on impact, heavy watery splash and spraying droplets, short, dry |
+| `sfx_spl_bolt_earth_cast` | element bolt of earth leaves the hand | 4 | 0.7 | no | 0.5 | SFX | P | Chunk of rock hurled from a hand, heavy grinding whoosh of stone with a deep earthy rumble, short, dry |
+| `sfx_spl_bolt_earth_hit` | element bolt of earth breaks | 4 | 0.8 | no | 0.5 | SFX | P | Chunk of rock smashing on impact, solid stony crunch with gravel scattering and a deep thud, short, dry |
+| `sfx_spl_bolt_nature_cast` | element bolt of nature leaves the hand | 4 | 0.7 | no | 0.5 | SFX | P | Bolt of living wood and leaves hurled from a hand, leafy whoosh with a soft hollow wooden flute breath, short, dry |
+| `sfx_spl_bolt_nature_hit` | element bolt of nature breaks | 4 | 0.8 | no | 0.5 | SFX | P | Bolt of wood and leaves bursting on impact, snapping twigs and a burst of rustling leaves with a wooden knock, short, dry |
+| `sfx_spl_bolt_sun_cast` | element bolt of sun leaves the hand | 4 | 0.7 | no | 0.5 | SFX | P | Bolt of radiant sunlight hurled from a hand, warm bright humming whoosh with a golden shimmer, short, dry |
+| `sfx_spl_bolt_sun_hit` | element bolt of sun breaks | 4 | 0.8 | no | 0.5 | SFX | P | Bolt of sunlight bursting on impact, bright radiant flare with a warm ringing shimmer, short, dry |
+| `sfx_spl_bolt_moon_cast` | element bolt of moon leaves the hand | 4 | 0.7 | no | 0.5 | SFX | P | Bolt of pale moonlight hurled from a hand, cold silvery whoosh with an ethereal hollow hum, short, dry |
+| `sfx_spl_bolt_moon_hit` | element bolt of moon breaks | 4 | 0.8 | no | 0.5 | SFX | P | Bolt of moonlight bursting on impact, cold silvery pulse breaking into a ghostly shimmer, short, dry |
+| `sfx_spl_bolt_star_cast` | element bolt of star leaves the hand | 4 | 0.7 | no | 0.5 | SFX | P | Bolt of starlight hurled from a hand, twinkling cosmic sparkle whoosh with a bright glassy ring, short, dry |
+| `sfx_spl_bolt_star_hit` | element bolt of star breaks | 4 | 0.8 | no | 0.5 | SFX | P | Bolt of starlight bursting on impact, starburst of tinkling sparkles with a resonant cosmic ring, short, dry |
+| `sfx_spl_bolt_flame_muzzle` | the element bolt of flame bursts from the hand: the launch's muzzle bang under its cast whoosh (spells improvement plan, package 4a; user 2026-10-23) | 4 | 0.5 | no | 0.5 | SFX | P | Fireball bursting from a hand, a short punchy deep whump of flame with a low crackle, warm, no hiss, no high-pitched tones, very short, close-mic, dry, isolated |
+| `sfx_spl_bolt_frost_muzzle` | the element bolt of frost bursts from the hand: the launch's muzzle bang under its cast whoosh (spells improvement plan, package 4a; user 2026-10-23) | 4 | 0.5 | no | 0.5 | SFX | P | Ice shard snapping off a hand, a short punchy cold crack with a deep thump under a crisp icy pop, clearly audible, full and present, very short, close-mic, dry, isolated |
+| `sfx_spl_bolt_water_muzzle` | the element bolt of water bursts from the hand: the launch's muzzle bang under its cast whoosh (spells improvement plan, package 4a; user 2026-10-23) | 4 | 0.5 | no | 0.5 | SFX | P | Orb of water bursting off a hand, a short punchy deep liquid pop with a heavy wet thump, clearly audible, full and present, very short, close-mic, dry, isolated |
+| `sfx_spl_bolt_earth_muzzle` | the element bolt of earth bursts from the hand: the launch's muzzle bang under its cast whoosh (spells improvement plan, package 4a; user 2026-10-23) | 4 | 0.5 | no | 0.5 | SFX | P | Chunk of rock flung off a hand, a short punchy deep stony thud with a gravel crunch, very short, close-mic, dry, isolated |
+| `sfx_spl_bolt_nature_muzzle` | the element bolt of nature bursts from the hand: the launch's muzzle bang under its cast whoosh (spells improvement plan, package 4a; user 2026-10-23) | 4 | 0.5 | no | 0.5 | SFX | P | Bolt of wood and leaves flung off a hand, a short punchy wooden knock with a snap of twigs and a leafy burst, very short, close-mic, dry, isolated |
+| `sfx_spl_bolt_sun_muzzle` | the element bolt of sun bursts from the hand: the launch's muzzle bang under its cast whoosh (spells improvement plan, package 4a; user 2026-10-23) | 4 | 0.5 | no | 0.5 | SFX | P | Bolt of sunlight bursting off a hand, a short punchy warm whump of bright energy with a deep low thump and a brief golden shimmer, clearly audible, full and present, very short, close-mic, dry, isolated |
+| `sfx_spl_bolt_moon_muzzle` | the element bolt of moon bursts from the hand: the launch's muzzle bang under its cast whoosh (spells improvement plan, package 4a; user 2026-10-23) | 4 | 0.5 | no | 0.5 | SFX | P | Bolt of moonlight bursting off a hand, a short punchy deep pulse of cool energy with a hollow low thump and a brief silvery shimmer, clearly audible, full and present, very short, close-mic, dry, isolated |
+| `sfx_spl_bolt_star_muzzle` | the element bolt of star bursts from the hand: the launch's muzzle bang under its cast whoosh (spells improvement plan, package 4a; user 2026-10-23) | 4 | 0.5 | no | 0.5 | SFX | P | Bolt of starlight bursting off a hand, a short punchy pop of cosmic energy with a deep low thump and a brief sparkling ring, clearly audible, full and present, very short, close-mic, dry, isolated |
+| `sfx_spl_breath_start` | Glutatem ignites | 3 | 0.8 | no | 0.5 | SFX | P | Burst of fire igniting from cupped hands, deep roaring whoosh of flame swelling up, warm, no hiss, no high-pitched tones, short, dry |
+| `sfx_spl_breath_loop` | Glutatem is breathed (loop) | 1 | 6 | yes | 0.4 | SFX | P | Continuous deep roaring stream of fire blasting from the hands, low rumbling flames and warm crackling embers, no hiss, no high-pitched tones, clearly audible, full and present, no music, no voices |
+| `sfx_spl_breath_end` | Glutatem ends | 2 | 0.8 | no | 0.5 | SFX | P | Stream of fire dying out, deep flames sputtering down into a low smoky rumble, warm, no hiss, no high-pitched tones, short, dry |
+| `sfx_spl_thrust_slam` | Erdstoß strikes | 4 | 1.5 | no | 0.5 | SFX | P | Fist slamming the ground, earth spikes bursting up out of the soil, heavy rock crunch and gravel scattering, deep rumbling thud with a warm low crystal ring, dry |
+| `sfx_spl_refuse_loading` | a spell is refused: its look still loads (user 2026-10-21: a sound per refusal, rift fizzle) | 2 | 0.6 | no | 0.5 | SFX | P | Rift energy trying to start and stuttering, a short deep humming sputter that does not catch, low uneven electric crackles, warm, no glass, no crystal, no high-pitched tones, very short, close-mic, dry, isolated |
+| `sfx_spl_refuse_in_flight` | a spell is refused: every projectile of its pool is in flight | 2 | 0.5 | no | 0.5 | SFX | P | An empty magic hand closing on nothing, a short deep hollow thud with a low muffled electric pop, bass-heavy and soft-edged, nothing released, warm, no glass, no crystal, no high-pitched tones, very short, close-mic, dry, isolated |
+| `sfx_spl_refuse_busy` | a spell is refused: the body is busy (jumping, falling, striking, staggered) | 2 | 0.5 | no | 0.5 | SFX | P | Rift energy pushed back into the hand, a short muffled electric thump that stops dead, deep and dull, warm, no glass, no crystal, no high-pitched tones, very short, close-mic, dry, isolated |
+| `sfx_spl_refuse_cooldown` | a spell is refused: it is still cooling down | 2 | 0.6 | no | 0.5 | SFX | P | Spent rift energy running down, a short deep bass hum sagging in pitch into a low muffled sputter, dull and heavy, warm, no glass, no crystal, no high-pitched tones, very short, close-mic, dry, isolated |
+
+### 4.14 Ults (spell variants & ultimates, user 2026-10-18)
+
+The Dragon-Storm (Documentation/plan/ults.md): a head of lightning five
+caster heights tall forms in a storm, roars, rushes along the ground and
+bites, the impact bursts and bolts rise from the ground round it, leaping on
+to creatures near them; a thunderclap rolls over the whole scene at the
+impact (user 2026-10-23). Its family is the rift spells' (a deep hum, crackling
+arcs, thunder; no glass, no crystal), bigger and heavier; the roar is a
+dragon's voice under thunder and electric discharge (user 2026-10-18: all
+seven rows then, the thunder's row 2026-10-23, "Drachenstimme + Donner"). While its moment slows the world,
+the world sounds muffled and lower and the ult's own sounds stay clear (user
+2026-10-18). Played by its look (BeastLook) through `AudioDirector`, in the
+world where each part happens; the rush loop rides with the head.
+
+| ID | Trigger | Var | Sec | Loop | Infl | Bus | Prio | Prompt |
+|---|---|---|---|---|---|---|---|---|
+| `sfx_spl_storm_form` | the Dragon-Storm forms in its storm (about 1.7 s of real time in the slow motion) | 3 | 2 | no | 0.4 | SFX | P | Lightning storm gathering into a huge shape over two seconds, deep thunder rumble rising, heavy humming electric buzz climbing in power with crackling arcs and a lightning crack from above, building to a peak, warm and heavy, no glass, no crystal, no high-pitched scratching, clearly audible, full and present, dry |
+| `sfx_spl_storm_roar` | the formed head roars | 3 | 2.5 | no | 0.5 | SFX | P | A colossal dragon roars, a deep monstrous dragon roar layered with rumbling thunder and violent crackling electric discharge, huge and menacing, warm and heavy, no glass, no crystal, no high-pitched scratching, dry |
+| `sfx_spl_storm_rush` | the head rushes along the ground (loop while it flies) | 1 | 6 | yes | 0.4 | SFX | P | A huge serpent of lightning rushing through the air, continuous roaring electric surge, deep humming buzz with rushing crackle and rolling thunder, warm and heavy, no glass, no crystal, no high-pitched scratching, continuous, clearly audible, full and present, no music, no voices |
+| `sfx_spl_storm_bite` | the jaws bite shut at the target | 3 | 0.8 | no | 0.5 | SFX | P | Giant jaws of lightning snapping shut, a heavy deep electric snap with a crunching thunder clap, immediate attack, warm and powerful, no glass, no crystal, no high-pitched tones, short, dry |
+| `sfx_spl_storm_burst` | the impact bursts (flash, dome, pillar, shockwave) | 4 | 3 | no | 0.5 | SFX | P | Massive lightning explosion, an enormous electric detonation with a deep thunder boom, a shockwave rumbling outward and crackling discharge dying away, warm and powerful, no glass, no crystal, no high-pitched scratching, dry |
+| `sfx_spl_storm_thunder` | the impact's thunderclap, heard over the whole scene with the burst (not positional) | 4 | 3 | no | 0.5 | SFX | P | A huge thunderclap right overhead, a sharp splitting crack of thunder exploding into a deep heavy boom, then a long rolling rumble of thunder rolling away over two seconds, warm and powerful, no glass, no crystal, no high-pitched scratching, clearly audible, full and present, dry |
+| `sfx_spl_storm_rise` | a bolt rises from the ground round the impact | 4 | 1 | no | 0.5 | SFX | P | Lightning bolt bursting up out of the ground, a deep heavy thunder thump with a low rumbling electric crackle, warm and dark, no glass, no crystal, no sizzle, no high-pitched tones, short, dry |
+| `sfx_spl_storm_chain` | lightning leaps on from a rising bolt to a creature | 4 | 0.6 | no | 0.5 | SFX | P | Lightning arc jumping to a target, a short deep electric crackle with a low thump, warm and dark, no glass, no crystal, no sizzle, no high-pitched tones, very short, dry |
 
 ## 5. Generation workflow
 

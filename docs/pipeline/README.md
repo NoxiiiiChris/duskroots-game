@@ -1047,6 +1047,26 @@ Package 2 of spells v1 (`Documentation/plan/spells.md` §4): the body clips ever
 | Checked | the master rebuilt and every clip rendered fresh (render QA passed for all 142 renders); all 2456 frames of v5 are pixel-identical in v6 (decoded pixels; one pixel of `turn_left` south-east frame 0 flipped in one render run and was identical again when rendered anew); `motion.json` changes only in `version` and the gait table's additions; the registry changes only the `characters:rifthollow` entry; the six keyed cast clips (160 frames) are pixel-identical to review round 1; the hand anchors pass `hand_anchor_data.check` (520 poses) |
 | Commands | `python3 tools/blender_pixel/gait_specs.py rifthollow`; the master and `build.py` as for v5; `python3 tools/blender_pixel/godot_export.py rifthollow --version v6 --activate`; a mock for review: `build(save=False, save_copy='build/cast_mock/rifthollow_cast.blend')`, `build.py rifthollow <clips> --blend build/cast_mock/rifthollow_cast.blend --out build/cast_mock/out`, `hand_anchor_data.py rifthollow --blend build/cast_mock/rifthollow_cast.blend --exports build/cast_mock/out/exports` |
 
+### Rifthollow (runtime v7, 2026-10-24/25): pull-up and glide
+
+Movement package II's rest (user answers 2026-10-24; mechanics `PlayerLedge`, `PlayerGlide`, world.md §3.2 row "Movement package"). Review 1 showed that hands raised over the big head vanish in its silhouette (the ladder's lesson): the hands grip out beside it. Review 2 approved all four groups (`~/Downloads/Inspo/movement/pullup_glide_r2/`); the climbing figure keeps each pose where the body began it, so the hands stay on the edge (user pick 2026-10-25 on the game capture, `~/Downloads/Inspo/movement/pullup_glide_game/`).
+
+| Clip | Poses (ms) | Phases | Shape |
+|---|---|---|---|
+| `pullup_low` (NE, SE, SW, NW) | 200, 300, 200, 100 | grab 0, pull 1, mantle 2-3 | hands on the edge at chest height, the push up, a knee on the edge, standing (tier 1) |
+| `pullup_high` (NE, SE, SW, NW) | 100, 200, 100, 200, 200, 200, 100 | grab 0, hang 1-2, pull 3-4, mantle 5-6 | the grab out of the jump, the hang with a small swing (upper arms out, forearms up beside the head), the pull with the feet up the wall, the chin over the edge, a knee, standing (tiers 2, 3) |
+| `glide_threads_in`, `glide_threads` (8 directions) | 100, 100; loop 4 x 200 | — | the arms out beside the head with the forearms up hold an umbrella of rift threads (the effect comes after spells v1) |
+| `glide_wings_in`, `glide_wings` (8 directions) | 100, 100; loop 4 x 200 | — | the body leans in, the arms spread wide under wings of rift energy, lifting and falling like a slow beat |
+
+| Point | State |
+|---|---|
+| Poses | `characters/rifthollow/actions_climb.py` (`KEYS`), specs in `character.json`, clip list `CLIPS_2026_10_24_CLIMB` in `godot_export.py`; style neutral |
+| Hang depth | measured on the master (`HAND.L/R` tails): 0.45 m (low grab) and 0.92 m (hang) over the ground, 0.0177 / 0.0133 game m per master m, so `PlayerLedge.HANG_DROPS` 0.6 / 1.22 m |
+| Runtime | `game/assets/runtime/characters/rifthollow/v7/` (3116 frames, 1136 directional clips, 147 clips); the registry points to it; v6 is removed from the repo (user 2026-10-24). Backups in `~/Desktop/Duskroot_Archive/`: `2026-10-24_rifthollow_master_before_climb_clips.blend` sha256 `d1abebb33fbeda1b6a2eb88349a398a99cbc07a68988e644fe7f2b99761ee2d0`, `2026-10-24_rifthollow_v6_runtime.zip` sha256 `6f0b41fc18a59d7a9d3deae8c7abd9acf1ac5abc3905d5db54c0be286bb726d0` (5955 files, read back), both sums in `2026-10-24_rifthollow_before_climb_clips.sha256` |
+| Checked | the master rebuilt and every clip rendered fresh (render QA passed for all 147); all 2976 frames of v6 are pixel-identical in v7 (decoded pixels), `motion.json` changes only in `version`, `hands.json` unchanged; the registry changes only the `characters:rifthollow` entry; five readers of v6's frames (a test, three spell tools, a UI concept tool) point to v7 |
+| Not done | the player's runtime is not packed into 6s sheets yet (its loader reads single frames); the glide effects and their light |
+| Commands | as for v6; mock review: `build(save=False, save_copy='build/pullup_mock/rifthollow_pullup.blend')`, `build.py rifthollow pullup_low pullup_high glide_threads_in glide_threads glide_wings_in glide_wings --blend build/pullup_mock/rifthollow_pullup.blend --out build/pullup_mock/out`; `godot_export.py rifthollow --version v7 --activate` |
+
 ## Hand anchors (pipeline feature, spells v1, 2026-10-16)
 
 Where each hand is in every exported frame, so the game can set the hand glow and a projectile's launch point without guessing from the sprite. `character.json` `"hand_anchors"`: `points` (`{hand: bone}`, the point is the bone's tail: for the Rifthollow `HAND.L`/`HAND.R`, the middle of the round hand), `clips` (fnmatch patterns over the animations: `cast_*`, `walk_to_cast_hold_walk_*`), `hidden_margin_m` (0.11: the hand's own surface lies within this of its middle).
@@ -1109,6 +1129,46 @@ scale and the shifts follow the frame's larger side); a review page that draws e
 squashes the others (the round 2 page did, `preview.py` now sizes each cell by its frames); a solid lump of mist
 or smoke reads as a stone, a checkerboard of it reads as haze; Blender batches spoil the performance contact's
 readings: read the board's locks before a heavy batch.
+
+## Spell effects, feel pass 2 (spells v1, 2026-10-18)
+
+The user's playtest of 2026-10-18 rejected the shader-card fire breath, Erdstoß, Bruchwelle and the bolts' trail
+puffs ("look like snakes, not real pixel-art VFX of indie classics") and gave references
+(`~/Downloads/4b4e5e95992d5d5514909f386e303c6e.jpg`, Rappenem's "how to draw a pixel art flame": base shape,
+sub-shapes, three glow layers, darker shade, colour variation, sparks; `930cf1b7…`, `c8fbce3a…`: Rappenem's spell
+sheets, the fire-breath plume, comets, explosions with smoke and debris; `719d112f…`: projectile trails;
+`8154cdd1…`: painted fire, splash, rock). Decided: fire and earth become Blender flipbooks the game composes
+(this kit), lightning and shield stay geometry (the game). Review pages `~/Downloads/Inspo/spells/feel2_r1/`,
+`feel2_r2/` (`zusammengesetzt.html` plays everything as the game would, `einzelclips.html` every clip in eight
+directions). The user's picks (AskUserQuestion, 2026-10-18): the bolt trail **A** (a short comet tail in the fly
+clip and loose sparks, over a long tail breaking up alone), Erdstoß's stone **with veins of earth light**,
+Glutatem "passt so", the rift smoke and the rim dust "passt"; art gate of round 2: "Ja, exportieren".
+
+| Part | How |
+|---|---|
+| Billows | `billow.py`: a cauliflower of lobes, each hottest (or lit) in its own middle, so the post bands every lobe into its own layers; flame tongues, embers, sprays. New post classes (`look.py`): FIRE (heat bands, a line where a nearer lobe overlaps), FUME / FUME_THIN (warm smoke lit from above in the element's dark ground tones; the thin one a checkerboard without edge), CLOUD / CLOUD_THIN (dust in the element's middle tones), ROCK (stone whose shadow reaches the element's dark ground tone) |
+| Shade | a per-vertex `shade` in `geom.Mesh` darkens a lit part (dirt at a spike's foot, strata); the data render writes light × (1 − shade). The class code is G = class × 8 / 255 (32 classes). Both leave package 3's renders bit-identical (checked on impact_earth hit, bolt_frost and bolt_flame fly and trail) |
+| Glutatem | `glutatem/v1/` (`breath.py`): frame 360 × 288, the hands at (180, 192); `tongue` (6, loop: a white-hot jet cone with licks and billows riding out, 1.25 m), `ball_a/b/c` (10, once: a fire ball growing from a white-hot knot over yellow and orange billows to red, its top lobes cooling to dark red smoke that rises and goes thin, sparks). `runtime`: `fire_heats`, the tongue and ball clips and the stream the user approved (two balls a beat, 0.7 s travel from 0.25 m to 2.6 m eased out, ±25°, each ball drawn in the direction nearest its heading, sorted by ground point, the newer on top) |
+| Erdstoß | `erdstoss_spikes/v2/` (`thrust.py`): frame 256 × 224, the ground centre at (128, 168); `spike_a/b/c` (10, once; phases crack [0], rise [1, 2], stand [3–6], crumble [7–9], the blow at rise[0]): faceted ROCK spikes with a shoulder and a chipped point, dirt at the foot, strata, one darker stone, veins of earth light flaring on the rise and fading as they stand, an overshoot on the rise, thrown stones, dust bursting and rolling out; `cracks` (6, once, 100, 100, 1600, 300, 300, 300 ms): a pit and six cracks with branches and a lit lip, upturned plates |
+| Riss-Rauch | `rift_smoke/v1/` (`smoke.py`): frame 288 × 304, the ground point at (144, 240); `burst` (11, once, the last three 200 ms): a star of rift light and a short column where the line strikes, sparks, a dark teal cloud lit cyan from inside, rolling out and rising into a column, motes, thinning |
+| Bruchwelle | `break_dust/v1/` (`smoke.py`): frame 224 × 208, the ground point at (112, 160); `burst_a` (broad), `burst_b` (tall) (8, once): a crack bursting, stones flying, a dust plume leaning outward, rolling out, thinning |
+| Bolts | `bolt_<element>/v2/` (`comets.py`): frame 256 × 192, the core's middle at (128, 96) (the pivot in library.json; MobProjectile.ANCHOR fixed v1's 48, 64); `fly` (6, loop: package 3's core with a comet tail of its matter 3.2 core radii long, its end breaking into bits), `aura` and `launch` (package 3's, in the larger frame), `spark_a`, `spark_b` (5, once: a loose spark of the element). The trail puffs (`trails.py`) and the flight page (`flight.py`) are gone; `compose.py`'s bolt scene replaces the page. `runtime`: `spark_clips`, `spark_step_m` [0.3, 0.7], `spark_side_m` 0.12, `aura_clip`, `aura_alpha` 0.5, `launch_clip`; flame: `fire_heats` |
+| Review | `compose.py`: one page playing every scene as the game would (the caster's cast clips, hands from hands.json, the stream, the clusters, the rim, the bolt at 14 m/s), the view following each scene |
+
+Every library ships packed sprite sheets (6s schema). Approved v1 libraries stay in place; the bolts' and spikes'
+v1 is backed up in `~/Desktop/Duskroot_Archive/2026-10-18_spells_v1_bolts_and_spikes_before_feel_pass_2.zip`.
+
+Lessons: a single round lump of smoke or dust reads as a stone; a cluster of small lobes, the thin ones drawn as a
+checkerboard without an edge, reads as a cloud. A stream of sprites leaves gaps near the hand if they start small
+and fast: a long jet at the hand and two balls a beat close it. A review page must follow its scene: targets 6 m
+ahead fall off a canvas centred on the caster.
+
+```text
+uv run --with pillow --with numpy python tools/blender_pixel/spells/build.py glutatem erdstoss_spikes rift_smoke break_dust bolt_<element> ... --jobs 4
+uv run --with pillow --with numpy python tools/blender_pixel/spells/compose.py <out.html> build/spells
+uv run --with pillow --with numpy python tools/blender_pixel/spells/export.py bolt_<element> ... erdstoss_spikes --version v2
+uv run --with pillow --with numpy python tools/blender_pixel/spells/export.py glutatem rift_smoke break_dust --version v1
+```
 
 ## World contact of every mob (`ActorContact`, user 2026-10-01)
 
@@ -1671,7 +1731,20 @@ frost, sun, moon and star glow. The palette, its names and the clips were approv
 | Clips | the locomotion rule read for fish (user 2026-10-23): glide + stepped poses, as the Eisschnepfe flies: the body glides on at its pace, the poses change on the 100 ms beat. Every kind: `swim` (6 x 100 ms, loop), `sprint` (4 x 100 ms, loop), `hover` (4 x 200 ms, fanning pectorals), `swim_start`, `swim_stop`, `turn_left` / `turn_right` (45 degrees, 3 poses each), `snap`; the jumpers (Glutforelle, Sonnensegel, Mondschleier) `jump` with the phases takeoff, rise_hold, apex, fall_hold, entry (in place, the game lifts the body); the bottom fish (Nebelwels, Mondsteinstör, Kieselgroppe, Tropfsteinschmerle) `rest` (4 x 300 ms). Paces in body lengths per second per swimming style (`swim.Style`). All 30 morphs: 7,496 frames, one 6s page per morph |
 | Commands | `Blender --background --factory-startup --python tools/blender_pixel/fish/render_blender.py -- --kind <kind> --out build/fish/raw [--morph <m>] [--clips]` (one kind per run; read the coord board before each), then `python3 tools/blender_pixel/fish/review.py post [<kind>] [--morph <m>]` and `... sheets`, then `python3 tools/blender_pixel/fish/review_clips.py <kind> [--morph <m> | --all-morphs]`; checks without Blender: `python3 -m unittest discover -s tools/blender_pixel/fish -p "test_fish.py"` |
 | Output | `build/fish/pixel/<kind>/<morph>/` (rest frames and `clips/<clip>/<dir>_<i>.png`), `build/fish/export/<kind>/<morph>/` (`<clip>/<direction>/frame_NN.png`, `library.json` with timings, loops, paces, phases, turns; `sheets/page_0.png` + `sheets.json`), `build/fish/sheets/<kind>.png` (eight directions on a mid and a dark ground), `<kind>_clips.png`, `gif/<kind>_<clip>.gif`, `clips.html` and `overview.png` (every morph at game size beside the Rifthollow and the water plants) |
-| Not done | the game integration (catalogue and runtime export under `game/`, spawning in water and schools as game logic, the glide driven by the clips' paces, the real light of the glowing kinds, the underwater look through `pixelpost.submerge`) is its own package after the user's word |
+| Runtime export (F1, 2026-10-25) | `python3 tools/blender_pixel/fish/export_fish.py [<kind>...] [--source build/fish/export] [--version v1] [--out DIR]` writes `game/assets/runtime/creatures/fish_<kind>/<version>/` (the first morph) and `<version>_<morph>/` (the forms): the frames copied as they are, `library.json` schema 2 (`forms`, the pivot at the body's axis, `runtime.swim`, `glow`), `provenance.json` (sha256 of every frame and of the review library) and the 6s sheets (`creature_sheets.pack`); it refuses an existing folder (a new version instead) and a review library of another kind; `--out` is a trial. Then a Godot import and `creature_sheets.py fish_<kind> --version v1 --forms --pin-import` and `--check`. Backup of the source: `~/Desktop/Duskroot_Archive/2026-10-25_fish_review_export.zip` (sha256 `fec50dc9952c3fb8d29c61b02cf8fd3b3372414a23f0bd92b9fab083d3d5924e`, 7,496 frames). v1: 30 folders, every frame byte-identical to the review export, 0 sheet faults |
+| Not done | the sheets' release (F2, after the window A/B), spawning in water and schools as game logic (F2-F4), the real light of the glowing kinds and the underwater look (F5) |
+
+### Speech and emote bubbles (2026-10-24, approved 2026-10-25, in the game as v1)
+
+Plan and decisions: `Documentation/plan/speech-bubbles.md`. The look of a third-party reference sheet
+(kept outside the repository, never copied) rebuilt as geometry in the HUD's colours.
+
+| Part | State |
+|---|---|
+| Tools | `tools/blender_pixel/bubbles/`: `bubbles.json` (grid: 0.01 m per px, supersample 8; the HUD ramps per material; glyph parts, grow scales, loop frames; the emote bubble and the 9-slice template), `outlines.py` (plain Python geometry in px: outlines, tubes, the crystal mesh, `cells` for letters under 6 px that need whole-pixel strokes), `shapes.py` (Blender: a flat outline is a slab whose front edge a Bevel modifier rounds, so the silhouette stays the outline and sharp tips stay sharp; flat shading keeps one light along a straight edge), `render.py` (Blender: the shared render rig with the camera at elevation 0, the key turned to the upper left as the HUD's parts are lit, no rim light, no cast shadows; per piece an id pass and the shared data pass), `post.py` (majority material, tone from the light against a face looking at the camera, lone tones folded, `pixelpost.outer_outline`: near-black round glyphs, the light paper round the bubbles; the 9-slice cut with checks that its edges repeat and the tail ends in plain edge; the packed sheet + runtime manifest), `review.py` (the review sheet, composed as the game will: glyphs in the field, the 9-slice grown round Pixelify text in both languages, the interact key in the small bubble) |
+| Command | `python3 tools/blender_pixel/bubbles/build.py [--only <glyph> ...] [--no-render]` (read the coord board first) |
+| Output | `build/bubbles/raw/`, `frames/`, `sheet.png` + `manifest.json` (the runtime format), `review.png` |
+| Game | Approved by the user 2026-10-25 on the review sheet: `game/assets/runtime/ui/bubbles/v1/` (`sheet.png`, `manifest.json`, `provenance.json` with the hashes), backup `~/Desktop/Duskroot_Archive/2026-10-25_speech_bubbles_v1/` (with `SHA256SUMS`). Read by `BubbleArt`; a change is a new reviewed version, never an overwrite of v1 |
 
 ### Title scene models (2026-10-15, built, unused)
 

@@ -14,8 +14,18 @@ extends CharacterBody3D
 ## Throwing goes one way for every creature: `fling` hands a resolved
 ## ProjectileLaunch to whoever spawned it (`flung`, FragmentSpawner ->
 ## Flinging); the creature never touches the world itself.
+##
+## Reacting goes one way too (Documentation/plan/speech-bubbles.md §5):
+## `react` shows an emote over its head (spotting the player, losing the
+## track, sleeping, taming, attacking, fleeing hurt), refused for an emote
+## not in EmoteTable and inside its cooldown, so a hook may call it every
+## tick; it emits `reacted` and its bubble (OverheadBubbles) shows it.
 
 signal flung(launch: ProjectileLaunch)
+signal reacted(emote_id: String)
+
+## Seconds after any reaction before the next one shows.
+const REACT_GAP_SECONDS := 1.0
 
 ## Its kind's traits (null: a kind not in game/data/creatures/kinds.json).
 var spec: CreatureSpec
@@ -28,8 +38,16 @@ var entity: Entity
 ## The ground effects it has left on a group of their own so far (GroundEffect:
 ## that group's id counts them, the same on every host).
 var effect_groups := 0
+## The height its bar and bubble stand over (m; 0 until its kind names it,
+## MobBars.show_creature, else its collision shape's top).
+var head := 0.0
+## Emote id -> the msec it may show again; the msec any reaction may show.
+var _react_ready := {}
+var _react_gap_until := 0
 ## Throws noted as not named by their kind (once each).
 static var _unnamed := {}
+## Reactions noted as not in EmoteTable (once each).
+static var _unknown_reactions := {}
 ## Every kind's library (the one builder's load result: library.json and
 ## its SpriteFrames) by its export root, or by its load unit's key (an
 ## Ancient's ground set), shared by every individual of every kind and every
@@ -52,6 +70,36 @@ func fling(launch: ProjectileLaunch) -> void:
 			push_warning("Creature: a %s throws %s, which its kind does not name; refused" % [kind,launch.spec_id])
 		return
 	flung.emit(launch)
+
+## Shows emote `emote_id` over it (EmoteTable), unless that emote is inside
+## its cooldown or any reaction inside REACT_GAP_SECONDS (`now_msec` < 0: the
+## clock now). An emote not in the table is refused, said once (fails
+## closed). True when it reacted.
+func react(emote_id: String, now_msec: int = -1) -> bool:
+	if not EmoteTable.has(emote_id):
+		if not _unknown_reactions.has(emote_id):
+			_unknown_reactions[emote_id] = true
+			push_warning("Creature: reaction %s is not in EmoteTable; refused" % emote_id)
+		return false
+	var now := now_msec if now_msec>=0 else Time.get_ticks_msec()
+	if now<_react_gap_until or now<int(_react_ready.get(emote_id,0)): return false
+	_react_ready[emote_id] = now+roundi(EmoteTable.cooldown(emote_id)*1000.0)
+	_react_gap_until = now+roundi(REACT_GAP_SECONDS*1000.0)
+	reacted.emit(emote_id)
+	var bubbles := OverheadBubbles.of(self,head_height())
+	if bubbles!=null: bubbles.emote(emote_id,OverheadBubbles.REACTION)
+	return true
+
+## The height over its feet its bubble stands on (m): its kind's `head`, else
+## the top of its first collision shape, else OverheadBubbles.DEFAULT_HEAD.
+func head_height() -> float:
+	if head>0.0 and is_finite(head): return head
+	for child: Node in get_children():
+		var held := child as CollisionShape3D
+		if held==null or held.shape==null: continue
+		var top := held.position.y+held.shape.get_debug_mesh().get_aabb().end.y
+		if top>0.0 and is_finite(top): return top
+	return OverheadBubbles.DEFAULT_HEAD
 
 ## Whether the runtime export of a creature exists (spawners fail closed).
 static func library_exists(root: String) -> bool:

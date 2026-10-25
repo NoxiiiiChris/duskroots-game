@@ -62,14 +62,23 @@ const SPOT_DETAIL_SHIFT := Vector2(91.1,23.3)
 const KIND_METRES := 7.0
 const KIND_SHIFT := Vector2(53.7,88.1)
 const KINDS := {"earth":"earth","gravel":"scree","forest":"forest","moss":"","trampled":""}
-## Per biome [share, [[kind, weight], ...]]: the share of the spot field
+## A kind the cover shows may wear the ground through (a kind's optional
+## third entry, its "wear": that share of its spot shows the biome's bare
+## set in clumps of WEAR_METRES; trampled ground). Drawn only: the cover
+## still grows there (bare_at leaves it out).
+const WEAR_METRES := 0.35
+const WEAR_SHIFT := Vector2(77.9,5.1)
+## Trampled ground's wear (user pick 2026-10-24, look D5: the earth shows
+## through clearly).
+const TRAMPLED_WEAR := 0.65
+## Per biome [share, [[kind, weight, wear?], ...]]: the share of the spot field
 ## above its threshold (0.22 leaves about 12 % of the ground as spots,
 ## read over a 120 m square), the kinds by weight; the generated green
 ## biomes (magic keeps its patches alone until it is generated and has
 ## a bare tile of its own, user 2026-10-23).
 const SPOTS := {
-	"grass":[0.22,[["earth",2.0],["gravel",1.0],["moss",2.0],["trampled",2.0]]],
-	"grove":[0.22,[["earth",2.0],["gravel",1.0],["moss",2.0],["trampled",2.0]]],
+	"grass":[0.22,[["earth",2.0],["gravel",1.0],["moss",2.0],["trampled",2.0,TRAMPLED_WEAR]]],
+	"grove":[0.22,[["earth",2.0],["gravel",1.0],["moss",2.0],["trampled",2.0,TRAMPLED_WEAR]]],
 	"forest":[0.22,[["forest",2.0],["moss",2.0],["earth",1.0]]],
 }
 const MOST_KINDS := 4
@@ -153,6 +162,7 @@ static func spot_parameters(result: ShaderMaterial) -> void:
 	var shares := PackedFloat32Array()
 	var kinds := PackedInt32Array()
 	var upto := PackedFloat32Array()
+	var wear := PackedFloat32Array()
 	for index in range(TerrainPresenter.BIOME_SLOTS):
 		var biome: String = TerrainPresenter.BIOME_INDEX[mini(index,TerrainPresenter.BIOME_INDEX.size()-1)]
 		var spec: Array = _spots.get(biome,[0.0,[]]) if OF.has(biome) else [0.0,[]]
@@ -164,15 +174,23 @@ static func spot_parameters(result: ShaderMaterial) -> void:
 			if k>=(spec[1] as Array).size():
 				kinds.append(NO_KIND)
 				upto.append(1.0)
+				wear.append(1.0)
 				continue
 			var entry: Array = spec[1][k]
 			sum += float(entry[1])/total
 			var drawn := str(KINDS[str(entry[0])])
-			kinds.append(SETS.find(drawn) if not drawn.is_empty() else COVER_KIND)
+			var worn := float(entry[2]) if entry.size()>2 else 0.0
+			if not drawn.is_empty(): kinds.append(SETS.find(drawn))
+			elif worn>0.0: kinds.append(slot(biome))
+			else: kinds.append(COVER_KIND)
 			upto.append(sum)
+			wear.append(1.0 if not drawn.is_empty() else worn)
 	result.set_shader_parameter("spot_share",shares)
 	result.set_shader_parameter("spot_kinds",kinds)
 	result.set_shader_parameter("spot_upto",upto)
+	result.set_shader_parameter("spot_wear",wear)
+	result.set_shader_parameter("wear_metres",WEAR_METRES)
+	result.set_shader_parameter("wear_shift",WEAR_SHIFT)
 	result.set_shader_parameter("spot_metres",SPOT_METRES)
 	result.set_shader_parameter("spot_detail_metres",SPOT_DETAIL_METRES)
 	result.set_shader_parameter("spot_detail",SPOT_DETAIL)
