@@ -20,6 +20,8 @@ const PLAYER_HEAD := StatusFeedback.STAR_HEIGHT
 const HEAD_GAP := 0.12
 ## The head of an actor that names none (m).
 const DEFAULT_HEAD := 1.0
+## The night share (Clock.night_factor) from which a greeting shows its moon.
+const NIGHT_FROM := 0.5
 
 var bubble: WorldBubble
 ## The head height over the actor's origin (m).

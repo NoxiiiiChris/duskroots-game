@@ -28,6 +28,8 @@ var hud: DuskrootHud
 var tool: RiftTool
 var tool_hud: RiftToolHud
 var wheel_hud: ModeWheelHud
+## The emote wheel (V held; speech-bubbles.md).
+var emote_wheel: EmoteWheel
 var mob_bars: MobBars
 ## The Ancient trace in E range (A3 teaser), else null.
 var near_trace: Node3D
@@ -192,6 +194,7 @@ func _ready() -> void:
 	session = DuskrootSession.new()
 	add_child(session)
 	session.configure(self)
+	session.emoted.connect(_on_emoted)
 	spells_adapter.bind(session)
 	spaces = WorldSpaces.create(self)
 	add_child(spaces)
@@ -591,8 +594,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			player_input.press(PlayerIntent.SIT)
 			get_viewport().set_input_as_handled()
 			return
+		# V tapped waves, V held opens the emote wheel; its release decides (EmoteWheel).
 		if event.is_action_pressed("emote_wave"):
-			player.clips.play_gesture("wave")
+			emote_wheel.night = session.night_now()
+			emote_wheel.press()
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_released("emote_wave"):
+			var choice := emote_wheel.release()
+			if choice==EmoteWheel.WAVE: player.clips.play_gesture("wave")
+			elif not choice.is_empty(): session.send_emote(choice)
 			get_viewport().set_input_as_handled()
 			return
 		var zoom := InputBindings.zoom_step(event)
@@ -607,6 +618,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			show_menu()
 		get_viewport().set_input_as_handled()
+
+## An accepted emote shows over its actor: the local player's figure today
+## (the bodies of other players come with A5).
+func _on_emoted(event: EmoteEvent) -> void:
+	if player==null or event.actor_id!=session.actor_id: return
+	OverheadBubbles.of(player,OverheadBubbles.PLAYER_HEAD).emote(event.emote_id,OverheadBubbles.EMOTE,session.night_now())
 
 func set_zoom_target(delta_size: float) -> void:
 	zoom_target = clampf(zoom_target+delta_size,CAMERA_MIN_SIZE,CAMERA_MAX_SIZE)
@@ -726,6 +743,7 @@ func bind_hud_sizes(sizes: HudScaleSettingsAdapter) -> void:
 	sizes.bind(HudScaleSettingsAdapter.VITALS,hud,&"vitals_size")
 	sizes.bind(HudScaleSettingsAdapter.CLOCK,hud,&"clock_size")
 	sizes.bind(HudScaleSettingsAdapter.WHEEL,wheel_hud,&"hud_size")
+	sizes.bind(HudScaleSettingsAdapter.WHEEL,emote_wheel,&"hud_size")
 	sizes.bind(HudScaleSettingsAdapter.BARS,mob_bars,&"hud_size")
 	sizes.bind(HudScaleSettingsAdapter.TOOL,tool_hud,&"hud_size")
 	for panel: ArtefactPanel in [fusion,core_panel,chest_panel]: sizes.bind(HudScaleSettingsAdapter.PANELS,panel,&"hud_size")
@@ -746,6 +764,9 @@ func build_ui() -> void:
 	wheel_hud = ModeWheelHud.new()
 	wheel_hud.name = "ModeWheelHud"
 	tool_layer.add_child(wheel_hud)
+	emote_wheel = EmoteWheel.new()
+	emote_wheel.name = "EmoteWheel"
+	tool_layer.add_child(emote_wheel)
 	mob_bars = MobBars.new()
 	mob_bars.name = "MobBars"
 	mob_bars.app = self

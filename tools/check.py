@@ -499,6 +499,9 @@ commands = [
     # The rift tool's words over the player: the new mode or layer name and each
     # tool message sent once to the player's bubble, the HUD's own text without it.
     ('bubble-routing-tests', ['--headless', '--script', 'res://tests/test_bubble_routing.gd']),
+    # Player emotes: EmoteEvent round trip and checks, the repeat gap, the
+    # session's send and apply, V tap and hold, the wheel's places and names.
+    ('emote-wheel-tests', ['--headless', '--script', 'res://tests/test_emote_wheel.gd']),
     # The creatures' health bars: who shows, the fade, the pale rest of a blow, the names.
     ('mob-bar-tests', ['--headless', '--script', 'res://tests/test_mob_bars.gd']),
     # Animals take a blow's damage but are never defeated: exhaustion, recovery, a spared companion.
