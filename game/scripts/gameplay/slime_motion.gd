@@ -488,7 +488,7 @@ func _advance_led(delta: float) -> void:
 	var look := aim if acts else look_direction
 	var stride := walker.step(delta,way,gait,look,pace,acts or hurried) if not walker.led else walker.step(delta,walker.led_way,walker.led_gait,walker.led_look,pace)
 	facing = walker.facing
-	if locomotion_enabled and not stride.is_zero_approx(): move_and_collide(stride*body_scale)
+	if locomotion_enabled: _move(stride*body_scale,delta)
 	if walker.resting():
 		if state==WALK: begin(IDLE)
 		_set_height(0.0)
@@ -530,7 +530,7 @@ func _advance_own(delta: float) -> void:
 		# end would show that pose again and make its way twice.
 		time_ms = boundary if step_ms>=boundary-time_ms else time_ms+step_ms
 		remaining -= step_ms
-		if time_ms>=pose_end: _leap(pose)
+		if time_ms>=pose_end: _leap(pose,delta)
 		if active:
 			for target in contact_targets:
 				if not is_instance_valid(target): continue
@@ -555,10 +555,19 @@ func _next_clip() -> String:
 
 ## A lunge's pose ended: the body makes that pose's way (library.json
 ## travel_m, times lunge_scale) along the way the lunge took.
-func _leap(pose: int) -> void:
+func _leap(pose: int, delta: float) -> void:
 	if dead or not locomotion_enabled or not state in LUNGES or committed_direction.is_zero_approx(): return
 	var metres := GaitMotion.pose_travel(data,state,pose).y
-	if metres>0.0: move_and_collide(committed_direction*metres*lunge_scale*pace)
+	if metres>0.0: _move(committed_direction*metres*lunge_scale*pace,delta)
+
+## The body makes `way` of this step (`delta`) as its world contact steers it
+## (ActorContact.steer: no hop into deep water by itself; shoved in, it
+## paddles ashore and hops out onto the bank), or as it is without one.
+func _move(way: Vector3, delta: float) -> void:
+	if contact!=null:
+		var steered := contact.steer(Vector2(way.x,way.z)/delta,way.length())*delta
+		way = Vector3(steered.x,0.0,steered.y)
+	if not way.is_zero_approx(): move_and_collide(way)
 
 ## The hop's height with the pose shown; leaving and meeting the ground is heard.
 func _set_height(texels: float) -> void:

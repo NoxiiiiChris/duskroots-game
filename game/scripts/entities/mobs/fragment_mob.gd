@@ -107,6 +107,11 @@ var death_sound := &""
 ## the player, _flinch); a state not named here is resumed itself, "" means
 ## it does not flinch there. Set by the subclass in _init.
 var flinch_resume: Dictionary = {}
+## The state it paddles ashore in (ActorWater), whether it fought the player
+## when it began and the state it was in.
+const PADDLE := "paddle"
+var _paddle_fought := false
+var _paddle_from := ""
 ## Its blows wait while another creature stands in them (BlowHold).
 var hold := BlowHold.new()
 ## Its walk by planned gaits, when its export brings them (FragmentStride;
@@ -262,9 +267,9 @@ func grounded() -> bool:
 # --- state machine ---------------------------------------------------------------
 
 ## Whether it has the player as its aim right now: in one of its fight
-## states, or flinching from the player's blow.
+## states, flinching from the player's blow, or paddling ashore from a fight.
 func fights_player() -> bool:
-	return state=="recoil" or state in fight_states
+	return state=="recoil" or state in fight_states or (state==PADDLE and _paddle_fought)
 
 func set_state(next: String) -> void:
 	state = next
@@ -282,7 +287,9 @@ func _physics_process(delta: float) -> void:
 	clip_ms += delta*1000.0*visual.speed_scale
 	# Led (a stage, a capture: GaitWalker.lead), its own mind waits.
 	if walker!=null and walker.led and alive(): walk(Vector3.ZERO,"",delta)
-	elif _tick.is_valid(): _tick.call(delta)
+	else:
+		_watch_paddle()
+		if _tick.is_valid(): _tick.call(delta)
 	if stride!=null: stride.place_feet()
 	# In the air of a hop or a fall no step falls; a creature that walks by
 	# its gaits steps by its feet (FragmentStride).
@@ -291,6 +298,43 @@ func _physics_process(delta: float) -> void:
 
 func alive() -> bool:
 	return entity!=null and entity.alive()
+
+## Shoved into deep water it paddles ashore (state PADDLE, ActorWater), its
+## hurt clip run to its end first (a recoil paddles as it plays: its contact
+## steers the body ashore); ashore again it takes up its mind afresh.
+func _watch_paddle() -> void:
+	if not alive() or state=="recoil": return
+	if contact.paddling() and state!=PADDLE:
+		_paddle_fought = fights_player()
+		_paddle_from = state
+		set_state(PADDLE)
+	elif state==PADDLE and not contact.paddling(): set_state(_after_paddle())
+
+## The state it takes up ashore: on the player if it fought them, else where
+## it was, as after a flinch (flinch_resume; its first state where that names
+## none).
+func _after_paddle() -> String:
+	if _paddle_fought: return _after_recoil()
+	var resumed := str(flinch_resume.get(_paddle_from,_paddle_from))
+	return resumed if not resumed.is_empty() and resumed!=PADDLE else _first_state()
+
+## Paddling ashore with its slowest walk, whatever its mind wanted (its
+## contact steers the body there); a kind without planned gaits drives there
+## with its walk clip.
+func _tick_paddle(delta: float) -> void:
+	var way := contact.shore_way()
+	if stride!=null:
+		if not walk(way,_slowest_gait(),delta): play_loop("idle")
+		return
+	drive(way,ActorWater.PADDLE_SPEED,delta)
+	play_loop(ground_clips.keys()[0] if not ground_clips.is_empty() else "idle",ActorWater.PADDLE_SPEED)
+
+## Its slowest planned gait (the first of equals).
+func _slowest_gait() -> String:
+	var slowest := ""
+	for gait: String in stride.walker.runtime.gaits:
+		if slowest.is_empty() or stride.speed_of(gait)<stride.speed_of(slowest): slowest = gait
+	return slowest
 
 func _tick_dead(delta: float) -> void:
 	velocity = Vector3.ZERO

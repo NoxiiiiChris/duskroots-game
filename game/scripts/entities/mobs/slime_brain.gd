@@ -352,6 +352,11 @@ func _physics_process(delta: float) -> void:
 	if motion.busy() and state!=State.DEAD:
 		motion.request_walk(Vector3.ZERO)
 		return
+	# Shoved into deep water it hops ashore, whatever it was after (ActorWater;
+	# its contact steers the body there, SlimeMotion._move).
+	if state!=State.DEAD and contact.paddling():
+		_walk(contact.shore_way())
+		return
 	# Its time of day is over: out of a fight it melts away where it stands.
 	if state in [State.IDLE,State.WANDER,State.RETURN,State.ASLEEP] and motion.height_px<=SlimeMotion.GROUND_PX and not motion.acting() \
 			and not SlimeHabitat.present(entity.primary_element,int(clock.call())):

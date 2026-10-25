@@ -269,6 +269,12 @@ func _physics_process(delta: float) -> void:
 		_gait = walker.led_gait
 		_look = walker.led_look
 	else: _think(delta,distance)
+	# Shoved into deep water it paddles ashore with its walk, whatever it
+	# wanted (ActorWater; its contact steers the body there).
+	if contact.paddling():
+		_way = contact.shore_way()
+		_gait = GAIT_WANDER
+		_look = Vector3.ZERO
 	_walk(delta,distance)
 	prompt.visible = can_be_tamed()
 

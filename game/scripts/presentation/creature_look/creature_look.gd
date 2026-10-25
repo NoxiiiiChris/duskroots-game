@@ -22,6 +22,8 @@ extends RefCounted
 
 ## The uniform a pass takes its frame's old effect coordinates by (fire).
 const EFFECT_UNIFORM := "effect_origin"
+## The uniform a pass takes the surface over the body by (dr_creature_water).
+const WATER_LINE := &"water_line"
 
 var profile: CreatureLookProfile
 var style := CreatureLookStyle.new()
@@ -44,6 +46,9 @@ var _noted := {}
 ## Animation -> the effect coordinates of its poses (LookContract.effect_origin).
 var _effects := {}
 var _shown_tint: Variant = null
+## The water line shown (dr_creature_water) and the contact it is read from.
+var _water_line := ActorWater.DRY_LINE
+var _water_owner: Node3D
 ## The bound library's entry of its channel (_channel).
 var _bound := {}
 
@@ -75,6 +80,8 @@ func bind(owner: Node3D, on_sprite: AnimatedSprite3D, with_library: Dictionary, 
 	if not profile.shaded: sprite.shaded = false
 	if not profile.casts_shadow: sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	passes = profile.materials(library.data,depth_radius)
+	_water_owner = owner
+	_water_line = ActorWater.DRY_LINE
 	# A sheet's frame only on a chain whose every pass reads it (fails closed).
 	if int(library.get("backend",LookContract.Backend.FRAMES))==LookContract.Backend.SHEETS:
 		var errors := LookContract.chain_errors(passes[0])
@@ -105,12 +112,25 @@ func present(state: CreatureLookState) -> void:
 	sprite.position.y = state.lift
 	for index in range(mini(state.pass_values.size(),passes.size())):
 		for uniform_name: String in state.pass_values[index]: passes[index].set_shader_parameter(uniform_name,state.pass_values[index][uniform_name])
+	_show_water()
 	if sun_shadow!=null: sun_shadow.sync()
 	if contact_shadow!=null: contact_shadow.follow(maxf(0.0,sprite.position.y))
 	if state.tint!=null and state.tint!=_shown_tint:
 		_shown_tint = state.tint
 		restyle_tint(state.tint)
 	if state.ground!=ground or (ground!=LookContract.OWN_GROUND and not _ground_sets.has(ground)): _show_ground(state.ground)
+
+## Under water the creature is tinted like the swimming player (user
+## 2026-10-25): every pass takes the surface over its body as its tint line
+## (dr_creature_water; ActorWater.surface_line), only when it changes. The
+## contact is its owner's (bind), read as it presents (a kind may make it
+## after its look).
+func _show_water() -> void:
+	var contact := ActorContact.of(_water_owner) if is_instance_valid(_water_owner) else null
+	var line := contact.water.surface_line() if contact!=null else ActorWater.DRY_LINE
+	if line==_water_line: return
+	_water_line = line
+	for pass_material: ShaderMaterial in passes: pass_material.set_shader_parameter(WATER_LINE,line)
 
 ## World metres a figure's picture stands higher for `up` metres more in its
 ## picture (its sprites are rendered at a flatter angle than the game looks
@@ -195,6 +215,7 @@ func rebind(with_library: Dictionary, with_profile: CreatureLookProfile = null, 
 		profile = with_profile
 		for material: ShaderMaterial in passes: reader.remove(material)
 		passes = chain
+		_water_line = ActorWater.DRY_LINE
 		style.apply(passes)
 		sprite.material_override = passes[0]
 		sprite.alpha_cut = profile.alpha_cut
