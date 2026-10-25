@@ -11,7 +11,10 @@ extends Node
 ##            body is hit in any direction
 ##   line_to  with width: a line from `at` to this point instead of a circle
 ##            (a charged spell that pierces): every body whose edge comes
-##            within width/2 of it
+##            within width/2 of it, standing on the line's level there (it
+##            slopes from `at`'s ground to `line_to`'s); falloff: the bodies
+##            hit, nearest first, each take (1 - falloff) of the damage of the
+##            one before (piercing that weakens, user 2026-10-18)
 ##   damage   with element (resistances), effects (status effects on a
 ##            player: [{id, duration, magnitude[, dir]}]) and push (knockback
 ##            away from `at`, m/s: a creature is thrown by its own rule,
@@ -31,7 +34,9 @@ extends Node
 ##            a player
 ##   weight   how hard the world answers (Footfalls weights); ground: true
 ##            when it strikes the ground (cover, dust or splash, tremor);
-##            shake: props within this radius rock (m)
+##            shake: props within this radius rock (m); glow: false keeps
+##            the world's flash dark (WorldGlows; an ult's many blows)
+##   ult      an ult's own blow: it fills no ult meter (SpellAuthority.credit)
 ##   dent     {radius (m), steps (0.25 m each)}: a heavy blow's bowl in the
 ##            terrain, permanent like a rift edit
 ## Host side: strike() decides who is hit and applies damage, status effects
@@ -100,13 +105,21 @@ static func _in_arc(offset: Vector3, body_radius: float, reach: float, forward: 
 	var distance := flat.length()
 	return distance<=reach+body_radius and (distance<near or arc_cos<=-1.0 or flat.normalized().dot(forward)>=arc_cos)
 
-## Resolves a blow (see the class notes) and reports what it did.
+## Resolves a blow (see the class notes) and reports what it did: whom it
+## hit, whether it reached the player, the health it took from creatures
+## (`dealt`, no more than each had) for the ult meter of its source
+## (SpellAuthority.credit).
 func strike(blow: Dictionary) -> Dictionary:
-	var report := {"hit":[],"player":false}
+	var report := {"hit":[],"player":false,"dealt":0.0}
 	if bool(blow.get("player",true)) and is_instance_valid(player) and _reaches(blow,player,Player.BODY_RADIUS): _hit_player(blow,report)
 	if bool(blow.get("mobs",true)):
-		for body: Node3D in bystanders(blow): _hit_body(blow,body,report)
+		var bodies := bystanders(blow)
+		var falloff := clampf(float(blow.get("falloff",0.0)),0.0,1.0)
+		# Piercing with a falloff: the nearest first, each one after it weaker.
+		if falloff>0.0: bodies.sort_custom(func(a: Node3D, b: Node3D) -> bool: return _along(blow,a.global_position)<_along(blow,b.global_position))
+		for index in range(bodies.size()): _hit_body(blow,bodies[index],report,pow(1.0-falloff,index))
 	if blow.has("dent"): _dent(blow.at,blow.dent)
+	if authority!=null and float(report.dealt)>0.0: authority.spells.credit(blow,report)
 	landed.emit(blow,report)
 	return report
 
@@ -130,21 +143,35 @@ func _reaches(blow: Dictionary, body: Node3D, radius: float) -> bool:
 	if body==blow.get("source") or body in blow.get("spare",[]): return false
 	if body in blow.get("sure",[]): return true
 	var offset: Vector3 = body.global_position-blow.at
+	# A line keeps to its own slope (it may reach a level below or above).
+	if blow.has("line_to"): return _near_line(blow,body.global_position,radius)
 	# On the same level only (a floor above, a ledge below stay out of it).
 	if absf(offset.y)>MobFooting.CLIMB: return false
 	if Vector2(offset.x,offset.z).length()+radius<float(blow.get("inner",0.0)): return false
-	if blow.has("line_to"): return _near_line(blow,body.global_position,radius)
 	return _in_arc(offset,radius,float(blow.reach),_forward(blow),float(blow.get("arc_cos",-1.0)),float(blow.get("near",0.0)))
 
-## Whether a body at `at` with `radius` lies within the half width of the
-## blow's line (ground plane).
+## Whether a body standing at `at` with `radius` lies within the half width of
+## the blow's line (ground plane) and on the line's level there: the line runs
+## from the ground at `at` to the ground at `line_to`, sloping between them
+## (user 2026-10-18: aimed down from a ledge it reaches the level below).
 static func _near_line(blow: Dictionary, at: Vector3, radius: float) -> bool:
 	var to: Vector3 = blow.line_to
 	var from: Vector3 = blow.at
 	var way := Vector2(to.x-from.x,to.z-from.z)
 	var offset := Vector2(at.x-from.x,at.z-from.z)
 	var share := clampf(offset.dot(way)/way.length_squared(),0.0,1.0) if way.length_squared()>0.0 else 0.0
+	if absf(at.y-lerpf(from.y,to.y,share))>MobFooting.CLIMB: return false
 	return (offset-way*share).length()<=float(blow.get("width",0.0))*0.5+radius
+
+## How far along a blow a body at `at` stands (m, ground plane): along its
+## line, else from where it landed.
+static func _along(blow: Dictionary, at: Vector3) -> float:
+	var from: Vector3 = blow.at
+	var offset := Vector2(at.x-from.x,at.z-from.z)
+	if not blow.has("line_to"): return offset.length()
+	var to: Vector3 = blow.line_to
+	var way := Vector2(to.x-from.x,to.z-from.z)
+	return offset.dot(way.normalized()) if way.length_squared()>0.0 else offset.length()
 
 func _forward(blow: Dictionary) -> Vector3:
 	var forward: Vector3 = blow.get("forward",Vector3.ZERO)
@@ -188,11 +215,12 @@ func _hit_player(blow: Dictionary, report: Dictionary) -> void:
 	else: authority.apply_effect(player.actor_id,"nudge",NUDGE_SECONDS,push,source,dir)
 
 ## A parry throws the creature that dealt `blow` back from the player (a
-## push of its own after the blow, the blow itself untouched); an attacker
-## that is not a creature in the world (a trap, a fall) is left alone.
+## push of its own after the blow, the blow itself untouched) as hard as the
+## player's own shield says (its focus form and modifiers); an attacker that
+## is not a creature in the world (a trap, a fall) is left alone.
 func _throw_back(blow: Dictionary) -> void:
 	var attacker: Variant = blow.get("source")
-	var spec := SpellBook.spec(PARRY_SPELL)
+	var spec := authority.spells.spec_for(player.actor_id,PARRY_SPELL) if authority!=null else SpellBook.spec(PARRY_SPELL)
 	if spec==null or not attacker is Node3D or not is_instance_valid(attacker) or attacker==player: return
 	var body := attacker as Node3D
 	if body.is_in_group(ActorContact.GROUP) and body.has_method("take_hit"): body.take_hit(0.0,player.global_position,"",spec.value("parry_push"),player)
@@ -201,18 +229,35 @@ func _throw_back(blow: Dictionary) -> void:
 ## from, element, push, attacker): damage by its resistances, its hurt
 ## reaction, its knockback; a peaceful animal is hurt and startled but never
 ## defeated, EnduringVitals).
-func _hit_body(blow: Dictionary, body: Node3D, report: Dictionary) -> void:
+func _hit_body(blow: Dictionary, body: Node3D, report: Dictionary, share: float = 1.0) -> void:
 	(report.hit as Array).append(body)
-	var damage := float(blow.get("damage",0.0))
+	var damage := float(blow.get("damage",0.0))*share
 	var push := float(blow.get("push",0.0))
 	var dealt := 0.0
+	var health := health_entity(body)
+	var before := health.health if health!=null else INF
 	if body.has_method("take_hit") and (damage>0.0 or push>0.0): dealt = float(body.take_hit(damage,blow.at,str(blow.get("element","")),push,blow.get("source")))
+	# What the hit took from the health it lowers (an overkill counts what was
+	# there: the ult meter); a body without one counts what it says it took.
+	report.dealt = float(report.dealt)+(clampf(before-health.health,0.0,before) if health!=null else maxf(dealt,0.0))
 	# Its effects only where the hit itself landed (not on the dead, the
 	# immune or a guarded shell).
 	var effects: Array = blow.get("effects",[])
 	if bool(blow.get("status_mobs",false)) and not effects.is_empty() and (dealt>0.0 or damage<=0.0):
 		var contact := ActorContact.of(body)
 		if contact!=null: contact.take_effects(effects,str(blow.get("name","")),blow.at)
+
+## The entity whose health a hit on `body` lowers: its own, or the one it
+## hands its hits to (a slime's body its brain's, an elemental's fist its
+## elemental's); null when it keeps none.
+static func health_entity(body: Node3D) -> Entity:
+	var entity: Variant = body.get("entity")
+	if entity is Entity: return entity
+	var handler: Variant = body.get("hit_handler")
+	var keeper: Variant = (handler as Callable).get_object() if handler is Callable and (handler as Callable).is_valid() else body.get("actor")
+	if not keeper is Object or not is_instance_valid(keeper): return null
+	var kept: Variant = (keeper as Object).get("entity")
+	return kept if kept is Entity else null
 
 ## Lowers the terrain round `at` into a bowl (deepest in the middle), where
 ## the ground is not protected or blocked.

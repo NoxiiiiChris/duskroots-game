@@ -2,7 +2,7 @@ class_name ProjectileSpec
 extends RefCounted
 ## One kind of thing flung, as data (Documentation/plan/creature-architecture.md
 ## 7.2/7.3, user 2026-10-17): `game/data/projectiles/<id>.json` names its
-## export, look, flight, ground query, trail, break, colouring rule, damage
+## export, look, flight, ground query, trail, sustain, break, colouring rule, damage
 ## element and what it does on a hit. One MobProjectile reads it; a creature's
 ## attack names the spec's id. Read once per id and shared (immutable: nothing
 ## writes a spec after it is read). Unknown data is refused whole (fails
@@ -14,21 +14,26 @@ const SHADINGS := {"crack":CreatureLookProfile.Shading.CRACK,"ramp":CreatureLook
 ## The look of its export's own figure (CreatureLookProfile.layered, a
 ## channel of a layered export: an Elemental's splinter in its glow).
 const EXPORT_GLOW := "glow"
+## A look's anchor at its export's pivot (library.json) instead of the fixed
+## flung anchor (MobProjectile.ANCHOR): a spell's bolt v2, whose canvas and
+## pivot are its own (bolt v2 plan, step 3).
+const ANCHOR_PIVOT := "pivot"
 ## How it flies: to its target on the ground in a throw's arc (the mobs'),
-## level along a heading, what is solid and the first creature in its swept
-## way ending it, up to a range (a spell's bolt; its speed, range, reach,
-## height and push come with the throw), or along the ground on its heading,
+## under gravity on the low arc that meets its aim, piercing every creature
+## on its way, what is solid or its range ending it (a spell's bolt,
+## BallisticFlight; its speed, gravity, range, reach, height, push and pierce
+## falloff come with the throw), or along the ground on its heading,
 ## settling from the height it was let go at to its picture's, what is solid
 ## at its height or the player on its level ending it (an Elemental's
 ## splinter; its values are the spec's).
-const FLIGHTS: Array[String] = ["arc_to_target","level_sweep","level_ground"]
+const FLIGHTS: Array[String] = ["arc_to_target","ballistic","level_ground"]
 ## The flights that need no ground query (they find no target on the ground).
-const LEVEL_FLIGHTS: Array[String] = ["level_sweep","level_ground"]
+const LEVEL_FLIGHTS: Array[String] = ["ballistic","level_ground"]
 ## Whom it hits: the player (every mob's), or creatures (a spell's).
 const SIDES: Array[String] = ["player","creatures"]
 ## Where a throw's ground query starts: the target's height plus
 ## MobFooting.HEADROOM, or the world's top (GeneratedWorld.RAY_TOP); none for
-## a level flight.
+## a flight that finds no target on the ground (LEVEL_FLIGHTS).
 const GROUND_QUERIES: Array[String] = ["target_headroom","top","none"]
 ## The placeholder of a root per element (a spell's core of each element).
 const ELEMENT_KEY := "{element}"
@@ -53,6 +58,8 @@ var shading := CreatureLookProfile.Shading.UNLIT
 ## It wears its export's own figure look (EXPORT_GLOW) on `channel`.
 var export_look := false
 var channel := LookContract.BODY
+## Its look stands on its export's pivot (ANCHOR_PIVOT), not the fixed anchor.
+var anchor_pivot := false
 ## Glow of a crack look (null: the shader's own); of an export's look, the
 ## share of its figure's glow and halo strength.
 var glow: Variant = null
@@ -86,6 +93,8 @@ var trail_particles := {}
 var trail_from_style := false
 var trail_every := 0.0
 var trail_colours: Array[Color] = []
+## What it carries while it flies (wisp, motes, contact shadow; null: none).
+var sustain: ProjectileSustainSpec
 var break_weight := 0.0
 var break_reach := 0.0
 var break_scale := 0.0
@@ -154,11 +163,13 @@ func colours_for(element_id: String) -> Array[Color]:
 func form(index: int) -> String:
 	return forms[posmod(index,forms.size())]
 
-## Its look profile (CreatureLook) at `anchor`; an export's own look from
-## its library.json `data` at its channel's pivot.
+## Its look profile (CreatureLook) at `anchor`, or at its export's pivot
+## (anchor_pivot); an export's own look from its library.json `data` at its
+## channel's pivot.
 func profile(anchor: Vector2, data: Dictionary = {}) -> CreatureLookProfile:
 	if export_look: return CreatureLookProfile.layered(data,channel==LookContract.FX)
 	var look := CreatureLookProfile.flung(shading,anchor)
+	if anchor_pivot: look.anchor = null
 	if glow!=null: look.glow_strength = glow
 	if shading==CreatureLookProfile.Shading.RAMP: look.body_setup = Callable(SlimeMotion,"set_ramp")
 	return look
@@ -180,6 +191,10 @@ func _read(data: Dictionary, spec_id: String) -> PackedStringArray:
 	elif not SHADINGS.has(str(look.get("shading",""))): errors.append("look shading %s" % str(look.get("shading","")))
 	else: shading = SHADINGS[str(look.shading)]
 	if look.has("glow"): glow = float(look.glow)
+	if look.has("anchor"):
+		anchor_pivot = str(look.anchor)==ANCHOR_PIVOT
+		if not anchor_pivot: errors.append("look anchor %s" % str(look.anchor))
+		elif export_look: errors.append("an export's look stands on its pivot already")
 	depth_from_reach = str(look.get("depth_radius",""))=="hit_reach"
 	if not depth_from_reach: depth_radius = float(look.get("depth_radius",0.0))
 	for clip: Variant in data.get("forms",[]): forms.append(str(clip))
@@ -187,7 +202,7 @@ func _read(data: Dictionary, spec_id: String) -> PackedStringArray:
 	var flies: Dictionary = data.get("flight",{}) if data.get("flight") is Dictionary else {}
 	flight = str(flies.get("model",""))
 	if not FLIGHTS.has(flight): errors.append("flight %s" % flight)
-	# A level flight takes its speed, reach and height from its throw.
+	# A flight under gravity takes its speed, reach and height from its throw.
 	if flight=="arc_to_target" or flight=="level_ground":
 		speed = _positive(flies,"speed",errors)
 		hit_reach = _positive(flies,"hit_reach",errors)
@@ -200,8 +215,8 @@ func _read(data: Dictionary, spec_id: String) -> PackedStringArray:
 	arc = float(flies.get("arc",0.0))
 	hits = str(data.get("hits","player"))
 	if not SIDES.has(hits): errors.append("hits %s" % hits)
-	# A level flight sweeps for creatures only (a spell's bolt); a ground flight is a mob's, at the player.
-	if flight=="level_sweep" and hits!="creatures": errors.append("a level flight hits creatures, not %s" % hits)
+	# A flight under gravity sweeps for creatures only (a spell's bolt); a ground flight is a mob's, at the player.
+	if flight=="ballistic" and hits!="creatures": errors.append("a flight under gravity hits creatures, not %s" % hits)
 	if flight=="level_ground" and hits!="player": errors.append("a ground flight hits the player, not %s" % hits)
 	var pools: Variant = data.get("pooled",false)
 	if pools is bool: pooled = pools
@@ -235,6 +250,9 @@ func _read(data: Dictionary, spec_id: String) -> PackedStringArray:
 	for colour: Variant in (colours if colours is Array else []):
 		if colour is Array and (colour as Array).size()==3: trail_colours.append(Color8(int(colour[0]),int(colour[1]),int(colour[2])))
 		else: errors.append("trail colour %s" % str(colour))
+	if data.has("sustain"):
+		sustain = ProjectileSustainSpec.read(data.sustain,errors)
+		if flight!="ballistic": errors.append("a sustain on a %s flight" % flight)
 	var breaks: Dictionary = data.get("break",{}) if data.get("break") is Dictionary else {}
 	break_weight = _positive(breaks,"weight",errors)
 	break_reach = _positive(breaks,"reach",errors)

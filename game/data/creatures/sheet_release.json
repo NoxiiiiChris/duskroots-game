@@ -170,6 +170,174 @@
 			"library_sha256": "24b36a219110a9468244b5480507812e74f4df09fd641a07781529d2614aa001",
 			"date": "2026-10-21",
 			"gate": "capture_sheet_compare --kind=gel_lump 2026-10-21 (reviewed tool, texel at the kind's own pixel size): 6 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/spells/bolt_earth/v1/": {
+			"sheets_sha256": "face8107b1b71203897566221ab40da1b241b25c531a1c9d340f4a46dd7b7f53",
+			"library_sha256": "8c2925dccadfe304e0ee182365d32f69d8a394781c4c9a381598924f5b554e8f",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/bolt_earth/v2/": {
+			"sheets_sha256": "a03c7b79bc85151bd982be94f96e468ccf56a3de4e1ebeb35344aa46b61a809f",
+			"library_sha256": "cd59b280713611a810628f7a5cef95621b3aaf38041242a2a4c163a8ff13bef4",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/bolt_flame/v1/": {
+			"sheets_sha256": "88630c2ac81626f37db2388000f4f3eb455705ffb8e44f7e923ff4697195faac",
+			"library_sha256": "78e59a9833925b5853a3f5b9ca447433658bc5c555d2118d6679bf9520e594eb",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/bolt_flame/v2/": {
+			"sheets_sha256": "231639b502ee01ac4a71f65cbb930b328f3e4c0c880c8f91f64af3625f22414c",
+			"library_sha256": "9cdb59de9d9e73ad277bf24014bbf9df3723dccb22c96e63e89c632582745a4c",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/bolt_frost/v1/": {
+			"sheets_sha256": "0b95512ea796b7e213a381635f67335fcdea2aa4d9f51df27e60295b999fd7a6",
+			"library_sha256": "7967ed1e32fd70fea00d3d684fd24c3c1a8703d641794b8a9fdef99e166b2956",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/bolt_frost/v2/": {
+			"sheets_sha256": "e2c070437a9b4ba5fc40472b86fd85bfc295f23533aa340fbf4ee7a94892a1bc",
+			"library_sha256": "59db1e19092a2a04d2d3a7d15821d952e84f02b5056f46df411e73af42f8e880",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/bolt_moon/v1/": {
+			"sheets_sha256": "ebf8c051d415e9d1bd9b213809525d746b786653bc1d3562f1d670f248895a2b",
+			"library_sha256": "f1a2b018bf19dfcc36fc4d04b1746949b33f03b97d812f9d3266474d01cb736a",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/bolt_moon/v2/": {
+			"sheets_sha256": "4fcf2c03985b7aa1f00d6f873280d420f9de0f6e0d0cbc344f0f62f331b13853",
+			"library_sha256": "442315570f159c9244c69b055219bafb06dd1f5d119c17789bba41274c52c2d2",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/bolt_nature/v1/": {
+			"sheets_sha256": "fd5ede306b91a77bf052f3966109300748db64a8d16ff5688b392ab44d44b16b",
+			"library_sha256": "e13c1be80237636e52e3a1710af4c9afc3475cead9a73ad95b5ac001294119e4",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/bolt_nature/v2/": {
+			"sheets_sha256": "2add236d6361899a4cb13ebb22ee0d5dc5d24849b562c45169b95be873a3c436",
+			"library_sha256": "f3de28fa50ff1b05f0fd9ff9370158ab8132c99e7443b914da75493b882f3bb0",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/bolt_star/v1/": {
+			"sheets_sha256": "695ca212728ac8d1a04345e9e80c5896e2c8074bdfa01b163cb0e3404b973765",
+			"library_sha256": "78f3e6e511da7550b1b668e87aad453ee465639513b56335c0d238a9c8b392bb",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/bolt_star/v2/": {
+			"sheets_sha256": "606dcdf78ed98f9b5a80f4539a9ccf48720676eda5cbece18806d5f850992bbf",
+			"library_sha256": "47f0bfeeab3cb61e38ab6604c8f34bc2c3644fe74271ac664acb99f016e5a4a1",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/bolt_sun/v1/": {
+			"sheets_sha256": "e97d79be9087f93206abfc38ad48cfef0fd0ab4f94cecf92717c83ae721b2076",
+			"library_sha256": "2fc998d6dd25c40aa135d0de613d9794f6678014c9444a0b0918087d20a79cab",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/bolt_sun/v2/": {
+			"sheets_sha256": "8e2df446106ec6568eb96fb7447641681fac7c735c1ce2950b0ca61bce1b69f9",
+			"library_sha256": "59617e9461edaa0e3f67b5aaf96d7a6cfdab9a69897f641d95dba276737ac2fd",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/bolt_water/v1/": {
+			"sheets_sha256": "ad74346dfd3fb25108fe54f482904ca321e3164ec21c632f4669dd20d0d82bda",
+			"library_sha256": "acc7940741b79609cf6121b9916c36771107cb7fbfa993bd9d724b2debe0e2a2",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/bolt_water/v2/": {
+			"sheets_sha256": "67a7bf0846ed7e4dc09f4a4e37c8081f4f830243a2d37195f4faf9072a93a778",
+			"library_sha256": "b29ecff63bab22519f33a9dee0c0fa5a6f79d1c4b7da11ff56ab25efe4c5518d",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/break_dust/v1/": {
+			"sheets_sha256": "e500b06be25abf4f56ab134d40ad46fe4bb2ced1ed5feaa942cb7a8758fdf475",
+			"library_sha256": "57132be78285efbd6b13408df98413d51ed8c40f5d948ebc608ad2790693c0b0",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/erdstoss_spikes/v2/": {
+			"sheets_sha256": "9d51d4ba624abaad3c02c954988423b7034a04dd02a1d84268b97ab5b212f87b",
+			"library_sha256": "11fc45214cf68cf8919b57a0518b79eeb9ec21f0927db70fc804dd335cd9dd1a",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/glutatem/v1/": {
+			"sheets_sha256": "f0820509091865fe9be4fd0728d247c8dc279f08a2e4a8dcb72d022fc9623448",
+			"library_sha256": "4e0cd5d623b49d1c8c582e19da330039a3439207803c2171795de3c27eb7057b",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/impact_earth/v1/": {
+			"sheets_sha256": "05c300c4df598436416e4b6682b0f479e599a301e1c3ecb0bed2f465c0694c04",
+			"library_sha256": "41e9bf817e077037f80965a152ecd497f606d503b66278c0e8f2b78c41a9b12f",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/impact_flame/v1/": {
+			"sheets_sha256": "a19150a03c328df884a8e3bcbd6dbc418db494aa9c3546c38304c428b06e8b9f",
+			"library_sha256": "328275776830e9c1687a10aa20bc9e0e7e361eb69fe062144e14d5ec1b735e37",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/impact_frost/v1/": {
+			"sheets_sha256": "da0b872a23922a59713340b39856322a9b05d5d4e3109ae071fc18acf115d435",
+			"library_sha256": "0cbdbd597c9cdb20fa213aaee04559c27b5ad0c8ca19862f6b84199ab4668ef4",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/impact_moon/v1/": {
+			"sheets_sha256": "f75b701a628eeb786f653e0ce9c0691a7017a5f01fd8e4b06436757ce3864a99",
+			"library_sha256": "c8ed55f693f55c36622dea56b694b28daa4833c227bede5b22d58f7f39f9f4b3",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/impact_nature/v1/": {
+			"sheets_sha256": "90b98b2e075f2ec0b521334261bdd3126e6384e9ff4b74d4c0997ba702bf5b11",
+			"library_sha256": "1ffe6bf24534ca9db68edd0641b745a0a62203b7f75f331f8bdf052869d5163c",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/impact_star/v1/": {
+			"sheets_sha256": "946a81dcb29e5e02af82b3c29da6edb30a3afc8ce15a909abadaa5cfba9f30a3",
+			"library_sha256": "dfd8bbdf800c2db9898f9ab36ca90bbdb2c8525e476bede6de67c031b3ff081f",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/impact_sun/v1/": {
+			"sheets_sha256": "e90e20cdc4159c028b4461ddd1f59a9040f5c434102f023767041995da2d9dfb",
+			"library_sha256": "758e8958e3aeaf6828480d19f65b531eeec6e1f32e7f4dc830858f195e606d1b",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/impact_water/v1/": {
+			"sheets_sha256": "5745802336f316de00afeef3ebe33821ce9ba9506420c9e42f1e45d97a949250",
+			"library_sha256": "eca30d6a5e86f85cad99fbfab3ceb75922da91d278f4a099a9b1a72833313ee5",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
+		},
+		"res://assets/runtime/spells/rift_smoke/v1/": {
+			"sheets_sha256": "74b6899204487c2588c523e14a1572e8dec4448997f66f2b4a6415d698255676",
+			"library_sha256": "6f96fb550f0bd9309c4708948142473fd607a262de747ae57f58e265ddf47cb5",
+			"date": "2026-10-24",
+			"gate": "capture_spell_sheet_compare 2026-10-24: 0 of 460 clip shots differ; bolt flight 0 of 32 (--no-effect-lights)"
 		}
 	}
 }

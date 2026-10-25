@@ -27,13 +27,18 @@ const MOVE_RIGHT := &"move_right"
 const MOVE_UP := &"move_up"
 const MOVE_DOWN := &"move_down"
 const SPRINT := &"sprint"
+## Its node's name under the body.
+const NODE_NAME := "LocalInput"
 ## Before every other node's physics tick.
 const TICK_PRIORITY := -1000
 
 var _pressed: Array[StringName] = []
+## Says when the held sprint key is not a sprint (the rift tool's pad ult
+## chord, LB with RB in Kampf and Magie; ults, user 2026-10-18); none: never.
+var sprint_veto := Callable()
 
 func _init() -> void:
-	name = "LocalInput"
+	name = NODE_NAME
 	process_physics_priority = TICK_PRIORITY
 
 ## Gives `body` (a player) this machine's input.
@@ -55,6 +60,7 @@ func jump_just_pressed() -> bool:
 	return Input.is_action_just_pressed(PlayerIntent.JUMP)
 
 func _physics_process(_delta: float) -> void:
-	var intent := PlayerIntent.new(move(),Input.is_action_pressed(SPRINT),_pressed)
+	var sprinting := Input.is_action_pressed(SPRINT) and not (sprint_veto.is_valid() and bool(sprint_veto.call()))
+	var intent := PlayerIntent.new(move(),sprinting,_pressed)
 	_pressed = []
 	get_parent().call(&"receive_intent",intent)

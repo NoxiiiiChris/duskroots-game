@@ -27,6 +27,13 @@ var failures := 0
 var app: Node3D
 var _stage: GDScript
 var _released := 0
+## What the last release saw: the hand it named, the clip and frame shown,
+## where the spell left from and where the body stood.
+var _released_hand := ""
+var _released_clip := ""
+var _released_frame := -1
+var _released_from := Vector3.ZERO
+var _released_body := Vector3.ZERO
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -79,8 +86,13 @@ func _place() -> void:
 func _speed() -> float:
 	return Vector2(app.player.velocity.x,app.player.velocity.z).length()
 
-func _release(_hand: String) -> void:
+func _release(hand: String) -> void:
 	_released += 1
+	_released_hand = hand
+	_released_clip = str(app.player.visual.animation)
+	_released_frame = app.player.visual.frame
+	_released_from = app.player.cast.hand_point()
+	_released_body = app.player.global_position
 
 func _check_cast() -> void:
 	var player = app.player
@@ -101,6 +113,7 @@ func _check_cast() -> void:
 		return
 	_released = 0
 	check(player.cast.ready_for(bolt,ahead).is_empty() and player.cast.begin(bolt,ahead,_release),"with its clips the bolt's cast starts")
+	_check_held(player)
 	Input.action_press("move_right")
 	await _tick(3)
 	check(player.cast.active and player.action_locked and _speed()<STILL_SPEED,"the cast roots the body against the held key")
@@ -109,6 +122,13 @@ func _check_cast() -> void:
 		if not player.action_locked: break
 		await _tick()
 	check(_released==1,"the spell left the hand exactly once, at the contact frame")
+	# The flick's clip is the hand's the spell leaves from, shown at its
+	# contact frame, the hand ahead of the body (the user's play test
+	# 2026-10-23: the other hand's clip played, the spell left from behind).
+	check(_released_clip==PlayerCast.FLICK+_released_hand+"_"+facing,"the flick plays the clip of the hand the spell leaves from (%s, %s)" % [_released_clip,_released_hand])
+	check(_released_frame==int(player.cast._phases(PlayerCast.FLICK+_released_hand).contact),"the sprite shows the contact frame as the spell leaves (frame %d)" % _released_frame)
+	var ahead_m := (_released_from-_released_body).dot(ahead)
+	check(ahead_m>0.0,"the spell leaves from the hand ahead of the body, never from behind it (%.2f m)" % ahead_m)
 	await _tick()
 	check(not player.cast.active and not player.action_locked,"from the cancel frame the held movement ends the cast")
 	Input.action_release("move_right")
@@ -118,6 +138,26 @@ func _check_cast() -> void:
 	player.reset_local_animation_state()
 	check(not player.cast.active and player.cast.next_hand==PlayerCast.FIRST_HAND,"a reset ends the cast and starts over with the first hand")
 	await _check_charge(ahead)
+
+## What the casting hand holds while the flick winds up (its charge, package
+## 4a): drawn in front of the body's depth plane while the hand is seen (the
+## body hid it), on the hand's own spot on screen.
+func _check_held(player) -> void:
+	var camera: Camera3D = player.get_viewport().get_camera_3d()
+	var pixel: Array = player.cast.hand_pixel()
+	if camera==null or pixel.is_empty():
+		print("SPELL CAST TESTS: no camera or no hand anchor on this stage, the held point is not checked")
+		return
+	var held: Vector3 = player.cast.held_point()
+	var hand: Vector3 = player.cast.hand_point()
+	var back := camera.global_basis.z
+	var level := Vector3(back.x,0.0,back.z).normalized()
+	var ahead: float = (held-player.global_position).dot(level)
+	var same_spot := camera.unproject_position(held).distance_to(camera.unproject_position(hand))<0.5
+	if float(pixel[3])>0.0:
+		check(ahead>=player.SPRITE_DEPTH_RADIUS and same_spot,"what the seen hand holds is drawn in front of the body, on the hand's spot (%.2f m)" % ahead)
+	else:
+		check(held.is_equal_approx(hand),"what a covered hand holds stays at the hand")
 
 ## A charge on the real body (spells.md §3, §4): in, hold, the slow hold walk
 ## at its planned pace with the facing kept toward the aim, and the release
