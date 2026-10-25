@@ -461,9 +461,19 @@ resolver, aim and lock, flash limiter and lightning, launch kit, limiter
 wiring and hit stop) and the bolt v2 (sheets, look, ballistic flight with
 pierce, the dotted arc, the earth's hop and roll, the aim fixes, the ring on
 the face, the sustain) are built, played and approved (§1.2); the
-Dragon-Storm ult branch is merged in (ults.md), and so is main. Left: the
-count run over them by the performance contact, then the merge into main on
-the user's word.
+Dragon-Storm ult branch is merged in (ults.md); all of it in `main` since
+2026-10-25 (f8628191c). Count run on that commit (2026-10-25): no compile and
+no first bind in play; frame median 16.7 ms, p99 18.5-19.3 ms; the only frames
+over 33.3 ms were the Dragon-Storm's burst (its first beat built in the
+burst's physics tick); rapid bolt fire busy p99 about 9-10 ms; the aim preview
+0.2-0.85 ms a frame; Erdstoß and Bruchwelle as on 2026-10-18 (the terrain
+edits'); lights at the budget of 6 and the engine's 8 a mesh, without room.
+Fixed (fix/spells-perf, user 2026-10-25): the burst is made ahead at the bite
+and built over its `bite_s` (`BeastBurst.ahead`, `burst_now`; headless its
+call 17.7-18.3 -> 1.1-1.2 ms), the figure's first beat shows `PHASE_LEAD_S`
+after the press, built over the frames between, and the preview keeps its
+impact while its inputs stay (`SpellImpactCache`, asked anew after 0.2 s at
+the latest).
 
 ## 9. Open (asked in their package)
 
