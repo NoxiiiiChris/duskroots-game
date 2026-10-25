@@ -333,8 +333,9 @@ rounds; sheets and mockups in `~/Downloads/Inspo/hud_mockups/`.
   Codex art, `game/assets/runtime/ui/bars/v1` (variant A: bronze frame with
   diamond caps). The loading screen's bar of the same sheet set is retired
   (user 2026-10-24): the loading screen shows its progress as the rift ring
-  round the planet (`MedallionOrbit`, `dr_ui_load_ring`), and the `load_*`
-  parts stay in the folder unused. Sheets L1 and X1 by `tools/ability_icons/panel_sheet.py` from
+  round the planet (`MedallionOrbit`, `dr_ui_load_ring`); its `load_*` parts
+  left the folder on 2026-10-25 (backup
+  `~/Desktop/Duskroot_Archive/2026-10-25_hud_bars_v1_before_load_parts_removal.zip`). Sheets L1 and X1 by `tools/ability_icons/panel_sheet.py` from
   `prompts/hud_bars_v1.md`, cut by `bar_parts.py` at each sheet's own pitch
   with magenta as the only key (backup
   `~/Desktop/Duskroot_Archive/2026-10-15_hud_bars_v1.zip`). The fills are a
