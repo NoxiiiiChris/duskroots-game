@@ -22,12 +22,13 @@ pipeline.
 | Emote set | Reaction: `!`, `?`, `!?`, `…`. Feeling: heart, broken heart, anger vein, sweat drop. State: Zzz, music note, idea crystal. Social: thumb up, thumb down, greeting (sun / moon) |
 | Player input | **V tapped** waves as today (`emote_wave`); **V held** past `EmoteWheel.HOLD_SECONDS` opens a small HUD-style emote wheel, **releasing V picks** the entry under the cursor or stick |
 | Mob triggers | Perception (`!` on spotting the player, `?` on losing the track), rest (Zzz while sleeping or in night rest), taming and affection (heart / broken heart, e.g. the Moosling), fight and flight (anger at an attack's start, sweat when fleeing hurt) |
-| Hint content | The hint bubble shows **only the new name**: the mode after a mode switch (`Bauen`), the layer after a layer switch (`Form`); no list of all names, no key icon |
+| Hint content | The hint bubble shows **only the new name**: the mode after a mode switch (`Bauen`), the layer after a layer switch (`Form`); no list of all names, no key icon. *Superseded 2026-10-25: the hint stays in the HUD (see "Fewer bubbles")* |
 | Font | Text bubbles use **Pixelify** (the lore and world font, `DuskrootTypography.LORE_*`), mixed case, set on whole texels |
 | Emote wheel | **One ring of 8 places**: `!`, `?`, heart, thumb up, thumb down, greeting, note, Zzz (clockwise from the top). The other emotes stay mob reactions |
 | Greeting | **One emote** `greet`: the sun by day, the moon by night, after the world clock |
 | Languages | Every text in German and English: bubble texts are measured per language, the emote names live in `data/localization/ui.json` |
 | Art (2026-10-25) | The review sheet is **approved**: shipped as `game/assets/runtime/ui/bubbles/v1/` with a dated backup |
+| Fewer bubbles (2026-10-25) | Bubbles for everything were too much: the **mode and layer hint** after a switch and **every discovery** (new material, new shape, a learned piece, a recipe, a find) go **back to the HUD** as before. In the bubble stay the rift tool's other messages, the interact key, player emotes and all four creature triggers |
 | Sounds (2026-10-25) | Bubbles **appear silently** (hints, messages, reactions, the prompt); a player's emote speaks with the figure's **existing gibberish voice by mood** (`emotes.json` `voice`); the emote wheel uses the **mode wheel's** tick and mode sounds. Nothing generated |
 
 ## 2. Emote ids
@@ -91,7 +92,7 @@ the beat while they show.
 | `BubbleArt` | Reads `res://assets/runtime/ui/bubbles/v1/manifest.json` and its sheet once: glyph frames, the emote bubble, the 9-slice pieces. Missing or broken art makes it **unavailable**: no bubble is drawn (fails closed), said once |
 | `WorldBubble` (Node3D) | One billboard bubble, modelled on `InteractPrompt`: texel-snapped size, a beat-stepped pop (the prompt's `POP_STEPS` for the body, the glyph's grow steps one per beat), a texel's bob on the beat, loop frames on the beat. Shows either a glyph in the emote bubble or Pixelify text in the 9-slice body (wrapped to at most `TEXT_LINES` lines of `TEXT_WIDTH` texels). It closes with the pop steps reversed |
 | `OverheadBubbles` (Node3D) | One per actor, over its head: **one bubble per head**. A request replaces the shown bubble when its priority is at least the shown one's (§5); a lower one is dropped. Head height: the player's from `StatusFeedback` (the stun stars' height), a creature's from its kind (`Creature.head_height()`: the height its health bar uses, handed over by `MobBars.show_creature`, else its collision shape's top). A creature's reaction starts only while its head is in the camera's view |
-| Hints and messages (B3) | `ModeWheel` counts its hints; `ModeWheelHud` sends the new mode's or layer's name to the player's bubbles for `ModeWheel.HINT_SECONDS`, and `RiftTool.say()` sends its message for `RiftTool.MESSAGE_SECONDS`. The HUD stops drawing both; the matter flashes stay in the HUD. Where the bubble art is unavailable the HUD keeps drawing them (the message is never lost) |
+| Messages (B3) | `RiftTool.say(text, to_bubble)` counts its messages; `ModeWheelHud` sends each one to the player's bubbles for `RiftTool.MESSAGE_SECONDS` and stops drawing it. A discovery is said with `to_bubble` false and stays in the HUD, as do the mode and layer hint and the matter flashes (user 2026-10-25). Where the bubble art is unavailable the HUD keeps drawing every message (it is never lost) |
 | Interact prompt (B4) | `InteractPrompt` draws the 9-slice body round its key icon; bob and press stay (the key sinks inside the bubble). Without bubble art it shows as today |
 | Mob reactions (B5) | `Creature.react(emote_id)` on the creature base: refused for an unknown id and inside the creature's cooldown for that emote (§6), else it emits `reacted(emote_id)`; the creature's `OverheadBubbles` show it. One-line hooks at the kinds' transitions (§5). Guarded for every mob, Elemental and Ancient by a guard test |
 | Player emotes (B6) | `EmoteWheel` (HUD control in the mode wheel's style, 8 places). A pick becomes an `EmoteEvent {actor_id, emote_id, tick}` (serialisable, validated) that goes through the session: `DuskrootSession.send_emote()` applies it locally today and is the one place an RPC goes in A5; `apply_emote()` validates it and shows it on that actor's bubbles. Simulation (the event, its checks) stays apart from presentation (the bubble) |
@@ -104,8 +105,7 @@ priority replaces the shown bubble (the newest wins).
 
 | Trigger | Emote | Where |
 |---|---|---|
-| Mode or layer switch | text: the new name | `ModeWheel` hint → `ModeWheelHud` |
-| Rift tool message | text: the message | `RiftTool.say()` |
+| Rift tool message (not a discovery) | text: the message | `RiftTool.say()` → `ModeWheelHud` |
 | Player picks in the wheel | the picked emote | `EmoteWheel` → `EmoteEvent` |
 | Creature spots the player | `alert` | the kind's perception gained (B5 inventory) |
 | Creature loses the player's track | `question` | the kind's chase dropped (not on the player's death) |
