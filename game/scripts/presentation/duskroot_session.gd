@@ -4,6 +4,10 @@ extends Node
 const World = preload("res://scripts/gameplay/duskroot_world.gd")
 const Saves = preload("res://scripts/persistence/save_system.gd")
 const Clock = preload("res://scripts/gameplay/time_system.gd")
+
+## A player's emote was accepted (EmoteEvent): the presentation shows it over
+## that actor (speech-bubbles.md §4).
+signal emoted(event: EmoteEvent)
 ## The open world's authority state; null while no world is open.
 var world: World = null
 var saver: RefCounted = null
@@ -36,11 +40,18 @@ var wind := WorldWind.new()
 var status_feedback := StatusFeedback.new()
 ## The developer switch for spells before A6 (SpellsDevSettingsAdapter): this
 ## host hands it to the authority of the open world and of every world it
-## opens.
+## opens; with it spells cost no rift energy (user 2026-10-18).
 var spells_unlocked := false:
 	set(value):
 		spells_unlocked = value
-		if world!=null: world.spells.unlocked = value
+		if world!=null: _hand_spells(world)
+## The tick of each actor's last accepted emote (EmoteEvent.accept).
+var _emote_ticks := {}
+
+## Hands the developer switch to `target`'s spells: unlocked and free.
+func _hand_spells(target: World) -> void:
+	target.spells.unlocked = spells_unlocked
+	target.spells.free = spells_unlocked
 
 func configure(owner_app: Node3D) -> void:
 	app = owner_app
@@ -52,7 +63,7 @@ func open(target: WorldDescriptor, catalogue: WorldCatalogue, element: String = 
 	close()
 	if target==null:
 		world = World.new()
-		world.spells.unlocked = spells_unlocked
+		_hand_spells(world)
 		save_status = DuskrootLocale.t("MSG_TEST_WORLD")
 		tick = AuthorityPlayerTick.new(world)
 		return {"ok":true,"message":save_status}
@@ -77,7 +88,7 @@ func open(target: WorldDescriptor, catalogue: WorldCatalogue, element: String = 
 		var keys := InputIcons.action_inputs("save_session",false)
 		save_status = DuskrootLocale.t("MSG_NEW_WORLD_SAVED") % SettingsSchema.input_label(keys[0] if not keys.is_empty() else "")
 	world = candidate
-	world.spells.unlocked = spells_unlocked
+	_hand_spells(world)
 	saver = candidate_saver
 	_stats_path = catalogue.stats_path(target)
 	stats = WorldStats.read(_stats_path)
@@ -250,6 +261,25 @@ func handle_input(event: InputEvent) -> bool:
 		save_session()
 		return true
 	return false
+
+## The local player emotes `emote_id`: one EmoteEvent of this actor at this
+## physics tick through the session. Applied here today; A5 sends it to the
+## server reliably and applies what comes back. False when it is refused.
+func send_emote(emote_id: String) -> bool:
+	return apply_emote(EmoteEvent.make(actor_id,emote_id,Engine.get_physics_frames()).to_dict())
+
+## An emote event from anyone (this machine today, the network in A5): only
+## a well-formed known emote, an actor's emotes EmoteEvent.REPEAT_SECONDS
+## apart, is told to the presentation (emoted). False when refused.
+func apply_emote(data: Variant) -> bool:
+	var event := EmoteEvent.from_dict(data)
+	if not EmoteEvent.accept(event,_emote_ticks): return false
+	emoted.emit(event)
+	return true
+
+## Whether it is night by the open world's clock (a greeting shows its moon).
+func night_now() -> bool:
+	return world!=null and Clock.night_factor(int(world.state.minute))>=OverheadBubbles.NIGHT_FROM
 
 ## A new day began (the authority has rested its actors): the body's place
 ## and the day's save.

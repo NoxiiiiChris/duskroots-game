@@ -17,6 +17,11 @@ extends Node3D
 ## (user 2026-09-28: no visible reloading).
 
 const ACTOR_GROUP := "ground_cover_actors"
+## Shadow casters without a body (a flying bolt's ProjectileSustain, user
+## 2026-10-25): their `contact_shadow` darkens the cover like an actor's, in
+## the slots the actors leave free; they push, sink and hide nothing (their
+## slot's push radius is 0, which every other use of a slot skips).
+const SHADOW_GROUP := "ground_cover_shadows"
 ## An actor's sprite depth radius (dr_sprite_depth.gdshaderinc: its sprite
 ## sorts on a plane this far in front of its feet); the shader default when
 ## an actor sets none. Grass rooted between the feet and that plane is drawn
@@ -220,6 +225,11 @@ func _process(delta: float) -> void:
 	var ticks := GroundCoverTrail.now_ticks(now)
 	var trail := PackedVector4Array(_trail)
 	var used := mini(actors.size(),MAX_ACTORS)
+	for caster: Node3D in _shadow_casters(focus,MAX_ACTORS-used):
+		var cast := (caster.get("contact_shadow") as Node3D).global_transform
+		slots[used] = Vector4(cast.origin.x,cast.origin.y,cast.origin.z,0.0)
+		shadows[used] = Vector4(cast.origin.x,cast.origin.z,cast.basis.get_scale().x*0.5,cast.basis.get_scale().z*0.5)
+		used += 1
 	var tufts := GroundCover.tuft_materials()
 	var layers := GroundCover.layer_materials()
 	for list: Array[ShaderMaterial] in [tufts,layers]:
@@ -244,6 +254,20 @@ func _process(delta: float) -> void:
 ## (GroundCover.GRID_PAD) holds a touched column regrow; an undo regrows
 ## its whole chunks and their borders. Data-only changes (a door swung, a
 ## chest filled) leave the cover alone.
+## The shadow casters near `focus` whose shadow shows, nearest first, at
+## most `room` of them.
+func _shadow_casters(focus: Vector3, room: int) -> Array[Node3D]:
+	var casters: Array[Node3D] = []
+	if room<=0: return casters
+	for node: Node in get_tree().get_nodes_in_group(SHADOW_GROUP):
+		var caster := node as Node3D
+		var shadow := caster.get("contact_shadow") as Node3D if caster!=null else null
+		if shadow==null or not shadow.is_visible_in_tree(): continue
+		if Vector2(shadow.global_position.x-focus.x,shadow.global_position.z-focus.z).length()>ACTIVE_METRES: continue
+		casters.append(caster)
+	casters.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_squared_to(focus)<b.global_position.distance_squared_to(focus))
+	return casters.slice(0,room)
+
 func _on_structures_changed(result: Dictionary) -> void:
 	var quadrants := {}   # quadrant grid coordinate -> true
 	var pad := Vector2.ONE*GroundCover.GRID_PAD

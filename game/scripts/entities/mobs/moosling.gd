@@ -214,12 +214,15 @@ func can_be_tamed() -> bool:
 	return not is_tamed() and trust>=TRUST_NEEDED and _player_distance()<=INTERACT_RADIUS
 
 func tame() -> bool:
-	if not can_be_tamed(): return false
+	if not can_be_tamed():
+		if not is_tamed() and _player_distance()<=INTERACT_RADIUS: react("heartbreak")
+		return false
 	state = State.FOLLOW
 	entity.faction_id = "player_companion"
 	entity.entity_revision += 1
 	tame_playing = visual.sprite_frames.has_animation("tame_"+facing)
 	tamed.emit(self)
+	react("heart")
 	return true
 
 ## Restores an already-tamed companion (save load) without the trust ritual.
@@ -233,7 +236,9 @@ func follow() -> void:
 func take_hit(amount: float, from: Vector3, element: String = "", push: float = 0.0, attacker: Node = null) -> float:
 	if vitals==null or contact==null or spared_by(attacker): return 0.0
 	contact.knock(from,push)
-	if state!=State.FOLLOW: state = State.WARY
+	if state!=State.FOLLOW:
+		state = State.WARY
+		react("sweat")
 	var taken := vitals.take(amount,element)
 	if taken>0.0: _voice.hurt(self)
 	return taken
@@ -289,6 +294,7 @@ func _think(delta: float, distance: float) -> void:
 	timer -= delta
 	if state!=State.FOLLOW:
 		if distance<=TRUST_RADIUS and not _player_hectic():
+			if trust<TRUST_NEEDED and trust+delta>=TRUST_NEEDED: react("heart")
 			trust = minf(TRUST_NEEDED*1.5,trust+delta)
 		elif distance<=WARY_RADIUS and _player_hectic():
 			trust = maxf(0.0,trust-delta*2.0)
@@ -296,8 +302,10 @@ func _think(delta: float, distance: float) -> void:
 		State.IDLE, State.WANDER:
 			if distance<=WARY_RADIUS and _player_hectic():
 				state = State.WARY
+				react("alert")
 			elif distance<=CURIOUS_RADIUS:
 				state = State.CURIOUS
+				react("alert")
 			elif state==State.IDLE and timer<=0.0:
 				var angle := _roll()*TAU
 				wander_to = home+Vector3(cos(angle),0,sin(angle))*(1.0+_roll()*3.0)
@@ -317,6 +325,7 @@ func _think(delta: float, distance: float) -> void:
 			elif distance>CURIOUS_RADIUS*1.3:
 				state = State.IDLE
 				timer = 1.0
+				react("question")
 			elif distance>COMFORT_DISTANCE+(COMFORT_SLACK if walker.resting() else 0.0):
 				way = to_player
 			else:
@@ -325,6 +334,7 @@ func _think(delta: float, distance: float) -> void:
 			if distance>=SAFE_DISTANCE or (not _player_hectic() and distance>WARY_RADIUS):
 				state = State.IDLE
 				timer = 1.5
+				react("question")
 			else:
 				way = -to_player
 				gait = GAIT_WEARY if vitals.exhausted() else GAIT_FLEE

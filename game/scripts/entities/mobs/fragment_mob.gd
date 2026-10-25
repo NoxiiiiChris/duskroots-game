@@ -112,6 +112,10 @@ var flinch_resume: Dictionary = {}
 const PADDLE := "paddle"
 var _paddle_fought := false
 var _paddle_from := ""
+## state -> the emote it shows entering that state from another one
+## (Creature.react: spotting, losing the player, resting, attacking,
+## fleeing); out of a recoil only fleeing shows. Set by the subclass in _init.
+var reactions: Dictionary = {}
 ## Its blows wait while another creature stands in them (BlowHold).
 var hold := BlowHold.new()
 ## Its walk by planned gaits, when its export brings them (FragmentStride;
@@ -272,6 +276,7 @@ func fights_player() -> bool:
 	return state=="recoil" or state in fight_states or (state==PADDLE and _paddle_fought)
 
 func set_state(next: String) -> void:
+	if next!=state and not state.is_empty() and reactions.has(next) and (state!="recoil" or str(reactions[next])=="sweat"): react(str(reactions[next]))
 	state = next
 	state_time = 0.0
 	var tick := "_tick_"+next

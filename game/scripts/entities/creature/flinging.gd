@@ -15,8 +15,8 @@ static func throw(parent: Node, world: GeneratedWorld, launch: ProjectileLaunch)
 	var made: Array[MobProjectile] = []
 	var spec := ProjectileSpec.of(launch.spec_id)
 	# A spec of one export per element throws in its thrower's element only; a
-	# level sweep (a spell's bolt) is its caster's to fly (BoltSpell), not thrown.
-	if spec==null or spec.flight=="level_sweep" or not spec.available_for(launch.element): return made
+	# flight under gravity (a spell's bolt) is its caster's to fly (BoltSpell), not thrown.
+	if spec==null or spec.flight=="ballistic" or not spec.available_for(launch.element): return made
 	for index in range(launch.targets.size()):
 		var target := launch.targets[index]
 		var hit := {}

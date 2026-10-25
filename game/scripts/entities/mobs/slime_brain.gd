@@ -265,6 +265,7 @@ func _walk(direction: Vector3, gait: String = SlimeMotion.GAIT_CALM) -> void:
 ## after their foe or on their way home already).
 func _give_chase(alert: bool = true) -> void:
 	wake_up()
+	if state!=State.CHASE: motion.react("alert")
 	state = State.CHASE
 	gave_up = 0.0
 	spit_cooldown = maxf(spit_cooldown,lerpf(SPIT_FIRST.x,SPIT_FIRST.y,_roll()))
@@ -369,6 +370,7 @@ func _physics_process(delta: float) -> void:
 				motion.queue_free()
 		State.ASLEEP:
 			motion.request_walk(Vector3.ZERO)
+			motion.react("sleep")
 			if not SlimeHabitat.rests(entity.primary_element,int(clock.call())) \
 					or (_can_hunt() and _flat_distance(target.global_position)<=WAKE_NEAR):
 				wake_up()
@@ -407,10 +409,12 @@ func _physics_process(delta: float) -> void:
 			if not is_instance_valid(target) or to_target.length()>FORGET_RADIUS*reach() or _flat_distance(home)>LEASH_RADIUS \
 					or avoid.call(target.global_position) or avoid.call(ahead):
 				state = State.RETURN
+				motion.react("question")
 			elif abroad and _flat_distance(last_home)>BORDER_CHASE_M:
 				# It follows its foe a little way off its home ground and no farther.
 				state = State.RETURN
 				gave_up = GIVE_UP_REST_S
+				motion.react("question")
 			elif to_target.length()<=ATTACK_RANGE*reach():
 				# It holds its lunge while another creature stands in the lane
 				# (mobs do not strike each other on purpose), then hops round.
@@ -421,10 +425,13 @@ func _physics_process(delta: float) -> void:
 					motion.request_walk(Vector3.ZERO)
 					motion.look_toward(to_target,true)
 					motion.re_aim(to_target)
-					if cooldown<=0.0 and motion.request_attack(to_target,_lunge_look()): cooldown = ATTACK_COOLDOWN
+					if cooldown<=0.0 and motion.request_attack(to_target,_lunge_look()):
+						cooldown = ATTACK_COOLDOWN
+						motion.react("anger")
 			elif spit_cooldown<=0.0 and to_target.length()>=SPIT_NEAR*reach() and to_target.length()<=SPIT_FAR*reach() \
 					and MobDirector.can_spit() and motion.request_spit(to_target):
 				spit_cooldown = SPIT_COOLDOWN
+				motion.react("anger")
 			else:
 				motion.re_aim(to_target)
 				_walk(to_target,SlimeMotion.GAIT_CHASE)

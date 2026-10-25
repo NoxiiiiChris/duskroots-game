@@ -10,12 +10,16 @@ extends SceneTree
 ##     be built, the element rule, the cost taken once, the cooldown, a cast
 ##     from afar, an event of plain values;
 ##   * the developer setting reaches the session and every world it opens;
-##   * the wheel: Magie opens with the switch, its lists and a spell's refusal.
+##   * the wheel: Magie opens with the switch, its lists and a spell's refusal;
+##     a release the authority refuses drops its cast there too.
+## The resolver and what came with it: test_spell_resolver.gd.
 
 const TREE_SPELLS := "../tools/blender_pixel/ui/energy_tree/spells"
 const CORE_SPELLS: Array[String] = ["element_bolt"]
 const ACTOR := "local"
 const FRAME := 1.0/60.0
+## How long the breath is held past its old 1.5 s limit (s).
+const BREATH_LONG_S := 3.0
 
 ## The rift tool on the player's own plot, without a scene world.
 class PlotTool extends RiftTool:
@@ -35,6 +39,11 @@ class FakeApp extends Node:
 class FakeCast extends RefCounted:
 	var answer := ""
 	var begun := 0
+	var heading := Vector3.RIGHT
+	func hand_point() -> Vector3:
+		return Vector3.ZERO
+	func aim(toward: Vector3) -> void:
+		heading = Vector3(toward.x,0.0,toward.z).normalized()
 	func ready_for(_spec: SpellSpec, _toward: Vector3) -> String:
 		return answer
 	func begin(_spec: SpellSpec, _toward: Vector3, _release: Callable) -> bool:
@@ -43,6 +52,7 @@ class FakeCast extends RefCounted:
 
 class FakeBody extends Node3D:
 	var cast := FakeCast.new()
+
 
 var checks := 0
 var failures := 0
@@ -64,6 +74,7 @@ func run() -> void:
 	_check_values()
 	_check_authority()
 	_check_charge()
+	_check_free()
 	_check_shield()
 	_check_breath_and_wave()
 	_check_kinds()
@@ -77,15 +88,18 @@ func _check_data() -> void:
 	SpellBook.reset()
 	var ids := SpellBook.ids()
 	check(SpellBook.rejected.is_empty(),"every spell of the data validates (rejected: %s)" % [SpellBook.rejected])
-	check(ids.size()==6 and ids.has("element_bolt") and ids.has("discharge") and ids.has("rift_shield") and ids.has("ember_breath")
-		and ids.has("earth_thrust") and ids.has("break_wave"),"the six spells of v1 are there (%s)" % [ids])
+	# The ults have their own key and are no spell of the tree (test_spell_ults).
+	var spells: Array[String] = []
+	spells.assign(ids.filter(func(id: String) -> bool: return not SpellKinds.of(SpellBook.spec(id)) is UltimateSpell))
+	check(spells.size()==6 and spells.has("element_bolt") and spells.has("discharge") and spells.has("rift_shield") and spells.has("ember_breath")
+		and spells.has("earth_thrust") and spells.has("break_wave"),"the six spells of v1 are there (%s)" % [spells])
 	var tree := DirAccess.open(ProjectSettings.globalize_path("res://").path_join(TREE_SPELLS))
 	check(tree!=null,"the Rissgeflecht's spell source is readable")
 	if tree==null: return
 	var known: Array[String] = []
 	for file: String in tree.get_files():
 		if file.ends_with(".json"): known.append(file.get_basename())
-	for id: String in ids:
+	for id: String in spells:
 		check(known.has(id) or CORE_SPELLS.has(id),"%s is a spell of the Rissgeflecht or a core spell" % id)
 	for id: String in ids:
 		check(not DuskrootLocale.t("SPELL_"+id.to_upper()).begins_with("SPELL_"),"%s has a name" % id)
@@ -98,6 +112,8 @@ func _entry(changes: Dictionary) -> Dictionary:
 
 func _check_bounds() -> void:
 	check(SpellSpec.from_data("test",_entry({}))!=null,"a complete entry builds")
+	check(SpellSpec.from_data("test",_entry({"hit_stop_s":SpellSpec.MAX_HIT_STOP_S})).value("hit_stop_s")==SpellSpec.MAX_HIT_STOP_S,
+		"a hit stop up to its bound builds (package 5)")
 	var broken := {"an unknown kind":{"kind":"meteor"},"an unknown cast":{"cast":"dance"},"an unknown element":{"element":"void"},
 		"a negative value":{"damage":-1.0},"damage beyond the bound":{"damage":SpellSpec.MAX_DAMAGE+1.0},
 		"a reach beyond the bound":{"range_m":SpellSpec.MAX_REACH_M+1.0},"a speed beyond the bound":{"speed_mps":SpellSpec.MAX_SPEED_MPS+1.0},
@@ -106,7 +122,8 @@ func _check_bounds() -> void:
 		"an unknown rider":{"riders":{"flame":[{"id":"cursed","duration":1.0,"magnitude":1.0}]}},
 		"a rider of an unknown element":{"riders":{"void":[{"id":"burn","duration":1.0,"magnitude":1.0}]}},
 		"a rider without a duration":{"riders":{"*":[{"id":"burn","duration":0.0,"magnitude":1.0}]}},
-		"a slow factor above one":{"slow_scale":1.5},"an infinite value":{"damage":INF}}
+		"a slow factor above one":{"slow_scale":1.5},"an infinite value":{"damage":INF},
+		"a hit stop beyond the bound":{"hit_stop_s":SpellSpec.MAX_HIT_STOP_S+0.1}}
 	for what: String in broken:
 		check(SpellSpec.from_data("test",_entry(broken[what]))==null,"%s fails closed" % what)
 	check(SpellSpec.from_data("",_entry({}))==null and SpellSpec.from_data("test","bolt")==null,"no id or no entry fails closed")
@@ -199,9 +216,9 @@ func _check_setting() -> void:
 	check(adapter.apply({SpellsDevSettingsAdapter.SETTING:true})==OK and session.spells_unlocked,"the setting reaches the session")
 	check(adapter.apply({SpellsDevSettingsAdapter.SETTING:"yes"})==ERR_INVALID_DATA and session.spells_unlocked,"a broken value is refused and changes nothing")
 	session.open(null,null)
-	check(session.world!=null and session.world.spells.unlocked,"the session hands it to the world it opens")
+	check(session.world!=null and session.world.spells.unlocked and session.world.spells.free,"the session hands it to the world it opens, its spells free")
 	adapter.apply({SpellsDevSettingsAdapter.SETTING:false})
-	check(not session.world.spells.unlocked,"and to the open world when it changes")
+	check(not session.world.spells.unlocked and not session.world.spells.free,"and to the open world when it changes")
 	session.close()
 	session.free()
 
@@ -226,8 +243,10 @@ func _check_wheel() -> void:
 	check(tool.wheel.locked()=="A6" and tool.dial.spells().is_empty(),"without the switch the wheel offers no spell")
 	app.session.world.spells.unlocked = true
 	tool.dial.sync()
-	check(tool.wheel.locked().is_empty() and tool.dial.spells()==SpellBook.ids() and tool.dial.elements().size()==Entity.all_elements().size(),
-		"with the switch it offers every spell and every element")
+	var castable: Array[String] = []
+	castable.assign(SpellBook.ids().filter(func(id: String) -> bool: return not SpellKinds.of(SpellBook.spec(id)) is UltimateSpell))
+	check(tool.wheel.locked().is_empty() and tool.dial.spells()==castable and tool.dial.elements().size()==Entity.all_elements().size(),
+		"with the switch it offers every spell (an ult has its own key) and every element")
 	check(tool.dial.blocked(ModeWheel.SPELLS,"discharge").is_empty() and tool.dial.blocked(ModeWheel.SPELLS,"earth_thrust").is_empty(),"a built spell is not refused by the wheel")
 	tool.wheel.choose(ModeWheel.SPELLS,"element_bolt")
 	var art := BoltSpell.available(tool.magic.cast_element())
@@ -256,6 +275,18 @@ func _check_wheel() -> void:
 			"the element %s has a name and a disc" % id)
 	check(AbilityIcons.has(ModeWheelHud.layer_disc(ModeWheel.SPELLS,"flame")) and AbilityIcons.has(ModeWheelHud.layer_disc(ModeWheel.ELEMENT,"flame")),
 		"both Magie layers have a disc")
+	# A release the authority refuses ends the cast there too (the ults
+	# session, 2026-10-18: a refused charge stayed busy for good).
+	var spells: SpellAuthority = app.session.world.spells
+	spells.unlocked = true
+	var charge := spells.begin(ACTOR,"discharge","",Vector3.ZERO,Vector3.RIGHT)
+	app.session.world.positions[ACTOR] = Vector3(SpellAuthority.MAX_ORIGIN_OFFSET_M+5.0,0.0,0.0)
+	if charge.ok: tool.magic._release("right",SpellKinds.of(SpellBook.spec("discharge")),charge.cast)
+	app.session.world.positions[ACTOR] = Vector3.ZERO
+	check(charge.ok and not spells.holding(ACTOR,int(charge.cast.id)) and spells.held(ACTOR)==0.0
+		and spells.begin(ACTOR,"discharge","",Vector3.ZERO,Vector3.RIGHT).get("reason","")!=SpellAuthority.REFUSED_BUSY,
+		"a refused release drops its charge: the next cast is not refused as busy")
+	spells.unlocked = false
 	app.get_parent().remove_child(app)
 	app.free()
 
@@ -313,6 +344,27 @@ func _check_charge() -> void:
 	vitals.rift_energy = 0.0
 	check(spells.begin(ACTOR,"discharge","",Vector3.ZERO,Vector3.RIGHT).reason==SpellAuthority.REFUSED_ENERGY,"an empty pool charges nothing")
 
+## Endless energy under the developer switch (user 2026-10-18): a start, a
+## charge's release and a hold cost nothing, an empty pool casts; the
+## cooldowns stay.
+func _check_free() -> void:
+	var world := DuskrootWorld.new()
+	var spells := world.spells
+	spells.unlocked = true
+	spells.free = true
+	var vitals := world.player_vitals(ACTOR)
+	vitals.rift_energy = 0.0
+	var bolt := spells.begin(ACTOR,"element_bolt","",Vector3.ZERO,Vector3.RIGHT)
+	check(bolt.ok and vitals.rift_energy==0.0 and spells.cooldown_left(ACTOR,"element_bolt")>0.0,"free: a bolt from an empty pool, its cooldown kept")
+	spells.release(ACTOR,int(bolt.cast.id),Vector3.ZERO,Vector3.RIGHT)
+	var charge := spells.begin(ACTOR,"discharge","",Vector3.ZERO,Vector3.RIGHT)
+	_drain(spells,SpellBook.spec("discharge").value("charge_s"))
+	var shot := spells.release(ACTOR,int(charge.cast.id),Vector3.ZERO,Vector3.RIGHT) if charge.ok else {"ok":false}
+	check(charge.ok and shot.ok and vitals.rift_energy==0.0,"a full charge released for nothing")
+	var shield := spells.begin(ACTOR,"rift_shield","",Vector3.ZERO,Vector3.RIGHT)
+	_drain(spells,1.0)
+	check(shield.ok and spells.holding(ACTOR,int(shield.cast.id)) and vitals.rift_energy==0.0,"a shield held for nothing")
+
 ## The Rissschild: paid while held, it catches one hit and breaks; a parry
 ## inside its window.
 func _check_shield() -> void:
@@ -342,7 +394,7 @@ func _check_shield() -> void:
 	_drain(spells,0.5)
 	check(not spells.holding(ACTOR,int(starved.cast.id)),"a pool that runs dry breaks it")
 
-## Glutatem: held, a pulse every tick_s, out after its longest hold; Bruchwelle:
+## Glutatem: held, a pulse every tick_s, as long as the pool pays; Bruchwelle:
 ## its target within range, its dissolve paid once.
 func _check_breath_and_wave() -> void:
 	var world := DuskrootWorld.new()
@@ -354,17 +406,18 @@ func _check_breath_and_wave() -> void:
 	check(begun.ok and str(begun.cast.element)=="flame","Glutatem breathes flame whatever the caster's element")
 	_drain(spells,breath.value("tick_s")*4.0+FRAME)
 	check(spells.take_pulses(ACTOR,id)==4 and spells.take_pulses(ACTOR,id)==0,"a pulse every tick_s, each handed out once")
-	var ticks := 0
-	while spells.holding(ACTOR,id) and ticks<roundi(breath.value("max_hold_s")*2.0/FRAME):
-		spells.tick(ACTOR,FRAME)
-		ticks += 1
-	var held_s := breath.value("tick_s")*4.0+FRAME+ticks*FRAME
-	check(not spells.holding(ACTOR,id) and absf(held_s-breath.value("max_hold_s"))<=FRAME*1.5,"it runs out after its longest hold (%.2f s)" % held_s)
-	check(spells.cooldown_left(ACTOR,"ember_breath")>0.0,"and cools down")
-	var cone := SpellKinds.of(breath) as ConeSpell
-	check(cone.landing(spells,ACTOR,id,Spell.End.BROKEN)>0 and cone.landing(spells,ACTOR,id,Spell.End.BROKEN)==0,"the pulses due when it ran out still land, once")
-	_drain(spells,breath.cooldown_s+FRAME)
+	# User 2026-10-18: it holds as long as the pool pays, no longest hold.
 	var vitals := world.player_vitals(ACTOR)
+	var before := vitals.rift_energy
+	_drain(spells,BREATH_LONG_S)
+	check(breath.value("max_hold_s")==0.0 and spells.holding(ACTOR,id) and vitals.rift_energy<before,"it holds on past its old limit, paid as it goes (%.1f s)" % BREATH_LONG_S)
+	spells.tick(ACTOR,breath.value("tick_s")*0.5)
+	var cone := SpellKinds.of(breath) as ConeSpell
+	cone.drop_cast(spells,ACTOR,id)
+	check(not spells.holding(ACTOR,id) and spells.cooldown_left(ACTOR,"ember_breath")>0.0,"lowered, it ends and cools down")
+	check(cone.landing(spells,ACTOR,id,Spell.End.LET_GO)>0 and cone.landing(spells,ACTOR,id,Spell.End.LET_GO)==0,"the pulses due when it ended land once")
+	_drain(spells,breath.cooldown_s+FRAME)
+	vitals.rift_energy = vitals.rift_energy_max
 	var starved := spells.begin(ACTOR,"ember_breath","",Vector3.ZERO,Vector3.RIGHT)
 	var starved_id := int(starved.cast.id)
 	_drain(spells,breath.value("tick_s")*2.0+FRAME)
@@ -411,7 +464,7 @@ func _check_breath_and_wave() -> void:
 ## below Spell, on the right base, and the base decides start cost, cooldown
 ## and whether a cast is held or released.
 func _check_kinds() -> void:
-	var bases := {"bolt":InstantSpell,"slam_area":InstantSpell,"ring":InstantSpell,"line":ChargedSpell,"shield":HeldSpell,"cone":HeldSpell}
+	var bases := {"bolt":InstantSpell,"slam_area":InstantSpell,"ring":InstantSpell,"line":ChargedSpell,"shield":HeldSpell,"cone":HeldSpell,"beast":UltimateSpell}
 	for kind_id: String in SpellSpec.KINDS:
 		check(SpellKinds.has(kind_id),"the kind %s has a behaviour" % kind_id)
 	for id: String in SpellBook.ids():
@@ -425,5 +478,7 @@ func _check_kinds() -> void:
 		else:
 			check(not kind.cools_at_start() and kind.start_cost(100.0)==0.0,"%s pays nothing at its start and cools at its end" % id)
 		check(kind.releasable()==not is_instance_of(kind,HeldSpell),"%s is released unless it is held" % id)
-		check(kind.answers_hits()==(spec.kind=="shield"),"only the shield answers hits (%s)" % id)
+		# A hit is answered by the kind's guard (the shield's in _check_shield,
+		# the ult's in test_spell_ults); only an ult's forming is untouchable.
+		check(kind.untouchable({})==is_instance_of(kind,UltimateSpell),"only an ult's forming is untouchable (%s)" % id)
 	check(SpellKinds.of(null)==null and not SpellKinds.has("meteor"),"no spec or an unknown kind has no behaviour")

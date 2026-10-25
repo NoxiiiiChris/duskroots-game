@@ -14,6 +14,16 @@ from geom import Mesh
 # post classes (post.py): GLOW bands the heat into the element's ramp with a dark rim, LIT bands the toon light,
 # SPARK is the ramp's glint, DARK the ramp's deep tones by light (a body that does not glow)
 GLOW, LIT, SPARK, DARK, LEAF, DUST, HALO, SMOKE, MIST, ASH = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+# feel pass 2 (2026-10-18): FIRE bands a billow's heat like GLOW but draws a line where a nearer lobe overlaps, so
+# its lobes read apart (the reference fire breath's sub-shapes); FUME is a warm smoke lit from above in the
+# element's dark ground tones (dark red for the flame, dark teal for the rift); CLOUD a dust cloud lit from above
+# in the element's middle tones with a soft edge; the THIN ones are the same drawn as a checkerboard (smoke and dust
+# going thin, see-through without blending)
+FIRE, FUME, FUME_THIN, CLOUD, CLOUD_THIN = 11, 12, 13, 14, 15
+# ROCK: solid stone lit like LIT, but its shadow side reaches into the element's dark ground tone (the reference
+# flame's colour variation, carried over to stone) and a nearer part is parted by a dark line; its texels darken by
+# the mesh's shade (dirt at a spike's foot, strata)
+ROCK = 16
 Y = np.array((0.0, 1.0, 0.0))
 X = np.array((1.0, 0.0, 0.0))
 TAU = geom.TAU
@@ -36,7 +46,7 @@ DEFAULTS = {
 }
 # classes whose thin parts are drawn as a checkerboard (mist and smoke read see-through without blending): the
 # value below which a texel is thinned (smoke: all of it)
-DITHER = {MIST: 0.58, SMOKE: 2.0}
+DITHER = {MIST: 0.58, SMOKE: 2.0, FUME_THIN: 2.0, CLOUD_THIN: 2.0}
 
 
 def classes(element: str) -> dict:
@@ -55,6 +65,19 @@ def classes(element: str) -> dict:
         first, last, cuts, rim, line = LOOKS.get(element, {}).get(cls, default)
         out[cls] = {"tones": r[first:last], "cuts": cuts, "rim": r[rim] if rim is not None else None,
                     "line": r[line] if line is not None else None, "dither": DITHER.get(cls)}
+    ground = ["#" + t for t in effects.RAMPS["elements"][element]["ground"]]
+    out[FIRE] = {"tones": r[1:7], "cuts": [0.2, 0.38, 0.58, 0.78, 0.92], "rim": r[1], "line": r[3], "dither": None}
+    # a thin cloud has no edge: its checkerboard alone shows it, so it reads as haze, not as a dotted ball
+    for cls in (FUME, FUME_THIN):
+        edge = ground[0] if cls == FUME else None
+        out[cls] = {"tones": [*ground, r[1]], "cuts": [0.5, 0.86], "rim": edge, "line": edge,
+                    "dither": DITHER.get(cls)}
+    out[ROCK] = {"tones": [ground[1], *r[1:6]], "cuts": [0.22, 0.42, 0.64, 0.86, 0.97], "rim": r[0], "line": ground[0],
+                 "dither": None}
+    for cls in (CLOUD, CLOUD_THIN):
+        edge = cls == CLOUD
+        out[cls] = {"tones": r[2:5], "cuts": [0.55, 0.86], "rim": r[1] if edge else None, "line": r[2] if edge else None,
+                    "dither": DITHER.get(cls)}
     return out
 
 

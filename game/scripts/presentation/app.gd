@@ -28,6 +28,8 @@ var hud: DuskrootHud
 var tool: RiftTool
 var tool_hud: RiftToolHud
 var wheel_hud: ModeWheelHud
+## The emote wheel (V held; speech-bubbles.md).
+var emote_wheel: EmoteWheel
 var mob_bars: MobBars
 ## The Ancient trace in E range (A3 teaser), else null.
 var near_trace: Node3D
@@ -192,6 +194,7 @@ func _ready() -> void:
 	session = DuskrootSession.new()
 	add_child(session)
 	session.configure(self)
+	session.emoted.connect(_on_emoted)
 	spells_adapter.bind(session)
 	spaces = WorldSpaces.create(self)
 	add_child(spaces)
@@ -343,6 +346,8 @@ func close_world(save: bool) -> bool:
 	set_world_paused(false)
 	started = false
 	world_ready = false
+	var dip := WorldLightDip.of(self,false)
+	if dip!=null: dip.clear()
 	if riftweave!=null:
 		riftweave.close()   # gives back the tool layer
 		riftweave.configure(self,riftweave.tree,CAMERA_DEFAULT_SIZE)   # the next world starts afresh
@@ -532,11 +537,19 @@ func _process(delta: float) -> void:
 	_hide_loading_world()
 	if started and player!=null:
 		focus = focus.lerp(player.position+Vector3(0,0,-1),1.0-exp(-4.5*delta))
+		var ult_framing := UltFraming.of(self,false)
 		if riftweave!=null and riftweave.framing.active():
 			# The Rissgeflecht frames the figure: its zoom and a shift, in steps.
 			camera.size = riftweave.framing.size(zoom_target)
 			var axes := camera.global_transform.basis
 			camera_shift = riftweave.framing.shift(axes.x,axes.y,camera.size,player.position,focus)
+		elif ult_framing!=null and ult_framing.active():
+			# An ult's moment keeps its whole spell in the picture (UltFraming).
+			var view := get_viewport().get_visible_rect().size
+			var axes := camera.global_transform.basis
+			ult_framing.frame(zoom_target,axes.x,axes.y,focus,view.x/maxf(view.y,1.0))
+			camera.size = ult_framing.size if ult_framing.active() else zoom_target
+			camera_shift = ult_framing.shift
 		else:
 			camera.size = lerpf(camera.size,zoom_target,1.0-exp(-CAMERA_ZOOM_SMOOTHING*delta))
 			camera_shift = Vector3.ZERO
@@ -591,8 +604,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			player_input.press(PlayerIntent.SIT)
 			get_viewport().set_input_as_handled()
 			return
+		# V tapped waves, V held opens the emote wheel; its release decides (EmoteWheel).
 		if event.is_action_pressed("emote_wave"):
-			player.clips.play_gesture("wave")
+			emote_wheel.night = session.night_now()
+			emote_wheel.press()
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_released("emote_wave"):
+			var choice := emote_wheel.release()
+			if choice==EmoteWheel.WAVE: player.clips.play_gesture("wave")
+			elif not choice.is_empty(): session.send_emote(choice)
 			get_viewport().set_input_as_handled()
 			return
 		var zoom := InputBindings.zoom_step(event)
@@ -607,6 +628,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			show_menu()
 		get_viewport().set_input_as_handled()
+
+## An accepted emote shows over its actor: the local player's figure today
+## (the bodies of other players come with A5).
+func _on_emoted(event: EmoteEvent) -> void:
+	if player==null or event.actor_id!=session.actor_id: return
+	OverheadBubbles.of(player,OverheadBubbles.PLAYER_HEAD).emote(event.emote_id,OverheadBubbles.EMOTE,session.night_now())
+	var voice := EmoteTable.voice(event.emote_id)
+	if audio!=null and not voice.is_empty(): audio.play(voice)
 
 func set_zoom_target(delta_size: float) -> void:
 	zoom_target = clampf(zoom_target+delta_size,CAMERA_MIN_SIZE,CAMERA_MAX_SIZE)
@@ -689,6 +718,9 @@ func apply_atmosphere(night_factor: float) -> void:
 		player.glow.set_depth(dark)
 	if world_root != null:
 		world_root.set_night_factor(night_factor)
+	# A moment's darkening (an ult's storm) dims what this set (WorldLightDip).
+	var dip := WorldLightDip.of(self,false)
+	if dip!=null: dip.apply(environment_settings,sun)
 
 func panel_style(color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -726,6 +758,7 @@ func bind_hud_sizes(sizes: HudScaleSettingsAdapter) -> void:
 	sizes.bind(HudScaleSettingsAdapter.VITALS,hud,&"vitals_size")
 	sizes.bind(HudScaleSettingsAdapter.CLOCK,hud,&"clock_size")
 	sizes.bind(HudScaleSettingsAdapter.WHEEL,wheel_hud,&"hud_size")
+	sizes.bind(HudScaleSettingsAdapter.WHEEL,emote_wheel,&"hud_size")
 	sizes.bind(HudScaleSettingsAdapter.BARS,mob_bars,&"hud_size")
 	sizes.bind(HudScaleSettingsAdapter.TOOL,tool_hud,&"hud_size")
 	for panel: ArtefactPanel in [fusion,core_panel,chest_panel]: sizes.bind(HudScaleSettingsAdapter.PANELS,panel,&"hud_size")
@@ -746,6 +779,9 @@ func build_ui() -> void:
 	wheel_hud = ModeWheelHud.new()
 	wheel_hud.name = "ModeWheelHud"
 	tool_layer.add_child(wheel_hud)
+	emote_wheel = EmoteWheel.new()
+	emote_wheel.name = "EmoteWheel"
+	tool_layer.add_child(emote_wheel)
 	mob_bars = MobBars.new()
 	mob_bars.name = "MobBars"
 	mob_bars.app = self
