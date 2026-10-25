@@ -1,0 +1,67 @@
+{
+  "profile": "duskroot_pixel_creature_672",
+  "schema_version": 1,
+  "notes": "Firnhauer adult (new-creatures pilot, 2026-10-25): 672x672 frame at the pipeline pixel density (1.28 / 96 m per px -> ortho_scale 672 * 0.013333), the same 25 deg camera. At the mob density (game_pixel_size 0.0079, user 2026-10-25) the 2.6 m-shouldered mammoth is about 4.8 m long and 3.3 m tall: about 620 px across in the diagonals and about 500 px high, so 512 clipped. 672 keeps three frames on a 2048 sheet page. frame_anchor = ground centre; 1-px dark outline.",
+  "logical_width": 672,
+  "logical_height": 672,
+  "integer_scale": 1,
+  "output_width": 672,
+  "output_height": 672,
+  "camera_name": "DUSKROOT_SPRITE_CAMERA",
+  "camera_elevation_deg": 25.0,
+  "camera_distance": 20.0,
+  "ortho_scale": 8.96,
+  "frame_anchor": [
+    336,
+    520
+  ],
+  "direction_order": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW"
+  ],
+  "direction_angles_deg": {
+    "S": 0,
+    "SE": 45,
+    "E": 90,
+    "NE": 135,
+    "N": 180,
+    "NW": 225,
+    "W": 270,
+    "SW": 315
+  },
+  "direction_file_tokens": {
+    "N": "n",
+    "NE": "ne",
+    "E": "e",
+    "SE": "se",
+    "S": "s",
+    "SW": "sw",
+    "W": "w",
+    "NW": "nw"
+  },
+  "render_engine": "BLENDER_EEVEE",
+  "samples": 1,
+  "film_filter_size": 0.0,
+  "view_transform": "Standard",
+  "motion_blur": false,
+  "film_transparent": true,
+  "supersample": 2,
+  "line_mode": "thin_1px",
+  "alpha_threshold": 128,
+  "palette_limit": 24,
+  "dither": false,
+  "outline": "inner_dark",
+  "output_format": "PNG_RGBA",
+  "sheet_layout": "directions_as_rows",
+  "outline_width": 1,
+  "game_pivot": [
+    336,
+    520
+  ]
+}

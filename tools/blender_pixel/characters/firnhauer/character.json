@@ -1,0 +1,97 @@
+{
+  "character": "firnhauer",
+  "profile": "duskroot_pixel_creature_672",
+  "blend": "art/blender/creatures/firnhauer/firnhauer_master.blend",
+  "direction_root": "FIRNHAUER_ROOT",
+  "rig": "FIRNHAUER_RIG",
+  "prefix": "FIRNHAUER",
+  "decisions": {
+    "note": "Firnhauer pilot (new-creatures brief; user decisions 2026-10-16/20/25)",
+    "source": "Meshy API raw model (tools/meshy, batch firnhauer_pilot), picked and textured by the user 2026-10-25",
+    "density": "mob density game_pixel_size 0.0079 (user 2026-10-25), a frame profile large enough for the adult",
+    "looks": "the model gate shows creature standard, C+ and chunky side by side (user 2026-10-25); the pick becomes `style`",
+    "glow": "nothing glows yet: the glow band is reserved until the user decides (ice tusks and crystals are candidates)"
+  },
+  "source_model": {
+    "file": "art/blender/creatures/firnhauer/source/firnhauer_adult_source.glb",
+    "sha256": "1ba3955652ad240622163ea90fb1f76500f7ff14da94c4579e544ec8b0fb5eb9",
+    "origin": "Meshy API 2026-10-25, see art/blender/SOURCE_MODELS.md",
+    "object": "Mesh_0",
+    "drop_objects": [],
+    "facing": "the GLB faces -Y (South): trunk and tusks at -Y, tail at +Y (side view and height profile, 2026-10-25)",
+    "real_scale": 2.385,
+    "scale_note": "metres per GLB unit: 2.6 m at the shoulder (user) / 1.09 GLB units, the fur's top over the front legs measured on a side view with 0.1-unit lines (2026-10-25); the crystal crest reaches 1.396 units (3.33 m)",
+    "game_pixel_size": 0.0079,
+    "game_pixel_size_note": "the mob density (Fadenfuchs, Glutkaefer, Erzknacker)",
+    "ground_band": 0.03,
+    "texture_size": 2048
+  },
+  "light": {
+    "note": "Toon light: diffuse (key + rim of the render rig) -> Shader to RGB -> constant ramp of multipliers on the texture colour; pixelpost then snaps every colour to the palette (Moosling values as the start)",
+    "steps": [
+      [
+        0.0,
+        0.62
+      ],
+      [
+        0.18,
+        0.82
+      ],
+      [
+        0.5,
+        1.0
+      ],
+      [
+        0.85,
+        1.12
+      ]
+    ]
+  },
+  "bands": {
+    "outline": [
+      10,
+      8,
+      10
+    ],
+    "glow": [
+      255,
+      148,
+      52
+    ],
+    "no_face": [
+      255,
+      0,
+      255
+    ]
+  },
+  "style": {
+    "energy_band": "glow",
+    "face_band": "no_face",
+    "outline_band": "outline",
+    "prequantize": true,
+    "note": "glow = the exact colour of the glow texels (character.json glow rules), the game's glow source; energy_mode thin = 1-px lines (cracks), area = glowing areas (eyes, crystals). no_face is never rendered (the face comes from the texture); prequantize snaps the supersampled render to the palette before the majority reduction",
+    "energy_mode": "thin"
+  },
+  "reference_dir": "art/blender/creatures/firnhauer/reference",
+  "canonical_reference": "art/blender/creatures/firnhauer/reference/firnhauer_adult_ref.png",
+  "style_variants": {
+    "chunky": {
+      "label": "C Chunky",
+      "note": "the chunky post of the Glutkaefer (grade, chunky, outer outline)",
+      "post": "pixelpost",
+      "style": {
+        "grade": {
+          "contrast": 1.25,
+          "saturation": 1.3,
+          "gain": 1.05
+        },
+        "chunky": {
+          "iterations": 2,
+          "min_same": 2,
+          "rim_gain": 1.35
+        },
+        "outline_mode": "outer"
+      }
+    }
+  }
+}
