@@ -1912,7 +1912,8 @@ what binds.
 - The review's coverage note: a kind's A/B shows up to four of its clips
   (and every split part), two poses and two facings; the pixel test checks
   every frame of every packed export.
-- S4: the merge into main when every kind is through, on the user's word.
+- S4, done: in `main` since 2026-10-24 (`acb3f695e`), every kind through
+  (13.12).
 
 ## 13. Package 7: the Ancients onto base and look, the strips onto pages (2026-10-23, built 2026-10-24)
 
@@ -2227,11 +2228,19 @@ texel coordinates once `dr_creature_heat` adds it. What the draft lacks:
 
 - The spells chain moves `SpellSprites` onto the texel reader itself
   (12.1.3); the shaders' sampler branch goes then.
-- Found on the way, not package 7's: `test_spawn_place` fails for the
-  Hohlspinne (its stub world has no `builds`, main's cave spawn code);
-  `test_ground_effect` prints a deferred `_paint` error from
-  `ground_slag_look.gd` (step 2).
-- S4: the merge into main, every kind through, on the user's word.
+- Found on the way, not package 7's: `test_spawn_place` passes again on
+  `main` (47 checks, 2026-10-25; the Hohlspinne asks the null-safe
+  `GeneratedWorld.near_built_light` since W0). `test_ground_effect` parses
+  again since the spells chain's stub fix (707bdcea8); its deferred `_paint`
+  error from `ground_slag_look.gd` (step 2: a slag puddle freed before its
+  picture was painted is no argument a deferred call can convert) is fixed:
+  `GroundSlagLook._paint` takes a `WeakRef` (2026-10-25; the test runs
+  107/0 without an engine error, the suite's error check is its guard).
+- The slag's picture as shader fire (11.4.4; after package 7 by the order
+  of 11.4.5): open, its own package later with a look review (user
+  2026-10-25: not part of the creature chain's close-out).
+- S4, done: the merge into main on the user's word (`acb3f695e`,
+  2026-10-24).
 
 ### 13.11 After package 7 (2026-10-24)
 
@@ -2249,3 +2258,26 @@ texel coordinates once `dr_creature_heat` adds it. What the draft lacks:
   its chamber), as `AncientWalk` and `FragmentStride` are; the actor keeps
   its states and the weights they move it by (555 lines). Golden trace
   identical.
+
+### 13.12 Every kind through (checked on `main` at 4a9592284, 2026-10-25)
+
+- Every creature class is a `Creature`: `FragmentMob` (Glutkaefer,
+  Kieselmolch, Eisschnepfe, Hohlspinne, Glimmfalter, Erzknacker),
+  `Moosling`, `Fadenfuchs`, the Slime (`SlimeMotion`), `ElementalActor` and
+  `AncientActor`; only the player's body is a `CharacterBody3D` of its own.
+  Each of the eleven kinds in `kinds.json` has its traits.
+- Every export version the game reads has its release row
+  (`sheet_release.json`: 25 creature rows, the Ancients' and Elementals'
+  new versions among them, beside the spells chain's 28); the layered
+  exports' strips stay as the emergency stop's frames (13.5).
+- No old Ancient or Elemental look is left: `AncientLook` went with 7a, the
+  frozen Ancient and Elemental looks and their two A/B tools with 7d (two
+  comments name `AncientLook` as history). The A/B tools of earlier
+  packages keep their frozen old sides (`capture_beast_look.gd`,
+  `capture_slime_look.gd`, `tests/look_ab/ground_effects_old`).
+- After the merge: the three creature tests in the suite (`e5f1f43c7`), the
+  nine missing `.uid` files (`ae754ec8c`).
+- Not this package's: the fish (living water F1, 30 exports,
+  `creatures.md` §8.1c) are the fish chain's, their sheets released with F2.
+- Left: 13.10.
+
