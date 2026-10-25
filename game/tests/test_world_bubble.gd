@@ -52,6 +52,7 @@ func run() -> void:
 	_check_heads(art)
 	_check_text(art)
 	_check_table()
+	_check_shipped()
 	print("WORLD BUBBLE TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
 
@@ -212,3 +213,21 @@ func _check_table() -> void:
 		for night: bool in [false,true]:
 			if not built.has(EmoteTable.glyph(id,night)): missing.append(EmoteTable.glyph(id,night))
 	check(not built.is_empty() and missing.is_empty(),"every emote's glyph is one the art builder makes %s" % [missing])
+
+## The art the game ships (assets/runtime/ui/bubbles/v1, approved by the user
+## 2026-10-25): it is read, holds every emote's glyph by day and night, its
+## emote bubble is the fixed 16 px one and the wheel can open with it.
+func _check_shipped() -> void:
+	BubbleArt.forget()
+	var shipped := BubbleArt.shared()
+	check(shipped!=null,"the shipped bubble art is read")
+	if shipped==null: return
+	var missing: Array[String] = []
+	for id: String in EmoteTable.ids():
+		for night: bool in [false,true]:
+			if not shipped.has_glyph(EmoteTable.glyph(id,night)): missing.append(EmoteTable.glyph(id,night))
+	check(missing.is_empty(),"it holds every emote's glyph by day and night %s" % [missing])
+	check(shipped.emote_rect.size==Vector2i(16,16) and shipped.glyph_frame==Vector2i(12,12),"its emote bubble is the fixed 16 px one")
+	var wheel := EmoteWheel.new()
+	check(wheel.art==shipped and wheel.can_open(),"the emote wheel opens with it")
+	wheel.free()
