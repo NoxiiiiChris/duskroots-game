@@ -467,8 +467,8 @@ func _physics_process(delta: float) -> void:
 	showing.sprite(delta,global_position-_before,_actual,_moving)
 	figure.breathe(delta,not action_locked and not _moving and not jump_active and not jump_landing and not fall_active and not fall_landing and not step_hop_active and not step_land_active and not sitting)
 	# The edge sit moves the figure onto the lip; swimming floats it at the
-	# surface.
-	figure.place(seat.offset if sitting else clips.update_float())
+	# surface; a climb may keep it where the body began the pose.
+	figure.place(seat.offset if sitting else (air_poses.ledge_offset if ledge.active() else clips.update_float()))
 	showing.feet()
 	figure.sync_outline()
 	glow.sync_geometry()

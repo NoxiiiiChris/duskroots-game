@@ -26,7 +26,7 @@ sys.path.insert(0, str(HERE))
 import effects  # noqa: E402
 
 REPO = HERE.parents[2]
-RUNTIME = REPO / "game/assets/runtime/characters/rifthollow/v6"
+RUNTIME = REPO / "game/assets/runtime/characters/rifthollow/v7"
 CAST, FACING, CONTACT = "cast_flick_right", "east", 1
 CREATURE_M = 0.0079            # ElementBolt.PIXEL_SIZE
 SPEED_MPS = 14.0               # game/data/spells element_bolt speed_mps (spells.md §2)

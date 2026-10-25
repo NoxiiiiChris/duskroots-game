@@ -1,7 +1,6 @@
 extends SceneTree
 ## The ledge pull-up and the glide (movement package II, user 2026-10-24),
-## headless in the real app on LedgeStage, the mechanics without their clips
-## (PlayerLedge.needs_clips and PlayerGlide.needs_clips cleared):
+## headless in the real app on LedgeStage with runtime v7's clips:
 ##   * locked (no unlocks), a jump at an edge stays a jump and nothing glides;
 ##   * a jump at a 1.5, 2.0 or 2.5 m edge pulls the body up onto it in its
 ##     tier, for 5, 10 or 15 rift energy, charged when the pull starts;
@@ -121,8 +120,13 @@ func _start() -> void:
 	check(app.player.controls_enabled and app.player.is_physics_processing(),"the player moves")
 	await _ticks(SETTLE_TICKS)
 	check(app.player.unlocks!=null and app.player.unlocks.pullup_tier==0 and not app.player.unlocks.glide,"without the test switch nothing is unlocked")
-	app.player.ledge.needs_clips = false
-	app.player.glide.needs_clips = false
+	# Runtime v7 brings the clips: the climbs and glides run with them.
+	for clip: String in [PlayerLedge.LOW_CLIP,PlayerLedge.HIGH_CLIP]:
+		for facing: String in ["north-east","south-east","south-west","north-west"]:
+			check(app.player.visual.sprite_frames.has_animation(clip+"_"+facing),"the clip %s_%s exists" % [clip,facing])
+	for clip: String in [app.player.glide.clip(),app.player.glide.opening()]:
+		for facing: String in OctantFacing.DIRECTIONS:
+			check(app.player.visual.sprite_frames.has_animation(clip+"_"+facing),"the clip %s_%s exists" % [clip,facing])
 	app.player.ledge.refused.connect(func(reason: StringName) -> void: _refusals.append(reason))
 	_spender = app.player.rift_spender
 	_reader = app.player.rift_reader

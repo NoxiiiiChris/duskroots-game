@@ -43,11 +43,13 @@ const HIGH_CLIP := "pullup_high"
 ## The phases' lengths (s) while a clip names none: the low clip has no hang.
 const LOW_SECONDS := {"grab":0.2,"hang":0.0,"pull":0.3,"mantle":0.3}
 const HIGH_SECONDS := {"grab":0.1,"hang":0.3,"pull":0.4,"mantle":0.3}
-## The hands reach an edge up to this high over the feet (m); hanging, the
-## feet are HANG_DROP under it. An edge less than LIP_MIN over the feet is
-## landed on, not grabbed.
+## The hands reach an edge up to this high over the feet (m); holding it,
+## the feet are HANG_DROPS (by clip) under it: where the grab poses have the
+## hands (measured on the master 2026-10-24: 0.45 and 0.92 master m over the
+## ground, 0.0177 / 0.0133 game m per master m). An edge less than LIP_MIN
+## over the feet is landed on, not grabbed.
 const HANG_REACH := 1.75
-const HANG_DROP := 1.55
+const HANG_DROPS := {LOW_CLIP:0.6,HIGH_CLIP:1.22}
 const LIP_MIN := 0.1
 ## A rising jump whose feet will still come this far over the edge clears
 ## it by itself: no grab (m).
@@ -95,7 +97,8 @@ var tier := 0
 var clip := ""
 ## Pull-ups finished (tests read it).
 var climbs := 0
-var _elapsed := 0.0
+## Seconds into the running phase (the clip's frame is read from it).
+var elapsed := 0.0
 var _blocked := 0.0
 var _hit := false
 # The rift energy the pull charges.
@@ -117,6 +120,11 @@ func _init(owner: CharacterBody3D) -> void:
 
 func active() -> bool:
 	return phase!=Phase.NONE
+
+## The running phase's name as the clip's phases name it ("grab", "hang",
+## "pull", "mantle"; "" without a climb).
+func phase_name() -> String:
+	return "" if phase==Phase.NONE else String(Phase.keys()[phase]).to_lower()
 
 ## The grab and the hang: the back key or a hit still lets go.
 func first_half() -> bool:
@@ -150,6 +158,7 @@ func watch() -> void:
 		if not _refused: refused.emit(plan.refused)
 		_refused = true
 		return
+	if not _has_clip(plan): return
 	_begin(plan)
 
 ## Step 1 while it climbs: the held input (`direction`, screen axes) lets
@@ -170,15 +179,15 @@ func climb(delta: float) -> void:
 	if player.swim.active or player.fate.active() or (first_half() and (_hit or player.status.staggered or player.status.shove_began)):
 		let_go()
 		return
-	_elapsed += delta
-	var seconds := _seconds(Phase.keys()[phase].to_lower())
+	elapsed += delta
+	var seconds := _seconds(phase_name())
 	# A phase whose end the body has not reached (something in the way) goes
 	# on pressing toward it until it lets go (Codex 2026-10-24).
-	if _elapsed>=seconds and player.global_position.distance_to(_target(1.0))<=ARRIVE_EPS:
-		_elapsed = maxf(0.0,_elapsed-seconds)
+	if elapsed>=seconds and player.global_position.distance_to(_target(1.0))<=ARRIVE_EPS:
+		elapsed = maxf(0.0,elapsed-seconds)
 		if not _next(): return
-		seconds = _seconds(Phase.keys()[phase].to_lower())
-	var share := clampf(_elapsed/seconds,0.0,1.0) if seconds>0.0 else 1.0
+		seconds = _seconds(phase_name())
+	var share := clampf(elapsed/seconds,0.0,1.0) if seconds>0.0 else 1.0
 	var target := _target(share)
 	var before: Vector3 = player.global_position
 	var motion := target-before
@@ -203,8 +212,15 @@ func _may() -> bool:
 	if unlocks==null or unlocks.pullup_tier<=0: return false
 	if not player.jump_active or player.jump_windup or player.jump_landing: return false
 	if not player.controls_enabled or player.action_locked or player.sitting or player.scripted or player.status.staggered: return false
-	if player.swim.active or player.unstuck.hopping() or player.fate.active(): return false
-	return not needs_clips or (player.has_directional_clip(LOW_CLIP) and player.has_directional_clip(HIGH_CLIP))
+	return not (player.swim.active or player.unstuck.hopping() or player.fate.active())
+
+## Whether the climb `plan` has its clip toward the wall (the pull-ups face
+## the four wall diagonals; a missing clip fails closed).
+func _has_clip(plan: Dictionary) -> bool:
+	if not needs_clips: return true
+	var frames: SpriteFrames = player.visual.sprite_frames if player.visual!=null else null
+	var name: String = (LOW_CLIP if int(plan.tier)<=LOW_TIERS else HIGH_CLIP)+"_"+player.facing_for_world_direction(plan.into)
+	return frames!=null and frames.has_animation(name)
 
 ## The way the jump goes (ground plane, unit): its take-off motion, else the
 ## held input.
@@ -237,7 +253,8 @@ func _plan(wanted: Vector3) -> Dictionary:
 	var unlocks: MovementUnlocks = player.unlocks
 	if reached<0 or reached+1>unlocks.pullup_tier: return {"refused":TOO_HIGH}
 	var radius: float = player.BODY_RADIUS
-	var hang := Vector3(face.x,maxf(feet.y,top-HANG_DROP),face.z)-into*(radius+WALL_GAP)
+	var drop: float = HANG_DROPS[LOW_CLIP if reached+1<=LOW_TIERS else HIGH_CLIP]
+	var hang := Vector3(face.x,maxf(feet.y,top-drop),face.z)-into*(radius+WALL_GAP)
 	var column := Vector3(face.x,0.0,face.z)+into*(radius+MANTLE_IN)
 	var stand_y := _floor(column,top+LIP_MIN+TOP_ABOVE,top-LIP_MIN)
 	if is_nan(stand_y): return {"refused":NO_ROOM}
@@ -294,7 +311,7 @@ func _begin(plan: Dictionary) -> void:
 	_stand = plan.stand
 	_into = plan.into
 	_start = player.global_position
-	_elapsed = 0.0
+	elapsed = 0.0
 	_blocked = 0.0
 	_hit = false
 	_cost = float(plan.cost)

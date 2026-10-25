@@ -46,11 +46,14 @@ CLIPS_2026_10_10_RIFT = ["rift_pull", "rift_throw"]
 # Spells v1 cast clips (user decisions 2026-10-16); the hold walk is planned (gaits.py "cast_hold_walk").
 CLIPS_2026_10_16_CAST = ["cast_flick_right", "cast_flick_left", "cast_charge_in", "cast_charge_hold",
                          "cast_charge_release", "cast_slam"]
+# Movement package II (user approval 2026-10-24, review 2): the ledge pull-ups in the four wall diagonals and
+# both glide variants' pose sets (one goes once the user picks the effect).
+CLIPS_2026_10_24_CLIMB = ["pullup_low", "pullup_high", "glide_threads_in", "glide_threads", "glide_wings_in", "glide_wings"]
 # The keyed clips (approved pose by pose); the planned locomotion comes from gaits.py (PLANNED).
 KEYED_ANIMATIONS = ["idle", "jump", "sprint_jump", "fall",
                     # A4.5 (user pose approval 2026-09-28, review round 5): four directions each
                     "climb", "climb_exit", "lie_down", "sleep", "get_up", *CLIPS_2026_09_30,
-                    *CLIPS_2026_10_01_BODY, *CLIPS_2026_10_10_RIFT, *CLIPS_2026_10_16_CAST]
+                    *CLIPS_2026_10_01_BODY, *CLIPS_2026_10_10_RIFT, *CLIPS_2026_10_16_CAST, *CLIPS_2026_10_24_CLIMB]
 GAITS = gait_specs.load_gaits("rifthollow")
 PLANNED = list(GAITS.CLIPS)
 # The physics' paces the registry hands to player.gd: the ones the gaits are planned for.
@@ -76,6 +79,8 @@ CLIP_APPROVALS.update({name: "User pose approval 2026-10-10 (genie drawn into it
 CLIP_APPROVALS.update({name: PLANNED_APPROVAL for name in PLANNED})
 CLIP_APPROVALS.update({name: "User pose approval 2026-10-16 (spells v1 cast clips, review round 1, eight directions, "
                              "style deutlich)" for name in CLIPS_2026_10_16_CAST})
+CLIP_APPROVALS.update({name: "User pose approval 2026-10-24 (movement package II, review 2: pull-ups in the four wall "
+                             "diagonals, both glide pose sets, style neutral)" for name in CLIPS_2026_10_24_CLIMB})
 # The hold walk's planned clips (its loop, start, stops and turns, the changes with the walk, the held step turns).
 HOLD_WALK_CLIPS = [name for name, clip in GAITS.CLIPS.items() if "cast_hold_walk" in (clip.gait, clip.into) or clip.held]
 CLIP_APPROVALS.update({name: "User approval 2026-10-16 (spells v1 hold walk: planned at 1.0 m/s, the hold pose's arms, "

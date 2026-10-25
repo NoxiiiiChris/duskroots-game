@@ -1291,6 +1291,10 @@
   "en": "Not while swimming",
   "de": "Nicht beim Schwimmen"
  },
+ "TOOL_CLIMBING": {
+  "en": "Not while climbing",
+  "de": "Nicht beim Klettern"
+ },
  "LEDGE_NO_ROOM": {
   "en": "No room up there",
   "de": "Kein Platz"

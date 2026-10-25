@@ -31,6 +31,7 @@ const ENERGY_PER_SECOND := 6.0
 const MIN_HEIGHT := 1.5
 const GROUND_REACH := 40.0
 const GROUND_MASK := PhysicsLayers.GROUND|PhysicsLayers.CLIFFS|PhysicsLayers.STRUCTURES
+## The glide's clips: `<CLIP>_<look>_in` opens it, `<CLIP>_<look>` holds it.
 const CLIP := "glide"
 ## Slower than this (m/s) the glide has no heading of its own.
 const STILL_SPEED := 0.05
@@ -40,6 +41,9 @@ var player
 ## The glide's clip must exist (a missing clip fails closed); a test of the
 ## mechanics alone clears it.
 var needs_clips := true
+## Which effect variant's poses the figure shows ("threads" or "wings"; the
+## user picks one on the effects, the other goes).
+var look := "threads"
 var active := false
 ## Seconds glided in the running glide (the clip reads it).
 var elapsed := 0.0
@@ -107,7 +111,14 @@ func _may() -> bool:
 	if player.grounded() or player.velocity.y>=0.0 or player.jump_windup: return false
 	if player.ledge.active() or player.unstuck.hopping() or player.swim.active or player.fate.active(): return false
 	if not _holds(): return false
-	return not needs_clips or player.has_directional_clip(CLIP)
+	return not needs_clips or (player.has_directional_clip(clip()) and player.has_directional_clip(opening()))
+
+## The glide's held clip and its opening (without the facing).
+func clip() -> String:
+	return CLIP+"_"+look
+
+func opening() -> String:
+	return clip()+"_in"
 
 ## What a running glide needs each tick: the held key and a free body in
 ## the air.

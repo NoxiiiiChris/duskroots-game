@@ -331,7 +331,7 @@ func rotate_build() -> void:
 ## player's newest tool step (WorldUndo intent).
 func step_back(back: bool) -> void:
 	if using or world.undo==null: return
-	if _swim_refused(): return
+	if _body_refused(): return
 	var result := world.submit_undo({"intent_id":intent_id("undo"),"actor":actor(),
 		"op":"undo" if back else "redo"})
 	if app.audio!=null:
@@ -429,7 +429,7 @@ func _begin() -> void:
 	if not why.is_empty():
 		say(why)
 		return
-	if _swim_refused(): return
+	if _body_refused(): return
 	match current_mode():
 		"fight":
 			fight.slash()
@@ -451,8 +451,8 @@ func _begin() -> void:
 
 func _end() -> void:
 	magic.let_go()
-	# A stroke begun ashore and let go while swimming is no stroke.
-	if using and _swim_refused():
+	# A stroke begun ashore and let go while swimming or climbing is no stroke.
+	if using and _body_refused():
 		_cancel()
 		return
 	if using:
@@ -463,11 +463,16 @@ func _end() -> void:
 		_result_sound()
 	_cancel()
 
-## True (and said) while the body swims and the tool rests in deep water:
-## everything is allowed there with the tread-water clips, which come first
-## (user 2026-10-23, PlayerSwim.TOOL_IN_WATER).
-func _swim_refused() -> bool:
-	if PlayerSwim.TOOL_IN_WATER or app==null or app.player==null or not app.player.swim.active: return false
+## True (and said) while the body's hands are taken and the tool rests: in
+## deep water until the tread-water clips come (user 2026-10-23,
+## PlayerSwim.TOOL_IN_WATER), and while it climbs a ledge (user 2026-10-24;
+## a glide keeps the tool as a jump does).
+func _body_refused() -> bool:
+	if app==null or app.player==null: return false
+	if app.player.ledge.active():
+		say(DuskrootLocale.t("TOOL_CLIMBING"))
+		return true
+	if PlayerSwim.TOOL_IN_WATER or not app.player.swim.active: return false
 	say(DuskrootLocale.t("TOOL_SWIMMING"))
 	return true
 

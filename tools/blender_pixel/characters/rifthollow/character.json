@@ -3675,6 +3675,174 @@
         "landing"
       ],
       "frame_count_rationale": "a hop on the spot: the game turns the facing while the feet are in the air"
+    },
+    "pullup_low": {
+      "action": "RIFTHOLLOW_PULLUP_LOW",
+      "frame_start": 1,
+      "frame_end": 10,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        300,
+        200,
+        100
+      ],
+      "directions": [
+        "NE",
+        "SE",
+        "SW",
+        "NW"
+      ],
+      "phases": {
+        "grab": [
+          0,
+          0
+        ],
+        "pull": [
+          1,
+          1
+        ],
+        "mantle": [
+          2,
+          3
+        ]
+      },
+      "frame_count_rationale": "Ledge pull-up, tier 1 (user 2026-10-24: two clips, four wall diagonals): hands on the edge (grab), the push up (pull), a knee on the edge and standing (mantle). In place; PlayerLedge lifts the body by the phases.",
+      "pose_style_level": "neutral (movement package II, 2026-10-24)"
+    },
+    "pullup_high": {
+      "action": "RIFTHOLLOW_PULLUP_HIGH",
+      "frame_start": 1,
+      "frame_end": 19,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16,
+        19
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        200,
+        100,
+        200,
+        200,
+        200,
+        100
+      ],
+      "directions": [
+        "NE",
+        "SE",
+        "SW",
+        "NW"
+      ],
+      "phases": {
+        "grab": [
+          0,
+          0
+        ],
+        "hang": [
+          1,
+          2
+        ],
+        "pull": [
+          3,
+          4
+        ],
+        "mantle": [
+          5,
+          6
+        ]
+      },
+      "frame_count_rationale": "Ledge pull-up, tiers 2 and 3: the grab out of the jump, the hang (a small swing, the back key or a blow still lets go), the pull with the feet up the wall and the chin over the edge, a knee on it and standing. In place; PlayerLedge lifts the body by the phases.",
+      "pose_style_level": "neutral (movement package II, 2026-10-24)"
+    },
+    "glide_threads_in": {
+      "action": "RIFTHOLLOW_GLIDE_THREADS_IN",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        4
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_count_rationale": "Glide, variant threads (user 2026-10-24, one pose set per effect variant): the arms sweep up into the hold of the thread umbrella.",
+      "pose_style_level": "neutral (movement package II, 2026-10-24)"
+    },
+    "glide_threads": {
+      "action": "RIFTHOLLOW_GLIDE_THREADS",
+      "frame_start": 1,
+      "frame_end": 10,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_count_rationale": "Glide, variant threads: holding the umbrella of rift threads, a slow sway under it.",
+      "pose_style_level": "neutral (movement package II, 2026-10-24)"
+    },
+    "glide_wings_in": {
+      "action": "RIFTHOLLOW_GLIDE_WINGS_IN",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        4
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100
+      ],
+      "frame_count_rationale": "Glide, variant wings: the arms open out of the fall, the body tips into the glide.",
+      "pose_style_level": "neutral (movement package II, 2026-10-24)"
+    },
+    "glide_wings": {
+      "action": "RIFTHOLLOW_GLIDE_WINGS",
+      "frame_start": 1,
+      "frame_end": 10,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_count_rationale": "Glide, variant wings: leaning into the glide under wings of rift energy, the arms lift and fall like a slow wing beat.",
+      "pose_style_level": "neutral (movement package II, 2026-10-24)"
     }
   },
   "pose_styles_note": "Per-animation pose exaggeration (user decision 2026-09-25): walk and idle 'deutlich', everything else neutral (no pose_style = neutral).",
