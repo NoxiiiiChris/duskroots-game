@@ -2237,7 +2237,8 @@ texel coordinates once `dr_creature_heat` adds it. What the draft lacks:
   `GroundSlagLook._paint` takes a `WeakRef` (2026-10-25; the test runs
   107/0 without an engine error, the suite's error check is its guard).
 - The slag's picture as shader fire (11.4.4; after package 7 by the order
-  of 11.4.5): open, a step of its own with a look review.
+  of 11.4.5): open, its own package later with a look review (user
+  2026-10-25: not part of the creature chain's close-out).
 - S4, done: the merge into main on the user's word (`acb3f695e`,
   2026-10-24).
 
