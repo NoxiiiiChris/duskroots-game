@@ -96,6 +96,10 @@ var hands: ElementalHands
 var way := ElementalWay.new(self)
 var home := Vector3.ZERO
 var chamber_m := CHAMBER_M
+## A cave's warden's fight on the host (WardenEncounter: who takes part, the
+## health it assembles with, the rewards); null on the stage, where the one
+## player is credited as before.
+var encounter: WardenEncounter
 var state := ""
 var state_time := 0.0
 var phase := 1
@@ -272,6 +276,7 @@ func sound(event: String, at: Vector3) -> void:
 ## falls apart it takes none; in its shell hardly any. It is never thrown.
 func take_hit(amount: float, _from: Vector3, hit_element: String = "", _push: float = 0.0, _attacker: Node = null) -> float:
 	if state in UNHURT_STATES or amount<=0.0: return 0.0
+	if encounter!=null: encounter.hit(_attacker,effect_clock())
 	var share := fight.arts.hit_share(state,plain(),pose)
 	return _hurt(amount*share,hit_element,share>=1.0)
 
@@ -285,6 +290,7 @@ func take_steady(amount: float, steady_element: String) -> void:
 ## Its stuck fist was hit (ElementalFist).
 func fist_hit(amount: float, _from: Vector3, hit_element: String, _attacker: Node) -> float:
 	if state in UNHURT_STATES or amount<=0.0: return 0.0
+	if encounter!=null: encounter.hit(_attacker,effect_clock())
 	return _hurt(amount*FIST_SHARE,hit_element,true)
 
 func _hurt(amount: float, hit_element: String, may_flinch: bool) -> float:
@@ -375,6 +381,8 @@ func _tick_rest(_delta: float) -> void:
 
 func _enter_assemble() -> void:
 	react("alert")
+	# Its health for the players in its hall, fixed until it rests again.
+	if encounter!=null: encounter.assemble(entity,float(MAX_HEALTH[element]),way.occupants())
 	play("assemble")
 	sound("assemble",global_position)
 
@@ -522,7 +530,8 @@ func _enter_death() -> void:
 	sound("death",global_position)
 	# What it leaves (ElementalDrops), rolled from its record's id.
 	var gains := ElementalDrops.of(element,tier,hash(entity.entity_id))
-	ElementalDrops.credit(self,player,gains)
+	if encounter!=null: encounter.reward(global_position,effect_clock(),gains)
+	else: ElementalDrops.credit(self,player,gains)
 	defeated.emit(self,gains)
 
 func _end_death() -> void:

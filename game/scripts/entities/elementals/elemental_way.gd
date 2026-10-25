@@ -77,6 +77,16 @@ func _pick_in_hall() -> bool:
 	if best!=null: actor.player = best as CharacterBody3D
 	return best!=null
 
+## How many players stand in its hall (without one: whether the player stands
+## in its chamber), for the health it assembles with (WardenEncounter); the
+## target is left as it is.
+func occupants() -> int:
+	if not hall.is_valid(): return int(player_inside(false))
+	var count := 0
+	for body: Variant in (bodies.call() if bodies.is_valid() else [actor.player]):
+		if body is Node3D and in_hall(body): count += 1
+	return count
+
 ## Moves it along the ground on its level and inside its chamber; false when
 ## a step, the chamber's edge or something solid stopped it (`slides`: it
 ## slides round what is solid first). Its whirl's foot

@@ -10,16 +10,16 @@ extends SceneTree
 ##     the hall, named by its chamber, woken only by a player on its level
 ##     (in a boss hall: past the seal, not in the anteroom; that player its
 ##     target);
-##     its room shows it ready, then the fight once it wakes; calmed, its
-##     return lies three game days ahead in the world's list of defeated
-##     spawns (never in the removed set), its heap lies cold and its room calm
-##     for the rest of the visit, and on a later visit after the calm it rests
-##     again; a key of the old rule (slain for good) reads as calmed once,
-##     from the first load, its return kept in a mark beside it (enough on
-##     its own); a full list of defeated spawns gives up a creature's
-##     soonest return for a calm and never a calm for a creature, a list
-##     full of calms its soonest calm; a failed library leaves the chamber
-##     empty;
+##     its room shows it ready, then the fight once it wakes (an encounter:
+##     one player in its hall, its own health); calmed, its return lies three
+##     game days ahead in the world's list of defeated spawns (never in the
+##     removed set), its heap lies cold and its room calm for the rest of the
+##     visit, and on a later visit after the calm it rests again; a key of the
+##     old rule (slain for good) reads as calmed once, from the first load,
+##     its return kept in a mark beside it (enough on its own); a full list of
+##     defeated spawns gives up a creature's soonest return for a calm and
+##     never a calm for a creature, a list full of calms its soonest calm; a
+##     failed library leaves the chamber empty;
 ##   * the cave's slimes stand in the rift's element with no time of day, and
 ##     every cave creature keeps out of the arrival hall (the shelter);
 ##   * a Hohlspinne's site in a light island stays empty, a dark one does not;
@@ -190,6 +190,10 @@ func _check_calm(cave: GeneratedWorld, residents: Node, chamber: Dictionary) -> 
 		if str(warden.get("state"))!="rest": break
 		await physics_frame
 	check(str(props.get("room_state"))==BossRoomLook.FIGHT and _room_shows(cave,BossRoomLook.FIGHT),"woken by the player beside it, its room shows the fight (the seal lit; %s)" % warden.get("state"))
+	# Its fight is an encounter: one player in its hall, its own health.
+	var encounter: Object = warden.get("encounter")
+	var base := float((warden.get_script().get_script_constant_map().MAX_HEALTH as Dictionary)[str(warden.get("element"))])
+	check(encounter!=null and is_equal_approx(float(encounter.get("scale")),1.0) and is_equal_approx(float(warden.get("entity").health_max),base),"its fight is an encounter: one player in its hall, its own health")
 	residents.call("_on_warden_calmed",warden,{})
 	var entry: Dictionary = world.call("defeated_entry",key)
 	check(int(entry.get("respawn_at",-1))==int(world.call("total_minutes"))+calm_minutes,"calmed, its return lies three game days ahead in the world's list (%s)" % str(entry))

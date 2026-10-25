@@ -8,7 +8,9 @@ const Clock = preload("res://scripts/gameplay/time_system.gd")
 ## Schema 7 (2026-09-26, A3): every player carries its MatterMemory.
 ## Schema 8 (2026-09-29, fragment mobs): every player carries its running
 ## StatusEffects (user decision: effects are saved).
-const STATE_SCHEMA := 9
+## Schema 10 (2026-10-25, A4.8 boss rooms): every player carries its findings
+## block (PlayerFindings: the wardens it calmed; released by the user).
+const STATE_SCHEMA := 10
 ## Persistent mob memory: tamed companion and defeated-spawn cooldowns.
 const MAX_DEFEATED := 256
 const MAX_COUNTER := 2147483647
@@ -123,7 +125,8 @@ func add_player(player_id: String) -> bool:
 		return false
 	var record := PlayerEntity.create(player_id,PlayerEntity.DEFAULT_ELEMENT)
 	var memory := MatterMemory.create()
-	state.players[player_id] = {"revision":0,"vitals":PlayerVitalsState.new().as_data(),"entity":record.as_data(),"matter":memory.as_data(),"effects":[]}
+	state.players[player_id] = {"revision":0,"vitals":PlayerVitalsState.new().as_data(),"entity":record.as_data(),"matter":memory.as_data(),"effects":[],
+		"findings":PlayerFindings.empty()}
 	vitals[player_id] = PlayerVitalsState.new()
 	entities[player_id] = record
 	matters[player_id] = memory
@@ -214,6 +217,26 @@ func learn_lore(player_id: String, ancient: String) -> int:
 ## A world find (rift remnant) grants its bonus XP.
 func found_remnant(player_id: String) -> void:
 	if matters.has(player_id): _discovered(player_id,"find")
+
+# --- Wardens (A4.8 boss rooms) -------------------------------------------------
+
+## The first victory over a cave's warden, once per element and player (user
+## 2026-10-24, plan/dungeons-and-bosses.md §1): XP by the cave's tier.
+const WARDEN_XP := {"medium":400,"hard":800}
+
+## Whether `player_id` has calmed the warden of `element` before.
+func calmed_warden(player_id: String, element: String) -> bool:
+	return state.players.has(player_id) and PlayerFindings.calmed(state.players[player_id].findings,element)
+
+## Authority-side: `player_id` took part in calming the warden of `element`
+## in a cave of `tier` ("medium", "hard"). The first time per element it is
+## recorded in the player's findings and grants WARDEN_XP; returns whether it
+## was the first.
+func calm_warden(player_id: String, element: String, tier: String) -> bool:
+	if not state.players.has(player_id) or not PlayerFindings.note_calmed(state.players[player_id].findings,element): return false
+	_touch()
+	grant_xp(player_id,int(WARDEN_XP.get(tier,0)))
+	return true
 
 ## One fusion step: two ingredients (known materials or elements) into one
 ## result (alpha-plan §5.1). {ok, reason: ""|"nothing"|"unknown"|"matter"|

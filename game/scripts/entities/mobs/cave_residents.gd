@@ -11,7 +11,8 @@ extends Node3D
 ## The warden is the elemental of the rift's element (ElementalActor; only the
 ## built ones, ElementalActor.VERSIONS): a heap at its chamber's centre that
 ## wakes when the player enters the hall (a boss hall: crosses its seal, and
-## it keeps to the hall, ElementalWay.hall).
+## it keeps to the hall, ElementalWay.hall). Its fight is a WardenEncounter
+## (who takes part, its health by the players in the hall, the rewards).
 ## Calmed (A4.8 boss rooms, user 2026-10-24), its heap lies cold for
 ## CALM_MINUTES, saved by its chamber key in the world's list of defeated
 ## spawns (MobDirector.record_defeat); it is back on the first visit after
@@ -178,19 +179,22 @@ func _spawn_warden() -> void:
 	warden = ElementalActor.spawn(app,world.cave.element,Vector3(centre.x,floor,centre.y),"south",tier,str(chamber.key))
 	if warden==null: return
 	warden.chamber_m = float(chamber.radius)
+	# The players who may fight it: the local one until A5.
+	var players := func() -> Array: return [app.player] if is_instance_valid(app.player) else []
 	# A boss hall's warden keeps to its hall and wakes when a player crosses
-	# the seal (A4.8 boss rooms); the players are the local one until A5.
+	# the seal (A4.8 boss rooms).
 	var layout := world.cave
 	if layout.boss==int(chamber.room):
 		warden.way.hall = func(point: Vector2, inset: float) -> bool: return layout.in_boss(point,inset)
-		warden.way.bodies = func() -> Array: return [app.player] if is_instance_valid(app.player) else []
+		warden.way.bodies = players
+	warden.encounter = WardenEncounter.create(layout.element,tier,director.authority,players)
 	_read_old_rule()
 	if calm():
 		warden.restore({"state":"dead"})
 		_show_room(BossRoomLook.CALM)
 		return
 	_show_room(BossRoomLook.READY)
-	warden.state_changed.connect(_on_warden_state)
+	warden.state_changed.connect(_on_warden_state.bind(warden))
 	warden.defeated.connect(_on_warden_calmed)
 
 ## Whether the warden is calm: calmed on this visit, or its return still to
@@ -226,17 +230,19 @@ func old_return() -> int:
 		if str(mark).begins_with(prefix) and minute.is_valid_int(): back = maxi(back,int(minute))
 	return back
 
-## Calmed (its health at zero): its heap lies cold for CALM_MINUTES. A full
-## list of defeated spawns gives up its soonest return for it
-## (DuskrootWorld.mark_defeated); only a world without its state keeps none.
+## Calmed (its health at zero, the encounter's rewards given): its heap lies
+## cold for CALM_MINUTES. A full list of defeated spawns gives up its soonest
+## return for it (DuskrootWorld.mark_defeated); only a world without its
+## state keeps none.
 func _on_warden_calmed(_actor: ElementalActor, _drops: Dictionary) -> void:
 	var key := str(chamber.key)
 	director.record_defeat(key,CALM_MINUTES)
 	if director.authority!=null and director.authority.defeated_entry(key).is_empty():
 		push_warning("CaveResidents: the warden's calm is not saved; it holds for this visit only")
 
-## The room shows the warden's state.
-func _on_warden_state(next: String) -> void:
+## The room shows the warden's state; resting again, its fight is forgotten.
+func _on_warden_state(next: String, actor: ElementalActor) -> void:
+	if next=="rest" and actor.encounter!=null: actor.encounter.reset()
 	_show_room(room_state_of(next))
 
 ## The state a boss room shows for its warden's (BossRoomLook.READY, FIGHT, CALM).

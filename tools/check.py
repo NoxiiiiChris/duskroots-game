@@ -288,6 +288,10 @@ commands = [
     # A4.8 boss rooms: the room's own cave cut (variant A) and the pieces that
     # go with it.
     ('boss-room-cut-tests', ['--headless', '--script', 'res://tests/test_boss_room_cut.gd']),
+    # A4.8 boss rooms: a warden's fight on the host (who takes part, its
+    # health by the players in its hall, the rewards, the first victory in
+    # the findings block of save schema 10).
+    ('warden-encounter-tests', ['--headless', '--script', 'res://tests/test_warden_encounter.gd']),
     # A4.8: everything drawn in the world goes with the cave view and the
     # Riss-Sog (world pieces, the particle pool, creatures by their ground,
     # followed pieces, the creature shaders' raster line).
