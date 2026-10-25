@@ -154,7 +154,7 @@ func _on(event: Dictionary, body: Node3D) -> void:
 	match str(event.event):
 		"roared": look.roared()
 		"moved": _pierce(event.from,event.to,body)
-		"bite": look.bite()
+		"bite": look.bite(event.at)
 		"burst": _burst(event.at,body if flight.bit_target else null)
 		"rise": _rise(int(event.index),_rise_spots[int(event.index)] if int(event.index)<_rise_spots.size() else event.at)
 		"done": _end()

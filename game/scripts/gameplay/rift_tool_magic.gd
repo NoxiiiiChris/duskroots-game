@@ -57,6 +57,8 @@ var aim_hidden := false
 var aim: Dictionary = {"ok":false}
 ## Which creatures the hit marker marks (drawn by the creature's look).
 var marks := HitMarks.new()
+## The aim preview's last impact, kept while its inputs stay the same.
+var impacts := SpellImpactCache.new()
 
 ## The world's spell queries, with this caster excluded from creature hits.
 func queries() -> SpellQueries:
@@ -342,7 +344,7 @@ func _preview_frame(in_magic: bool) -> void:
 	var spells := authority()
 	var share: float = spells.charge_share(tool.actor()) if not _held.is_empty() and spells!=null else kind.charge_share(0.0)
 	var element: String = str(running.cast.element) if not running.is_empty() else kind.spec.element_for(cast_element())
-	var preview := kind.impact(queries(),from,aim_of(kind),heading,share,element)
+	var preview := impacts.impact(kind,queries(),from,aim_of(kind),heading,share,element,Time.get_ticks_msec()/1000.0)
 	var point: Variant = preview.point
 	if point is Vector3:
 		fx.aim_preview(point,element,ready,preview.path,preview.get("normal",Vector3.UP))

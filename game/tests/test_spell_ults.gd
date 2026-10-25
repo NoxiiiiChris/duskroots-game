@@ -197,7 +197,9 @@ func _check_figure_beats() -> void:
 	root.add_child(world)
 	var head := FigureLightning.forming_at(world,BeastFigure.of("dragon_head"),5.0,Vector3(0,2,0),Vector3.RIGHT,false)
 	head.set_process(false)
-	check(head.mesh!=null and not head._next_beat.planned,"a figure shows its first beat at once")
+	# Spells count run 2026-10-25 (user: 50 ms later): built at once it cost the cast's first frame.
+	check(head.mesh==null and not head._next_beat.planned and is_equal_approx(head._beat_left,FigureLightning.PHASE_LEAD_S),
+		"a figure's first beat shows a little later, built over the frames between")
 	head.show_forming(Vector3(0,2,0),Vector3.RIGHT,1.0,Vector3(-1,1,0),Vector3(-1,0,0))
 	head._advance(FRAME)
 	head._plan()
@@ -220,6 +222,20 @@ func _check_figure_beats() -> void:
 	check(burst.mesh!=null and not burst._next_beat.planned,"the burst shows its first beat at once")
 	burst._process(FRAME)
 	check(burst._next_beat.planned and is_equal_approx(burst._pose_age,BeastBurst.BEAT_S),"its next beat is built over the frames before it, posed for its moment")
+	# Spells count run 2026-10-25: built at once the burst's first beat cost its frame; it is built while the head bites.
+	var ahead := BeastBurst.ahead(world,Vector3(0,1.5,0),0.0,3.0,0.2,false)
+	ahead.set_process(false)
+	var burst_parts := ahead._next_beat.left()
+	check(ahead.waiting and not ahead.visible and ahead.mesh==null and ahead._next_beat.planned and burst_parts>0 and is_zero_approx(ahead._pose_age),
+		"a burst made ahead waits hidden, its first beat planned for the moment it bursts")
+	ahead._process(FRAME)
+	check(ahead.waiting and ahead.mesh==null and ahead._next_beat.left()<burst_parts and is_zero_approx(ahead._age+0.2),"the frames before it build its first beat, its clock still")
+	ahead.burst_now(PackedVector3Array([Vector3(2,0,0)]))
+	check(not ahead.waiting and ahead.visible and ahead.mesh!=null and not ahead._next_beat.planned and not ahead._cracks.is_empty()
+		and is_equal_approx(ahead._beat_left,BeastBurst.BEAT_S),"it bursts: its first beat shows, its cracks are laid")
+	var never := BeastBurst.ahead(world,Vector3(0,1.5,0),0.0,3.0,0.2,false)
+	never._process(BeastBurst.MAX_SECONDS)
+	check(never.is_queued_for_deletion(),"one never let burst goes by itself")
 	world.free()
 
 func _check_meter() -> void:
@@ -641,9 +657,12 @@ func _check_sounds() -> void:
 	hush._process(0.0)
 	look.rush(Vector3(5.2,0.4,0),Vector3.RIGHT,Vector3(5.2,0,0),true,Vector3.ZERO)
 	check(hush.depth()<=0.0 and log.loops.values().has(BeastLook.SOUND_RUSH),"then it rides with the head, the world's sound whole again")
-	look.bite()
+	look.bite(Vector3(6,0,0))
 	check(log.loops.is_empty() and log.played.has(BeastLook.SOUND_BITE),"the bite ends the loop and snaps")
-	look.burst(Vector3(6,0,0),3.0,PackedVector3Array([Vector3(7,0,0)]),9,0.0)
+	var ahead := look._burst_ahead
+	check(ahead!=null and ahead.waiting and not ahead.visible,"the bite builds its burst ahead, hidden")
+	look.burst(Vector3(6,0,0),spec.value("burst_radius_m"),PackedVector3Array([Vector3(7,0,0)]),9,0.0)
+	check(look.burst_shown==ahead and not ahead.waiting and ahead.visible and look._burst_ahead==null,"the burst shows the one built ahead")
 	look.rise(0,Vector3(7,0,0))
 	look.chain(Vector3(7,1.2,0),Vector3(8,0.8,0))
 	check(log.played.has(BeastLook.SOUND_BURST) and not log.played.has(BeastLook.SOUND_RISE) and not log.played.has(BeastLook.SOUND_CHAIN),

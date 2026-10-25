@@ -139,6 +139,7 @@ func run() -> void:
 	_check_authority()
 	_check_turning()
 	await _check_impacts()
+	_check_impact_cache()
 	_check_cursor()
 	await _check_preview()
 	magic.drop()
@@ -305,6 +306,27 @@ func _check_impacts() -> void:
 	live.free()
 	mob.free()
 
+## The preview's impact is kept while what it was asked with stays (spells
+## count run 2026-10-25: the bolt's way was traced again every frame with the
+## pointer still), asked anew when it moves, changes element or grows old.
+func _check_impact_cache() -> void:
+	var cache := SpellImpactCache.new()
+	var kind := SpellKinds.of(SpellBook.spec("element_bolt"))
+	var queries := SpellQueries.new(scene.get_world_3d())
+	var from := Vector3.UP*HAND_M
+	var first := cache.impact(kind,queries,from,NEW_AIM,Vector3.RIGHT,1.0,"star",0.0)
+	check(first.has("point") and is_same(cache.impact(kind,queries,from+Vector3(0.001,0.0,0.0),NEW_AIM,Vector3.RIGHT,1.0,"star",0.1),first),
+		"a still pointer keeps its predicted impact (a hand a millimetre off is the same)")
+	var moved := cache.impact(kind,queries,from,NEW_AIM+Vector3(0.05,0.0,0.0),Vector3.RIGHT,1.0,"star",0.1)
+	check(not is_same(moved,first),"a moved aim asks again")
+	check(not is_same(cache.impact(kind,queries,from,NEW_AIM+Vector3(0.05,0.0,0.0),Vector3.RIGHT,1.0,"frost",0.1),moved),"another element asks again")
+	var kept := cache.impact(kind,queries,from,NEW_AIM,Vector3.RIGHT,1.0,"frost",0.15)
+	check(not is_same(cache.impact(kind,queries,from,NEW_AIM,Vector3.RIGHT,1.0,"frost",0.15+SpellImpactCache.REFRESH_S),kept),
+		"a kept impact is asked again once it is REFRESH_S old (the world may have changed under it)")
+	kept = cache.impact(kind,queries,from,NEW_AIM,Vector3.RIGHT,0.5,"frost",0.4)
+	cache.clear()
+	check(not is_same(cache.impact(kind,queries,from,NEW_AIM,Vector3.RIGHT,0.5,"frost",0.4),kept),"cleared, it asks again")
+
 func _check_turning() -> void:
 	var player := TurningBody.new()
 	player.add_child(player.visual)
@@ -438,6 +460,8 @@ func _check_preview() -> void:
 	check(not _shown(),"SpellFx.clear clears the preview")
 	floor_body.free()
 	await physics_frame
+	# The preview keeps its impact while its inputs stay (SpellImpactCache); the scene changed under it.
+	magic.impacts.clear()
 	magic.tick(FRAME,ModeWheel.MAGIC)
 	check(not _shown(),"no ground under the impact hides the preview")
 	check(SpellKinds.of(SpellBook.spec("element_bolt")).impact(SpellQueries.new(null),Vector3.UP*HAND_M,FAR_AIM,Vector3.RIGHT,1.0,"star").point==null,

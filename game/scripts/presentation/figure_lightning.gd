@@ -36,8 +36,8 @@ extends SpellLightning
 ## (LightningRibbons). A beat's head is built over the frames of the beat
 ## before it, a part at a time, posed for the moment it will show
 ## (LightningBeat); the body and the trail are built when it shows, so they
-## never lag behind the head; a new phase (the roar, the bite) shows
-## PHASE_LEAD_S later, built over the frames between. It goes with the cave's and a home's cut, the depth
+## never lag behind the head; a new phase (the forming, the roar, the bite)
+## shows PHASE_LEAD_S later, built over the frames between. It goes with the cave's and a home's cut, the depth
 ## views and the Riss-Sog by the ground under its head (`foot`, the rift
 ## lightning shader's piece cut, as every spell visual does). Presentation
 ## only: its random draws never decide a hit.
@@ -165,7 +165,10 @@ var _pose_facing := Vector3.BACK
 var _pose_right := Vector3.RIGHT
 
 ## A figure of `beast_figure`, `height_m` tall, under `parent`, forming at
-## `at` facing `toward`; `lit` gives it a light.
+## `at` facing `toward`; `lit` gives it a light. Its first beat shows
+## PHASE_LEAD_S later, built over the frames between (spells count run
+## 2026-10-25: built at once it cost the cast's first frame; user 2026-10-25),
+## its light dark until then.
 static func forming_at(parent: Node3D, beast_figure: BeastFigure, height_m: float, at: Vector3, toward: Vector3, lit: bool = true) -> FigureLightning:
 	var shown := FigureLightning.new()
 	shown.figure = beast_figure
@@ -176,7 +179,8 @@ static func forming_at(parent: Node3D, beast_figure: BeastFigure, height_m: floa
 	shown._face(toward)
 	parent.add_child(shown)
 	shown.global_position = at
-	shown._jump()
+	if shown.light!=null: EffectLights.want(shown.light,0.0)
+	shown._show_now(PHASE_LEAD_S)
 	return shown
 
 ## A SpellLightning strike from `from` to `to` in the rift look (no ring, no

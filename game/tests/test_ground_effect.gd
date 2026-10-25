@@ -63,7 +63,7 @@ class StubAudio extends AudioDirector:
 	var age_of: Callable
 	func _ready() -> void:
 		add_to_group(GROUP)
-	func start_loop(key: StringName, _id: StringName, _anchor: Node3D = null, _volume_db: float = 0.0) -> void:
+	func start_loop(key: StringName, _id: StringName, _anchor: Node3D = null, _volume_db: float = 0.0, _fade_in_s: float = AudioDirector.LOOP_FADE_IN_S, _from_s: float = 0.0) -> void:
 		running[key] = true
 	func stop_loop(key: StringName) -> void:
 		if running.erase(key) and age_of.is_valid(): stopped.append(float(age_of.call()))
