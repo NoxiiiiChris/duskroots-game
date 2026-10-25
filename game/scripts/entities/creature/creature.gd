@@ -101,6 +101,21 @@ func head_height() -> float:
 		if top>0.0 and is_finite(top): return top
 	return OverheadBubbles.DEFAULT_HEAD
 
+## Turns it to face `direction` (an OctantFacing name); a kind with a look
+## turns its sprite and pivot too.
+func turn_to(direction: String) -> void:
+	facing = direction
+
+## Holds `pose` of `clip`, a beat's pose (BeatLoops, a walker): the kind that
+## plays its clips so brings it.
+func show_pose(_clip: String, _pose: int) -> void:
+	pass
+
+## The clip a beat put on it (show_pose) while it still shows it; "" once
+## it shows a clip of its own (BeatLoops leads on from there).
+func beat_clip() -> String:
+	return ""
+
 ## Whether the runtime export of a creature exists (spawners fail closed).
 static func library_exists(root: String) -> bool:
 	return FileAccess.file_exists(root+"library.json")

@@ -198,5 +198,30 @@ class ExportTests(unittest.TestCase):
                 export_fish.export_morph(kind, morph, source, "v1.partial", True, {}, under)
 
 
+class FishTableTests(unittest.TestCase):
+    """The game's fish table (fish F2): every kind has its band and its body's reach, the file is current."""
+
+    def test_every_kind_has_a_band_and_a_body(self) -> None:
+        import fish_table
+        data = fish_table.table()
+        self.assertEqual(set(data["kinds"]), {f"fish_{name}" for name in duskroot.KINDS})
+        for name, row in data["kinds"].items():
+            self.assertIn(row["band"], data["bands"], name)
+            self.assertGreater(row["back_m"], 0.0, name)
+            self.assertGreater(row["belly_m"], 0.0, name)
+
+    def test_bands_split_the_column_in_order(self) -> None:
+        import fish_table
+        bands = fish_table.BANDS
+        self.assertEqual(bands["surface"][0], 0.0)
+        self.assertEqual(bands["surface"][1], bands["middle"][0])
+        self.assertEqual(bands["middle"][1], bands["bottom"][0])
+        self.assertEqual(bands["bottom"][1], 1.0)
+
+    def test_written_table_is_current(self) -> None:
+        import fish_table
+        self.assertEqual(fish_table.TABLE.read_text(), fish_table.text(fish_table.table()))
+
+
 if __name__ == "__main__":
     unittest.main()

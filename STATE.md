@@ -43,7 +43,7 @@ test, then the alpha release (Steam Playtest app, date open).
 
 ## Next
 
-A4.85 the house kit (modular houses from the old 3D library rebuilt in the pixel look, automatic roofs, hammer upgrades, blueprints; base-and-housing.md §7.3), A4.9 (rest of the magic and ash biomes, mockups first), pull-up and glide in `main` since 2026-10-25 (mechanics, Rifthollow runtime v7 with their clips; locked until A6; the glide effects follow spells v1), living water (fish, `creatures.md` §8.1c: F1 export in `main` since 2026-10-25, 13 kinds, 30 morphs as forms, 6s sheets released with F2; next F2 to F7), world matter W6 after the build rework and before A5 (real sand/snow/ash mass, livelier water; concept and user answers `plan/world-matter.md`),
+A4.85 the house kit (modular houses from the old 3D library rebuilt in the pixel look, automatic roofs, hammer upgrades, blueprints; base-and-housing.md §7.3), A4.9 (rest of the magic and ash biomes, mockups first), pull-up and glide in `main` since 2026-10-25 (mechanics, Rifthollow runtime v7 with their clips; locked until A6; the glide effects follow spells v1), living water (fish, `creatures.md` §8.1c: F1 export in `main` since 2026-10-25, 13 kinds, 30 morphs as forms, 6s sheets released with F2; F2 the swimming body on `claude/fish-f2`; next F3 to F7), world matter W6 after the build rework and before A5 (real sand/snow/ash mass, livelier water; concept and user answers `plan/world-matter.md`),
 then A5 co-op core, A5.5 map and compass, A6 progression, A7 creatures, A7.5 villages and NPCs, A8.5 visual finish, A9.
 
 ## Open points

@@ -572,6 +572,9 @@ func show_pose(clip: String, pose: int) -> void:
 func shown_clip() -> String:
 	return _clip
 
+func beat_clip() -> String:
+	return _clip
+
 ## The feet stand on the ground in every direction (library.json pivot_by_direction).
 func _apply_pivot() -> void:
 	if creature_look!=null: creature_look.pivot(facing)

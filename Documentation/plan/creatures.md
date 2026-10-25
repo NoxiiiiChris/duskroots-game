@@ -133,6 +133,29 @@ Decided for the game (user 2026-10-24):
   hard edge below a limit (no screen filter, no raster); jumpers break the surface with spray and rings.
 - **Wild fish are not saved;** they are rebuilt from the seed like every wild creature.
 - **F1 runtime export (built 2026-10-25, in `main` since 2026-10-25; user answers 2026-10-24):** the morphs are forms of one kind (the Slime's pattern): `game/assets/runtime/creatures/fish_<kind>/v1/` is the first morph, `v1_<morph>/` each other, the plain `library.json` (schema 2) names them in `forms` (label, element, plain, glow colour of a glowing element); the pivot is the body's middle (the axis over the fish's lowest point, `anatomy.Model.axis_z`); `runtime.swim` holds the length, the paces in m/s, the turns, the loops, a jumper's phases and whether a bottom fish rests; the strength and reach of a glowing kind's real light are decided with the depth look (F5). 30 folders, 7,496 frames byte-identical to the approved review export, each packed into 6s sheets (one page each, imports pinned); the sheets are released with F2 after the window comparison. Tool `tools/blender_pixel/fish/export_fish.py`; tests `test_fish_libraries.gd`, `test_fish.py`.
+- **F2 the swimming body (built 2026-10-25 on `claude/fish-f2`; user answers 2026-10-25):** `Fish` (a
+  `Creature`, `game/scripts/entities/fish/`) with `FishSwim`. It glides at the pace of the clip it shows while its
+  poses change at the 100 ms beat, on `BeatLoops`, the beat `FragmentFlight` now shares (hover, swim, sprint, rest
+  for the four bottom fish; start and stop between hover and the strokes; a 45-degree turn clip per octant); it swims
+  where it faces. **Depth bands** after the real models, a third of the water column each (surface: Mohnfeder,
+  Sonnensegel, Sternlaterne; middle: Glutforelle, Schieferbarsch, Frosthecht, Kristallsalmler, Mondschleier; bottom:
+  Moosrücken, Nebelwels, Mondsteinstör, Kieselgroppe, Tropfsteinschmerle; `game/data/creatures/fish.json`, written by
+  `tools/blender_pixel/fish/fish_table.py` with each kind's back and belly over its axis from its anatomy). **Wading
+  water** is allowed while the belly clears the bed (5 cm; a hard rule, the body is lifted over a rising bed at
+  once); there its back breaks the surface with a ripple on each beat it moves; it takes no stroke on to where the
+  water ends, its belly would touch the bed or lava begins, looking as far ahead as it needs to stop (its snout,
+  its braking distance and one tick), and its snout never glides past the water's edge. **No shove:** within its
+  own length past another body's edge (the player, every mob) it dives under it, 10 cm under its feet, where the
+  water under that body allows, else it turns away first (none of its way toward the body) and closes on it no
+  further than its snout at the body's edge; its body collides only with walls, rocks and pieces. **Jump** (Glutforelle, Sonnensegel, Mondschleier): a
+  ballistic arc under the world's gravity (24 m/s^2), its belly one body length over the surface at the top (about
+  0.4 s in the air), forward at its jump clip's pace, the takeoff pose bringing it up to the surface, the rise and
+  fall poses held, the top for its own pose, a splash leaving and entering; it leaps only where its whole leap
+  (takeoff, arc and entry at the jump pace, a tick more for each) comes down in water and ends with its snout in
+  it, and in the water its snout keeps to it; when it jumps is F4's. On dry ground it is
+  stranded (noted once). Ponds join with F3 (a world-level pond surface; today the water model, the courses and
+  filled pits). Checked by `game/tests/test_fish_swim.gd` (35 checks: a sprinting Frosthecht at the bank, head-on at a mob on a
+  shelf and a leap at a flat bank among them) and the table tests in `test_fish.py`.
 
 Pulled ahead (user 2026-10-24), independent of package 7: **W0 "reactive water"**: rings round standing figures,
 a waterline foam rim, a wave field on the one water surface, drift plants bobbing on it and a pile-up wave and

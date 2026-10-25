@@ -1,0 +1,85 @@
+{
+ "bands": {
+  "bottom": [
+   0.6666666666666666,
+   1.0
+  ],
+  "middle": [
+   0.3333333333333333,
+   0.6666666666666666
+  ],
+  "surface": [
+   0.0,
+   0.3333333333333333
+  ]
+ },
+ "kinds": {
+  "fish_bullhead": {
+   "back_m": 0.0295,
+   "band": "bottom",
+   "belly_m": 0.0197
+  },
+  "fish_carp": {
+   "back_m": 0.1368,
+   "band": "bottom",
+   "belly_m": 0.0877
+  },
+  "fish_cave_loach": {
+   "back_m": 0.0263,
+   "band": "bottom",
+   "belly_m": 0.023
+  },
+  "fish_cave_tetra": {
+   "back_m": 0.0461,
+   "band": "middle",
+   "belly_m": 0.0431
+  },
+  "fish_grayling": {
+   "back_m": 0.0467,
+   "band": "surface",
+   "belly_m": 0.0406
+  },
+  "fish_lantern": {
+   "back_m": 0.0346,
+   "band": "surface",
+   "belly_m": 0.0346
+  },
+  "fish_perch": {
+   "back_m": 0.0536,
+   "band": "middle",
+   "belly_m": 0.0355
+  },
+  "fish_pike": {
+   "back_m": 0.0858,
+   "band": "middle",
+   "belly_m": 0.0858
+  },
+  "fish_rudd": {
+   "back_m": 0.0541,
+   "band": "surface",
+   "belly_m": 0.0541
+  },
+  "fish_sturgeon": {
+   "back_m": 0.09,
+   "band": "bottom",
+   "belly_m": 0.075
+  },
+  "fish_trout": {
+   "back_m": 0.0472,
+   "band": "middle",
+   "belly_m": 0.0364
+  },
+  "fish_veil": {
+   "back_m": 0.0353,
+   "band": "middle",
+   "belly_m": 0.0353
+  },
+  "fish_wels": {
+   "back_m": 0.1272,
+   "band": "bottom",
+   "belly_m": 0.1122
+  }
+ },
+ "schema": 1,
+ "source": "tools/blender_pixel/fish/fish_table.py"
+}
