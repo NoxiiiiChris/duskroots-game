@@ -34,6 +34,12 @@ const NEAR_M := 24.0
 const MIDDLE_M := 48.0
 const HYSTERESIS_M := 1.0
 const MIDDLE_EVERY := 3
+## A creature is placed anew every DECIDE_EVERY physics ticks in its slot
+## (a group's members together in the group's), its placement holding until
+## then: at full rate at the latest DECIDE_EVERY ticks after its reason
+## (on screen, a fight). Placing every creature every tick cost more than a
+## fish's evading (user 2026-10-26, measured at a lake with 141 fish).
+const DECIDE_EVERY := 3
 ## On screen: its feet or its head inside the picture grown by this share of
 ## the picture's height (a sprite is wider than its body); its head this high
 ## when its kind names none (m).
@@ -56,18 +62,24 @@ static var enabled := DisplayServer.get_name()!="headless" and not (OFF_SWITCH i
 ## Where the players stand whose distance sets the tiers (a host's every
 ## player; none: everything at full rate).
 var viewers: Callable = func() -> Array: return []
-## Creature instance id -> its Placement.
+## Creature instance id -> its Placement; the ids whose picture is eased or
+## its offset still fading (_process looks at those alone).
 var _placed := {}
-## Group instance id -> its slot; the next slot handed out.
+var _moving := {}
+## Group instance id -> its slot and its members placed; the next slot handed out.
 var _group_slots := {}
+var _group_members := {}
 var _next_slot := 0
 
-## A creature's place in the tiers, renewed every physics tick.
+## A creature's place in the tiers, renewed every DECIDE_EVERY physics ticks.
 class Placement extends RefCounted:
 	var tier := Tier.NEAR
 	var slot := 0
-	## The physics frame it was placed in and the one its last tick ran in,
-	## that tick's span (physics ticks) and where the tick began.
+	## Its group's instance id (0: none) and whether it has its slot.
+	var group := 0
+	var slotted := false
+	## The physics frame it was placed in last and the one its last tick ran
+	## in, that tick's span (physics ticks) and where the tick began.
 	var placed := -1
 	var ticked := -1
 	var span := 1
@@ -93,11 +105,11 @@ static func join(body: Node) -> void:
 ## its parts with their own tick, a slime's brain, with their creature):
 ## `delta` at full rate, MIDDLE_EVERY of them in its slot (the ticks since
 ## its last, at most that many), 0 when it does not tick this physics frame.
-## A creature not placed in this frame ticks at full rate.
+## A creature not placed within DECIDE_EVERY ticks ticks at full rate.
 static func step(creature: Creature, delta: float) -> float:
 	var placed: Placement = creature.sim_tier
 	var frame := Engine.get_physics_frames()
-	if placed==null or placed.placed!=frame or placed.tier==Tier.NEAR:
+	if placed==null or placed.placed<0 or frame-placed.placed>=DECIDE_EVERY or placed.tier==Tier.NEAR:
 		if placed!=null:
 			placed.ticked = frame
 			placed.span = 1
@@ -120,57 +132,64 @@ func _physics_process(_delta: float) -> void:
 		if not _placed.is_empty(): _release_all()
 		return
 	var frame := Engine.get_physics_frames()
-	var players: Array = viewers.call()
-	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
-	var bars := MobBars.of(self)
-	var fighting := bars.engaged() if bars!=null else {}
-	# Each creature's own tier, then its group's: the most active member's.
-	var own := {}
-	var groups := {}
+	# The creatures due: a new one at once, the others in their slot.
+	var due: Array[Creature] = []
+	var seen := {}
 	for node: Node in get_tree().get_nodes_in_group(GROUP):
 		var creature := node as Creature
 		if creature==null or not creature.is_inside_tree() or creature.is_queued_for_deletion(): continue
 		var id := creature.get_instance_id()
+		seen[id] = true
 		var placed: Placement = _placed.get(id)
 		if placed==null:
 			placed = Placement.new()
-			placed.slot = _take_slot()
 			placed.ticked = frame-1
 			_placed[id] = placed
 			creature.sim_tier = placed
-		var tier := _tier_of(creature,placed.tier,players,camera,fighting)
-		own[id] = [creature,tier]
-		var group := creature.sim_group()
-		if group!=null:
-			var key := group.get_instance_id()
-			groups[key] = mini(int(groups.get(key,Tier.FROZEN)),tier)
+			due.append(creature)
+		elif (frame+placed.slot)%DECIDE_EVERY==0 or frame-placed.placed>=DECIDE_EVERY:
+			due.append(creature)
 	for id: int in _placed.keys():
-		if not own.has(id):
-			_placed.erase(id)
-			continue
-		var creature: Creature = own[id][0]
-		var placed: Placement = _placed[id]
-		var tier: int = own[id][1]
-		var group := creature.sim_group()
-		if group!=null:
-			tier = groups[group.get_instance_id()]
-			placed.slot = _group_slot(group.get_instance_id())
+		if seen.has(id): continue
+		var gone: Placement = _placed[id]
+		if gone.group!=0: _leave(gone.group)
+		_placed.erase(id)
+		_moving.erase(id)
+	if due.is_empty(): return
+	var players: Array = viewers.call()
+	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var bars := MobBars.of(self)
+	var fighting := bars.engaged() if bars!=null else {}
+	# Each one's own tier, then its group's: the most active member's.
+	var own := {}
+	var groups := {}
+	for creature: Creature in due:
+		var placed: Placement = creature.sim_tier
+		_regroup(creature,placed)
+		var tier := _tier_of(creature,placed.tier,players,camera,fighting)
+		own[creature] = tier
+		if placed.group!=0: groups[placed.group] = mini(int(groups.get(placed.group,Tier.FROZEN)),tier)
+	for creature: Creature in due:
+		var placed: Placement = creature.sim_tier
+		var tier: int = groups[placed.group] if placed.group!=0 else own[creature]
 		if tier==Tier.MIDDLE and placed.tier!=Tier.MIDDLE: placed.from = creature.global_position
 		placed.tier = tier
 		placed.placed = frame
-	for key: int in _group_slots.keys():
-		if not groups.has(key): _group_slots.erase(key)
+		if tier==Tier.MIDDLE or placed.offset!=Vector3.ZERO: _moving[creature.get_instance_id()] = true
 
 ## Each frame: a middle creature's picture between where its last tick began
-## and where it stands, a picture's offset left fading out.
+## and where it stands, a picture's offset left fading out (the others have
+## none to show).
 func _process(delta: float) -> void:
-	if _placed.is_empty(): return
+	if _moving.is_empty(): return
 	var frame := Engine.get_physics_frames()
 	var fraction := Engine.get_physics_interpolation_fraction()
-	for id: int in _placed:
-		var placed: Placement = _placed[id]
+	for id: int in _moving.keys():
+		var placed: Placement = _placed.get(id)
 		var creature := instance_from_id(id) as Creature
-		if creature==null or not is_instance_valid(creature): continue
+		if placed==null or creature==null or not is_instance_valid(creature):
+			_moving.erase(id)
+			continue
 		if placed.tier==Tier.MIDDLE:
 			var share := clampf((float(frame-placed.ticked)+fraction)/float(MIDDLE_EVERY),0.0,1.0)
 			placed.offset = (placed.from-creature.global_position)*(1.0-share)
@@ -178,6 +197,28 @@ func _process(delta: float) -> void:
 			placed.offset = placed.offset*exp(-delta/EASE_OUT_S)
 			if placed.offset.length()<OFFSET_EPS: placed.offset = Vector3.ZERO
 		_show(creature,placed)
+		if placed.tier!=Tier.MIDDLE and placed.offset==Vector3.ZERO: _moving.erase(id)
+
+## `creature`'s group now (Creature.sim_group) and its slot: its group's, or
+## one of its own.
+func _regroup(creature: Creature, placed: Placement) -> void:
+	var group := creature.sim_group()
+	var key := group.get_instance_id() if group!=null else 0
+	if placed.slotted and key==placed.group: return
+	if placed.group!=0: _leave(placed.group)
+	placed.group = key
+	placed.slot = _group_slot(key) if key!=0 else _take_slot()
+	placed.slotted = true
+	if key!=0: _group_members[key] = int(_group_members.get(key,0))+1
+
+## A member left group `key`: its slot goes with its last member.
+func _leave(key: int) -> void:
+	var left := int(_group_members.get(key,0))-1
+	if left>0:
+		_group_members[key] = left
+		return
+	_group_members.erase(key)
+	_group_slots.erase(key)
 
 ## The tier `creature` (now in `was`) takes by itself.
 func _tier_of(creature: Creature, was: int, players: Array, camera: Camera3D, fighting: Dictionary) -> int:
@@ -242,7 +283,9 @@ func _release_all() -> void:
 		_show(creature,placed)
 		creature.sim_tier = null
 	_placed.clear()
+	_moving.clear()
 	_group_slots.clear()
+	_group_members.clear()
 
 func _exit_tree() -> void:
 	_release_all()

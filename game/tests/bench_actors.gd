@@ -35,6 +35,8 @@ const STILL_FRAMES := 300
 const RINGS_M := [16.0,24.0,32.0,48.0,64.0]
 const SAMPLE_FRAMES := 600
 const RATE_FRAMES := 300
+## The tiers' own times are printed under this name.
+const TIERS := "system SimTiers"
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -187,12 +189,18 @@ func _systems(kinds: Dictionary) -> Dictionary:
 class Ticker extends Node:
 	var kinds: Dictionary
 	var held: Dictionary
+	## The tiers, run first and timed as their own system (null: none).
+	var tiers: SimTiers
 	var physics := {}
 	var process := {}
 	func _init() -> void:
 		process_physics_priority = -999
 		process_priority = -999
 	func _physics_process(delta: float) -> void:
+		if is_instance_valid(tiers):
+			var began := Time.get_ticks_usec()
+			tiers._physics_process(delta)
+			physics[TIERS] = int(physics.get(TIERS,0))+Time.get_ticks_usec()-began
 		for kind: String in kinds:
 			for part: Variant in kinds[kind].ticking:
 				if not is_instance_valid(part) or not held.has(part) or not held[part][0]: continue
@@ -200,6 +208,10 @@ class Ticker extends Node:
 				part._physics_process(delta)
 				physics[kind] = int(physics.get(kind,0))+Time.get_ticks_usec()-from
 	func _process(delta: float) -> void:
+		if is_instance_valid(tiers):
+			var began := Time.get_ticks_usec()
+			tiers._process(delta)
+			process[TIERS] = int(process.get(TIERS,0))+Time.get_ticks_usec()-began
 		for kind: String in kinds:
 			for part: Variant in kinds[kind].ticking:
 				if not is_instance_valid(part) or not held.has(part) or not held[part][1]: continue
@@ -223,9 +235,19 @@ func _time(kinds: Dictionary) -> void:
 	var ticker := Ticker.new()
 	ticker.kinds = kinds
 	ticker.held = held
+	var found := root.find_children("*","SimTiers",true,false)
+	if not found.is_empty():
+		ticker.tiers = found[0] as SimTiers
+		ticker.tiers.set_physics_process(false)
+		ticker.tiers.set_process(false)
 	root.add_child(ticker)
 	for frame in range(SAMPLE_FRAMES): await physics_frame
 	ticker.queue_free()
+	if is_instance_valid(ticker.tiers):
+		ticker.tiers.set_physics_process(true)
+		ticker.tiers.set_process(true)
+	kinds = kinds.duplicate()
+	kinds[TIERS] = {"actors":ticker.tiers.get_children() if is_instance_valid(ticker.tiers) else [],"ticking":[]}
 	for part: Variant in held:
 		if not is_instance_valid(part): continue
 		(part as Node).set_physics_process(held[part][2])

@@ -161,6 +161,13 @@ func _slots() -> void:
 	var each := true
 	for i in range(WALKERS): each = each and walkers[i].ticks-int(before[i])==FRAMES/SimTiers.MIDDLE_EVERY and walkers[i].spans.slice(1).all(func(span: int) -> bool: return span==SimTiers.MIDDLE_EVERY)
 	check(each,"middle: each ticks every %d physics ticks with that many ticks' delta" % SimTiers.MIDDLE_EVERY)
+	# Placed anew in their slots, a third of them a tick (performance, user 2026-10-26).
+	var renewed: Array[int] = []
+	for frame in range(SimTiers.DECIDE_EVERY*2):
+		await physics_frame
+		var last := Engine.get_physics_frames()-1
+		renewed.append(walkers.filter(func(walker: Walker) -> bool: return walker.sim_tier.placed==last).size())
+	check(renewed.all(func(count: int) -> bool: return count==WALKERS/SimTiers.DECIDE_EVERY),"placing: each placed anew every %d ticks in its slot, as many a tick (%s)" % [SimTiers.DECIDE_EVERY,renewed])
 	await _free(walkers)
 
 func _middle_way() -> void:
@@ -239,6 +246,12 @@ func _full_rate() -> void:
 	for i in range(names.size()): check((walkers[i] as Walker).ticks-int(from[i])==SimTiers.MIDDLE_EVERY*2,"full rate: %s ticks every physics tick, far as it is" % names[i])
 	check(plain.ticks==int(from[4]),"full rate: beside them a plain one far off stays frozen")
 	check(SimTiers.full_rate(plain,{plain:true}) and not SimTiers.full_rate(plain,{}),"full rate: one that fights (MobBars.engaged) is at full rate")
+	# The camera turns to the plain one: at full rate within DECIDE_EVERY ticks of it.
+	camera.look_at_from_position(plain.global_position+Vector3(0.0,6.0,6.0),plain.global_position,Vector3.UP)
+	await _ticks(SimTiers.DECIDE_EVERY+1)
+	var seen_from := plain.ticks
+	await _ticks(SimTiers.MIDDLE_EVERY)
+	check(plain.ticks-seen_from==SimTiers.MIDDLE_EVERY,"full rate: one coming on screen ticks every physics tick within %d ticks" % SimTiers.DECIDE_EVERY)
 	camera.look_at_from_position(Vector3(0.0,1.0,0.0),Vector3(0.0,10.0,0.0),Vector3.FORWARD)
 	await _free(walkers)
 

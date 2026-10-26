@@ -439,14 +439,19 @@ func _evade(at: Vector3, water: Vector2) -> Dictionary:
 	var fronts: Array[Dictionary] = []
 	var floor_y := water.y+belly()+BELLY_CLEARANCE
 	var bodies: Array = _actors(fish.get_tree()) if fish.is_inside_tree() else []
-	for other: Variant in bodies+[fish.player]:
+	var reach := length()
+	# The player after the actors (no array built a fish a tick, fish performance).
+	for index in range(bodies.size()+1):
+		var other: Variant = bodies[index] if index<bodies.size() else fish.player
 		if not is_instance_valid(other): continue
 		var near := other as Node3D
-		# A hidden body is not there (ActorContact.occupants).
-		if near==null or near==fish or not near.is_visible_in_tree(): continue
+		if near==null or near==fish: continue
 		var radius: float = PlayerScript.BODY_RADIUS if near==fish.player else float(near.get_meta(ActorContact.RADIUS_META,0.0))
 		var flat := Vector3(at.x-near.global_position.x,0.0,at.z-near.global_position.z)
-		if flat.length()>length()+radius: continue
+		# Out of reach first, the tree's visibility only near (it walks the parents).
+		if flat.length()>reach+radius: continue
+		# A hidden body is not there (ActorContact.occupants).
+		if not near.is_visible_in_tree(): continue
 		var span := _span(near)
 		# Clear above it already.
 		if at.y-belly()>span.y: continue
