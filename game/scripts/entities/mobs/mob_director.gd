@@ -276,6 +276,8 @@ func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
 		residents.on_resident(key,coord)
 		for entry: Dictionary in fishes.entries(key,coord): _spawn_loaded(key,entry.roots,entry.spawn)
 		return
+	# The ring ahead plans its chunks over frames: one about to be resident first.
+	ahead.ensure(key)
 	for entry: Dictionary in chunk_plan(key,coord):
 		var spawn: Callable = entry.spawn
 		if not entry.has("site"):

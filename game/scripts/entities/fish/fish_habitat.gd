@@ -39,6 +39,14 @@ const CHUNK_EDGE := 0.25
 const DOMAIN := "fish"
 const HEX_DIGITS := 4
 const HEX_SCALE := 65536.0
+## Plans made are kept (the ring ahead reads a chunk's plan and its residency
+## again, the same each time: a water scan of every cell, about 2 ms a chunk;
+## user 2026-10-26, Codex) for at most PLAN_MEMORY chunks, then forgotten all
+## at once; each caller gets its own copy.
+const PLAN_MEMORY := 512
+
+## "<generator>|<cave>|<climate>|<chunk key>" -> the groups planned there.
+static var _plans := {}
 
 ## The groups of fish chunk `coord` of `generator`'s world holds: [{id, kind,
 ## form, cell (its anchor), water, members: [{spawn_id, x, z, size}]}] (x, z
@@ -46,6 +54,17 @@ const HEX_SCALE := 65536.0
 static func plan(generator: TerracedWorldGenerator, coord: ChunkCoord) -> Array[Dictionary]:
 	var groups: Array[Dictionary] = []
 	if generator==null or not generator.valid() or coord==null or not coord.valid(): return groups
+	var key := "%d|%s|%s|%s" % [generator.get_instance_id(),generator.cave_id,generator.forced_climate,coord.key()]
+	var held: Variant = _plans.get(key)
+	if held==null:
+		held = _plan(generator,coord)
+		if _plans.size()>=PLAN_MEMORY: _plans.clear()
+		_plans[key] = held
+	for group: Dictionary in held: groups.append(group.duplicate(true))
+	return groups
+
+static func _plan(generator: TerracedWorldGenerator, coord: ChunkCoord) -> Array[Dictionary]:
+	var groups: Array[Dictionary] = []
 	var waters := waters_of(generator,coord)
 	if waters.size()<MIN_WATER_CELLS: return groups
 	var cells := generator.chunk_cells()

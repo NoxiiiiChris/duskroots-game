@@ -33,6 +33,10 @@ const QUIET_MSEC := 600
 ## (from -SCAN to SCAN-1 each way); a cave's seed and how many caves of each
 ## tier are looked through for one with a lake.
 const SEED := "7341"
+## The plan memory's check: another world's seed, a changed coordinate, a row of chunks.
+const OTHER_SEED := "1"
+const MUTATED_X := 99999.0
+const MEMORY_ROW := 1000
 const SCAN := 24
 const CAVE_SEED := "1"
 const CAVES := 8
@@ -70,6 +74,7 @@ func check(ok: bool, message: String) -> void:
 func run() -> void:
 	_check_roots()
 	_check_plan()
+	_check_plan_memory()
 	var cave := _check_cave()
 	if cave!=null: await _check_cave_loading(cave)
 	await _start()
@@ -77,6 +82,26 @@ func run() -> void:
 	await _end()
 
 # --- the plan ---------------------------------------------------------------------
+
+## A chunk's plan is kept (performance, user 2026-10-26: the ring ahead and
+## the residency read it twice; Codex): a kept plan is the plan, a caller's
+## copy changed does not change it, another world's generator keeps its own,
+## and at most FishHabitat.PLAN_MEMORY plans are kept.
+func _check_plan_memory() -> void:
+	var generator := _generator(SEED)
+	var other := _generator(OTHER_SEED)
+	var coord: ChunkCoord = null
+	for x in range(SCAN):
+		coord = ChunkCoord.create(x,0)
+		if not FishHabitat._plan(generator,coord).is_empty(): break
+	var fresh := FishHabitat._plan(generator,coord)
+	var first := FishHabitat.plan(generator,coord)
+	(first[0].members as Array)[0].x = MUTATED_X
+	var again := FishHabitat.plan(generator,coord)
+	check(not fresh.is_empty() and str(again)==str(fresh),"a kept plan is the plan, a caller's changed copy leaves it as it was")
+	check(str(FishHabitat.plan(other,coord))==str(FishHabitat._plan(other,coord)),"another world's generator keeps its own plans")
+	for x in range(FishHabitat.PLAN_MEMORY+1): FishHabitat.plan(generator,ChunkCoord.create(x,MEMORY_ROW))
+	check(FishHabitat._plans.size()<=FishHabitat.PLAN_MEMORY,"at most %d plans are kept (%d)" % [FishHabitat.PLAN_MEMORY,FishHabitat._plans.size()])
 
 ## Each form names its own export folder, the first form the plain one, and
 ## naming them builds no library.

@@ -103,6 +103,8 @@ func _step(director: MobDirector, world: PlanWorld, centre: Vector2i, resident: 
 			resident[key] = coord
 			world.terrain[key] = Node.new()
 			director._on_chunk_resident(key,coord)
+	# The frames until the next move: the ring plans what is still waiting (KindsAhead.budget_usec).
+	while director.ahead.pending()>0: director._process(0.0)
 
 ## Seed 1 walked out and back: nothing a resident chunk asked for was missing from the ring.
 func walk() -> void:
@@ -159,6 +161,50 @@ func walk() -> void:
 	director.clear()
 	_check(director.ahead.planned.is_empty() and not first.keys().any(func(root: String) -> bool: return CreatureLibraries.owned_by(root,director,KindsAhead.ROLE)),
 		"a cleared director lets go of its ring")
+	for key: String in world.terrain: (world.terrain[key] as Node).free()
+	world.terrain.clear()
+	_free(director)
+	world.free()
+
+## The ring over frames (user 2026-10-26: a crossing's whole row planned in
+## one frame was a hitch; Codex): with no time left a move plans one chunk a
+## frame; a chunk about to be resident is planned and its
+## kinds owned at once (nothing unplanned); the frames after it plan the rest.
+func frames() -> void:
+	CreatureLibraries.clear()
+	KindsAhead.forget_notes()
+	var world := _world()
+	var director := _director(world)
+	var centre := START
+	var resident := {}
+	_step(director,world,centre,resident)
+	director.ahead.budget_usec = 0
+	centre.x += 1
+	world.runtime.center = ChunkCoord.create(centre.x,centre.y)
+	var before := director.ahead.planned.duplicate()
+	director._process(0.0)
+	var waiting := director.ahead.pending()
+	var first_planned := director.ahead.planned.keys().filter(func(key: String) -> bool: return not before.has(key)).size()
+	_check(first_planned==1 and waiting>0,"with no time left a move plans one chunk a frame (%d planned, %d waiting)" % [first_planned,waiting])
+	# The resident area moves one chunk: its new row becomes resident before the ring planned it.
+	var active := int(world.runtime.config.get_value("active_radius"))
+	var arrived := 0
+	for y in range(centre.y-active,centre.y+active+1):
+		var coord := ChunkCoord.create(centre.x+active,y)
+		var key := ChunkRuntimeCoordinator.key_for(coord)
+		if resident.has(key): continue
+		resident[key] = coord
+		world.terrain[key] = Node.new()
+		director._on_chunk_resident(key,coord)
+		arrived += 1
+	_check(arrived>0 and KindsAhead.unplanned.is_empty(),"a chunk about to be resident is planned at once: nothing unplanned (%d arrived; unplanned: %s)" % [arrived,", ".join(KindsAhead.unplanned)])
+	var frames := 0
+	while director.ahead.pending()>0 and frames<waiting+1:
+		director._process(0.0)
+		frames += 1
+	var reach := int(world.runtime.config.get_value("active_radius"))+KindsAhead.RINGS
+	_check(director.ahead.pending()==0 and director.ahead.planned.size()==(2*reach+1)*(2*reach+1),"the frames after it plan the rest (%d frames, %d chunks)" % [frames,director.ahead.planned.size()])
+	director.clear()
 	for key: String in world.terrain: (world.terrain[key] as Node).free()
 	world.terrain.clear()
 	_free(director)
@@ -310,6 +356,7 @@ func start_gate() -> void:
 
 func run() -> void:
 	walk()
+	frames()
 	guard()
 	idle()
 	await waits()
