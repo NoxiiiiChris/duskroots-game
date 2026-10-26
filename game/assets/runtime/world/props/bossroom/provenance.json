@@ -1,0 +1,859 @@
+{
+  "tool": "tools/blender_pixel/props/bossroom_props.py",
+  "look": "C+ (user 2026-09-27)",
+  "px_per_metre": 24,
+  "source": "art/blender/props/bossroom/source/bossroom_split.glb",
+  "source_sha256": "bba54c668eeefc30f424ae497ea5612722a43e38a0113b25ea806630d44e15b4",
+  "assets": {
+    "boss_rune_circle": {
+      "object": "bossroom_rune_circle",
+      "yaw_deg": 0.0,
+      "size": [
+        107,
+        63
+      ],
+      "sha256": "26e0966aad8072dedcfb086afb8171f801070ebbc58b0b0fadfa8e26df7c9f3e",
+      "height_m": 0.052
+    },
+    "boss_rune_circle_cold": {
+      "object": "bossroom_rune_circle_cold",
+      "yaw_deg": 0.0,
+      "size": [
+        107,
+        63
+      ],
+      "sha256": "cf68a78e51506c10e711a0dc5afb0712645ded92000902ee74af8f90eea5b954",
+      "height_m": 0.052
+    },
+    "boss_seal_earth_r0": {
+      "object": "bossroom_seal_earth",
+      "yaw_deg": 0.0,
+      "size": [
+        19,
+        58
+      ],
+      "sha256": "ad31a1a07e739d0f3060b1727167e866548a1ce1eacafac7858224f677899593",
+      "height_m": 2.409
+    },
+    "boss_seal_earth_r1": {
+      "object": "bossroom_seal_earth",
+      "yaw_deg": 120.0,
+      "size": [
+        23,
+        60
+      ],
+      "sha256": "6dd918fd7f0a4bf8a4570c267deef9bca3c12514adde03287fce57c5427caee3",
+      "height_m": 2.409
+    },
+    "boss_seal_earth_r2": {
+      "object": "bossroom_seal_earth",
+      "yaw_deg": 240.0,
+      "size": [
+        23,
+        60
+      ],
+      "sha256": "60a7439459aa8821c10a39c5e6a8a56054d3d658235d3837021f3d36f222cca7",
+      "height_m": 2.409
+    },
+    "boss_seal_flame_r0": {
+      "object": "bossroom_seal_flame",
+      "yaw_deg": 0.0,
+      "size": [
+        19,
+        54
+      ],
+      "sha256": "e536dbe4c8b298ade85a94d5ee524837a31d7d4ba670c147c069512a7988faa3",
+      "height_m": 2.21
+    },
+    "boss_seal_flame_r1": {
+      "object": "bossroom_seal_flame",
+      "yaw_deg": 120.0,
+      "size": [
+        23,
+        56
+      ],
+      "sha256": "1c6f8f74bb3ebc1644a748304c0743bc413ffdaff3305fee88520365ff2bb3a8",
+      "height_m": 2.21
+    },
+    "boss_seal_flame_r2": {
+      "object": "bossroom_seal_flame",
+      "yaw_deg": 240.0,
+      "size": [
+        23,
+        56
+      ],
+      "sha256": "febc3b5d9cc4ae936fdc4d2c018943857f4b2d5e9b38b636fbe169017cc13fcd",
+      "height_m": 2.21
+    },
+    "boss_seal_empty_r0": {
+      "object": "bossroom_seal_empty",
+      "yaw_deg": 0.0,
+      "size": [
+        19,
+        54
+      ],
+      "sha256": "98dc14ffa9b1ca734db23dcd618c48aa9b81360efce4afe30951b95420081ba3",
+      "height_m": 2.211
+    },
+    "boss_seal_empty_r1": {
+      "object": "bossroom_seal_empty",
+      "yaw_deg": 120.0,
+      "size": [
+        23,
+        56
+      ],
+      "sha256": "7d6f20936709a4d03ca77bfed3deca51054c93d7d7bfa0f2a7929d977d6956fc",
+      "height_m": 2.211
+    },
+    "boss_seal_empty_r2": {
+      "object": "bossroom_seal_empty",
+      "yaw_deg": 240.0,
+      "size": [
+        23,
+        56
+      ],
+      "sha256": "e9f486b167e7ba8df60ef091cd9c7fbdedeebbab701656c1bd523c9d31ee0995",
+      "height_m": 2.211
+    },
+    "boss_stone_pillar_a_r0": {
+      "object": "bossroom_stone_pillar_a",
+      "yaw_deg": 0.0,
+      "size": [
+        32,
+        55
+      ],
+      "sha256": "580b54950f2b3f339baa68bb45ecbb791296a762a3df46ea0414b6be66fcec82",
+      "height_m": 1.98
+    },
+    "boss_stone_pillar_a_r1": {
+      "object": "bossroom_stone_pillar_a",
+      "yaw_deg": 120.0,
+      "size": [
+        40,
+        57
+      ],
+      "sha256": "7ad9d635fca7d079c67dc4b96df33e28b31fc3935fff1ae701a4c8c55e2a702f",
+      "height_m": 1.98
+    },
+    "boss_stone_pillar_a_r2": {
+      "object": "bossroom_stone_pillar_a",
+      "yaw_deg": 240.0,
+      "size": [
+        39,
+        58
+      ],
+      "sha256": "cd908fdd021bd399a41aabba5976cb9adc5b206b63be0c637634587f363384ea",
+      "height_m": 1.98
+    },
+    "boss_stone_pillar_b_r0": {
+      "object": "bossroom_stone_pillar_b",
+      "yaw_deg": 0.0,
+      "size": [
+        34,
+        43
+      ],
+      "sha256": "addf2505f98af30bfb9517ecaed86432712337c61ca46ec0d6751793e30b7ff5",
+      "height_m": 1.48
+    },
+    "boss_stone_pillar_b_r1": {
+      "object": "bossroom_stone_pillar_b",
+      "yaw_deg": 120.0,
+      "size": [
+        44,
+        47
+      ],
+      "sha256": "ba3c9c712d6b44f1a7a19fadbf3ceaaec9e93bc64aa9241c4f0789394361cf5f",
+      "height_m": 1.48
+    },
+    "boss_stone_pillar_b_r2": {
+      "object": "bossroom_stone_pillar_b",
+      "yaw_deg": 240.0,
+      "size": [
+        43,
+        50
+      ],
+      "sha256": "2b259a3a135613bc6d221c47ebeebfec6e315f97387b73004f027e888d5156a2",
+      "height_m": 1.48
+    },
+    "boss_shrine_r0": {
+      "object": "bossroom_shrine",
+      "yaw_deg": 0.0,
+      "size": [
+        30,
+        37
+      ],
+      "sha256": "346b86c9f2a10646b324edd3b4cc350ee95da51a30c4ff2fefcadafe728e7afe",
+      "height_m": 1.2
+    },
+    "boss_shrine_r1": {
+      "object": "bossroom_shrine",
+      "yaw_deg": 120.0,
+      "size": [
+        39,
+        40
+      ],
+      "sha256": "cfe3a0b75728fa005c7ac494c0ea48780c65c19af60d6e809b1327170822e7ed",
+      "height_m": 1.2
+    },
+    "boss_shrine_r2": {
+      "object": "bossroom_shrine",
+      "yaw_deg": 240.0,
+      "size": [
+        40,
+        39
+      ],
+      "sha256": "ecb892de388ec38622abd5d58867065e02aa41b6e18cfa1d35e4f25893efeb67",
+      "height_m": 1.2
+    },
+    "boss_brazier_cold_r0": {
+      "object": "bossroom_brazier_cold",
+      "yaw_deg": 0.0,
+      "size": [
+        23,
+        30
+      ],
+      "sha256": "b68fffa3f7adcca8b3fa79bd7d8510265b1915887a080f7638b41e8628290a2b",
+      "height_m": 0.9
+    },
+    "boss_brazier_cold_r1": {
+      "object": "bossroom_brazier_cold",
+      "yaw_deg": 120.0,
+      "size": [
+        23,
+        30
+      ],
+      "sha256": "3df107597bf657f20ffadf4c6f1e3cf9b6d0f958a80e24bd87e7066285232c66",
+      "height_m": 0.9
+    },
+    "boss_brazier_cold_r2": {
+      "object": "bossroom_brazier_cold",
+      "yaw_deg": 240.0,
+      "size": [
+        23,
+        30
+      ],
+      "sha256": "0a646508ba99414863e28b6accb6b715d2993b7930e187413b076e44ddcf2018",
+      "height_m": 0.9
+    },
+    "boss_pale_crystal_r0": {
+      "object": "bossroom_pale_crystal",
+      "yaw_deg": 0.0,
+      "size": [
+        23,
+        25
+      ],
+      "sha256": "f5853cea4c128184b096e48fceed410003b40cd97b6d508d95297bf6b01e9b68",
+      "height_m": 0.85
+    },
+    "boss_pale_crystal_r1": {
+      "object": "bossroom_pale_crystal",
+      "yaw_deg": 120.0,
+      "size": [
+        20,
+        25
+      ],
+      "sha256": "afab5ecf6a8c9c4569c394882864807b3f24745384d48ccbe31fe1c96a1c5eec",
+      "height_m": 0.85
+    },
+    "boss_pale_crystal_r2": {
+      "object": "bossroom_pale_crystal",
+      "yaw_deg": 240.0,
+      "size": [
+        21,
+        24
+      ],
+      "sha256": "daa8d612449069581bad3e1ccd706f8794951704051d5e5ae5a4a731f4e1fd05",
+      "height_m": 0.85
+    },
+    "boss_rubble_a_r0": {
+      "object": "bossroom_rubble_a",
+      "yaw_deg": 0.0,
+      "size": [
+        14,
+        10
+      ],
+      "sha256": "b84b5efafc4da9957ed8d1dbc523a1a068cb7960138fe7e0e500135d2fa269d3",
+      "height_m": 0.131
+    },
+    "boss_rubble_a_r1": {
+      "object": "bossroom_rubble_a",
+      "yaw_deg": 120.0,
+      "size": [
+        11,
+        12
+      ],
+      "sha256": "baef0000d4dde97198fc78e16a21c9b18c22d01613b19385d160678716fdce9c",
+      "height_m": 0.131
+    },
+    "boss_rubble_a_r2": {
+      "object": "bossroom_rubble_a",
+      "yaw_deg": 240.0,
+      "size": [
+        16,
+        10
+      ],
+      "sha256": "9b326f719559e945e608fe7420df88693ff36a834ef9984577e1532ca7f36725",
+      "height_m": 0.131
+    },
+    "boss_rubble_b_r0": {
+      "object": "bossroom_rubble_b",
+      "yaw_deg": 0.0,
+      "size": [
+        17,
+        9
+      ],
+      "sha256": "cea0a3a4f55fc0e44420ad607375af62ced25992fad5fe135a1e68fecbf37b7c",
+      "height_m": 0.121
+    },
+    "boss_rubble_b_r1": {
+      "object": "bossroom_rubble_b",
+      "yaw_deg": 120.0,
+      "size": [
+        14,
+        10
+      ],
+      "sha256": "6d3af2d124dd3a8cef3d223f36d1864a7ddcad322ed6e14624328d4648b7e3d0",
+      "height_m": 0.121
+    },
+    "boss_rubble_b_r2": {
+      "object": "bossroom_rubble_b",
+      "yaw_deg": 240.0,
+      "size": [
+        14,
+        12
+      ],
+      "sha256": "411502ac480889ec51e7a2711307749bfda704906e88341259d9352cee01b8af",
+      "height_m": 0.121
+    },
+    "boss_dead_heap_r0": {
+      "object": "bossroom_dead_heap",
+      "yaw_deg": 0.0,
+      "size": [
+        42,
+        26
+      ],
+      "sha256": "13ec1dc6cb2a9cd19f4130a84f0e2c580ebb8bdf7e887007aedeec2a44e64e16",
+      "height_m": 0.502
+    },
+    "boss_dead_heap_r1": {
+      "object": "bossroom_dead_heap",
+      "yaw_deg": 120.0,
+      "size": [
+        37,
+        29
+      ],
+      "sha256": "0403d35399f13a236dff9d8f4847005d3aefa40383bfefcd725cc62b9c643379",
+      "height_m": 0.502
+    },
+    "boss_dead_heap_r2": {
+      "object": "bossroom_dead_heap",
+      "yaw_deg": 240.0,
+      "size": [
+        41,
+        26
+      ],
+      "sha256": "48da570a15684269d8984a355628f8d569853455886cf2f84d937c1c751fa801",
+      "height_m": 0.502
+    },
+    "boss_menhir_a_r0": {
+      "object": "bossroom_menhir_a",
+      "yaw_deg": 0.0,
+      "size": [
+        32,
+        47
+      ],
+      "sha256": "0b4bfbea160ada94a6fa3375f1aed4226be989f529f83996804aac8185ba2b9c",
+      "height_m": 1.914
+    },
+    "boss_menhir_a_r1": {
+      "object": "bossroom_menhir_a",
+      "yaw_deg": 120.0,
+      "size": [
+        30,
+        53
+      ],
+      "sha256": "0b3663f105ba0401ebb04b63d94cfa84824cfda9230a73b9def74c31080a6b9d",
+      "height_m": 1.914
+    },
+    "boss_menhir_a_r2": {
+      "object": "bossroom_menhir_a",
+      "yaw_deg": 240.0,
+      "size": [
+        30,
+        49
+      ],
+      "sha256": "c95c9f17bab3f25ec50cc709712629ff4c0b79047fd27f4aa5b326d6159380fd",
+      "height_m": 1.914
+    },
+    "boss_menhir_b_r0": {
+      "object": "bossroom_menhir_b",
+      "yaw_deg": 0.0,
+      "size": [
+        27,
+        41
+      ],
+      "sha256": "5cdffec1c3f31e3fac023b3187476c0aace3af4a9b837b5ad14bd249ec6924e9",
+      "height_m": 1.638
+    },
+    "boss_menhir_b_r1": {
+      "object": "bossroom_menhir_b",
+      "yaw_deg": 120.0,
+      "size": [
+        25,
+        46
+      ],
+      "sha256": "8061f0e292335cabadc8dc5417b257c571a7d0f1b837402b1b784a64cd80a0e3",
+      "height_m": 1.638
+    },
+    "boss_menhir_b_r2": {
+      "object": "bossroom_menhir_b",
+      "yaw_deg": 240.0,
+      "size": [
+        25,
+        46
+      ],
+      "sha256": "7a111d55965ff2d9f4ad61caae9c690282776321ec52c4c19b76dd6e5cd1ab37",
+      "height_m": 1.638
+    },
+    "boss_menhir_c_r0": {
+      "object": "bossroom_menhir_c",
+      "yaw_deg": 0.0,
+      "size": [
+        36,
+        49
+      ],
+      "sha256": "b4f1be3a923a4987951cdc0413354d83762429e34646f8b60dba4ebab2f70300",
+      "height_m": 2.009
+    },
+    "boss_menhir_c_r1": {
+      "object": "bossroom_menhir_c",
+      "yaw_deg": 120.0,
+      "size": [
+        33,
+        60
+      ],
+      "sha256": "84cea6c44e645310cbd86a25b5d6605c7e10aff7a975c073a0a42b2bbd3d2eaf",
+      "height_m": 2.009
+    },
+    "boss_menhir_c_r2": {
+      "object": "bossroom_menhir_c",
+      "yaw_deg": 240.0,
+      "size": [
+        35,
+        56
+      ],
+      "sha256": "bfb0e8df20ec886fbbdc36fd2da00058cc0e8d0991a509e0c94e741e0843236c",
+      "height_m": 2.009
+    },
+    "boss_menhir_fallen_r0": {
+      "object": "bossroom_menhir_fallen",
+      "yaw_deg": 0.0,
+      "size": [
+        54,
+        26
+      ],
+      "sha256": "401eb1ba53acd1f7faae1a8583da74475e64c7423ba8115d3a8efbd647e7a549",
+      "height_m": 0.737
+    },
+    "boss_menhir_fallen_r1": {
+      "object": "bossroom_menhir_fallen",
+      "yaw_deg": 45.0,
+      "size": [
+        48,
+        39
+      ],
+      "sha256": "d42079a4b29e8a03f16e35ff85537b98eb0e62c79f2aebc575b72133a199a2e1",
+      "height_m": 0.737
+    },
+    "boss_menhir_fallen_r2": {
+      "object": "bossroom_menhir_fallen",
+      "yaw_deg": 90.0,
+      "size": [
+        25,
+        41
+      ],
+      "sha256": "4456f1f0b7e3dbb39eea719832c2f287751a3d8fd75c844a05885192a2c8dd86",
+      "height_m": 0.737
+    },
+    "boss_menhir_fallen_r3": {
+      "object": "bossroom_menhir_fallen",
+      "yaw_deg": 135.0,
+      "size": [
+        51,
+        39
+      ],
+      "sha256": "8f8c2789d86bca2a861466af0fc38840bdc5ca843a6126e3ff56d9fb53dc3823",
+      "height_m": 0.737
+    },
+    "boss_menhir_fallen_r4": {
+      "object": "bossroom_menhir_fallen",
+      "yaw_deg": 180.0,
+      "size": [
+        54,
+        26
+      ],
+      "sha256": "1a89b4291b6b10beb09c9093faf9ac0af8a763cfffa27521b5d5f8ba6c52e793",
+      "height_m": 0.737
+    },
+    "boss_menhir_fallen_r5": {
+      "object": "bossroom_menhir_fallen",
+      "yaw_deg": 225.0,
+      "size": [
+        48,
+        42
+      ],
+      "sha256": "18e27e0fce06e38cd6a19565918925d6b974d08f890528bac2295f538d40c948",
+      "height_m": 0.737
+    },
+    "boss_menhir_fallen_r6": {
+      "object": "bossroom_menhir_fallen",
+      "yaw_deg": 270.0,
+      "size": [
+        26,
+        45
+      ],
+      "sha256": "9f8f300a11f8319bf78f9fc793fd6d540238142a93ad8973dc947c94fbbb326f",
+      "height_m": 0.737
+    },
+    "boss_menhir_fallen_r7": {
+      "object": "bossroom_menhir_fallen",
+      "yaw_deg": 315.0,
+      "size": [
+        51,
+        41
+      ],
+      "sha256": "c327647ea986ca57912d42717f36e270d4f2274cfaf9091d47a0716886e63c99",
+      "height_m": 0.737
+    },
+    "boss_stone_head": {
+      "object": "bossroom_stone_head",
+      "yaw_deg": 0.0,
+      "size": [
+        73,
+        73
+      ],
+      "sha256": "b1f5b30dc1a6242c9b4480932815fc3ac230584514ba0bceb104a8eda10614eb",
+      "height_m": 2.206
+    },
+    "boss_amber_cluster_r0": {
+      "object": "bossroom_amber_cluster",
+      "yaw_deg": 0.0,
+      "size": [
+        27,
+        27
+      ],
+      "sha256": "969ce08c2947701a6b96a6f5543f8626e0212230b6e6b2b3d780ff06fa162bd3",
+      "height_m": 0.975
+    },
+    "boss_amber_cluster_r1": {
+      "object": "bossroom_amber_cluster",
+      "yaw_deg": 120.0,
+      "size": [
+        21,
+        28
+      ],
+      "sha256": "8be334e192e31760d84a328c64f45664b35d838bd31ee66101e90a6c3eabf281",
+      "height_m": 0.975
+    },
+    "boss_amber_cluster_r2": {
+      "object": "bossroom_amber_cluster",
+      "yaw_deg": 240.0,
+      "size": [
+        22,
+        28
+      ],
+      "sha256": "6ae09baefc8a8994d4af68995cc003e93c133e8300e41eeeaaa489c01ebd0f61",
+      "height_m": 0.975
+    },
+    "boss_stalactite_stub_a_r0": {
+      "object": "bossroom_stalactite_stub_a",
+      "yaw_deg": 0.0,
+      "size": [
+        21,
+        20
+      ],
+      "sha256": "d5eca173d2578d4a1d70f0af4695656f24e8d9f9bffd96f9c8706812a6b0cb3c",
+      "height_m": 0.6
+    },
+    "boss_stalactite_stub_a_r1": {
+      "object": "bossroom_stalactite_stub_a",
+      "yaw_deg": 120.0,
+      "size": [
+        18,
+        19
+      ],
+      "sha256": "8f1439e0cb9a2c21de7658a2cc879a6fc8709587efeb2880113100e584bd0bee",
+      "height_m": 0.6
+    },
+    "boss_stalactite_stub_a_r2": {
+      "object": "bossroom_stalactite_stub_a",
+      "yaw_deg": 240.0,
+      "size": [
+        19,
+        20
+      ],
+      "sha256": "86355f378033b223662a971366caf23e977ab4aa4e4f158e6b06e05abce1b523",
+      "height_m": 0.6
+    },
+    "boss_stalactite_stub_b_r0": {
+      "object": "bossroom_stalactite_stub_b",
+      "yaw_deg": 0.0,
+      "size": [
+        19,
+        25
+      ],
+      "sha256": "ca0c9b8b857a8ec9bf2be993e93f09d9b51bfd7813ffe9c9efa0e3598c1a5645",
+      "height_m": 0.9
+    },
+    "boss_stalactite_stub_b_r1": {
+      "object": "bossroom_stalactite_stub_b",
+      "yaw_deg": 120.0,
+      "size": [
+        16,
+        25
+      ],
+      "sha256": "adfc30f45c8cbdc31cd00aff7142a53d53b1047fbefa9c8d91a1f02062da29a3",
+      "height_m": 0.9
+    },
+    "boss_stalactite_stub_b_r2": {
+      "object": "bossroom_stalactite_stub_b",
+      "yaw_deg": 240.0,
+      "size": [
+        17,
+        26
+      ],
+      "sha256": "497ee7b54d81ca26832539bfd61a35d699d1bec1264068f4ded804d00589331f",
+      "height_m": 0.9
+    },
+    "boss_scree_a": {
+      "object": "bossroom_scree_a",
+      "yaw_deg": 0.0,
+      "size": [
+        27,
+        17
+      ],
+      "sha256": "82167794f3a64e15dfed73c4931490d087b5069f7b4f66377155c36bc68fe139",
+      "height_m": 0.194
+    },
+    "boss_scree_b": {
+      "object": "bossroom_scree_b",
+      "yaw_deg": 0.0,
+      "size": [
+        38,
+        28
+      ],
+      "sha256": "ca37aa21f4be3a5e6dc9d42a3cc3400ed0b902fc1ff5b041b6c596afea10a37a",
+      "height_m": 0.172
+    },
+    "boss_basalt_column_a_r0": {
+      "object": "bossroom_basalt_column_a",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        50
+      ],
+      "sha256": "f6c5f3b9d26c0da234d7037b459c63f03414a0f138c4104eebeb6783eed697f2",
+      "height_m": 1.96
+    },
+    "boss_basalt_column_a_r1": {
+      "object": "bossroom_basalt_column_a",
+      "yaw_deg": 120.0,
+      "size": [
+        29,
+        50
+      ],
+      "sha256": "ec87e410d6e0b1f9632de9986b489c5e796126cf4d4506c6e50e2dfcdbb2860c",
+      "height_m": 1.96
+    },
+    "boss_basalt_column_a_r2": {
+      "object": "bossroom_basalt_column_a",
+      "yaw_deg": 240.0,
+      "size": [
+        28,
+        51
+      ],
+      "sha256": "7b1ede983bc24d0f325ca7693dab863d57ad32e5ffde768bd9bd9b8befa8a5bf",
+      "height_m": 1.96
+    },
+    "boss_basalt_column_b_r0": {
+      "object": "bossroom_basalt_column_b",
+      "yaw_deg": 0.0,
+      "size": [
+        28,
+        47
+      ],
+      "sha256": "fcd59ef6c9166a405f1553e4bdd3ab11e23d90c6233afdd84fd8c609c05c07b3",
+      "height_m": 1.807
+    },
+    "boss_basalt_column_b_r1": {
+      "object": "bossroom_basalt_column_b",
+      "yaw_deg": 120.0,
+      "size": [
+        28,
+        47
+      ],
+      "sha256": "4c32d9e7331266e7a65574b0b835067a18b7960cd2c104a22c3d3a62650ce54e",
+      "height_m": 1.807
+    },
+    "boss_basalt_column_b_r2": {
+      "object": "bossroom_basalt_column_b",
+      "yaw_deg": 240.0,
+      "size": [
+        28,
+        47
+      ],
+      "sha256": "dd86c473c5dfb0516b60f1d4f2a95c8a36ea51809a7d09b55186bfd5def44ddb",
+      "height_m": 1.807
+    },
+    "boss_basalt_column_c_r0": {
+      "object": "bossroom_basalt_column_c",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        52
+      ],
+      "sha256": "6a1a7961cd7f2c782f25f9a1570484a4b7d679bb1ee44ac0687f44490ac253b4",
+      "height_m": 2.049
+    },
+    "boss_basalt_column_c_r1": {
+      "object": "bossroom_basalt_column_c",
+      "yaw_deg": 120.0,
+      "size": [
+        29,
+        52
+      ],
+      "sha256": "33a09dd99b6c6ec45741617dc4c0646b37778906e4a086b5b6508b2c496b18c5",
+      "height_m": 2.049
+    },
+    "boss_basalt_column_c_r2": {
+      "object": "bossroom_basalt_column_c",
+      "yaw_deg": 240.0,
+      "size": [
+        29,
+        52
+      ],
+      "sha256": "283ec5bc7767bae2bda54b566b58bb6bab236df656fb1a8c340d28cc2985f0d3",
+      "height_m": 2.049
+    },
+    "boss_basalt_dais": {
+      "object": "bossroom_basalt_dais",
+      "yaw_deg": 0.0,
+      "size": [
+        123,
+        69
+      ],
+      "sha256": "c5698edbc4143caf9d9030c9ad8f7a1f6b656fc03d963ba0e678a136ef59104e",
+      "height_m": 0.321
+    },
+    "boss_obsidian_shard_a_r0": {
+      "object": "bossroom_obsidian_shard_a",
+      "yaw_deg": 0.0,
+      "size": [
+        15,
+        20
+      ],
+      "sha256": "37035e96de35dedb9ce8cdf2fc7c2e146332f6c42b6a916d86339cfbf55240a9",
+      "height_m": 0.8
+    },
+    "boss_obsidian_shard_a_r1": {
+      "object": "bossroom_obsidian_shard_a",
+      "yaw_deg": 120.0,
+      "size": [
+        17,
+        21
+      ],
+      "sha256": "457c44b4857d60320bf7b4276f26ea6a8828fd825f4b83be14254e2cd2ed4c9b",
+      "height_m": 0.8
+    },
+    "boss_obsidian_shard_a_r2": {
+      "object": "bossroom_obsidian_shard_a",
+      "yaw_deg": 240.0,
+      "size": [
+        15,
+        21
+      ],
+      "sha256": "264c3356b3bb2da9dfacba07d6b56c63dacc581cf1e71034c168787a3c12f20b",
+      "height_m": 0.8
+    },
+    "boss_obsidian_shard_b_r0": {
+      "object": "bossroom_obsidian_shard_b",
+      "yaw_deg": 0.0,
+      "size": [
+        15,
+        27
+      ],
+      "sha256": "4632e302c19abed0d8178d8d7ea90225b67e1adc234faf6564db26fbce0dae1b",
+      "height_m": 1.1
+    },
+    "boss_obsidian_shard_b_r1": {
+      "object": "bossroom_obsidian_shard_b",
+      "yaw_deg": 120.0,
+      "size": [
+        19,
+        27
+      ],
+      "sha256": "61f06873e44f72bbd0869a00acfeb921aafe90d4f3aefabe49757769d71d2040",
+      "height_m": 1.1
+    },
+    "boss_obsidian_shard_b_r2": {
+      "object": "bossroom_obsidian_shard_b",
+      "yaw_deg": 240.0,
+      "size": [
+        14,
+        24
+      ],
+      "sha256": "f7ba61356dc361e659190be9bc7e6d3c3f89d8ec8ba4cda79f02133f41b135d7",
+      "height_m": 1.1
+    },
+    "boss_lava_crust_a": {
+      "object": "bossroom_lava_crust_a",
+      "yaw_deg": 0.0,
+      "size": [
+        32,
+        22
+      ],
+      "sha256": "b492ce9824faaba9e33983e4648741fca2260522c37a133a5464a785c1f47d3f",
+      "height_m": 0.157
+    },
+    "boss_lava_crust_b": {
+      "object": "bossroom_lava_crust_b",
+      "yaw_deg": 0.0,
+      "size": [
+        45,
+        29
+      ],
+      "sha256": "00b2daf8a228240a6527f746e715488fd31febddf5776f84fa0b799e1f661783",
+      "height_m": 0.132
+    },
+    "boss_lava_vent_r0": {
+      "object": "bossroom_lava_vent",
+      "yaw_deg": 0.0,
+      "size": [
+        29,
+        23
+      ],
+      "sha256": "fb844b5b02e3f8ba6d4c036fbe649690aec06609fb55e7e6dfa37722f18fe332",
+      "height_m": 0.4
+    },
+    "boss_lava_vent_r1": {
+      "object": "bossroom_lava_vent",
+      "yaw_deg": 120.0,
+      "size": [
+        27,
+        25
+      ],
+      "sha256": "2be8776fd7e85d5e57f276bf9c5cd973de84be82eda91c60ef0fa90c8d209203",
+      "height_m": 0.4
+    },
+    "boss_lava_vent_r2": {
+      "object": "bossroom_lava_vent",
+      "yaw_deg": 240.0,
+      "size": [
+        29,
+        23
+      ],
+      "sha256": "d4dd59198de69d471200b1d7be6846676f1b3c936acd029619640f2e3b69b108",
+      "height_m": 0.4
+    }
+  }
+}
