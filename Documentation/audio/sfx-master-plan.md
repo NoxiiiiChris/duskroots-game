@@ -178,7 +178,6 @@ length) · **Loop** · **Infl** (prompt influence) · **Bus** · **Prio** ·
 | `sfx_rift_lasso_close` | lasso closes / confirms | 3 | 0.8 | no | 0.5 | SFX | P | Short bright crystalline chime snapping shut, glassy magical click with a soft shimmer tail, dry |
 | `sfx_rift_raise` | terrain raised / shaped | 4 | 1.5 | no | 0.4 | SFX | P | Earth and rock rising from the ground, deep grinding rumble and crumbling soil, ending in a short eerie hollow reverse whoosh |
 | `sfx_rift_dissolve` | terrain dissolved / lowered | 4 | 1.5 | no | 0.4 | SFX | P | Soil and stone dissolving into dust, grainy sinking crumble pulled downward, ending in a faint eerie inhaled whisper tone |
-| `sfx_rift_template` | template stamped | 3 | 1.2 | no | 0.4 | SFX | P | A block of earth snapping into shape at once, heavy stone thump with a crystal shimmer burst on top |
 | `sfx_rift_water_scoop` | scooping water (dissolve on a lake) | 3 | 1 | no | 0.5 | SFX | P | Water being drawn up by magic, liquid slurp rising in pitch with a light crystalline sparkle, dry |
 | `sfx_rift_energy_empty` | rift energy empty | 2 | 0.8 | no | 0.5 | SFX | P | Magical power fizzling out, a crystal tone dropping in pitch and choking to a dull sputter, dry |
 | `sfx_rift_place_soft` | placing earth, sand, snow, clay | 4 | 0.6 | no | 0.6 | SFX | P | Packed block of soil pressed firmly into place, soft thick thud with a grainy settle, close-mic, dry, isolated |

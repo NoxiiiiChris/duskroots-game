@@ -3019,16 +3019,6 @@
   "loop": false,
   "prio": "P"
  },
- "sfx_rift_template": {
-  "bus": "SFX",
-  "files": [
-   "res://assets/runtime/audio/sfx/sfx_rift_template/sfx_rift_template_01.ogg",
-   "res://assets/runtime/audio/sfx/sfx_rift_template/sfx_rift_template_02.ogg",
-   "res://assets/runtime/audio/sfx/sfx_rift_template/sfx_rift_template_03.ogg"
-  ],
-  "loop": false,
-  "prio": "P"
- },
  "sfx_rift_water_scoop": {
   "bus": "SFX",
   "files": [

@@ -22,7 +22,10 @@ extends SceneTree
 ##     by a single click;
 ##   * the ghosts (package 6d): every preview layer draws with a ghost shader
 ##     that cuts per fragment, the StandardMaterial3D ghost looks are gone, a
-##     stair step's and a slope's ghost has its shape.
+##     stair step's and a slope's ghost has its shape;
+##   * the build sounds (audio check 2026-10-26): a block placed or broken
+##     sounds in its own material, read from the edit's result, and the
+##     copper, iron and silver blocks as metal.
 
 const SEED := "1"
 const ACTOR := "solo"
@@ -33,6 +36,19 @@ const GROUND := 8
 const PILLAR := 12
 ## The lowest floor of a column filled with TerrainHollows.MAX_SPANS hollows.
 const FULL_FLOOR := -60
+
+## The sounds' world as test doubles: the app with its tool's chosen material
+## (stone) and the audio that records what it plays.
+class FakeTool extends RefCounted:
+	var material := "stone"
+class FakeAudio extends Node:
+	var played: Array[StringName] = []
+	func play(id: StringName, _at: Variant = null) -> void:
+		played.append(id)
+class FakeApp extends Node:
+	var tool: FakeTool
+	var audio: FakeAudio
+	var player: Node3D = null
 
 ## The water model as a test double: counts its solves and the columns of each.
 class CountingWater extends TerrainWater:
@@ -65,6 +81,7 @@ func run() -> void:
 	_breaks()
 	_broken_rows()
 	_ghosts()
+	_sounds()
 	print("BUILD BAND TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
 
@@ -350,3 +367,39 @@ func _ghosts() -> void:
 		"only a stair step or a slope is drawn by its shape")
 	preview.free()
 	tool.free()
+
+## The build sounds (audio check 2026-10-26): a block sounds in the material
+## its edit took or gave back, not in the tool's chosen one; the ore blocks
+## of copper, iron and silver as metal.
+func _sounds() -> void:
+	check(WorldSounds.build_material({"planks":2},"stone")=="wood" and WorldSounds.build_material({},"planks")=="wood"
+		and WorldSounds.build_material({"stone":1,"planks":4},"")=="wood" and WorldSounds.build_material({},"")==WorldSounds.DEFAULT_BUILD_MATERIAL,
+		"the largest share of the edit names the sound material, the tool's only without one")
+	check(["copper_block","iron_block","silver_block"].all(func(id: String) -> bool: return WorldSounds.build_material({id:2},"stone")=="metal")
+		and WorldSounds.build_material({"dusk_stone":2},"planks")=="stone","the copper, iron and silver blocks sound as metal, the Dämmerstein as stone")
+	var generator := TerracedWorldGenerator.create(WorldSeed.create(SEED),WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.PROFILE),ChunkRuntimeCoordinator.WORLD)
+	var authority := TerrainEditAuthority.create(TerrainEdits.new(),TerrainNaturalField.create(generator))
+	authority.actor_position = func(_actor: String) -> Variant: return Vector3.ZERO
+	authority.gate.clock = _tick
+	var builds := StructureAuthority.create(StructureLayer.new(),authority)
+	builds.gate.clock = _tick
+	for column: Vector2i in [Vector2i(1,1),Vector2i(2,1)]:
+		authority.edits.set_column(column,Vector3i(GROUND,TerrainEdits.HARD,TerrainEdits.NO_WATER),1)
+	authority.edits.revision = maxi(authority.edits.revision,1)
+	var app := FakeApp.new()
+	app.tool = FakeTool.new()
+	app.audio = FakeAudio.new()
+	app.add_child(app.audio)
+	var sounds := WorldSounds.new()
+	sounds.app = app
+	var placed := _structure(builds,"plates",{"cells":[[1,1,GROUND,2,0,0]],"material":"planks"})
+	sounds._on_structures_changed(placed)
+	var ore := _structure(builds,"plates",{"cells":[[2,1,GROUND,2,0,0]],"material":"iron_block"})
+	sounds._on_structures_changed(ore)
+	var broken := _structure(builds,"cut",{"cells":[[1,1,GROUND,GROUND+2]]})
+	sounds._on_structures_changed(broken)
+	check(placed.ok and ore.ok and broken.ok and app.audio.played==[&"sfx_bld_plate_wood",&"sfx_bld_plate_metal",&"sfx_bld_remove_wood"],
+		"a plank block placed and broken and an iron block placed while stone is chosen sound as wood and metal: %s %s %s %s" % [placed.reason,ore.reason,broken.reason,str(app.audio.played)])
+	builds.release()
+	sounds.free()
+	app.free()
