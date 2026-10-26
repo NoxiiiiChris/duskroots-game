@@ -28,9 +28,9 @@ const DIG := "tool:dig"
 const BLOCK_STEPS := 2
 const SHAPE_FORMS := {"half":Vector2i(1,StructureLayer.SHAPE_NONE),"stair":Vector2i(2,StructureLayer.SHAPE_STAIR),
 	"slope":Vector2i(2,StructureLayer.SHAPE_SLOPE)}
-## Discs (AbilityIcons). The shapes show stand-ins until their own sheet
-## (user 2026-10-25: through the duskroot-icons skill with package 6d).
-const SHAPE_DISCS := {"half":"bld_plate","stair":"tpl_stairs","slope":"tpl_ramp"}
+## Discs (AbilityIcons). The shapes' own discs come from sheet W8 (icons v7,
+## user 2026-10-26).
+const SHAPE_DISCS := {"half":"shape_half","stair":"shape_stair","slope":"shape_slope"}
 const TOOL_DISCS := {"dig":"work_dig"}
 const TOOL_LABELS := {"dig":"TOOL_MODE_DIG"}
 

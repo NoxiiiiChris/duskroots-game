@@ -625,6 +625,72 @@ are generated again with larger accents:
    thick edges studded with large bright rivets, rust streaks below them.
 ```
 
+The build rework's block shapes (A4.8 part 8, package 6d; user 2026-10-25:
+own discs instead of the stand-ins bld_plate, tpl_stairs and tpl_ramp): the
+band's half block, stair step and slope, which take the last block's
+material. They stand beside the material cubes, so each shows one block cut
+to its shape; two takes each, the user picks one per shape.
+
+**W7 block shapes, two takes each (3 x 2, key colour flat magenta #ff00ff)**
+
+```
+1. Half block [teal]: one flat slab, a cube cut to half its height, seen at
+   an angle from above, well inside the circle.
+2. Half block, a second take [teal]: a cube drawn as a thin dashed outline,
+   only its lower half solid and filled, seen at an angle, well inside the
+   circle.
+3. Stair step [teal]: one block cut into two steps seen at an angle from
+   above, a low step in front and a step twice as high behind it, well
+   inside the circle.
+4. Stair step, a second take [teal]: one two-step block seen straight from
+   the side, a low step on the left and a high step on the right, well
+   inside the circle.
+5. Slope [teal]: one wedge-shaped block seen at an angle from above, its top
+   a smooth ramp rising toward the back, well inside the circle.
+6. Slope, a second take [teal]: one wedge seen straight from the side, a
+   right triangle rising to the right with a small arrow pointing up its
+   slope, well inside the circle.
+```
+
+Round 1 (2026-10-26): the user picked takes 1, 3 and 5, then found them
+flat beside the door and the stone ("not yet on the level of the others").
+W8 is W7's second round and changes one thing: the blocks get the surface
+detail the build discs have (carved stone, cracks, chipped corners, a bright
+glint), the same shapes and views as takes 1, 3 and 5:
+
+**W8 block shapes with surface detail (3 x 2, key colour flat magenta #ff00ff)**
+
+```
+1. Half block [teal]: one flat slab of carved stone, half as tall as it is
+   wide, seen at an angle from above: a few cracks across its top, one
+   chipped corner, a seam along each side, a bright glint on its front
+   edge, well inside the circle.
+2. Half block, a second take [teal]: one flat slab of stone bricks, half as
+   tall as it is wide, seen at an angle from above: one course of large
+   bricks with dark mortar lines, a bright glint on its front edge, well
+   inside the circle.
+3. Stair step [teal]: one block of carved stone cut into two steps seen at
+   an angle from above, a low step in front and a step twice as high behind
+   it: worn, cracked step tops, chipped front edges, a bright glint on each
+   step's edge, well inside the circle.
+4. Stair step, a second take [teal]: one two-step block of stone bricks seen
+   at an angle from above, a low step in front and a high step behind it:
+   large bricks with dark mortar lines, a bright glint on each step's edge,
+   well inside the circle.
+5. Slope [teal]: one wedge of carved stone seen at an angle from above, its
+   ramp rising toward the back: the ramp face worn with a few cracks, a
+   chipped low edge, a bright glint along the ramp's top edge, well inside
+   the circle.
+6. Slope, a second take [teal]: one wedge of stone bricks seen at an angle
+   from above, its ramp rising toward the back: brick courses with dark
+   mortar lines on its sides, a bright glint along the ramp's top edge, well
+   inside the circle.
+```
+
+Round 2 (2026-10-26): the user picked takes 1, 3 and 5 (the stone slab, step
+and wedge) and approved them as discs in all nine ramps beside the door and
+the stairs; masters and atlas v7.
+
 ## A sheet is generated again, not repaired, when
 
 - the pictures are not equal squares on the template's grid, or the pixel
