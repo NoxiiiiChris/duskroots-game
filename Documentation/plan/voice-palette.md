@@ -14,9 +14,10 @@ details are asked, not decided.
 |---|---|
 | Way of speaking | **Syllables like Animal Crossing**: a palette of short syllables per voice; a bubble's text is read letter by letter, fast and pitched, so the rhythm and length of the real words are heard, never words themselves |
 | Source | **Generated syllables** (ElevenLabs, `duskroot-audio`): organic like the voices already in the game; a pilot first, credits named by a dry run before every batch, a listening page for the sign-off |
-| Speakers | **The player figure** (its tool messages in the bubble and its emotes) and the **NPCs** (the system is built for them now, used from A7.5). Creatures keep their own sounds; the rift tool has no voice |
+| Speakers | **The player figure** (its tool messages in the bubble and its emotes), the **NPCs** (the system is built for them now, used from A7.5) and the **narrator** (tutorial). Creatures keep their own sounds; the rift tool has no voice |
 | Text | **Typewriter**: the letters appear one after another in time with the voice, and the **bubble grows with the text** as it is typed (user: livelier) |
-| Character | The pilot compares **three styles**: warm and soft, bright and cute, muted and mystic; the user picks after listening |
+| Character | The pilot compared **three styles**: warm and soft, bright and cute, muted and mystic. After listening (2026-10-26): the **four base voices are all bright and cute**; warm and mystic make the **narrator** |
+| Narrator | A **narrator voice** of its own for the tutorial (user 2026-10-26): **warm and mystic**, newly made with clean syllables, the mystic pilot's hum a soft bed under it. Its place in the system is built now, its texts come with the tutorial |
 | Voices | **Four base voices** (for example bright, warm, deep, raspy) **plus a pitch**: every player and NPC takes one type and a pitch of its own |
 | Player's voice | **Chosen in the settings** (Audio: voice type and pitch, with a sample); in co-op the others hear the choice |
 | Emotes | A **short call from the palette**: one to three syllables of the speaker's own voice with the mood's melody (a question rises, a broken heart falls). It replaces the gibberish phrases of 2026-10-25 (`emotes.json` `voice`) |
@@ -32,7 +33,8 @@ details are asked, not decided.
 - **Pilot (V1)**: one sheet per style (three takes), sliced, on a listening
   page that also plays sample sentences in both languages read by each
   style. The user picks the style (or a mix per base voice).
-- **Voices (V2)**: the four base voices in the chosen style, each a sheet,
+- **Voices (V2)**: the four base voices in the cute style (the pilot's cute
+  sheet is the bright one) and the narrator (warm and mystic), each a sheet,
   sliced, signed off on the listening page, then shipped as a new
   `game/assets/runtime/audio/voices/v1/` (OGG syllables + `voices.json`), with
   the license register (`sfx-provenance.json`) and a dated backup.
@@ -54,6 +56,6 @@ constants, tuned on the pilot.
 
 ## 4. Open
 
-- The style (after the pilot), the four base voices' names and character.
+- The narrator's look on screen (its own bubble or a panel) with the tutorial.
 - Pace (letters per second) and the melody's strength, on the pilot.
 - Credits per batch: named by the dry run, each batch only after a yes.
