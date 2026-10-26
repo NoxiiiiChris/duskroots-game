@@ -523,8 +523,8 @@ commands = [
     # Creature reactions: one shared Creature.react with cooldowns for every kind,
     # its bubble at the bar's head, every hook and state table naming known emotes.
     ('creature-react-tests', ['--headless', '--script', 'res://tests/test_creature_react.gd']),
-    # The rift tool's words over the player: the new mode or layer name and each
-    # tool message sent once to the player's bubble, the HUD's own text without it.
+    # The rift tool's words over the player: each tool message sent once to the
+    # player's bubble; hints, discoveries and messages without a bubble in the HUD.
     ('bubble-routing-tests', ['--headless', '--script', 'res://tests/test_bubble_routing.gd']),
     # Player emotes: EmoteEvent round trip and checks, the repeat gap, the
     # session's send and apply, V tap and hold, the wheel's places and names.
