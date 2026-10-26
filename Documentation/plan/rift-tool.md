@@ -100,8 +100,8 @@ and the lasso of §4.1, the row "building as a whole is reworked the way Graben
 works" of 2026-10-09 and the first concept's grammar of the same morning. Fight,
 magic and binding keep §4.2. Built in A4.8 part 8 (build-rework.md §3:
 packages 1 to 5c and 7 in `main` since 2026-10-24; the input, the band and
-the previews, package 6, and the break's terrain op, 4b, built on
-`feature/a48-build-rework` 2026-10-25/26, row "As built" below); the house
+the previews, package 6, and the break's terrain op, 4b, built 2026-10-25/26
+and in `main` since 2026-10-26, `d5f6b2560`, row "As built" below); the house
 kit is the phase A4.85 (base and housing §7.3).
 
 | Topic | Decision |

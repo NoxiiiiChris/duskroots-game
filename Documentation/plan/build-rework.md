@@ -9,8 +9,8 @@ built ("Nur Vorarbeiten ohne Code"). The binding decisions are the user's of
 8 must leave room for it. Packages 1 to 5c and 7 are built (2026-10-20 to
 2026-10-24 on `feature/a48-build-rework`, §3) and in `main` since 2026-10-24;
 package 6 (the band, placing, breaking, the previews) and 4b (the break's
-terrain op) are built on the same branch (2026-10-25/26, §3) and go into
-`main` on the user's word.
+terrain op) are built on the same branch (2026-10-25/26, §3) and in `main`
+since 2026-10-26 (`d5f6b2560`).
 
 Labels: **READ** (from the code at `fbbc63d3a`, with anchors under
 `game/scripts/`), **PROPOSED** (this design), **DECIDED** (the user's answers
@@ -720,7 +720,7 @@ Then the docs in one pass and the phase end's audio check.
 
 BUILT on `feature/a48-build-rework`, each with its tests in the suite and a
 Codex gate pass unless named; up to package 7 in `main` since 2026-10-24,
-package 6 and 4b on the branch since 2026-10-25/26 (the user's order of
+package 6 and 4b built 2026-10-25/26 and in `main` since 2026-10-26 (`d5f6b2560`) (the user's order of
 2026-10-23: 7 before 6, and 6 only once `feature/spells-v1` and
 `feature/spells-ults` are in `main`, since both change `rift_tool.gd`,
 `rift_tool_wheel.gd`, `mode_wheel.gd` and `mode_wheel_hud.gd`):
