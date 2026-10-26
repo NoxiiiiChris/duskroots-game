@@ -15,8 +15,9 @@ extends "res://tests/capture_beast_look.gd"
 ## offset and without alpha cut, a palette ramp material with the export's
 ## ramp, the form's glow band, the element tint and the flash, the form's
 ## ring as a halo pass in its glow colour (texel size from the frame, as the
-## old frame reader set it), the sun shadow twin reading the frames, the
-## contact shadow at its size class and lift.
+## old frame reader set it), both handed the frame by a FrameReader of their
+## own (the shaders' sampler branch went, 13.10), the sun shadow twin reading
+## the frames, the contact shadow at its size class and lift.
 ## Usage: Godot --path game --script res://tests/capture_slime_look.gd
 ## Writes artifacts/slime-look/<group>_<framing>_<light>_<pass>.png and a
 ## difference picture where two passes differ. Exits 1 when the old look and
@@ -197,6 +198,7 @@ func _show_old(body: CharacterBody3D, old: bool) -> void:
 	var parts: Dictionary = _old.get(slime,{})
 	if not old:
 		if parts.is_empty(): return
+		(parts.reader as FrameReader).detach()
 		(parts.sun as Node).queue_free()
 		(parts.contact as Node).queue_free()
 		_old.erase(slime)
@@ -222,7 +224,6 @@ func _show_old(body: CharacterBody3D, old: bool) -> void:
 	sprite.centered = true
 	sprite.offset = OLD_OFFSET
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
-	var texture := sprite.sprite_frames.get_frame_texture(sprite.animation,sprite.frame)
 	var tint: Color = Entity.ELEMENT_TINTS.get(element,Color.WHITE)
 	var row := _old_row(element)
 	var ramp: Dictionary = data.get("palette_ramp",{})
@@ -243,7 +244,6 @@ func _show_old(body: CharacterBody3D, old: bool) -> void:
 	eye.set_shader_parameter("element_tint",tint)
 	eye.set_shader_parameter("flash",slime.flash)
 	eye.set_shader_parameter("depth_radius",slime.body_radius)
-	eye.set_shader_parameter("frame_texture",texture)
 	var source := int(OLD_HALO_SOURCES.get(str(row.get("halo",{}).get("source","")),0))
 	if source==OLD_HALO_SOURCES.silhouette or (source==OLD_HALO_SOURCES.band and glows):
 		var halo := ShaderMaterial.new()
@@ -256,9 +256,13 @@ func _show_old(body: CharacterBody3D, old: bool) -> void:
 		halo.set_shader_parameter("band_hi",float(ramp.get("glow_hi",OLD_NO_GLOW.y)))
 		halo.set_shader_parameter("depth_radius",slime.body_radius)
 		halo.set_shader_parameter("texel_size",Vector2(1.0/float(data.frame_size[0]),1.0/float(data.frame_size[1])))
-		halo.set_shader_parameter("frame_texture",texture)
 		eye.next_pass = halo
 	sprite.material_override = eye
+	# Its frame through the one texel reader (the shaders read no other way since
+	# creature-architecture.md 13.10): a frame of its own reads as the sampler read it.
+	var reader := FrameReader.attach(sprite)
+	reader.add(eye)
+	if eye.next_pass!=null: reader.add(eye.next_pass as ShaderMaterial)
 	var sun_parent := look.sun_shadow.get_parent()
 	var contact_parent := look.contact_shadow.get_parent()
 	sun_parent.remove_child(look.sun_shadow)
@@ -270,5 +274,5 @@ func _show_old(body: CharacterBody3D, old: bool) -> void:
 	contact.base_size = SlimeMotion.CONTACT_SHADOW_SIZE*slime.body_scale
 	contact.follow(sprite.position.y)
 	sun.sync()
-	kept.merge({"sun":sun,"contact":contact,"sun_parent":sun_parent,"contact_parent":contact_parent})
+	kept.merge({"sun":sun,"contact":contact,"sun_parent":sun_parent,"contact_parent":contact_parent,"reader":reader})
 	_old[slime] = kept
