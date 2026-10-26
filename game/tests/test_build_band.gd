@@ -1,5 +1,5 @@
 extends SceneTree
-## The build band (A4.8 part 8 packages 6a, 4b and 6b, build-rework.md §2.1,
+## The build band (A4.8 part 8 packages 6a, 4b, 6b and 6d, build-rework.md §2.1,
 ## §2.2, §2.4, §2.5), headless:
 ##   * BuildCatalogue: the band's ids in the concept's order, what is valid,
 ##     each entry's form, material, piece, name and disc;
@@ -19,7 +19,10 @@ extends SceneTree
 ##     one band per column;
 ##   * a right drag (package 6b): the row grows along the grid, its plan cuts
 ##     the plates in the start band and breaks the ground in it, pieces only
-##     by a single click.
+##     by a single click;
+##   * the ghosts (package 6d): every preview layer draws with a ghost shader
+##     that cuts per fragment, the StandardMaterial3D ghost looks are gone, a
+##     stair step's and a slope's ghost has its shape.
 
 const SEED := "1"
 const ACTOR := "solo"
@@ -61,6 +64,7 @@ func run() -> void:
 	_rows()
 	_breaks()
 	_broken_rows()
+	_ghosts()
 	print("BUILD BAND TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
 
@@ -315,4 +319,28 @@ func _broken_rows() -> void:
 	tool.breaking = null
 	tool.extend_break(Vector2i(6,1))
 	check(tool.break_path.size()==4,"and only while it is held")
+	tool.free()
+
+func _ghosts() -> void:
+	var tool := RiftTool.new()
+	var preview := RiftToolPreview.new()
+	preview.configure(tool)
+	for layer: MeshInstance3D in [preview.body,preview.grid,preview.ring]:
+		var look := layer.material_override as ShaderMaterial
+		check(look!=null and look.shader in [RiftToolPreview.GHOST_SHADER,RiftToolPreview.GHOST_THROUGH_SHADER],"%s draws with a ghost shader" % layer.name)
+	check((preview.body.material_override as ShaderMaterial).shader==RiftToolPreview.GHOST_SHADER and (preview.grid.material_override as ShaderMaterial).shader==RiftToolPreview.GHOST_THROUGH_SHADER,
+		"the block ghost is depth-tested, the grid seen through")
+	var include := FileAccess.get_file_as_string("res://art/shaders/world/dr_world_ghost.gdshaderinc")
+	check(include.contains("cutaway_discards(world_position, FRAGCOORD.xy)") and RiftToolPreview.GHOST_SHADER.code.contains("dr_world_ghost.gdshaderinc")
+		and RiftToolPreview.GHOST_THROUGH_SHADER.code.contains("depth_test_disabled"),"the ghosts are cut per fragment like the structures")
+	check(GeneratedLooks.LOOKS.all(func(look: Dictionary) -> bool: return not str(look.name).begins_with("rift ghost")),"the StandardMaterial3D ghost looks are gone")
+	for shape: int in [StructureLayer.SHAPE_STAIR,StructureLayer.SHAPE_SLOPE]:
+		var mesh := ImmediateMesh.new()
+		mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+		RiftToolPreview._shape(mesh,[Vector2i(2,3),GROUND,2,shape,1],Color.WHITE)
+		mesh.surface_end()
+		check(mesh.get_surface_count()==1 and mesh.get_aabb().size.y>0.4 and mesh.get_aabb().position.y>=float(GROUND)*STEP-0.01,"the %s ghost stands on its cell" % ("stair step" if shape==StructureLayer.SHAPE_STAIR else "slope"))
+	check(RiftToolPreview._shaped([Vector2i.ZERO,0,2,StructureLayer.SHAPE_SLOPE,0]) and not RiftToolPreview._shaped([Vector2i.ZERO,0,2,StructureLayer.SHAPE_NONE,0]) and not RiftToolPreview._shaped([Vector2i.ZERO,0,2]),
+		"only a stair step or a slope is drawn by its shape")
+	preview.free()
 	tool.free()

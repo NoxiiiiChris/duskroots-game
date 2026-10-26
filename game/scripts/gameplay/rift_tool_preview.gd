@@ -7,8 +7,11 @@ extends Node3D
 ## fine 0.5 m grid lines in a 7 x 7 square around the cursor (N / pad Back
 ## held) and a thin stepped ring around the player at the tool's reach while
 ## the cursor is out of it. Reads the tool's state; keeps only its meshes
-## (rebuilt when what they show changes). The ghosts move to a material with
-## the cave cut in package 6d (build-rework.md §2.11).
+## (rebuilt when what they show changes). Everything it draws goes with the
+## cave view, a home's cut, the depth and tunnel views and the Riss-Sog (A4.8
+## part 8 package 6d, build-rework.md §2.11): the ghost shaders cut it per
+## fragment as the structures are cut. A stair step's or a slope's ghost
+## shows its shape, rising away from the figure.
 
 ## Grid: cells around the cursor column (7 x 7), line colour, lift and inset.
 const GRID_RADIUS := 3
@@ -34,28 +37,28 @@ var tool: RiftTool
 var body: MeshInstance3D
 var grid: MeshInstance3D
 var ring: MeshInstance3D
-## Depth-tested ghost material (terrain in front hides it) and one drawn
-## through the ground (Graben's track, the grid and the ring).
-var ghost: StandardMaterial3D
-var ghost_through: StandardMaterial3D
+## The ghost shaders (art/shaders/world): depth-tested (terrain in front
+## hides it) and drawn through the ground (Graben's track, the grid and the
+## ring).
+const GHOST_SHADER := preload("res://art/shaders/world/dr_world_ghost.gdshader")
+const GHOST_THROUGH_SHADER := preload("res://art/shaders/world/dr_world_ghost_through.gdshader")
+var ghost: ShaderMaterial
+var ghost_through: ShaderMaterial
 var _preview_key := ""
 var _grid_key := ""
 var _ring_key := ""
 
 func configure(owner_tool: RiftTool) -> void:
 	tool = owner_tool
-	ghost = StandardMaterial3D.new()
-	ghost.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ghost.vertex_color_use_as_albedo = true
-	ghost.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	ghost.cull_mode = BaseMaterial3D.CULL_DISABLED
-	ghost_through = ghost.duplicate()
-	ghost_through.no_depth_test = true
+	ghost = ShaderMaterial.new()
+	ghost.shader = GHOST_SHADER
+	ghost_through = ShaderMaterial.new()
+	ghost_through.shader = GHOST_THROUGH_SHADER
 	body = _layer("StrokePreview",ghost)
 	grid = _layer("Grid",ghost_through)
 	ring = _layer("ReachRing",ghost_through)
 
-func _layer(title: String, look: StandardMaterial3D) -> MeshInstance3D:
+func _layer(title: String, look: Material) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.name = title
 	node.top_level = true
@@ -102,17 +105,20 @@ func _update_body() -> void:
 	_draw_boxes(boxes,tint,tool.breaking==null and tool.build in ["door","window"])
 
 ## The boxes [column, bottom, height] the band's entry would place: the
-## aimed face's cell, or the row while it is drawn; a piece or furniture its
-## footprint on the floor under the air cell.
+## aimed face's cell, or the row while it is drawn (a stair step or slope
+## with its shape and direction: [column, bottom, height, shape, dir]); a
+## piece or furniture its footprint on the floor under the air cell.
 func _place_boxes(view: StructurePresenter) -> Array:
 	var boxes: Array = []
 	if not tool.building() or tool.target_column==null or (tool.anchor==null and not tool.using): return boxes
 	tool.cost_preview = tool.strokes.build_cost()
 	if BuildCatalogue.is_cell(tool.entry):
-		var thickness := BuildCatalogue.form(tool.entry).x
+		var form := BuildCatalogue.form(tool.entry)
 		if tool.using:
-			for entry: Array in tool.strokes.row_cells(): boxes.append([Vector2i(entry[0],entry[1]),int(entry[2]),thickness])
-		else: boxes.append([tool.target_column,tool.target_level,thickness])
+			for entry: Array in tool.strokes.row_cells(): boxes.append([Vector2i(entry[0],entry[1]),int(entry[2]),form.x,form.y,int(entry[5])])
+		else:
+			var dir := FaceAnchor.away(tool.app.player.global_position,tool.target_column) if tool.app!=null and tool.app.player!=null else 0
+			boxes.append([tool.target_column,tool.target_level,form.x,form.y,dir])
 		return boxes
 	var layer := tool.world.structures
 	if tool.build in RiftTool.RISING:
@@ -182,12 +188,16 @@ func _break_boxes() -> Array:
 ## window's leaf orientation on top.
 func _draw_boxes(boxes: Array, tint: Color, leaf: bool) -> void:
 	var cells := {}
-	for entry: Array in boxes: cells[entry[0]] = entry
+	for entry: Array in boxes:
+		if not _shaped(entry): cells[entry[0]] = entry
 	var mesh := ImmediateMesh.new()
 	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	var size := TerrainEdits.COLUMN_METRES
 	var step := TerrainEdits.STEP_METRES
 	for entry: Array in boxes:
+		if _shaped(entry):
+			_shape(mesh,entry,tint)
+			continue
 		var column: Vector2i = entry[0]
 		var low := Vector2(column)*size
 		var bottom := float(entry[1])*step
@@ -213,6 +223,39 @@ func _draw_boxes(boxes: Array, tint: Color, leaf: bool) -> void:
 	body.mesh = mesh
 	body.material_override = ghost
 	body.show()
+
+## True for a box that is a stair step or a slope.
+static func _shaped(entry: Array) -> bool:
+	return entry.size()>3 and int(entry[3])!=StructureLayer.SHAPE_NONE
+
+## A stair step's two boxes or a slope's faces as they will stand
+## (PlateLook's geometry), seen through in `tint`.
+static func _shape(mesh: ImmediateMesh, entry: Array, tint: Color) -> void:
+	var column: Vector2i = entry[0]
+	var key := Vector3i(column.x,int(entry[1]),column.y)
+	var value := StructureLayer.make_plate(0,int(entry[2]),0,false,int(entry[3]),int(entry[4]))
+	if int(entry[3])==StructureLayer.SHAPE_STAIR:
+		for part: AABB in PlateLook.stair_boxes(key,value): _box(mesh,part,tint)
+		return
+	for face: Array in PlateLook.slope_faces(key,value): _polygon(mesh,face[0],Color(tint,0.4) if face[2] else Color(tint.darkened(0.25),0.3))
+
+## A box's top and four sides, seen through.
+static func _box(mesh: ImmediateMesh, part: AABB, tint: Color) -> void:
+	var low := Vector2(part.position.x,part.position.z)
+	var high := Vector2(part.end.x,part.end.z)
+	quad(mesh,low,high,part.end.y+0.02,Color(tint,0.4))
+	var corners: Array[Vector2] = [low,Vector2(high.x,low.y),high,Vector2(low.x,high.y)]
+	for index in range(4):
+		var a := corners[index]
+		var b := corners[(index+1)%4]
+		_polygon(mesh,[Vector3(a.x,part.end.y,a.y),Vector3(b.x,part.end.y,b.y),Vector3(b.x,part.position.y,b.y),Vector3(a.x,part.position.y,a.y)],Color(tint.darkened(0.25),0.3))
+
+## A flat polygon (its points in order) as a fan of triangles.
+static func _polygon(mesh: ImmediateMesh, points: Array, colour: Color) -> void:
+	for index in range(1,points.size()-1):
+		for point: Vector3 in [points[0],points[index],points[index+1]]:
+			mesh.surface_set_color(colour)
+			mesh.surface_add_vertex(point)
 
 ## Graben's preview (user 2026-10-10, look C): the floor's track of the
 ## corridor or chamber with a gold rim, and a frame of standing height every
