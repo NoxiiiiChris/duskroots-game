@@ -48,8 +48,12 @@ EMBERS = {"glow": {"colours": [models.EMBER], "strength": RUNE_GLOW, "unlit": Tr
 # The fallen menhir lies along BossRoom's `turn`: eight turns to pick from;
 # the stone head always looks out of the far side towards the camera.
 LYING_YAWS = [0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0]
-FLAT = {**STONE_PROP, "flat": True, "footprint": None, "yaws": FLAT_YAWS}
+# Flat pieces lie on the ground: their measured footprint is the ground quad.
+FLAT = {**STONE_PROP, "flat": True, "yaws": FLAT_YAWS}
 LOOSE = {**STONE_PROP, "footprint": None}
+# Light pieces rock when a body touches them, heavy stone stays still (user
+# 2026-10-26; catalogue category "ruin" is rigid, "prop" answers a touch).
+LIGHT_PIECE = {"category": "prop"}
 
 PROPS = {
     "rune_circle": {**FLAT, **RUNES},
@@ -60,10 +64,10 @@ PROPS = {
     "stone_pillar_a": dict(STONE_PROP),
     "stone_pillar_b": dict(STONE_PROP),
     "shrine": {**STONE_PROP, **RUNES},
-    "brazier_cold": dict(STONE_PROP),
-    "pale_crystal": {**STONE_PROP, **CRYSTAL},
-    "rubble_a": dict(LOOSE),
-    "rubble_b": dict(LOOSE),
+    "brazier_cold": {**STONE_PROP, **LIGHT_PIECE},
+    "pale_crystal": {**STONE_PROP, **CRYSTAL, **LIGHT_PIECE},
+    "rubble_a": {**LOOSE, **LIGHT_PIECE},
+    "rubble_b": {**LOOSE, **LIGHT_PIECE},
     "dead_heap": dict(STONE_PROP),
     # BR8 earth
     "menhir_a": dict(STONE_PROP),
@@ -71,18 +75,18 @@ PROPS = {
     "menhir_c": dict(STONE_PROP),
     "menhir_fallen": {**STONE_PROP, "yaws": LYING_YAWS},
     "stone_head": {**STONE_PROP, "yaws": FLAT_YAWS},
-    "amber_cluster": {**STONE_PROP, **AMBER},
-    "stalactite_stub_a": dict(STONE_PROP),
-    "stalactite_stub_b": dict(STONE_PROP),
+    "amber_cluster": {**STONE_PROP, **AMBER, **LIGHT_PIECE},
+    "stalactite_stub_a": {**STONE_PROP, **LIGHT_PIECE},
+    "stalactite_stub_b": {**STONE_PROP, **LIGHT_PIECE},
     "scree_a": dict(FLAT),
     "scree_b": dict(FLAT),
     # BR8 flame
     "basalt_column_a": dict(STONE_PROP),
     "basalt_column_b": dict(STONE_PROP),
     "basalt_column_c": dict(STONE_PROP),
-    "basalt_dais": {**FLAT, "flat": False},
-    "obsidian_shard_a": dict(STONE_PROP),
-    "obsidian_shard_b": dict(STONE_PROP),
+    "basalt_dais": {**FLAT, "flat": False, "footprint": None},
+    "obsidian_shard_a": {**STONE_PROP, **LIGHT_PIECE},
+    "obsidian_shard_b": {**STONE_PROP, **LIGHT_PIECE},
     "lava_crust_a": {**FLAT, **EMBERS},
     "lava_crust_b": {**FLAT, **EMBERS},
     "lava_vent": {**STONE_PROP, **EMBERS},

@@ -3,6 +3,10 @@ extends SceneTree
 ## data:
 ##   * the kit: every built warden has a template of its own (the six other
 ##     elements take the empty socket), every template's props are in the kit;
+##   * the art (BR7/BR8, user 2026-10-26): every kit prop has its approved
+##     sprite in the game's catalogue, a piece built with it shows sprites,
+##     keeps its collision and lights, the seal its posts and a band lit in
+##     a fight only, the runes' glow follows the room's state;
 ##   * the plan of every version 2 chamber of a sample (earth, flame and
 ##     empty rooms, both tiers): its warden's template; what rests at the
 ##     hall's centre; one seal on the seal; the shrine in the anteroom; the
@@ -28,6 +32,9 @@ const RIFTS := 8
 ## a tall piece may lie from the far side (it turns out of the way in).
 const PLACED_SHARE := 0.8
 const TALL_METRES := 2.0
+## The kit's light pieces, which rock when a body touches them (user 2026-10-26).
+const LIGHT_PIECES := ["rubble_a","rubble_b","pale_crystal","amber_cluster","obsidian_shard_a","obsidian_shard_b",
+	"brazier_cold","stalactite_stub_a","stalactite_stub_b"]
 const TALL_ARC := 100.0
 ## A flame room's lava channel holds at least this many cells; its cells
 ## follow a way along the band, so they may lie a cell further in and their
@@ -58,6 +65,7 @@ func check(ok: bool, message: String) -> void:
 
 func run() -> void:
 	_kit()
+	_art()
 	_hall_steps()
 	_plans()
 	for template: String in _rooms:
@@ -91,6 +99,34 @@ func _kit() -> void:
 			check((extra.props as Array).all(func(prop: Variant) -> bool: return (BossRoomKit.PROPS[str(prop)].light as Vector2).x<=0.0),"kit: the extras of %s give no light" % template)
 		check(lights<=BossRoomKit.MAX_LIGHTS,"kit: %s holds %d lights, at most %d" % [template,lights,BossRoomKit.MAX_LIGHTS])
 	check(BossRoomKit.BREAKS.all(func(prop: String) -> bool: return BossRoomKit.PROPS.has(prop)),"kit: what breaks is in the kit")
+
+func _art() -> void:
+	var catalog := WorldPropCatalog.shared()
+	for id: String in BossRoomKit.PROPS:
+		check(not BossRoomLook.art_of(catalog,id,0.0,0,false).is_empty(),"art: %s has its sprite" % id)
+	for id: String in BossRoomKit.PROPS:
+		var kit: Dictionary = BossRoomKit.PROPS[id]
+		var role := BossRoomKit.SEAL if str(kit.shape)==BossRoomKit.GATE else BossRoomKit.DECORATION
+		var node := BossRoomLook.build({"prop":id,"role":role,"turn":0.7,"key":id},Vector3.ZERO,Vector2.RIGHT,1,catalog)
+		var shapes := node.find_children("*","CollisionShape3D",false,false).size()
+		check(shapes==(2 if str(kit.shape)==BossRoomKit.GATE else 1) or not bool(kit.solid),"art: %s keeps its collision" % id)
+		check(not bool(kit.solid) or shapes>0,"art: solid %s collides" % id)
+		check(node.find_children("*","MeshInstance3D",false,false).all(func(part: Node) -> bool: return not (part as MeshInstance3D).mesh is PrimitiveMesh or (part as MeshInstance3D).mesh is QuadMesh),"art: %s shows no placeholder" % id)
+		check(((kit.light as Vector2).x>0.0)==(node.get_node_or_null("Glow")!=null),"art: %s keeps its light island" % id)
+		var art := BossRoomLook.art_of(catalog,id,0.0,0,false)
+		if art.get("flat",false) and art.get("glow_mask")!=null:
+			check(node.get_node_or_null(BossRoomLook.GROUND_GLOW_NAME)!=null,"art: flat %s keeps its glow" % id)
+		var light_piece := str(art.get("category",""))=="prop"
+		check(light_piece==(id in LIGHT_PIECES),"art: %s %s on a touch (user 2026-10-26: light pieces rock, heavy stone stays still)" % [id,"rocks" if id in LIGHT_PIECES else "stays still"])
+		if light_piece: check(not WorldPropScatter.touch_of(art).is_empty(),"art: %s is touched by a passing body" % id)
+		if role==BossRoomKit.SEAL:
+			var band := node.get_node_or_null(BossRoomLook.BAND_NAME) as MeshInstance3D
+			check(band!=null and not band.visible,"art: %s has its band, dark at first" % id)
+			BossRoomLook.show_state(node,BossRoomLook.FIGHT)
+			check(band!=null and band.visible,"art: %s's band shows in a fight" % id)
+			BossRoomLook.show_state(node,BossRoomLook.CALM)
+			check(band!=null and not band.visible,"art: %s's band is dark when calm" % id)
+		node.free()
 
 ## A warden inside its hall's rim never steps past it, even on a step nearer
 ## its home (the rim's lobes; Codex's counterexample of 2026-10-25: radius

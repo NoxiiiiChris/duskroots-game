@@ -122,8 +122,11 @@ static func _place_room(field: WorldPropField, body: StaticBody3D, key: String, 
 			var holder := held.get_ref() as ChamberProps
 			if field._plated(column) or (holder!=null and holder.broken.has(str(prop.key))): return
 			var foot := Vector3(spot.x,float(world.authority.height(column))*TerrainEdits.STEP_METRES,spot.y)
-			var node := BossRoomLook.build(prop,foot-body.global_position,across,index)
+			var node := BossRoomLook.build(prop,foot-body.global_position,across,index,world.props)
 			body.add_child(node)
+			# Its sprite rocks when a body touches it (PropTouches; the gate's
+			# posts stand apart from its origin and stay still).
+			if node.has_meta(BossRoomLook.ART_META): field._note_touch(key,node,node.get_meta(BossRoomLook.ART_META))
 			if holder!=null and node.has_meta(BossRoomLook.PROP_META): BossRoomLook.show_state(node,holder.room_state)
 			var reach := BossRoomKit.reach(str(prop.prop))
 			var claimed := field._claim_disc(key,spot,reach+CLAIM_SLACK)
