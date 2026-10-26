@@ -1,0 +1,1 @@
+{"v":2,"resource":"cpu@AirvonChristian","mode":"exclusive","holder":"AirvonChristian--93a97686-36df-4615-96bc-b80622aebb3a","machine":"AirvonChristian","reason":"Chunk-crossing hitch A/B on claude/fish-f2: measure_play walks, new code vs HEAD, about 15 minutes","acquiredAt":1793052148033,"updatedAt":1793052148033,"expiresAt":1793054548033}
