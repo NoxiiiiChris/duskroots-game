@@ -159,3 +159,6 @@ Named constants (code) or per-emote values (`emotes.json`):
 - Other players' bubbles (A5): `DuskrootSession.apply_emote` takes their
   events; their bodies' bubbles come with the remote bodies.
 - NPC barks in bubbles (A7.5, `villages-and-npcs.md`) reuse `OverheadBubbles`.
+- Speaking bubbles (user 2026-10-26): the text types in and the bubble grows
+  with it while the figure reads it in its syllable voice;
+  [voice-palette.md](voice-palette.md).
