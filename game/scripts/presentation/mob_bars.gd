@@ -113,6 +113,18 @@ func _exit_tree() -> void:
 	for entry: Dictionary in _entries: _forget(entry)
 	_entries.clear()
 
+## The bodies that fight the player now or took a blow within HIT_SECONDS:
+## body -> true (SimTiers keeps them at full rate).
+func engaged() -> Dictionary:
+	var bodies := {}
+	for entry: Dictionary in _entries:
+		if is_instance_valid(entry.body) and _engaged(entry): bodies[entry.body] = true
+	return bodies
+
+func _engaged(entry: Dictionary) -> bool:
+	var fights: Callable = entry.fights
+	return _now-float(entry.hit)<HIT_SECONDS or (fights.is_valid() and bool(fights.call()))
+
 ## The share of health `record` has left (0..1).
 static func share_of(record: Entity) -> float:
 	return clampf(record.health/record.health_max,0.0,1.0) if record.health_max>0.0 else 0.0
@@ -165,8 +177,7 @@ func step(delta: float, player_at: Vector3) -> void:
 			entry.until = -1.0
 			continue
 		var near := bool(entry.boss) or (entry.body as Node3D).global_position.distance_to(player_at)<=NEAR
-		var fights: Callable = entry.fights
-		var engaged := _now-float(entry.hit)<HIT_SECONDS or (fights.is_valid() and bool(fights.call()))
+		var engaged := _engaged(entry)
 		# Health below its maximum counts as struck (a burn, a fall, lost before it was tracked).
 		if share_of(record)<1.0: entry.struck = true
 		if engaged and near and (bool(entry.struck) or bool(entry.boss)): entry.until = _now+LINGER

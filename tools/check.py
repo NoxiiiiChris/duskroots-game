@@ -510,6 +510,11 @@ commands = [
     # A fish's mind and its school (F4): roaming, fleeing and coming back,
     # rest by day, leaps, a school's shape, a predator's meal.
     ('fish-mind-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_fish_mind.gd']),
+    # The simulation tiers (world actors' performance, 2026-10-26): near every
+    # tick, the middle every third in even slots going as far, frozen beyond
+    # and woken, the picture eased with no jump, the exemptions, groups in
+    # step, full rate when the tiers are off or gone.
+    ('sim-tier-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_sim_tiers.gd']),
     # The rescue hop's way (regression, Codex 2026-10-24): a low ceiling
     # flattens it, a wall between rules the place out.
     ('player-unstuck-arc-tests', ['--headless', '--script', 'res://tests/test_player_unstuck_arc.gd']),

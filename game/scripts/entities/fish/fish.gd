@@ -130,6 +130,8 @@ func _inert() -> void:
 
 func _physics_process(delta: float) -> void:
 	if swim==null: return
+	delta = SimTiers.step(self,delta)
+	if delta<=0.0: return
 	if mind!=null: mind.think(delta)
 	swim.step(delta)
 
@@ -137,6 +139,14 @@ func _process(_delta: float) -> void:
 	if creature_look==null or visual.sprite_frames==null or not visual.sprite_frames.has_animation(visual.animation): return
 	creature_look.present(_look_state)
 	if look!=null: look.present()
+
+## Its school keeps in step (SimTiers); a leap and a snap run at full rate
+## (their reach counts ticks).
+func sim_group() -> Object:
+	return mind.school if mind!=null else null
+
+func sim_full() -> bool:
+	return swim!=null and (swim.jump!=FishSwim.Jump.NONE or swim.snapping)
 
 ## Shows it facing `direction` (an OctantFacing name), on the same pose.
 func turn_to(direction: String) -> void:

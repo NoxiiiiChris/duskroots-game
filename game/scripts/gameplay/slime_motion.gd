@@ -610,5 +610,7 @@ func render_pose() -> void:
 		creature_look.restyle()
 
 func _physics_process(delta: float) -> void:
+	delta = SimTiers.step(self,delta)
+	if delta<=0.0: return
 	advance(delta)
 	form.look(self,delta)

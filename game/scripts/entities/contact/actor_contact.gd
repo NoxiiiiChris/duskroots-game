@@ -122,9 +122,11 @@ var _status_frame := -1
 
 ## Puts `body` at `at` (world) and only then under `parent`, so its physics
 ## body is registered where it stands (PLACEMENT_SLACK_M has the why). Every
-## creature comes into the world through here.
+## creature comes into the world through here, and into the simulation
+## tiers (SimTiers.join).
 static func enter(parent: Node3D, body: Node3D, at: Vector3) -> void:
 	body.position = parent.to_local(at)
+	SimTiers.join(body)
 	parent.add_child(body)
 
 func _init(owner_body: CharacterBody3D, body_radius: float, ground_probe: Callable) -> void:

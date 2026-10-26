@@ -41,6 +41,8 @@ var effect_groups := 0
 ## The height its bar and bubble stand over (m; 0 until its kind names it,
 ## MobBars.show_creature, else its collision shape's top).
 var head := 0.0
+## Its place in the simulation tiers (SimTiers; null: full rate).
+var sim_tier: SimTiers.Placement
 ## Emote id -> the msec it may show again; the msec any reaction may show.
 var _react_ready := {}
 var _react_gap_until := 0
@@ -115,6 +117,32 @@ func show_pose(_clip: String, _pose: int) -> void:
 ## it shows a clip of its own (BeatLoops leads on from there).
 func beat_clip() -> String:
 	return ""
+
+## Moves it by its velocity (m/s) over its tick: move_and_slide, over the
+## physics ticks the tick stands for when it is simulated less often
+## (SimTiers: a middle one's tick goes as far as its ticks would have).
+func slide() -> bool:
+	var span := SimTiers.span_of(self)
+	if span==1: return move_and_slide()
+	velocity *= float(span)
+	var collided := move_and_slide()
+	velocity /= float(span)
+	return collided
+
+## The node that shows it (SimTiers eases it between ticks): its kind's
+## `visual`, null without one.
+func picture() -> Node3D:
+	return get(&"visual") as Node3D
+
+## The group it keeps in step with (SimTiers: one tier and one slot for all
+## of them; a fish's school, a moth's swarm), null for none.
+func sim_group() -> Object:
+	return null
+
+## Whether it must be simulated at full rate now whatever its distance (a
+## kind's own reason: a fish in its leap).
+func sim_full() -> bool:
+	return false
 
 ## Whether the runtime export of a creature exists (spawners fail closed).
 static func library_exists(root: String) -> bool:

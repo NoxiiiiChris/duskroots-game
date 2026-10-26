@@ -291,6 +291,8 @@ func pulse_crystal(count: int, interval_s: float) -> void:
 ## _process only shows the result.
 func _physics_process(delta: float) -> void:
 	if data.is_empty() or clip.is_empty(): return
+	delta = SimTiers.step(self,delta)
+	if delta<=0.0: return
 	ground.look_round(world)
 	_step_pulse(delta)
 	_step_clip(delta)

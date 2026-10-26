@@ -279,7 +279,7 @@ func step(delta: float) -> void:
 	var rate := pace_of(SWIM)*RISE_SHARE
 	var rise := clampf((y-at.y)/delta,-rate,rate)
 	fish.velocity = Vector3(glide.x,rise,glide.y)
-	fish.move_and_slide()
+	fish.slide()
 	# On the same spot the bed under it is the one just read; where it moved
 	# it is read there and kept for its next step (_here).
 	var now_at := fish.global_position
@@ -350,7 +350,7 @@ func _snap(delta: float) -> void:
 	var glide := Vector2(fish.velocity.x,fish.velocity.z).move_toward(Vector2.ZERO,ACCELERATION*delta)
 	glide = _keep_in(at,_hold_off(glide,fronts),delta)
 	fish.velocity = Vector3(glide.x,0.0,glide.y)
-	fish.move_and_slide()
+	fish.slide()
 	_clear_bed()
 
 ## Whether it may leap now: a jumper, swimming near the surface, with water
@@ -425,7 +425,7 @@ func _jump(delta: float, water: Vector2) -> void:
 	# In the water (rising to the surface, diving back in) its snout keeps to it.
 	var flat := Vector2(glide.x,glide.z) if jump==Jump.AIR else _keep_in(at,Vector2(glide.x,glide.z),delta)
 	fish.velocity = Vector3(flat.x,_vy,flat.y)
-	fish.move_and_slide()
+	fish.slide()
 	if jump==Jump.ENTRY: _clear_bed()
 
 ## The bodies it keeps clear of (the player and the mobs, ActorContact's group): the

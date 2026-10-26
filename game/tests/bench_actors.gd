@@ -16,8 +16,11 @@ extends SceneTree
 ## `--wake-parts` reads only the rates with the water's wake running, still,
 ## and still with one of its two halves run by hand (its sources published,
 ## or the bodies followed without publishing them).
-## Usage: Godot --path game --script res://tests/bench_actors.gd -- [--seed=<digits>] [--at=<x>,<z>] [--wake-parts]
-## Prints the counts and the times (ms per frame, summed over a kind).
+## `--quick` stops after the times (the rate read before and after them).
+## Usage: Godot --path game --script res://tests/bench_actors.gd -- [--seed=<digits>] [--at=<x>,<z>] [--wake-parts] [--quick]
+## Prints the counts (also by their distance from the player) and the times
+## (ms per frame, summed over a kind). `--no-sim-tiers` (SimTiers.OFF_SWITCH)
+## reads it with every creature at full rate.
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
 
@@ -26,6 +29,10 @@ const WAIT_MSEC := 180000
 ## Frames the world is given to settle round the player, timed, and read for
 ## the rate.
 const SETTLE_FRAMES := 600
+## Then frames the loaded chunks must hold still for (the world is whole).
+const STILL_FRAMES := 300
+## The creatures are counted within these ground distances of the player (m).
+const RINGS_M := [16.0,24.0,32.0,48.0,64.0]
 const SAMPLE_FRAMES := 600
 const RATE_FRAMES := 300
 
@@ -60,10 +67,36 @@ func run() -> void:
 		stand.y = float(world.authority.height(TerrainEdits.column_at(stand.x,stand.z)))*TerrainEdits.STEP_METRES
 		await CoverSpot.go(self,app,stand)
 	for i in range(SETTLE_FRAMES): await process_frame
+	# The world round the player is whole: its chunk count holds still.
+	var held_from := Time.get_ticks_msec()
+	var count := -1
+	var still := 0
+	while still<STILL_FRAMES and Time.get_ticks_msec()-held_from<WAIT_MSEC:
+		await process_frame
+		still = still+1 if world.terrain.size()==count else 0
+		count = world.terrain.size()
 	var kinds := _kinds()
 	var counts := []
 	for kind: String in kinds: counts.append("%s %d" % [kind,(kinds[kind].actors as Array).size()])
 	print("BENCH ACTORS: the player at %s, %d chunks loaded; %s" % [app.player.global_position,world.terrain.size(),", ".join(counts)])
+	var rings := []
+	for reach: float in RINGS_M:
+		var within := 0
+		for kind: String in kinds:
+			for actor: Variant in kinds[kind].actors:
+				if is_instance_valid(actor) and Vector2((actor as Node3D).global_position.x-app.player.global_position.x,(actor as Node3D).global_position.z-app.player.global_position.z).length()<=reach: within += 1
+		rings.append("%d within %.0f m" % [within,reach])
+	print("BENCH ACTORS: creatures %s" % ", ".join(rings))
+	# Their simulation tiers now (SimTiers; all near when it is off).
+	var tiers := [0,0,0]
+	var groups := 0
+	for kind: String in kinds:
+		for actor: Variant in kinds[kind].actors:
+			if not is_instance_valid(actor): continue
+			var placed: SimTiers.Placement = (actor as Creature).sim_tier
+			tiers[placed.tier if placed!=null else SimTiers.Tier.NEAR] += 1
+			if placed!=null and placed.tier==SimTiers.Tier.NEAR and (actor as Creature).sim_group()!=null: groups += 1
+	print("BENCH ACTORS: tiers %d near (%d of them in a group), %d middle, %d frozen" % [tiers[0],groups,tiers[1],tiers[2]])
 	print("BENCH ACTORS: everything %s" % await _rate())
 	if "--wake-parts" in OS.get_cmdline_user_args():
 		await _wake_parts(world.get_node("LiquidWake") as LiquidWake)
@@ -73,6 +106,10 @@ func run() -> void:
 	var systems := _systems(kinds)
 	for system: String in systems: ticked["system "+system] = systems[system]
 	await _time(ticked)
+	if "--quick" in OS.get_cmdline_user_args():
+		print("BENCH ACTORS: everything again %s" % await _rate())
+		quit(0)
+		return
 	var creatures := []
 	for kind: String in kinds: creatures.append_array(kinds[kind].actors)
 	print("BENCH ACTORS: creatures hidden and still %s" % await _without(creatures))
@@ -136,7 +173,8 @@ func _systems(kinds: Dictionary) -> Dictionary:
 	var systems := {}
 	for node: Node in root.find_children("*","",true,false):
 		var script: Script = node.get_script()
-		if script==null or inside.has(node) or not (node.has_method("_physics_process") or node.has_method("_process")): continue
+		# The tiers keep placing the creatures before they tick (SimTiers).
+		if script==null or inside.has(node) or node is SimTiers or not (node.has_method("_physics_process") or node.has_method("_process")): continue
 		var system := str(script.get_global_name())
 		if system.is_empty(): system = script.resource_path.get_file()
 		if not systems.has(system): systems[system] = {"actors":[],"ticking":[]}
@@ -144,16 +182,37 @@ func _systems(kinds: Dictionary) -> Dictionary:
 		systems[system].ticking.append(node)
 	return systems
 
+## Runs the taken-over ticks right after the tiers placed the creatures
+## (SimTiers ticks first), timed by kind.
+class Ticker extends Node:
+	var kinds: Dictionary
+	var held: Dictionary
+	var physics := {}
+	var process := {}
+	func _init() -> void:
+		process_physics_priority = -999
+		process_priority = -999
+	func _physics_process(delta: float) -> void:
+		for kind: String in kinds:
+			for part: Variant in kinds[kind].ticking:
+				if not is_instance_valid(part) or not held.has(part) or not held[part][0]: continue
+				var from := Time.get_ticks_usec()
+				part._physics_process(delta)
+				physics[kind] = int(physics.get(kind,0))+Time.get_ticks_usec()-from
+	func _process(delta: float) -> void:
+		for kind: String in kinds:
+			for part: Variant in kinds[kind].ticking:
+				if not is_instance_valid(part) or not held.has(part) or not held[part][1]: continue
+				var from := Time.get_ticks_usec()
+				part._process(delta)
+				process[kind] = int(process.get(kind,0))+Time.get_ticks_usec()-from
+
 ## Takes the kinds' ticks over for SAMPLE_FRAMES frames (only the ticks
 ## that run in play: a part switched off stays off) and prints each kind's
 ## physics time per tick and process time per frame, then hands them back.
 func _time(kinds: Dictionary) -> void:
-	var physics := {}
-	var process := {}
 	var held := {}
 	for kind: String in kinds:
-		physics[kind] = 0
-		process[kind] = 0
 		for part: Variant in kinds[kind].ticking:
 			if not is_instance_valid(part): continue
 			var node := part as Node
@@ -161,31 +220,23 @@ func _time(kinds: Dictionary) -> void:
 				node.can_process() and node.is_processing() and node.has_method("_process"),node.is_physics_processing(),node.is_processing()]
 			node.set_physics_process(false)
 			node.set_process(false)
-	var delta := 1.0/float(Engine.physics_ticks_per_second)
-	for frame in range(SAMPLE_FRAMES):
-		await physics_frame
-		for kind: String in kinds:
-			for part: Variant in kinds[kind].ticking:
-				if not is_instance_valid(part) or not held.has(part) or not held[part][0]: continue
-				var from := Time.get_ticks_usec()
-				part._physics_process(delta)
-				physics[kind] += Time.get_ticks_usec()-from
-		await process_frame
-		for kind: String in kinds:
-			for part: Variant in kinds[kind].ticking:
-				if not is_instance_valid(part) or not held.has(part) or not held[part][1]: continue
-				var from := Time.get_ticks_usec()
-				part._process(root.get_process_delta_time())
-				process[kind] += Time.get_ticks_usec()-from
+	var ticker := Ticker.new()
+	ticker.kinds = kinds
+	ticker.held = held
+	root.add_child(ticker)
+	for frame in range(SAMPLE_FRAMES): await physics_frame
+	ticker.queue_free()
 	for part: Variant in held:
 		if not is_instance_valid(part): continue
 		(part as Node).set_physics_process(held[part][2])
 		(part as Node).set_process(held[part][3])
+	var physics := ticker.physics
+	var process := ticker.process
 	var order: Array = kinds.keys()
-	order.sort_custom(func(a: String, b: String) -> bool: return int(physics[a])+int(process[a])>int(physics[b])+int(process[b]))
+	order.sort_custom(func(a: String, b: String) -> bool: return int(physics.get(a,0))+int(process.get(a,0))>int(physics.get(b,0))+int(process.get(b,0)))
 	for kind: String in order:
-		if int(physics[kind])+int(process[kind])==0: continue
-		print("BENCH ACTORS: %s (%d) physics %.3f ms per tick, process %.3f ms per frame" % [kind,(kinds[kind].actors as Array).size(),float(physics[kind])/1000.0/float(SAMPLE_FRAMES),float(process[kind])/1000.0/float(SAMPLE_FRAMES)])
+		if int(physics.get(kind,0))+int(process.get(kind,0))==0: continue
+		print("BENCH ACTORS: %s (%d) physics %.3f ms per tick, process %.3f ms per frame" % [kind,(kinds[kind].actors as Array).size(),float(physics.get(kind,0))/1000.0/float(SAMPLE_FRAMES),float(process.get(kind,0))/1000.0/float(SAMPLE_FRAMES)])
 
 ## The rate with `nodes` stopped (and hidden, unless `hide` is false), then
 ## brought back as they were.

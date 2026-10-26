@@ -405,6 +405,8 @@ func _configure_edit_authority() -> void:
 	footfalls.watch(impacts)
 	world_root.add_child(FootstepDust.create(self,footfalls))
 	world_root.add_child(LiquidWake.create(self,particles))
+	# The world's creatures simulated by their distance to the players.
+	world_root.add_child(SimTiers.create(func() -> Array: return [player.global_position] if is_instance_valid(player) and started else []))
 	world_root.add_child(PlayerBodyFx.create(self,particles))
 	if world_root is GeneratedWorld:
 		var world_sounds := WorldSounds.new()

@@ -333,6 +333,9 @@ func _lunge_look() -> String:
 
 func _physics_process(delta: float) -> void:
 	if motion==null: return
+	# Its body's tier sets its tick too (SimTiers).
+	delta = SimTiers.step(motion,delta)
+	if delta<=0.0: return
 	if footing.is_finite(): contact.guard(footing)
 	# The slime hops by its own clips; a drop it falls, a small step it eases.
 	contact.settle(delta,Vector3.ZERO,false)

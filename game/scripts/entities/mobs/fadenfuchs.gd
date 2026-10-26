@@ -257,6 +257,8 @@ func _player_hectic() -> bool:
 
 func _physics_process(delta: float) -> void:
 	if entity==null: return
+	delta = SimTiers.step(self,delta)
+	if delta<=0.0: return
 	vitals.step(delta)
 	if walker.led:
 		_way = walker.led_way
@@ -391,7 +393,7 @@ func _walk(delta: float) -> void:
 	var target := contact.steer(Vector2(stride.x,stride.z)/delta)
 	velocity = Vector3(target.x,0,target.y)
 	var before := global_position
-	move_and_slide()
+	slide()
 	global_position.y = before.y
 	# The footing guard keeps it on its plate (plate edges are no collision).
 	contact.guard(before)
@@ -402,7 +404,7 @@ func _walk(delta: float) -> void:
 	contact.settle(delta,heading,state!=State.POUNCE and landing=="" and data.get("phases",{}).has("jump"))
 	facing = walker.facing
 	_air_frames(delta)
-	_animate()
+	_animate(delta)
 	# After a hop or a fall the contact's own landing speaks for the paws.
 	if not grounded: _set_down = true
 	_place_feet(heading)
@@ -501,8 +503,8 @@ func _rest_part() -> String:
 	return "idle"
 
 ## Shows the walk's pose, or at rest its own clips at their own pace.
-func _animate() -> void:
-	_voice.update(self,STATE_NAMES[state],0.0,get_physics_process_delta_time())
+func _animate(delta: float) -> void:
+	_voice.update(self,STATE_NAMES[state],0.0,delta)
 	if not _on_ground(): return
 	if not walker.resting():
 		shown_clip = walker.clip

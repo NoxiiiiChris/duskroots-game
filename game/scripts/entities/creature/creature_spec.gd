@@ -12,8 +12,9 @@ extends RefCounted
 const DATA_PATH := "res://data/creatures/kinds.json"
 const SCHEMA := 1
 const AGGRESSIONS: Array[String] = ["passive","neutral","hostile"]
-## "" or the role a kind plays (a boss).
-const ROLES: Array[String] = ["","boss"]
+## "" or the role a kind plays (a boss: SimTiers keeps it at full rate).
+const ROLE_BOSS := "boss"
+const ROLES: Array[String] = ["",ROLE_BOSS]
 const CONTROLS: Array[String] = ["own","scripted"]
 const ALLEGIANCES: Array[String] = ["wild","companion"]
 
