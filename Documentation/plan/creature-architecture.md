@@ -1908,7 +1908,8 @@ what binds.
   through the bounded reader; the bridge (Pose.CELL, cropped frames) and
   the frozen shaders in `tests/look_ab` go; then their release.
 - The spells' migration (spells chain); then the sampler path in
-  `read_frame` goes.
+  `read_frame` goes. Done: the spells read through the reader since
+  `f1c7de22b`, the shaders' sampler branch went on 2026-10-25 (13.10).
 - The review's coverage note: a kind's A/B shows up to four of its clips
   (and every split part), two poses and two facings; the pixel test checks
   every frame of every packed export.
@@ -2227,7 +2228,32 @@ texel coordinates once `dr_creature_heat` adds it. What the draft lacks:
 ### 13.10 Left
 
 - The spells chain moves `SpellSprites` onto the texel reader itself
-  (12.1.3); the shaders' sampler branch goes then.
+  (12.1.3); the shaders' sampler branch goes then. Built 2026-10-25
+  (`fix/frame-reader-sampler-branch`): the spells read through the reader
+  since `f1c7de22b` (28 libraries released). The usage check found every
+  frame the game draws on these shaders handed by `FrameReader` (CreatureLook,
+  the shadow twin, SpellSprites); off only where no frame was handed (a
+  resting pooled sprite, the warm-up's draws), and in three tools.
+  `dr_frame_read` now reads an empty frame with `frame_reader` off (fails
+  closed: nothing drawn, no white quad from an unhinted sampler); the column
+  scans (`dr_frame_column_rows`, none without a frame) and the fire's noise
+  texel read through the reader only; `dr_column_rows` and the `texel_size`
+  uniforms only the sampler took (crack glow, fire, spell sprite) went, the
+  halo keeps its own. The old looks of `capture_beast_look.gd` and
+  `capture_slime_look.gd` are handed their frames by a `FrameReader` of
+  their own; `test_frame_twins.gd` and its probe went (their sampler side
+  is gone). Proof: the window A/B tools run with `--fixed-fps 60` on the
+  change and on the six shader files as before it, 1188 pictures identical
+  byte for byte in every channel (the Slime's, Moosling's and fox's sheets,
+  the 28 spell libraries, the flame Elemental's pages, both old looks),
+  each run identical in its own three passes; the touched modules' tests
+  green (readings `~/godot-build/readings/2026-10-25-frame-reader/`, `fa`
+  and `fb`). Two traps found on the way: without a fixed frame step two
+  processes of the same code differ (`Engine.time_scale = 0` freezes the
+  shaders' `TIME` wherever the load left it: up to 53 steps on the Slime's
+  glow, 144 on the flame), so a before/after across processes needs it;
+  and `Image.getbbox` on an RGBA difference reads its alpha only, so a
+  comparison of pictures compares their bytes (Codex's finding).
 - Found on the way, not package 7's: `test_spawn_place` passes again on
   `main` (47 checks, 2026-10-25; the Hohlspinne asks the null-safe
   `GeneratedWorld.near_built_light` since W0). `test_ground_effect` parses
@@ -2279,5 +2305,6 @@ texel coordinates once `dr_creature_heat` adds it. What the draft lacks:
   nine missing `.uid` files (`ae754ec8c`).
 - Not this package's: the fish (living water F1, 30 exports,
   `creatures.md` §8.1c) are the fish chain's, their sheets released with F2.
-- Left: 13.10.
+- Left: 13.10 (the sampler branch built 2026-10-25; the slag's shader fire
+  its own package later).
 

@@ -11,8 +11,9 @@ extends "res://tests/capture_prop_stage.gd"
 ## 23f2c5770 (f6eacacf4), independent of the look part: its SpriteFrames from
 ## the kinds' own builders (the fox's sit and sleep split into enter and loop
 ## by the same code), the sprite drawn as they drew it (pixel size, scale,
-## pivot), crack glow + halo materials of their own with the frame and the
-## element tint on both passes, the sun shadow twin without the frame reader,
+## pivot), crack glow + halo materials of their own with the element tint on
+## both passes, handed the frame by a FrameReader of their own (the shaders'
+## sampler branch went, 13.10), the sun shadow twin without the frame reader,
 ## the contact shadow followed at the sprite's lift.
 ## Usage: Godot --path game --script res://tests/capture_beast_look.gd
 ## Writes artifacts/beast-look/<group>_<framing>_<light>_<pass>.png and a
@@ -187,6 +188,7 @@ func _show_old(beast: CharacterBody3D, old: bool) -> void:
 	var parts: Dictionary = _old.get(beast,{})
 	if not old:
 		if parts.is_empty(): return
+		(parts.reader as FrameReader).detach()
 		(parts.sun as Node).queue_free()
 		(parts.contact as Node).queue_free()
 		_old.erase(beast)
@@ -221,12 +223,14 @@ func _show_old(beast: CharacterBody3D, old: bool) -> void:
 	var depth: float = float(beast.get("body_radius")) if fox else Moosling.BODY_RADIUS
 	var record: Entity = beast.get("entity")
 	var tint: Color = Entity.ELEMENT_TINTS.get(record.primary_element,Color.WHITE)
-	var texture := sprite.sprite_frames.get_frame_texture(sprite.animation,sprite.frame)
 	for material: ShaderMaterial in [crack,halo]:
 		material.set_shader_parameter("depth_radius",depth)
-		material.set_shader_parameter("frame_texture",texture)
 		material.set_shader_parameter("element_tint",tint)
 	sprite.material_override = crack
+	# Its frame through the one texel reader (the shaders read no other way since
+	# creature-architecture.md 13.10): a frame of its own reads as the sampler read it.
+	var reader := FrameReader.attach(sprite)
+	for material: ShaderMaterial in [crack,halo]: reader.add(material)
 	var sun_parent := look.sun_shadow.get_parent()
 	var contact_parent := look.contact_shadow.get_parent()
 	sun_parent.remove_child(look.sun_shadow)
@@ -237,7 +241,7 @@ func _show_old(beast: CharacterBody3D, old: bool) -> void:
 	beast.add_child(contact)
 	contact.follow(sprite.position.y)
 	sun.sync()
-	kept.merge({"sun":sun,"contact":contact,"sun_parent":sun_parent,"contact_parent":contact_parent})
+	kept.merge({"sun":sun,"contact":contact,"sun_parent":sun_parent,"contact_parent":contact_parent,"reader":reader})
 	_old[beast] = kept
 
 ## Shows `frames` on `sprite` at the same animation and frame, paused.
