@@ -7,8 +7,12 @@ extends Node3D
 ## (wrapped by its measured width, so either language fits), the tail's tip
 ## on the node. It pops in (the body at the prompt's pop shares, then the
 ## glyph's grow steps a beat each), bobs a texel, plays a glyph's loop frames
-## and closes with the steps reversed. Without art (BubbleArt) it shows
-## nothing. Presentation only.
+## and closes with the steps reversed. Text given with its VoiceLine types in
+## after the pop, the letters a beat speaks showing at the beat's start, and
+## the body grows with the typed text (its widest typed line, one more line as
+## a line begins; Documentation/plan/voice-palette.md §1); then it stands its
+## seconds. Without a line the text shows whole. Without art (BubbleArt) it
+## shows nothing. Presentation only.
 
 const PIXEL_SIZE := InteractPrompt.PIXEL_SIZE
 ## Beats the body pops (InteractPrompt.POP_STEPS) before it stands at its size;
@@ -50,12 +54,16 @@ var label: Label3D
 var kind := Kind.NONE
 var glyph_id := ""
 var lines := PackedStringArray()
+## The text as given, and the line it types by (null: shown whole).
+var text := ""
+var voice_line: VoiceLine
 ## The priority it was shown with (OverheadBubbles compares it).
 var level := 0
 ## The beat it appeared on and the beat it is gone on.
 var appeared := 0
 var closes := 0
 var _body_size := Vector2i.ZERO
+var _typed := -1
 
 func _init() -> void:
 	body = _sprite("Body",BODY_PRIORITY)
@@ -98,26 +106,43 @@ func show_glyph(glyph_art: String, seconds: float, beat: int, priority: int) -> 
 	kind = Kind.EMOTE
 	glyph_id = glyph_art
 	lines = PackedStringArray()
+	text = ""
+	voice_line = null
 	_start(seconds,beat,priority)
 	return true
 
-## Shows `text` in the text bubble for `seconds` from `beat`. False (nothing
-## shown) without art or text.
-func show_text(text: String, seconds: float, beat: int, priority: int) -> bool:
-	var wrapped := wrap_lines(text)
+## Shows `value` in the text bubble from `beat`: typed by `typing` (a
+## VoiceLine of spoken(value)), then standing `seconds`; whole at once and
+## standing `seconds` without one. False (nothing shown) without art or text.
+func show_text(value: String, seconds: float, beat: int, priority: int, typing: VoiceLine = null) -> bool:
+	var wrapped := wrap_lines(value)
 	if art==null or wrapped.is_empty() or seconds<=0.0: return false
 	kind = Kind.TEXT
 	glyph_id = ""
 	lines = wrapped
-	_body_size = text_body(wrapped)
-	label.text = "\n".join(wrapped)
-	_start(seconds,beat,priority)
+	text = value
+	voice_line = typing
+	_typed = -1
+	_start(seconds,beat,priority,POP_BEATS+beats(typing.seconds) if typing!=null else 0)
 	return true
 
-func _start(seconds: float, beat: int, priority: int) -> void:
+## Keeps the text bubble standing `seconds` more from `beat` (the same text
+## again while it shows).
+func extend(seconds: float, beat: int) -> void:
+	if kind==Kind.TEXT: closes = maxi(closes,beat+beats(seconds))
+
+## The text a bubble of `value` reads: its wrapped lines joined by spaces.
+static func spoken(value: String) -> String:
+	return " ".join(wrap_lines(value))
+
+## Whole beats covering `seconds`.
+static func beats(seconds: float) -> int:
+	return ceili(seconds*1000.0/InteractPrompt.BEAT_MS)
+
+func _start(seconds: float, beat: int, priority: int, typing_beats: int = 0) -> void:
 	level = priority
 	appeared = beat
-	closes = beat+maxi(ceili(seconds*1000.0/InteractPrompt.BEAT_MS),POP_BEATS+CLOSE_STEPS.size())
+	closes = beat+maxi(typing_beats+beats(seconds),POP_BEATS+CLOSE_STEPS.size())
 	visible = true
 
 ## Gone at once (replaced or cleared).
@@ -177,6 +202,27 @@ static func wrap_lines(value: String) -> PackedStringArray:
 		out[TEXT_LINES-1] = last+ELLIPSIS
 	return out
 
+## The first `count` characters of `wrapped` (the lines as spoken() joins
+## them: one space between two lines), as lines; at least one, maybe empty.
+static func typed_lines(wrapped: PackedStringArray, count: int) -> PackedStringArray:
+	var out := PackedStringArray()
+	var left := count
+	for wrapped_line: String in wrapped:
+		if left<=0 and not out.is_empty(): break
+		out.append(wrapped_line.substr(0,maxi(left,0)))
+		left -= wrapped_line.length()+1
+	if out.is_empty(): out.append("")
+	return out
+
+## Characters typed on `beat` (all without a typing line).
+func typed_count(beat: int) -> int:
+	if voice_line==null: return spoken_length()
+	if beat-appeared<POP_BEATS: return 0
+	return mini(voice_line.typed(float(beat-appeared-POP_BEATS+1)*InteractPrompt.BEAT_MS/1000.0),spoken_length())
+
+func spoken_length() -> int:
+	return maxi(0," ".join(lines).length())
+
 ## The text body round `wrapped` (texels, outline included).
 static func text_body(wrapped: PackedStringArray) -> Vector2i:
 	var width := 0
@@ -201,6 +247,7 @@ func place(beat: int, pixels_per_metre: float) -> void:
 		body.region_rect = Rect2(art.emote_rect)
 		size = art.emote_rect.size
 	else:
+		_type(beat)
 		body.texture = art.body_texture(_body_size)
 		body.region_enabled = false
 		size = Vector2i(body.texture.get_width(),body.texture.get_height())
@@ -209,6 +256,16 @@ func place(beat: int, pixels_per_metre: float) -> void:
 	body.visible = true
 	_place_glyph(since,left,size,texel,lift)
 	_place_text(share,size,pixels_per_metre,lift)
+
+## The typed text and the body round it on `beat` (redone only when the
+## count of typed characters changes).
+func _type(beat: int) -> void:
+	var count := typed_count(beat)
+	if count==_typed: return
+	_typed = count
+	var shown := typed_lines(lines,count)
+	_body_size = text_body(shown)
+	label.text = "\n".join(shown)
 
 func _place_glyph(since: int, left: int, size: Vector2i, texel: float, lift: float) -> void:
 	var steps := (art.glyphs[glyph_id].grow as Array).size() if kind==Kind.EMOTE else 0

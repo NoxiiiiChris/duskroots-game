@@ -2178,5 +2178,41 @@
  "EMOTE_GREET": {
   "en": "Greet",
   "de": "Grüßen"
+ },
+ "SET_VOICES_VOLUME": {
+  "en": "Voices volume",
+  "de": "Stimmenlautstärke"
+ },
+ "SET_PLAYER_VOICE": {
+  "en": "Your voice",
+  "de": "Deine Stimme"
+ },
+ "SET_PLAYER_PITCH": {
+  "en": "Voice pitch",
+  "de": "Stimmhöhe"
+ },
+ "SET_VOICE_SAMPLE": {
+  "en": "Hear your voice",
+  "de": "Stimme anhören"
+ },
+ "VOICE_SAMPLE_LINE": {
+  "en": "Hello! This is how I sound.",
+  "de": "Hallo! So klinge ich."
+ },
+ "VOICE_BRIGHT": {
+  "en": "Bright",
+  "de": "Hell"
+ },
+ "VOICE_SOFT": {
+  "en": "Soft",
+  "de": "Weich"
+ },
+ "VOICE_LOW": {
+  "en": "Low",
+  "de": "Tief"
+ },
+ "VOICE_RASPY": {
+  "en": "Raspy",
+  "de": "Rau"
  }
 }

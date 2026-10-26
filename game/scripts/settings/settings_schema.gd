@@ -61,6 +61,11 @@ static func definitions() -> Array[Dictionary]:
 	result.append({"id":"audio/ambience_volume","category":"audio","type":"float","default":0.8,"min":0.0,"max":1.0,"label":"SET_AMBIENCE_VOLUME"})
 	result.append({"id":"audio/sfx_volume","category":"audio","type":"float","default":0.8,"min":0.0,"max":1.0,"label":"SET_SFX_VOLUME"})
 	result.append({"id":"audio/ui_volume","category":"audio","type":"float","default":0.7,"min":0.0,"max":1.0,"label":"SET_UI_VOLUME"})
+	result.append({"id":"audio/voices_volume","category":"audio","type":"float","default":0.8,"min":0.0,"max":1.0,"label":"SET_VOICES_VOLUME"})
+	result.append({"id":VoiceSettingsAdapter.VOICE,"category":"audio","type":"enum","default":str(VoiceChoice.DEFAULT_VOICE),"options":VoiceSettingsAdapter.options(),
+		"label":"SET_PLAYER_VOICE"})
+	result.append({"id":VoiceSettingsAdapter.PITCH,"category":"audio","type":"float","default":VoiceChoice.DEFAULT_PITCH,"min":VoiceChoice.MIN_PITCH,
+		"max":VoiceChoice.MAX_PITCH,"label":"SET_PLAYER_PITCH"})
 	result.append({"id":"audio/master_mute","category":"audio","type":"bool","default":false,"label":"SET_MUTE"})
 	_definitions = result
 	return _definitions

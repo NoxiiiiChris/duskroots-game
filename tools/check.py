@@ -529,6 +529,10 @@ commands = [
     # Player emotes: EmoteEvent round trip and checks, the repeat gap, the
     # session's send and apply, V tap and hold, the wheel's places and names.
     ('emote-wheel-tests', ['--headless', '--script', 'res://tests/test_emote_wheel.gd']),
+    # The figures' syllable voices (voice-palette.md): the shipped palette and the
+    # letter map, a line's schedule and melody, the speaker's timing, cut and bed,
+    # the bubble typing and growing with it, silent repeats, the voice settings.
+    ('voice-palette-tests', ['--headless', '--script', 'res://tests/test_voice_palette.gd']),
     # The creatures' health bars: who shows, the fade, the pale rest of a blow, the names.
     ('mob-bar-tests', ['--headless', '--script', 'res://tests/test_mob_bars.gd']),
     # Animals take a blow's damage but are never defeated: exhaustion, recovery, a spared companion.

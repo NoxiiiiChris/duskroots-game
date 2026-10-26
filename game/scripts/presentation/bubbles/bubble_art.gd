@@ -142,10 +142,12 @@ func body_texture(size: Vector2i) -> ImageTexture:
 	if _bodies.size()>=BODY_CACHE_LIMIT: _bodies.clear()
 	var image := Image.create_empty(size.x,size.y+tail_below(),false,Image.FORMAT_RGBA8)
 	var c := corner
+	# the middle is one pixel (from_data): filled at once, as a growing
+	# bubble builds a body on each beat it types
+	image.fill_rect(Rect2i(c,c,size.x-2*c,size.y-2*c),sheet.get_pixelv((pieces.c as Rect2i).position))
 	for x in range(c,size.x-c):
 		image.blit_rect(sheet,pieces.t,Vector2i(x,0))
 		image.blit_rect(sheet,pieces.b,Vector2i(x,size.y-c))
-		for y in range(c,size.y-c): image.blit_rect(sheet,pieces.c,Vector2i(x,y))
 	for y in range(c,size.y-c):
 		image.blit_rect(sheet,pieces.l,Vector2i(0,y))
 		image.blit_rect(sheet,pieces.r,Vector2i(size.x-c,y))

@@ -29,7 +29,7 @@ pipeline.
 | Languages | Every text in German and English: bubble texts are measured per language, the emote names live in `data/localization/ui.json` |
 | Art (2026-10-25) | The review sheet is **approved**: shipped as `game/assets/runtime/ui/bubbles/v1/` with a dated backup |
 | Fewer bubbles (2026-10-25) | Bubbles for everything were too much: the **mode and layer hint** after a switch and **every discovery** (new material, new shape, a learned piece, a recipe, a find) go **back to the HUD** as before. In the bubble stay the rift tool's other messages, the interact key, player emotes and all four creature triggers |
-| Sounds (2026-10-25) | Bubbles **appear silently** (hints, messages, reactions, the prompt); a player's emote speaks with the figure's **existing gibberish voice by mood** (`emotes.json` `voice`); the emote wheel uses the **mode wheel's** tick and mode sounds. Nothing generated |
+| Sounds (2026-10-25) | Bubbles **appear silently** (hints, messages, reactions, the prompt); a player's emote speaks with the figure's **existing gibberish voice by mood** (`emotes.json` `voice`); the emote wheel uses the **mode wheel's** tick and mode sounds. Nothing generated. Since 2026-10-26 the figure reads its bubbles in its own syllable voice and calls its emotes (`emotes.json` `call`, [voice-palette.md](voice-palette.md)) |
 
 ## 2. Emote ids
 
