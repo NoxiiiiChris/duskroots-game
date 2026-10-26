@@ -145,15 +145,21 @@ its twin for the tool's aim, and the structures' cut follows it.
 
 ### 2.6 Water, light, decoration
 
-- Flame: a lava channel along the far walls as a water record of the
-  version 2 cave (the water model's lava, its light shared along the
-  channel), dry lanes and the seal side dry. Earth: no water.
+- Flame: a lava channel along the far walls as lava traces of the version 2
+  cave's waters (`CaveBossChannel`: 2 m along the far two thirds of the rim,
+  no end basin, the seal side dry; the water model's lava, so it burns,
+  glows and brings the ash climate). Earth: no water.
 - A few light islands per room (earth: amber crystal clusters; flame: the
-  channel and vents) plus the warden's glow, within the engine's 8 omni
-  lights per object; they join the per-chunk light budget (visual-finish.md
-  §16.11) when it lands.
-- Rubble, jars, crystals and small decoration wobble or break when hit;
-  cover pillars never.
+  vents beside the channel, which has no light of its own) plus the
+  warden's glow: a room's own lights stay within `BossRoomKit.MAX_LIGHTS`
+  (5, group `boss_room_light`), under the engine's 8 omni lights per
+  object; they join the per-chunk light budget (visual-finish.md §16.11)
+  when it lands.
+- Small decoration, light crystals and vents (`BossRoomKit.BREAKS`) break
+  for the visit where a blow's own area reaches them (`WorldImpacts.reaches`,
+  on the host), back on the next visit; cover pillars, the hero piece, the
+  centre, the seal and the shrine never. The wobble of a touched piece
+  comes with the art.
 
 ## 3. Packages
 
@@ -172,19 +178,39 @@ commit, pushed. Captures only where the user looks at something.
 | BR8 | Art: earth and flame (parallel session) | Menhirs, stone head, amber clusters; basalt columns, obsidian posts, shards, vents, each through its art gate; placeholders swapped once both sides are in |
 | BR9 | Docs and the audio check | world.md, creatures.md, the roadmap, STATE.md; the room's sounds asked against `Documentation/audio/sfx-backlog.md` |
 
+State 2026-10-26 (branch `claude/musing-villani-aaf4d7`, unmerged): BR1
+a01b720b5, BR2a 6c47b2f77, BR2b with the room cut of BR3 d5aacfb63, BR4a
+6cddc44c0, BR4b a76aa5062, BR4c 9991e974a, BR5a 673566033, BR5b 3e6aefa63,
+BR6 a2876dbeb; BR7 and BR8 on `claude/boss-room-art-3a4afb` (acb8ccbe3 the
+prop set `bossroom` in look C+, approved; 90411b22c its sprites replace the
+placeholders, with BR6 merged in; the art in
+`tools/blender_pixel/props/bossroom_props.py`); BR9 the docs and the audio
+check.
+
 ## 4. Open (asked in their package)
 
 The cut variant, the lava channel's width and course and the room's light
 count (on the blockout, BR2); what the room shows while its warden is calm
 and what the shrine shows (BR4); each prop's look and size (BR7, BR8); the
-room's sounds (BR9; a piece's break is silent until then).
+room's sounds (BR9, asked 2026-10-26, see below).
 
-Comes with the art (BR7, BR8): a piece that a body touches wobbles through
-the props' touch path (PropTouches, WorldPropScatter.touch), which the
-placeholders' material cannot follow. The channel has no light of its own:
+Came with the art (BR7, BR8, user pick): the light pieces rock when a body
+touches them, the heavy stone stays rigid (the props' touch path); the seal
+is two post sprites with a glowing rune band between them, lit in the fight
+only. The channel has no light of its own:
 the vents beside it are its light (BossRoomKit.MAX_LIGHTS keeps a room
 within the lights an object takes until the per-chunk light budget lands).
 It gathers no volume, so it stays one cell (2 m) wide and its zone is its
 own cells; the room's pieces keep off every liquid but stand in the ash
 ring beside it (CaveWaters.liquid), and the hall's dry-floor rules leave
 the channel and its ash ring out.
+
+Sounds (user 2026-10-26, audio check; rows in `sfx-master-plan.md`, the
+open list in `sfx-backlog.md`): the channel already sounds as lava
+(`LiquidSounds`), a calming warden plays its death sound and a first
+victory the XP chime. A stone piece's break reuses `sfx_act_rock_break`;
+crystals, obsidian and vents or crusts get breaks of their own; the seal
+flares when the fight begins and fades when it goes dark; the shrine hums
+while its warden is ready, the vents hiss and the crystals ring as spot
+loops. Generated in the one pass with the cave creatures' and the
+elementals' sounds; until then the room is silent.

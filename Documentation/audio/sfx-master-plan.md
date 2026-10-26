@@ -145,6 +145,7 @@ length) · **Loop** · **Infl** (prompt influence) · **Bus** · **Prio** ·
 | `sfx_wx_lake_shore` | lake shore (3D) | 1 | 15 | yes | 0.4 | Ambience | P | Calm lake shore, gentle small waves lapping against pebbles, quiet and peaceful, no music |
 | `sfx_wx_lava_loop` | lava pool (3D) | 1 | 15 | yes | 0.4 | Ambience | P | Pool of molten lava, thick slow bubbling and popping, low hot hiss, no music |
 | `sfx_wx_lava_plop` | lava bubble burst | 3 | 1 | no | 0.6 | SFX | P | Single thick molten lava bubble bursting with a heavy wet plop and a short sizzle, dry, isolated |
+| `sfx_wx_vent_loop` | a lava vent's hiss (3D spot loop: a boss room's lava vents, the spatter cone) | 1 | 15 | yes | 0.4 | Ambience | L | A small lava vent in rock, clearly audible steady hot hiss with slow thick bubbling and an occasional soft pop, full and present, no music, no voices |
 | `sfx_wx_splash_enter` | player enters deep water | 4 | 1 | no | 0.6 | SFX | P | A small person stepping into deep water, medium splash with water swirling around the legs, dry, isolated |
 
 ### 4.4 Actions and tools
@@ -161,6 +162,9 @@ length) · **Loop** · **Infl** (prompt influence) · **Bus** · **Prio** ·
 | `sfx_act_tree_fall` | tree falls | 2 | 3 | no | 0.5 | SFX | P | A small tree cracking at the base, creaking, then falling and crashing into bushes with leaves rustling |
 | `sfx_act_mine` | mining a rock | 4 | 0.6 | no | 0.6 | SFX | P | Pickaxe hitting a large boulder, bright stony clank with gravel spray, close-mic, dry, isolated game foley |
 | `sfx_act_rock_break` | rock breaks apart | 3 | 1.2 | no | 0.6 | SFX | P | Boulder cracking and breaking into chunks that tumble onto the ground, close-mic, dry, isolated game foley |
+| `sfx_act_crystal_break` | a crystal piece shatters (a boss room's amber and pale crystals) | 3 | 1.2 | no | 0.6 | SFX | L | A cluster of thick resinous crystal cracking and shattering into shards that clink onto stone, a short warm ringing tail, close-mic, dry, isolated game foley |
+| `sfx_act_obsidian_break` | an obsidian shard snaps (boss room) | 3 | 1 | no | 0.6 | SFX | L | A slab of black volcanic glass snapping with a sharp brittle crack, glassy fragments skittering over rock, close-mic, dry, isolated game foley |
+| `sfx_act_ember_break` | a lava vent or a cooled lava crust breaks (boss room) | 3 | 1.2 | no | 0.6 | SFX | L | A crust of cooled lava cracking open with a dry rocky crunch, a short hot hiss and a few popping embers, close-mic, dry, isolated game foley |
 | `sfx_act_pickup` | matter flies into the memory | 4 | 0.5 | no | 0.5 | SFX | P | Tiny soft magical suck and pop as a small object is absorbed, with a faint crystal glint, very short, dry |
 | `sfx_act_punch_swing` | punch, air | 4 | 0.5 | no | 0.6 | SFX | P | Quick short swoosh of a fist punching through air, light cloth rustle, close-mic, dry, isolated |
 | `sfx_act_punch_hit_body` | punch hits a creature | 4 | 0.5 | no | 0.6 | SFX | P | Fist punch landing on a small creature, soft meaty thump, cartoonish but grounded, close-mic, dry, isolated |
@@ -540,6 +544,10 @@ resinous ring for its amber; no animal sound). Cued by `ElementalActor.sound` (`
 | `sfx_cave_trickle` | stones trickle down | 3 | 1.5 | no | 0.5 | Ambience | P | Small stones and grit trickling down a rock wall in a cave, dry, isolated |
 | `sfx_cave_rumble` | deep cave rumble | 2 | 4 | no | 0.3 | Ambience | P | Deep distant rumble moving through rock underground, ominous and slow |
 | `sfx_cave_breath` | cave "breathes" (unease) | 2 | 4 | no | 0.3 | Ambience | P | Low slow airflow through a dark cave passage like a giant breathing, hollow and eerie |
+| `sfx_cave_boss_seal_wake` | a boss room's seal flares as its warden's fight begins | 2 | 1.5 | no | 0.5 | SFX | L | A deep stone resonance swelling up with a rush of rift energy, a low humming flare that settles into a steady glow, dry |
+| `sfx_cave_boss_seal_fade` | the seal goes dark (its warden calmed) | 2 | 1.5 | no | 0.4 | SFX | L | A low humming tone of rift energy winding down and fading into a soft stony settle, calm and final, dry |
+| `sfx_cave_boss_shrine_loop` | a boss room's shrine while its warden is ready (3D spot loop) | 1 | 15 | yes | 0.3 | Ambience | L | A small stone shrine holding a steady low humming tone of rift energy with a slow soft pulse, clearly audible, full and present, no music, no voices |
+| `sfx_cave_crystal_loop` | a glowing crystal's ring (3D spot loop: a cave's crystals, a boss room's amber and pale crystals) | 1 | 15 | yes | 0.3 | Ambience | L | A glowing crystal cluster in a cave, clearly audible soft sustained resonant ringing with a slow shimmering swell, warm and calm, full and present, no music, no voices |
 
 ### 4.12 Props a body passes (user 2026-10-09: natural, dry, close)
 

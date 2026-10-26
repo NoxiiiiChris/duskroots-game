@@ -86,6 +86,15 @@ in the deepest hall of a medium and a hard cave (protected placeholder pillars; 
 built leaves it empty), the arrival hall as a shelter, light keeping the Hohlspinne's sites empty, the Erzknacker
 moving to another vein, and slimes of the rift's element in every cave (always there, their level by the rift).
 
+The wardens' boss rooms (A4.8, user 2026-10-24/25, built 2026-10-24 to 26; [boss-rooms.md](boss-rooms.md), plan/world.md
+§3.2 row "Caves: boss rooms") put earth and flame into rooms of their own in caves of layout version 2: the warden
+keeps to its hall and is woken at the seal, the hall is a shelter, the nearest player in it is its target; at zero
+health it **calms** for 3 game days and comes back (`CaveResidents.calm`; an old-rule slain warden reads as calmed).
+`WardenEncounter` holds the fight on the host (co-op health, participants, each one's drop, the first victory per
+element and player in the `findings` block). The fight runs from the library's data where nothing is drawn
+(`ElementalExport.fights_from`, the shared `MobProjectile` flies unseen), and a late joiner receives the warden's
+whole state (`ElementalState`); no new attacks, clips or art.
+
 ### 8.1b Twelve new wild creatures (user 2026-10-16)
 
 From a research on elemental toy creatures (generic animal archetypes only, never a toy's design) the user picked
