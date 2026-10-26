@@ -1,26 +1,31 @@
 class_name MenuRow
 extends HBoxContainer
 ## A row of floating entries in the title's ornament (user 2026-10-15, after
-## the ChatGPT mockup): a small diamond between two entries and under every
-## entry a fine line with a diamond in its middle; the focused entry's line
-## and diamond are gold and its diamond larger (the entry itself shows its
-## gold, gem and glow, MenuEntry). The lines stand in UNDERLINE_ROOM below
-## the entries, which reserve_underline() adds to the row's height.
+## the ChatGPT mockup; on the HUD grid in the Runenstein colours since
+## 2026-10-25): a small diamond between two entries and under every entry a
+## line with a diamond in its middle; the lit entry's line and diamond are
+## rift-lit and its diamond larger (the entry itself and the menu's rune
+## stone show the rest, MenuEntry and MenuMarker). The lines stand in
+## UNDERLINE_ROOM below the entries, which reserve_underline() adds to the
+## row's height; between two entries there is room for the rune stone.
 
-const SEPARATION := 40
-const UNDERLINE_ROOM := 10.0
-## Canvas units between an entry's text and its line, the line's thickness
-## and how far it runs past the text on both sides.
-const LINE_GAP := 3.0
-const LINE_WIDTH := 1.0
+const TEXEL := MenuStyle.TEXEL
+## Canvas units between an entry's text box and its line; the line is one
+## texel thick and runs LINE_REACH past the text on both sides.
+const LINE_GAP := 2.0
 const LINE_REACH := 8.0
-## Half the width of a diamond: under an entry, under the focused one, and
-## between two entries.
-const DIAMOND := 2.5
-const DIAMOND_FOCUS := 4.5
-const SEPARATOR := 3.5
-const IDLE := Color(MenuStyle.BRONZE,0.6)
-const FOCUS := MenuStyle.ACCENT
+## Reach of a diamond in texels from its centre: under an entry, under the
+## lit one, and between two entries.
+const DIAMOND := 1
+const DIAMOND_FOCUS := 2
+const SEPARATOR := 1
+const UNDERLINE_ROOM := LINE_GAP+(DIAMOND_FOCUS+1)*TEXEL
+## Canvas units the separator keeps clear of the rune stone on each side.
+const MARKER_CLEARANCE := TEXEL
+const SEPARATION := 2*(MenuMarker.REACH+(SEPARATOR+1)*TEXEL+MARKER_CLEARANCE)
+const IDLE := Color(MenuStyle.ENTRY_IDLE,0.45)
+const FOCUS := MenuStyle.RIFT
+const FOCUS_CORE := MenuStyle.ENTRY_LIT
 
 func _init() -> void:
 	alignment = BoxContainer.ALIGNMENT_CENTER
@@ -55,25 +60,28 @@ func focused() -> MenuEntry:
 		if entry.has_focus() and not entry.disabled: return entry
 	return null
 
-## The width of an entry's text (canvas units).
-static func text_width(entry: MenuEntry) -> float:
-	return entry.get_theme_font("font").get_string_size(entry.text,HORIZONTAL_ALIGNMENT_LEFT,-1,entry.get_theme_font_size("font_size")).x
-
 func _draw() -> void:
 	var row := entries()
 	var lit := focused()
 	for index in row.size():
 		var entry := row[index]
-		var width := text_width(entry)
-		var y := entry.position.y+entry.size.y+LINE_GAP
-		var left := entry.position.x-LINE_REACH
+		var width := entry.text_width()
+		var y := _snap(entry.position.y+entry.size.y+LINE_GAP)
+		var left := _snap(entry.position.x-LINE_REACH)
 		var colour := FOCUS if entry==lit else IDLE
-		draw_rect(Rect2(left,y,width+2.0*LINE_REACH,LINE_WIDTH),colour)
-		_diamond(Vector2(entry.position.x+width*0.5,y+LINE_WIDTH*0.5),DIAMOND_FOCUS if entry==lit else DIAMOND,colour)
+		draw_rect(Rect2(left,y,_snap(entry.position.x+width+LINE_REACH)-left,TEXEL),colour)
+		var middle := Vector2(_snap(entry.position.x+(width-TEXEL)*0.5),y)
+		_diamond(middle,DIAMOND_FOCUS if entry==lit else DIAMOND,colour)
+		if entry==lit: _diamond(middle,0,FOCUS_CORE)
 		if index+1<row.size():
 			var next := row[index+1]
-			var between := Vector2((entry.position.x+width+next.position.x)*0.5,entry.position.y+entry.size.y*0.5)
-			_diamond(between,SEPARATOR,IDLE)
+			_diamond(Vector2(_snap((entry.position.x+width+next.position.x-TEXEL)*0.5),_snap(entry.position.y+(entry.size.y-TEXEL)*0.5)),SEPARATOR,IDLE)
 
-func _diamond(centre: Vector2, half: float, colour: Color) -> void:
-	draw_colored_polygon(PackedVector2Array([centre+Vector2(0,-half),centre+Vector2(half,0),centre+Vector2(0,half),centre+Vector2(-half,0)]),colour)
+static func _snap(value: float) -> float:
+	return snappedf(value,TEXEL)
+
+## A pixel diamond of whole texels; `centre` is its middle texel's corner.
+func _diamond(centre: Vector2, reach: int, colour: Color) -> void:
+	for dy in range(-reach,reach+1):
+		var half := reach-absi(dy)
+		draw_rect(Rect2(centre.x-half*TEXEL,centre.y+dy*TEXEL,(half*2+1)*TEXEL,TEXEL),colour)

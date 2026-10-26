@@ -16,8 +16,12 @@ extends SceneTree
 ##     land or clouds gets none.
 ##   * BarParts: the experience bar's art (bars/v1) is there and its fill has
 ##     its track.
+##   * MenuEntry: the rift bands round lit letters reach the canvas units
+##     they name (the Runenstein mockup, user 2026-10-25).
 
 const SCALE := 2
+## Tolerance of a rift band's reach (canvas units).
+const BAND_TOLERANCE := 0.5
 const GRID_CENTRE := Vector2(MedallionOrbit.CENTRE,MedallionOrbit.CENTRE)
 ## Tolerance of the glint's distance from the ring radius (pixels).
 const RING_TOLERANCE := 1.5
@@ -52,6 +56,7 @@ func run() -> void:
 	_test_orbit_shader_feed()
 	_test_planet_layers()
 	_test_bar_parts()
+	_test_entry_bands()
 	print("MENU PARTS TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
 
@@ -397,3 +402,17 @@ func _test_bar_parts() -> void:
 	var track := BarParts.track(BarParts.XP)
 	check(track!=Rect2i() and track.size==Vector2i(BarParts.part(BarParts.XP_FILL).get_size()),"the experience fill has its track in its frame")
 	check(BarParts.track("load")==Rect2i(),"a bar without parts has no track")
+
+# --- menu entry ---------------------------------------------------------------
+
+func _test_entry_bands() -> void:
+	var server := TextServerManager.get_primary_interface()
+	var font: Font = DuskrootTypography.SCREEN_BOLD
+	var rid: RID = font.get_rids()[0]
+	var glyph := server.font_get_glyph_index(rid,MenuStyle.ENTRY_SIZE,"H".unicode_at(0),0)
+	var plain := server.font_get_glyph_size(rid,Vector2i(MenuStyle.ENTRY_SIZE,0),glyph)
+	for band: Array in MenuEntry.BANDS:
+		var reach := int(band[0])
+		var outlined := server.font_get_glyph_size(rid,Vector2i(MenuStyle.ENTRY_SIZE,reach*MenuEntry.OUTLINE_PER_UNIT),glyph)
+		var grown := (outlined.x-plain.x)*0.5
+		check(absf(grown-reach)<=BAND_TOLERANCE,"a rift band of reach %d grows the letters by %.2f units a side" % [reach,grown])

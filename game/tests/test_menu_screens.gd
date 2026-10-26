@@ -4,6 +4,10 @@ extends SceneTree
 ##     between the logo and the four entries, credits and back; Play hands
 ##     the book out of the scene, swings it to the front, opens it and fades
 ##     to the worlds;
+##   * the entries are the Runenstein (user 2026-10-25): the lit entry has
+##     the menu's one rune stone before it, which glides to a new focus,
+##     stands at once on a new screen, keeps clear of the row's diamonds and
+##     leaves with resting entries and with entries a fade frees;
 ##   * the codex is sized by the book one sees (user 2026-10-14): whole
 ##     physical pixels per book pixel, 1080p 3, 720p 2, 1664 rows 4, 2160p
 ##     6; the title stands on one axis (user 2026-10-15: logo, book, a row
@@ -55,6 +59,15 @@ func check(ok: bool, message: String) -> void:
 func find(node_name: String) -> Node:
 	return app.menu_items.find_child(node_name,true,false)
 
+## Whether the rune stone stands GAP before `entry`'s text on the texel grid,
+## centred on it within the texel it lifts.
+func _beside(marker: MenuMarker, entry: MenuEntry) -> bool:
+	var home := marker.home(entry)
+	var text_left := entry.get_global_rect().position.x+entry.text_left()
+	return is_equal_approx(marker.position.x,home.x) and absf(marker.position.y-home.y)<=MenuMarker.TEXEL \
+		and absf(text_left-marker.get_global_rect().end.x-MenuMarker.GAP)<=MenuMarker.TEXEL \
+		and is_zero_approx(fposmod(marker.position.x,MenuMarker.TEXEL))
+
 func run() -> void:
 	app = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
@@ -73,6 +86,9 @@ func run() -> void:
 		"the entries stand in a row with room for their lines, the focused one lit")
 	app.show_credits()
 	check(_ornaments()==1 and find("TitleLogo")==null,"the credits replace the title")
+	var credits_back := app.get_viewport().gui_get_focus_owner() as MenuEntry
+	var title_marker := app.menu.get_node_or_null(String(MenuMarker.NODE_NAME)) as MenuMarker
+	check(credits_back!=null and title_marker!=null and title_marker.target()==credits_back and not title_marker.gliding(),"a new screen places the stone at once")
 	app.show_menu()
 	check(find("TitleLogo")!=null,"back from the credits")
 	# The codex hovers and rocks in the title's scene; Play swings it to the front and opens it, then the fade.
@@ -93,6 +109,19 @@ func run() -> void:
 	var centres := [logo_rect.get_center().x,slot_rect.get_center().x,row_rect.get_center().x]
 	check(logo_rect.end.y<=slot_rect.position.y and slot_rect.end.y<=row_rect.position.y and absf(centres.max()-centres.min())<=1.0,
 		"logo, book and entries stand on one axis, one under the other %s" % [centres])
+	# The menu's rune stone floats before the lit entry and glides on.
+	var marker := app.menu.get_node_or_null(String(MenuMarker.NODE_NAME)) as MenuMarker
+	var play_entry := find("PlayButton") as MenuEntry
+	var settings_entry := find("SettingsButton") as MenuEntry
+	check(marker!=null and marker.visible and marker.target()==play_entry and play_entry.lit() and _beside(marker,play_entry),"the rune stone stands before the lit Play")
+	settings_entry.grab_focus()
+	check(marker.target()==settings_entry and marker.gliding() and settings_entry.lit() and not play_entry.lit(),"a new focus lights its entry and the stone glides there")
+	await create_timer(MenuMarker.GLIDE_SECONDS*2.0).timeout
+	await process_frame
+	check(not marker.gliding() and _beside(marker,settings_entry),"the glide ends before Settings")
+	var between := play_entry.get_global_rect().position.x+play_entry.text_width()+MenuRow.SEPARATION*0.5
+	check(marker.get_global_rect().position.x>=between+(MenuRow.SEPARATOR+0.5)*MenuRow.TEXEL,"the stone keeps clear of the diamond between two entries")
+	play_entry.grab_focus()
 	var stacked := TitleScreen.stacked(app)
 	var title_gui := CodexScreen.gui_scale(app)
 	var resting := book.rest_box.size
@@ -127,6 +156,7 @@ func run() -> void:
 	var column: Control = app.menu_target
 	await create_timer(opening*GLIDE_SHARE).timeout
 	var glided: Vector2 = book.global_position-app.menu.global_position
+	check(not marker.visible,"the stone leaves with the resting entries")
 	check(glided.distance_to(middle)<=GLIDE_SLACK and is_zero_approx(column.modulate.a) and is_zero_approx((find("TitleLogo") as Control).modulate.a),
 		"the logo and the entries fade and the book glides to the middle (%s, %s)" % [glided,middle])
 	for frame in range(FADE_WAIT_FRAMES):
@@ -158,14 +188,23 @@ func run() -> void:
 	check(menu.selected.world_id==second.world_id and is_equal_approx(menu.orbit.state().pulse,1.0) and calm<0.5,"the veins pulse when another world takes the orbit")
 	check(info.text.contains("Last played –"),"the info line follows the selection")
 	check(find("World_"+first.world_id) is MenuEntry and find("NewWorld") is MenuEntry and find("WorldsBack") is MenuEntry,"the rows, New world and Back are entries")
+	await process_frame
+	await process_frame
+	var lit_row := app.get_viewport().gui_get_focus_owner() as MenuEntry
+	check(lit_row!=null and marker.target()==lit_row and _beside(marker,lit_row),"the stone stands before the world list's lit entry")
 	# Details in the open codex.
 	menu._preview_world(first.world_id)
-	menu.show_details()
+	# Through the real fade, which frees the list's entries under the stone.
+	(find("WorldDetails") as MenuEntry).pressed.emit()
+	for frame in range(FADE_WAIT_FRAMES):
+		await process_frame
+		if menu.view=="details": break
 	var codex: CodexBook = menu.book
 	check(menu.view=="details" and codex!=null and find("CodexBook")==codex and codex.current_clip()==CodexBook.OPEN,"the details open the codex")
 	codex.advance(2.0)
 	await process_frame
 	check(codex.at_rest() and codex.active_side()==CodexBook.Side.RIGHT,"the open codex hands the keys to its right page")
+	check(not marker.visible and marker.target()==null,"the stone lets go of the entries the fade freed (regression 2026-10-25)")
 	check(is_equal_approx(codex.pixel_scale*gui,CodexScreen.physical_scale(codex,app.menu.size,gui)) and codex.position.is_equal_approx(CodexScreen.centred(codex,app.menu.size,gui)),
 		"the open codex takes the same whole pixels and stands in the middle")
 	var left_page := codex.content(CodexBook.Side.LEFT) as CodexPage
