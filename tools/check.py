@@ -473,6 +473,11 @@ commands = [
     # past blocked banks (a real Slime too), the water form, the tint.
     ('mob-footing-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_mob_footing.gd']),
     ('mob-water-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_mob_water.gd']),
+    # Living water (fish F1/F2, 2026-10-25): every fish export loads with its
+    # forms, swim table and released sheets; the swimming body keeps its band,
+    # the beat and the water (banks, wading, head-on bodies, a leap's reach).
+    ('fish-library-tests', ['--headless', '--script', 'res://tests/test_fish_libraries.gd']),
+    ('fish-swim-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_fish_swim.gd']),
     # The rescue hop's way (regression, Codex 2026-10-24): a low ceiling
     # flattens it, a wall between rules the place out.
     ('player-unstuck-arc-tests', ['--headless', '--script', 'res://tests/test_player_unstuck_arc.gd']),
