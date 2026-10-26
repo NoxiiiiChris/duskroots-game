@@ -122,7 +122,7 @@ func pace_of(clip: String) -> float:
 	return float(table.paces_m_s.get(clip,0.0))*size
 
 ## The water column at `at` (x, z): Vector2(surface, bed), NAN for no water
-## a fish swims in (dry, lava).
+## a fish swims in (dry, lava, or no bed found: its ground not built yet).
 func column(at: Vector3) -> Vector2:
 	var world := WorldRoot.of(fish)
 	if world==null: return Vector2(NAN,NAN)
@@ -131,7 +131,9 @@ func column(at: Vector3) -> Vector2:
 	if is_nan(surface) or world.lava_at(at): return Vector2(NAN,NAN)
 	var ray := PhysicsRayQueryParameters3D.create(Vector3(at.x,surface,at.z),Vector3(at.x,surface-BED_DEPTH,at.z),BED_MASK,[fish.get_rid()])
 	var hit := fish.get_world_3d().direct_space_state.intersect_ray(ray)
-	return Vector2(surface,float(hit.position.y) if not hit.is_empty() else surface-BED_DEPTH)
+	# A bed is never made up: without one the fish keeps out (Codex 2026-10-26).
+	if hit.is_empty(): return Vector2(NAN,NAN)
+	return Vector2(surface,float(hit.position.y))
 
 ## Whether water at `at` takes the fish: its belly clears the bed there with
 ## its axis at the surface at the most.
@@ -149,6 +151,15 @@ func band_y(water: Vector2, share: float) -> float:
 	var low := water.y+belly()+BELLY_CLEARANCE
 	var high := water.x-back()-SURFACE_MARGIN
 	return maxf(low,minf(y,high))
+
+## Puts the fish just come into the world into its band where it is (its
+## spawner, before its first tick); false when the water there does not
+## take it (it is not to stay).
+func settle() -> bool:
+	var at := fish.global_position
+	if not takes(at): return false
+	fish.global_position.y = band_y(column(at),fish.wanted_depth)
+	return true
 
 ## One physics step: it swims as its mind wants (Fish.wanted_*).
 func step(delta: float) -> void:

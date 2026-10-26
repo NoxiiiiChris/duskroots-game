@@ -56,12 +56,13 @@ func _director(world: PlanWorld) -> MobDirector:
 	var director := MobDirector.new()
 	director.world = world
 	director.fragments.configure(director)
+	director.fishes.configure(director)
 	return director
 
 func _free(director: MobDirector) -> void:
 	director.ahead.clear()
 	# A director that never entered the tree never took its parts in.
-	for part: Node in [director.frame_loader,director.fragments]:
+	for part: Node in [director.frame_loader,director.fragments,director.fishes]:
 		if part.get_parent()==null: part.free()
 	director.free()
 
@@ -231,6 +232,7 @@ func waits() -> void:
 	director.frame_loader.queue_free()
 	await process_frame
 	director.fragments.free()
+	director.fishes.free()
 	director.free()
 	world.free()
 	KindsAhead.forget_notes()
@@ -301,6 +303,7 @@ func start_gate() -> void:
 	director.frame_loader.queue_free()
 	await process_frame
 	director.fragments.free()
+	director.fishes.free()
 	director.free()
 	world.free()
 	KindsAhead.forget_notes()

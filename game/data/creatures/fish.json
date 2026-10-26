@@ -17,69 +17,314 @@
   "fish_bullhead": {
    "back_m": 0.0295,
    "band": "bottom",
-   "belly_m": 0.0197
+   "belly_m": 0.0197,
+   "climates": [
+    "stone",
+    "grove",
+    "forest"
+   ],
+   "deep": false,
+   "forms": [
+    "brook",
+    "gravel"
+   ],
+   "group": [
+    1,
+    2
+   ],
+   "rare": false,
+   "school": false,
+   "waters": [
+    "stream",
+    "river"
+   ]
   },
   "fish_carp": {
    "back_m": 0.1368,
    "band": "bottom",
-   "belly_m": 0.0877
+   "belly_m": 0.0877,
+   "climates": [
+    "grass",
+    "forest",
+    "swamp"
+   ],
+   "deep": false,
+   "forms": [
+    "moss",
+    "mirror",
+    "autumn",
+    "goldleaf"
+   ],
+   "group": [
+    2,
+    3
+   ],
+   "rare": false,
+   "school": false,
+   "waters": [
+    "lake",
+    "river"
+   ]
   },
   "fish_cave_loach": {
    "back_m": 0.0263,
    "band": "bottom",
-   "belly_m": 0.023
+   "belly_m": 0.023,
+   "climates": [],
+   "deep": false,
+   "forms": [
+    "rose",
+    "ochre"
+   ],
+   "group": [
+    1,
+    3
+   ],
+   "rare": false,
+   "school": false,
+   "waters": [
+    "cave"
+   ]
   },
   "fish_cave_tetra": {
    "back_m": 0.0461,
    "band": "middle",
-   "belly_m": 0.0431
+   "belly_m": 0.0431,
+   "climates": [],
+   "deep": false,
+   "forms": [
+    "rose",
+    "pearl"
+   ],
+   "group": [
+    6,
+    12
+   ],
+   "rare": false,
+   "school": true,
+   "waters": [
+    "cave"
+   ]
   },
   "fish_grayling": {
    "back_m": 0.0467,
    "band": "surface",
-   "belly_m": 0.0406
+   "belly_m": 0.0406,
+   "climates": [
+    "grass",
+    "grove",
+    "desert"
+   ],
+   "deep": false,
+   "forms": [
+    "dusk",
+    "noon"
+   ],
+   "group": [
+    2,
+    4
+   ],
+   "rare": false,
+   "school": false,
+   "waters": [
+    "stream",
+    "river"
+   ]
   },
   "fish_lantern": {
    "back_m": 0.0346,
    "band": "surface",
-   "belly_m": 0.0346
+   "belly_m": 0.0346,
+   "climates": [],
+   "deep": false,
+   "forms": [
+    "night",
+    "silver"
+   ],
+   "group": [
+    6,
+    12
+   ],
+   "rare": false,
+   "school": true,
+   "waters": [
+    "special"
+   ]
   },
   "fish_perch": {
    "back_m": 0.0536,
    "band": "middle",
-   "belly_m": 0.0355
+   "belly_m": 0.0355,
+   "climates": [
+    "stone",
+    "grass",
+    "grove"
+   ],
+   "deep": false,
+   "forms": [
+    "slate",
+    "sandstone"
+   ],
+   "group": [
+    3,
+    5
+   ],
+   "rare": false,
+   "school": false,
+   "waters": [
+    "lake",
+    "river"
+   ]
   },
   "fish_pike": {
    "back_m": 0.0858,
    "band": "middle",
-   "belly_m": 0.0858
+   "belly_m": 0.0858,
+   "climates": [
+    "stone",
+    "snow",
+    "forest"
+   ],
+   "deep": true,
+   "forms": [
+    "rime",
+    "banded",
+    "glacier"
+   ],
+   "group": [
+    1,
+    1
+   ],
+   "rare": true,
+   "school": false,
+   "waters": [
+    "lake"
+   ]
   },
   "fish_rudd": {
    "back_m": 0.0541,
    "band": "surface",
-   "belly_m": 0.0541
+   "belly_m": 0.0541,
+   "climates": [
+    "grass",
+    "grove",
+    "swamp"
+   ],
+   "deep": false,
+   "forms": [
+    "poppy",
+    "goldpoppy"
+   ],
+   "group": [
+    6,
+    12
+   ],
+   "rare": false,
+   "school": true,
+   "waters": [
+    "lake",
+    "river"
+   ]
   },
   "fish_sturgeon": {
    "back_m": 0.09,
    "band": "bottom",
-   "belly_m": 0.075
+   "belly_m": 0.075,
+   "climates": [
+    "grass",
+    "grove",
+    "forest",
+    "stone",
+    "snow",
+    "swamp",
+    "ash"
+   ],
+   "deep": true,
+   "forms": [
+    "night",
+    "pale"
+   ],
+   "group": [
+    1,
+    1
+   ],
+   "rare": true,
+   "school": false,
+   "waters": [
+    "lake"
+   ]
   },
   "fish_trout": {
    "back_m": 0.0472,
    "band": "middle",
-   "belly_m": 0.0364
+   "belly_m": 0.0364,
+   "climates": [
+    "stone",
+    "grove",
+    "ash"
+   ],
+   "deep": false,
+   "forms": [
+    "slag",
+    "spark",
+    "goldglow"
+   ],
+   "group": [
+    2,
+    3
+   ],
+   "rare": false,
+   "school": false,
+   "waters": [
+    "stream",
+    "river"
+   ]
   },
   "fish_veil": {
    "back_m": 0.0353,
    "band": "middle",
-   "belly_m": 0.0353
+   "belly_m": 0.0353,
+   "climates": [],
+   "deep": false,
+   "forms": [
+    "royal",
+    "moon"
+   ],
+   "group": [
+    1,
+    2
+   ],
+   "rare": false,
+   "school": false,
+   "waters": [
+    "special"
+   ]
   },
   "fish_wels": {
    "back_m": 0.1272,
    "band": "bottom",
-   "belly_m": 0.1122
+   "belly_m": 0.1122,
+   "climates": [
+    "swamp",
+    "forest",
+    "grass"
+   ],
+   "deep": true,
+   "forms": [
+    "deep",
+    "mist"
+   ],
+   "group": [
+    1,
+    1
+   ],
+   "rare": true,
+   "school": false,
+   "waters": [
+    "lake"
+   ]
   }
  },
- "schema": 1,
+ "schema": 2,
  "source": "tools/blender_pixel/fish/fish_table.py"
 }

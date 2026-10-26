@@ -156,6 +156,30 @@ Decided for the game (user 2026-10-24):
   stranded (noted once). Ponds join with F3 (a world-level pond surface; today the water model, the courses and
   filled pits). Checked by `game/tests/test_fish_swim.gd` (35 checks: a sprinting Frosthecht at the bank, head-on at a mob on a
   shelf and a leap at a flat bank among them) and the table tests in `test_fish.py`.
+- **F3 habitat and spawning (built 2026-10-26 on `claude/fish-f2`; user answers 2026-10-25):** `FishHabitat`
+  plans a chunk's fish from its world's generator alone (natural water: nothing spawns in water the player dug or
+  filled, though a fish may swim in where it joins its water; wild fish are not saved): per 16 m chunk 0 to 3 groups
+  by its share of water (3 cells at least). A group's kind fits its anchor cell's water (brooks above the lakes'
+  level, rivers that flow, still lakes, special waters: craters, sinkholes, mountain lakes; a cave's lakes and
+  brooks), the climate round it and, for the rare ones (Frosthecht, Nebelwels, Mondsteinstör: alone), deep water;
+  never ice, a frozen brook or lava. **The waters table** (user 2026-10-25): brooks and rivers Glutforelle (stone,
+  grove, ash) 2-3, Sonnensegel (grass, grove, desert) 2-4, Kieselgroppe (stone, grove, forest) 1-2; lakes and rivers
+  Mohnfeder school 6-12 (grass, grove, swamp), Schieferbarsch 3-5 (stone, grass, grove), Moosrücken 2-3 (grass,
+  forest, swamp); deep lakes Frosthecht (stone, snow, forest), Nebelwels (swamp, forest, grass), Mondsteinstör (every
+  climate but desert); caves only Kristallsalmler school 6-12, Tropfsteinschmerle 1-3; special waters Sternlaterne
+  school 6-12, Mondschleier 1-2. One form a group, the kind's first about half the time, the others sharing the rest;
+  each fish its own size within 15 % of its kind's (body, sprite and paces). **Natural ponds stay without fish** (user
+  2026-10-25: a pond is a 1.5 cm film on flat ground, no basin). The table lives in `game/data/creatures/fish.json`
+  (schema 2: waters, climates, group, deep, rare, school and the export's forms, written by `fish_table.py`).
+  `FishSpawner`, a part of `MobDirector`, brings a group into a resident chunk once its form's library is loaded (the
+  chunk plan, so the ring ahead loads it too; a cave's fish are asked for at its mounting and hold the director's
+  readiness, so the passage opens with them), places each fish at its spot inside its group's chunk and settles it
+  into its band before its first tick (a spot the water no longer takes, or over ground with no collision yet, stays
+  empty: a bed is never made up) and frees them with the chunk. Checked by
+  `game/tests/test_fish_habitat.gd` (over 2,304 chunks of one seed: 1,563 groups, all eleven overworld kinds, lakes,
+  rivers, brooks and special waters, the first form 0.49; a cave's lake holds only the cave kinds and its libraries
+  hold the readiness of a loader on threads; the spawner on the swim stage, no fish over unbuilt ground) and
+  `test_fish.py`.
 
 Pulled ahead (user 2026-10-24), independent of package 7: **W0 "reactive water"**: rings round standing figures,
 a waterline foam rim, a wave field on the one water surface, drift plants bobbing on it and a pile-up wave and

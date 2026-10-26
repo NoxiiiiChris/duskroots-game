@@ -9,14 +9,15 @@ extends Creature
 ## mind (F4) only sets what it wants: `wanted_way`, `wanted_mode`,
 ## `wanted_depth`, and asks it to leap (FishSwim.leap). It is placed before
 ## it comes into the world (its first tick reads where it is). Wild fish are
-## not saved: they are rebuilt from the seed (F3).
+## not saved: FishHabitat plans them from the seed, FishSpawner brings them
+## into a resident chunk (F3).
 
 ## Its export (a kind and a morph folder) and its kind's body table.
 const RUNTIME := "res://assets/runtime/creatures/%s/%s/"
 const FIRST_FORM := "v1"
 const FORM_FOLDER := "v1_%s"
 const TABLE_PATH := "res://data/creatures/fish.json"
-const TABLE_SCHEMA := 1
+const TABLE_SCHEMA := 2
 ## A glowing morph's look: crack glow and pixel halo in its glow colour, as
 ## the fragment mobs' (its depth look and light are F5's).
 const GLOW_STRENGTH := 1.4
@@ -33,6 +34,9 @@ var data: Dictionary = {}
 var traits: Dictionary = {}
 ## The player its body keeps clear of (the mobs it finds by their group).
 var player: Node3D
+## Its size against its kind's (FishHabitat.SIZE_SPREAD): its body, its
+## sprite and its paces scale with it.
+var size := 1.0
 var visual := AnimatedSprite3D.new()
 var swim: FishSwim
 ## What its mind wants: the way on the ground plane (zero: none), how it
@@ -45,20 +49,25 @@ var _look_state := CreatureLookState.new()
 ## fish.json, read once.
 static var _table: Dictionary = {}
 
-## Its kind and form and the player, before it comes into the world.
-func configure(kind_id: String, morph: String, local_player: Node3D) -> void:
+## Its kind and form, the player and its size, before it comes into the world.
+func configure(kind_id: String, morph: String, local_player: Node3D, individual_size: float = 1.0) -> void:
 	kind = kind_id
 	form = morph
 	player = local_player
+	size = individual_size
 
 ## Its export's folder: the first morph's (also by that morph's own name,
-## the first of the export's forms), or its form's beside it.
+## the first of its kind's forms in fish.json), or its form's beside it.
+## Read from the table, never by building a library (a chunk's plan names
+## its roots before the loader has them, MobDirector.chunk_plan).
 static func root_of(kind_id: String, morph: String) -> String:
-	var first := RUNTIME % [kind_id,FIRST_FORM]
-	var own := RUNTIME % [kind_id,FORM_FOLDER % morph]
-	if morph.is_empty() or Creature.library_exists(own): return first if morph.is_empty() else own
-	var forms: Dictionary = Creature.library_of(first).get("data",{}).get("forms",{})
-	return first if not forms.is_empty() and str(forms.keys()[0])==morph else own
+	var forms: Array = traits_of(kind_id).get("forms",[])
+	if morph.is_empty() or (not forms.is_empty() and str(forms[0])==morph): return RUNTIME % [kind_id,FIRST_FORM]
+	return RUNTIME % [kind_id,FORM_FOLDER % morph]
+
+## The kinds of fish.json, in its order.
+static func kinds() -> Array:
+	return (_read_table().get("kinds",{}) as Dictionary).keys()
 
 ## A kind's row of fish.json ({} for a kind not in it).
 static func traits_of(kind_id: String) -> Dictionary:
@@ -96,12 +105,13 @@ func _ready() -> void:
 	profile.casts_shadow = false
 	creature_look = CreatureLook.new(profile)
 	swim = FishSwim.new(self)
+	swim.size = size
 	var shape := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
 	sphere.radius = maxf(swim.back(),swim.belly())
 	shape.shape = sphere
 	add_child(shape)
-	if not creature_look.bind(self,visual,library,float(data.pixel_size),sphere.radius):
+	if not creature_look.bind(self,visual,library,float(data.pixel_size)*size,sphere.radius):
 		_inert()
 		return
 	creature_look.pivot(facing)

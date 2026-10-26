@@ -478,6 +478,9 @@ commands = [
     # the beat and the water (banks, wading, head-on bodies, a leap's reach).
     ('fish-library-tests', ['--headless', '--script', 'res://tests/test_fish_libraries.gd']),
     ('fish-swim-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_fish_swim.gd']),
+    # Where wild fish live (F3): the chunk plan by the waters table, a cave's
+    # lake for the cave kinds only, the spawner settling them in their band.
+    ('fish-habitat-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_fish_habitat.gd']),
     # The rescue hop's way (regression, Codex 2026-10-24): a low ceiling
     # flattens it, a wall between rules the place out.
     ('player-unstuck-arc-tests', ['--headless', '--script', 'res://tests/test_player_unstuck_arc.gd']),
