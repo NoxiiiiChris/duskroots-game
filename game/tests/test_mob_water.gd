@@ -293,7 +293,7 @@ func _check_fragment_mob() -> void:
 			ashore = true
 			break
 	check(recoiled and paddled,"struck in the water, it plays its hurt clip and then paddles")
-	check(walked,"it paddles with its slowest gait (gaits seen: %s)" % gaits.keys())
+	check(walked,"it paddles with its slowest gait (gaits seen: %s)" % [gaits.keys()])
 	check(ashore and absf(newt.global_position.y)<=FLOAT_TOLERANCE,"it climbs out onto the bank (%s)" % newt.global_position)
 	await _ticks(RESUME_TICKS)
 	check(is_instance_valid(newt) and not newt.state in ["recoil",FragmentMob.PADDLE] and newt.fights_player(),"ashore it takes up its fight with the player again (state %s)" % (newt.state if is_instance_valid(newt) else "gone"))

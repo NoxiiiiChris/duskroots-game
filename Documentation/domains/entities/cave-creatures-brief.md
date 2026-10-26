@@ -99,7 +99,7 @@ Decided by the user on 2026-10-10 (third round, on the look comparison and a dia
 | Values (earth) | **640 health**, phase two from 320. Blow 28, ground slam 34, whirl rush 30, splinter 16 per hit, rock columns 26, the shell's ring 30. It glides at **1.6 m/s**, in phase two at **2.3 m/s**; the rush runs at 6 m/s over 7 m |
 | Names (Dämmerkodex) | The **Wächter names**, with matching English names: Geröllwächter / Rubble Warden (earth), **Flammenwächter / Flame Warden** (flame; renamed by the user on 2026-10-10 from Schlackenwächter / Slag Warden, when its body became pure fire), Firnwächter / Firn Warden (frost), Flutwächter / Flood Warden (water), Dornwächter / Thorn Warden (nature), Sandwächter / Sand Warden (sun), Sichelwächter / Crescent Warden (moon), Splitterwächter / Shard Warden (star) |
 | Drops | Always a **Wirbelkern** of its element (a new rare ingredient: its glowing core stays in the heap), **10-14 matter** of its element (earth: stone) and **4-8 ore by the rift's tier** (iron, silver, Dämmererz) |
-| Chamber | A round chamber of about 14 m at the deepest point of **medium and hard rifts**, its element the rift's, four to six rock pillars as cover against the fists. **It does not come back**: its heap stays for good (natural caves are unique). The chamber itself is built by the cave session |
+| Chamber | A round chamber of about 14 m at the deepest point of **medium and hard rifts**, its element the rift's, four to six rock pillars as cover against the fists. **It does not come back**: its heap stays for good (natural caves are unique). The chamber itself is built by the cave session. *Replaced* (concept workshop 2026-10-17, built with the boss rooms 2026-10-25): it calms for 3 game days and returns ([boss-rooms.md](../../plan/boss-rooms.md)) |
 
 **Gates of the earth pilot (user, 2026-10-10, on pixel renders in eight directions and GIFs of the clips):** the
 model in look C+ ("Passt so"), the clips of life and locomotion (waking, falling apart, glide, turns, phase
@@ -271,7 +271,7 @@ sites" has the technical side.
 | Chamber | The **deepest hall** of a medium and a hard cave becomes the warden's chamber; the rock is not changed (existing caves keep loading as they are), so it is as large as its hall (10 to 16 m) |
 | Elements without a warden | The chamber stands **empty with its pillars**; the warden comes when its element is built (today earth and flame), with no change to the cave |
 | Pillars | Four to six **placeholders**, at least 2 m apart (gaps filled when a ring carries fewer than four), look passed by the user on a capture (2026-10-18, `capture_cave_chamber.gd`); **protected** like ruins: no edit under them, they never dissolve |
-| Boss rooms later | User 2026-10-18: the chambers become **larger, decorated rooms fitted to their warden**, not mini rooms: 22–26 m through a boss footprint in never-entered caves, a kit per warden, anteroom and seal, a higher cave cut in the room; a package of its own after the cave waters and the global build rework (user 2026-10-18). Research and decisions: [boss-rooms-research.md](boss-rooms-research.md) |
+| Boss rooms | User 2026-10-18: the chambers become **larger, decorated rooms fitted to their warden**, not mini rooms: 22–26 m through a boss footprint in never-entered caves, a kit per warden, anteroom and seal, a higher cave cut in the room; a package of its own after the cave waters and the global build rework (user 2026-10-18). Research: [boss-rooms-research.md](boss-rooms-research.md). Built 2026-10-24..26 (cave layout version 2; a version 1 cave keeps its deepest hall and pillars): decisions, design and packages in [boss-rooms.md](../../plan/boss-rooms.md), the technical side in plan/world.md §3.2 row "Caves: boss rooms" |
 | The chamber's peace | **Only the warden** spawns there; Glimmfalter may fly through on their way |
 | Drops | The **Wirbelkern** is matter now: eight ingredients `whirl_core_<element>`, placeholder icons, use open; the ore by tier: **medium silver, hard Dämmererz** |
 | Arrival hall | A **shelter**: hunters break off at its edge, wild creatures do not wander in (a swarm skips its finds) |
@@ -281,8 +281,10 @@ sites" has the technical side.
 | Tunnels | **No spawn sites in tunnels**; pathing into tunnels comes with the creature brain (A7) |
 | Further kinds | None (the four cave kinds and the slimes) |
 
-The slain warden's heap stays for good: its key `warden@<rift id>` joins its chamber chunk's removed set, saved
-with the cave's edits; a later visit finds the heap dead.
+A warden at zero health **calms** (boss rooms, 2026-10-25): its heap lies cold for 3 game days, saved with its
+chamber key `warden@<rift id>` and the game minute of its return in the world's list of defeated spawns
+(`DuskrootWorld.mark_defeated`), and it is back on the next visit after that. A warden slain under the old rule
+(its key in the chamber chunk's removed set, where it stays untouched) reads as calmed from the first load.
 
 ## Open points of the cave creatures
 

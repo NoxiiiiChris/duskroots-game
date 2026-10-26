@@ -6,13 +6,16 @@ extends SceneTree
 ##     one more of each and at least one lake, a flame cave lava pools and
 ##     lava springs and no water, a frost cave's lakes frozen); no lake, pool
 ##     or spring in a landing, no liquid in the arrival hall, the warden's
-##     chamber or round the arrival and the way back; water and lava apart.
+##     chamber (but for a flame boss hall's lava channel, CaveBossChannel,
+##     not counted as a spring) or round the arrival and the way back; water
+##     and lava apart.
 ##   * the floor the generator cuts of it: every dry cell walked to from the
 ##     arrival; lakes as surface lakes (their own water table, a rim to wade,
 ##     a deep middle in some); the cracked ash round every lava cell; frozen
 ##     lakes are ice; no river current in a cave.
 ##   * the cave keeps off its waters: no find, wall spot, thread, spawn site
-##     or pillar on a wet cell, still four pillars or more; the lava pools
+##     or pillar on a wet cell (a boss room's pieces off every liquid, the ash
+##     ring beside the channel carries them), still four pillars or more; the lava pools
 ##     are light islands.
 ##   * the water model in a cave: a pit beside a lake fills to its level
 ##     (a frozen one's too), a pit dug at a lava pool's rim fills with lava,
@@ -95,7 +98,7 @@ static func _rolls(cave: CaveLayout) -> Vector3i:
 static func _counts(waters: CaveWaters) -> Vector3i:
 	var springs := 0
 	for record: Dictionary in waters.traces:
-		if not str(record.key).contains(":"+CaveWaterPlan.POOL+":"): springs += 1
+		if not str(record.key).contains(":"+CaveWaterPlan.POOL+":") and not str(record.key).contains(":"+CaveBossChannel.KIND+":"): springs += 1
 	return Vector3i(waters.lakes.size(),springs,waters.pools.size())
 
 static func _digest(waters: CaveWaters) -> String:
@@ -125,11 +128,16 @@ func _rules(cave: CaveLayout, label: String) -> void:
 	if cave.element==CaveWaters.WATER: check(not waters.lakes.is_empty(),label+": a water cave holds a lake")
 	# The dry rooms: the arrival hall, the warden's chamber, the way in and out.
 	var chamber := CaveChamber.of(seed,CaveFinds.create(seed,cave))
+	var channel := {}
+	for cell: Vector2i in waters.channel:
+		for dy in range(-CaveWaterPlan.ASH_RING,CaveWaterPlan.ASH_RING+1):
+			for dx in range(-CaveWaterPlan.ASH_RING,CaveWaterPlan.ASH_RING+1): channel[cell+Vector2i(dx,dy)] = true
 	var wet := 0
 	for cell: Vector2i in cave.cells():
 		var at := (Vector2(cell)+Vector2(0.5,0.5))*CaveLayout.CELL
 		var dry_room := _room_cell(cave,cell,CaveSpawns.ARRIVAL_ROOM) or (not chamber.is_empty() and _room_cell(cave,cell,int(chamber.room)))
-		if waters.wet(cell) and (dry_room or at.distance_to(cave.arrival)<CaveWaterPlan.ARRIVAL_CLEAR or at.distance_to(cave.exit_centre)<CaveWaterPlan.ARRIVAL_CLEAR): wet += 1
+		var channelled := channel.has(cell) or (waters.behind.has(cell) and cave.in_boss(at))
+		if waters.wet(cell) and not channelled and (dry_room or at.distance_to(cave.arrival)<CaveWaterPlan.ARRIVAL_CLEAR or at.distance_to(cave.exit_centre)<CaveWaterPlan.ARRIVAL_CLEAR): wet += 1
 	check(wet==0,label+": no liquid reaches the arrival hall, the warden's chamber or the way in and out (%d cells)" % wet)
 	# Water and lava never meet unedited.
 	var near := 0
@@ -162,7 +170,7 @@ func _keep_off(cave: CaveLayout, label: String) -> void:
 		if str(spawn.kind)!=CaveSpawns.ERZKNACKER: wet += int(waters.wet_at(Vector2(spawn.x,spawn.z)))
 	var chamber := CaveChamber.of(seed,finds)
 	if not chamber.is_empty():
-		for pillar: Vector2 in chamber.pillars: wet += int(waters.wet_at(pillar))
+		for pillar: Vector2 in chamber.pillars: wet += int(waters.liquid(CaveLayout.cell_at(pillar)) if chamber.has("props") else waters.wet_at(pillar))
 		check((chamber.pillars as Array).size()>=CaveChamber.PILLARS.x,label+": the warden's chamber keeps %d pillars or more (%d)" % [CaveChamber.PILLARS.x,(chamber.pillars as Array).size()])
 	check(wet==0,label+": no find, wall spot, thread, spawn site or pillar on a wet cell (%d)" % wet)
 	var sources := finds.lights(null).map(func(island: Dictionary) -> String: return str(island.source))

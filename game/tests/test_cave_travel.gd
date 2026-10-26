@@ -13,7 +13,8 @@ extends SceneTree
 ##     good (also after a save and a reopened world);
 ##   * no rift core can be placed underground;
 ##   * an edit in the cave is saved into the cave's own folder, never into
-##     the overworld's edits;
+##     the overworld's edits, with the cave's layout version (CaveVersion),
+##     and the reopened cave is built at that version;
 ##   * the cave view hides the rock over the player's floor, the cave is dark;
 ##   * leaving: the same overworld again, the player where they stepped in;
 ##   * a cave left with unsaved edits keeps them until the next save, and
@@ -140,6 +141,7 @@ func _travels() -> void:
 	check(DirAccess.dir_exists_absolute(cave_folder) and _files(cave_folder,".dked")>=1,"the cave's edits and its mined vein lie in its own folder")
 	check(_files(folder+"/"+WorldCatalogue.EDITS_FOLDER,".dked")==0,"the overworld's edits hold none of it")
 	check(FileAccess.file_exists(cave_folder+"/"+CaveMemory.FILE),"the cave's memory lies with them")
+	check(cave.cave.version==CaveLayout.VERSION and CaveVersion.of(cave_folder)==CaveLayout.VERSION and FileAccess.file_exists(cave_folder+"/"+CaveVersion.FILE),"a cave never saved is built at the newest layout and saves that version with it")
 	spaces.memory.visit(unsaved_mark)
 	# A second edit stays unsaved over the way out and back in.
 	cave.edits.set_column(home+EDIT_OFFSETS[1],Vector3i(int(layout.rooms[0].level)+EDIT_STEPS,TerrainEdits.HARD,TerrainEdits.NO_WATER),cave.edits.revision+1)
@@ -176,6 +178,7 @@ func _travels() -> void:
 	await _travel()
 	cave = app.world_root
 	check(cave.edits.has_column(home+EDIT_OFFSETS[0]) and not cave.edits.has_column(home+EDIT_OFFSETS[1]),"the cave reads its saved edits")
+	check(cave.cave.version==CaveVersion.of(cave_folder),"and is built at the layout version saved with it")
 	check(mined.is_empty() or not cave.finds_left().any(func(find: Dictionary) -> bool: return str(find.key)==mined),"a mined vein stays gone in a reopened world")
 	check(app.spaces.memory.seen_at(saved_mark)>0.0 and app.spaces.memory.seen_at(unsaved_mark)==0.0,"and what was seen of it")
 	check(app.close_world(false),"the world closes")

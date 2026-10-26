@@ -11,11 +11,12 @@ extends LayeredFigure
 
 ## Glow (user rule: what glows emits real light, stepped where it lives): the
 ## breath of eyes, core and light from pose to pose, its strength as a heap,
-## slain and in the second phase, and the flash of a burst over the poses
-## after it (clip -> its first pose).
+## calmed (its heap lies cold and dark until it returns: user 2026-10-25, the
+## boss rooms) and in the second phase, and the flash of a burst over the
+## poses after it (clip -> its first pose).
 const BREATH := [1.0,1.06,1.12,1.06,1.0,0.94,0.88,0.94]
 const REST_GLOW := 0.35
-const DEAD_GLOW := 0.15
+const DEAD_GLOW := 0.0
 const PHASE_TWO_GLOW := 1.35
 const FLASH := [1.0,0.6,0.3,0.1]
 const FLASH_POSES := {"phase_change":7,"death":1,"slam":6}

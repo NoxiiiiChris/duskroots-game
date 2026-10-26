@@ -111,7 +111,7 @@ static func _in_arc(offset: Vector3, body_radius: float, reach: float, forward: 
 ## (SpellAuthority.credit).
 func strike(blow: Dictionary) -> Dictionary:
 	var report := {"hit":[],"player":false,"dealt":0.0}
-	if bool(blow.get("player",true)) and is_instance_valid(player) and _reaches(blow,player,Player.BODY_RADIUS): _hit_player(blow,report)
+	if bool(blow.get("player",true)) and is_instance_valid(player) and reaches(blow,player,Player.BODY_RADIUS): _hit_player(blow,report)
 	if bool(blow.get("mobs",true)):
 		var bodies := bystanders(blow)
 		var falloff := clampf(float(blow.get("falloff",0.0)),0.0,1.0)
@@ -136,10 +136,12 @@ func bystanders(blow: Dictionary) -> Array[Node3D]:
 		if body.has_method("grounded") and not body.grounded() and not body in blow.get("sure",[]): continue
 		if body.has_method("spared_by") and body.spared_by(blow.get("source")): continue
 		if blow.has("only") and not body in blow.only: continue
-		if _reaches(blow,body,float(body.get_meta(ActorContact.RADIUS_META,0.0))): result.append(body)
+		if reaches(blow,body,float(body.get_meta(ActorContact.RADIUS_META,0.0))): result.append(body)
 	return result
 
-func _reaches(blow: Dictionary, body: Node3D, radius: float) -> bool:
+## Whether `blow` reaches `body` (its edge `radius` m round it): the area
+## every hit uses, also for the pieces a blow breaks (ChamberProps).
+func reaches(blow: Dictionary, body: Node3D, radius: float) -> bool:
 	if body==blow.get("source") or body in blow.get("spare",[]): return false
 	if body in blow.get("sure",[]): return true
 	var offset: Vector3 = body.global_position-blow.at

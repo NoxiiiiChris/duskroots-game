@@ -162,7 +162,8 @@ func _swarm_route(spawn: Dictionary) -> Array[Vector3]:
 	var at := Vector2(spawn.x,spawn.z)
 	# On the arrival's storey no leg the swarm flies leads through the arrival
 	# hall (the shelter): each is checked from the stop it flies from.
-	var sheltered := int(spawn.storey)==int(world.cave.rooms[CaveSpawns.ARRIVAL_ROOM].storey) if world.cave!=null else false
+	# The shelters: the arrival hall and a boss hall (CaveSpawns.in_shelter).
+	var sheltered := CaveSpawns.shelter_storey(world.cave,int(spawn.storey))
 	var flown := at
 	while not left.is_empty():
 		var order := range(left.size())
@@ -178,7 +179,7 @@ func _swarm_route(spawn: Dictionary) -> Array[Vector3]:
 			if hit.is_empty():
 				lost.append(index)
 				continue
-			if sheltered and CaveSpawns.through_arrival(world.cave,flown,Vector2(hit.position.x,hit.position.z)): continue
+			if sheltered and CaveSpawns.through_shelter(world.cave,flown,Vector2(hit.position.x,hit.position.z)): continue
 			taken = index
 			stop = hit.position
 			break
@@ -193,7 +194,7 @@ func _swarm_route(spawn: Dictionary) -> Array[Vector3]:
 		for index: int in lost: left.remove_at(index)
 	# The swarm goes round its stops: a way back from the last to the first
 	# through the shelter turns into the same legs flown backwards.
-	if sheltered and route.size()>2 and CaveSpawns.through_arrival(world.cave,Vector2(route[-1].x,route[-1].z),Vector2(route[0].x,route[0].z)):
+	if sheltered and route.size()>2 and CaveSpawns.through_shelter(world.cave,Vector2(route[-1].x,route[-1].z),Vector2(route[0].x,route[0].z)):
 		var back := route.slice(1,route.size()-1)
 		back.reverse()
 		route.append_array(back)
@@ -266,8 +267,8 @@ func _spawn(key: String, kind: String, spawn: Dictionary) -> FragmentMob:
 	mob.name = kind.capitalize()+"_"+id.get_slice("@",1).replace(",","_").replace("-","n").replace(":","_")
 	mob.configure(record,director.player,director.ground,int(spawn.rng),hit.position,size)
 	if str(rule.faction)=="hostile":
-		mob.avoid = func(point: Vector3) -> bool: return director.on_plot(point) or world.near_built_light(point) or CaveSpawns.in_arrival(world.cave,point)
-	elif planned: mob.avoid = func(point: Vector3) -> bool: return CaveSpawns.in_arrival(world.cave,point)
+		mob.avoid = func(point: Vector3) -> bool: return director.on_plot(point) or world.near_built_light(point) or CaveSpawns.in_shelter(world.cave,point)
+	elif planned: mob.avoid = func(point: Vector3) -> bool: return CaveSpawns.in_shelter(world.cave,point)
 	# Placed before it comes into the world (ActorContact.enter): its first
 	# state reads its place, and its physics body is registered there.
 	ActorContact.enter(self,mob,hit.position)

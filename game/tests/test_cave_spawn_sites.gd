@@ -2,8 +2,9 @@ extends SceneTree
 ## Where creatures spawn in a cave (A4.8, user 2026-10-16), headless on the
 ## data:
 ##   * the warden's chamber: none in an easy cave; in a medium and a hard one
-##     the deepest hall beyond the arrival, the same again, with up to six
-##     pillars on its own floor and clear of every find;
+##     the deepest hall beyond the arrival (from layout version 2 the boss
+##     hall), the same again, with up to six pillars on its own floor and
+##     clear of every find;
 ##   * the plan: nothing in the arrival hall or the chamber; slime groups by
 ##     the tier's table in halls and side chambers, each in the rift's element
 ##     (one slime of a celestial element), its level the one at the rift
@@ -74,7 +75,9 @@ func _chamber(seed: WorldSeed, finds: CaveFinds, chamber: Dictionary, label: Str
 		return
 	check(not chamber.is_empty() and chamber.hash()==CaveChamber.of(seed,finds).hash(),label+": the same chamber again")
 	var room := int(chamber.room)
-	check(room!=CaveSpawns.ARRIVAL_ROOM and int(layout.rooms[room].kind)==CaveLayout.HALL,label+": the chamber is a hall beyond the arrival")
+	# Version 2 caves end in their boss hall (CaveLayout.BOSS_VERSION).
+	var kind := CaveLayout.BOSS if layout.version>=CaveLayout.BOSS_VERSION else CaveLayout.HALL
+	check(room!=CaveSpawns.ARRIVAL_ROOM and int(layout.rooms[room].kind)==kind,label+": the chamber is a hall beyond the arrival (the boss hall from version 2)")
 	check(halls.all(func(other: int) -> bool: return int(layout.rooms[other].level)>=int(chamber.level)),label+": in the deepest hall")
 	check(str(chamber.key)==CaveChamber.SLAIN_KEY % layout.id and chamber.chunk==CaveChamber.chunk_of(chamber.centre),label+": its key and chunk")
 	var pillars: Array = chamber.pillars

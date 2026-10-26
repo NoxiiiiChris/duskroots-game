@@ -368,10 +368,11 @@ func _apply(intent: Dictionary, planned: Dictionary, style: int, props: Array = 
 	TerrainHollowOps.square(self,str(intent.actor),changed,hollowed,next)
 	return {"ok":true,"reason":"","revision":next,"changed":changed,"hollowed":hollowed,"flowed":flow(changed),"matter":matter,"removed_props":removed_props,"actor":intent.actor}
 
-## Something of the world gone for good without an edit (a cave's warden
-## slain, user 2026-10-16): `key` joins `chunk`'s removed set, saved with
-## the edits. It keeps the chunk's revision (no edit in flight turns stale)
-## and stays out of any open undo step (nothing undoes a death).
+## Something of the world marked for good without an edit (a cave's warden
+## slain under the old rule, user 2026-10-16; since the boss rooms the mark
+## that such a warden was read, CaveResidents.READ_KEY): `key` joins
+## `chunk`'s removed set, saved with the edits. It keeps the chunk's revision
+## (no edit in flight turns stale) and stays out of any open undo step.
 func retire(chunk: Vector2i, key: String) -> bool:
 	if key.is_empty() or key.length()>TerrainEdits.MAX_KEY or key.to_utf8_buffer().size()!=key.length(): return false
 	if edits.is_removed(chunk,key): return true

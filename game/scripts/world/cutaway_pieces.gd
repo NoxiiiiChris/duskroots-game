@@ -143,12 +143,14 @@ static func tick() -> void:
 		if creature==null: _shadows.erase(id)
 		elif not sog: _cast(creature,true)
 
-## Whether the ground at `foot` is cut away: above the cave's cut, in a
-## home's cut, in the depth view's band or the tunnel view's window
-## (cutaway_hides, depth_view_hides and tunnel_view_hides, as the shaders
-## decide).
+## Whether the ground at `foot` is cut away: above the cave's cut unless a
+## boss room's own cut shows it, in a home's cut, in the depth view's band or
+## the tunnel view's window (cutaway_hides, depth_view_hides and
+## tunnel_view_hides, as the shaders decide).
 static func cut(foot: Vector3) -> bool:
-	if foot.y>float(CutawayGlobals.value(CutawayGlobals.CAVE_CUT,DepthCutaway.CAVE_OFF)): return true
+	if foot.y>float(CutawayGlobals.value(CutawayGlobals.CAVE_CUT,DepthCutaway.CAVE_OFF)):
+		var room := {"room":CutawayGlobals.value(DepthCutaway.ROOM_GLOBAL,Vector4.ZERO),"rim":CutawayGlobals.value(DepthCutaway.RIM_GLOBAL,Vector4.ZERO)}
+		if not DepthCutaway.room_shows(room,foot): return true
 	var floor := float(CutawayGlobals.value(&"cutaway_floor",0.0))
 	if foot.y>floor+StructureCutaway.CUT_STEPS*StructureCutaway.STEP:
 		for rect: StringName in [&"cutaway_rect",&"cutaway_near_row",&"cutaway_near_col"]:

@@ -2,10 +2,11 @@ class_name ElementalHands
 extends RefCounted
 ## The hands of an elemental as its actor leads and shows them: each an
 ## ElementalHand (its simulation), an ElementalPiece (its picture: over the
-## body the body clip's layer, free its own clips) and an ElementalFist (its
-## body in the world while it sticks in the ground). Where a hand is comes
-## from the export (library.json hands_m), so a hand is let go and caught on
-## the spot its body's picture shows it.
+## body the body clip's layer, free its own clips; none while its actor is not
+## drawn, ElementalActor.drawn) and an ElementalFist (its body in the world
+## while it sticks in the ground). Where a hand is comes from the export
+## (library.json hands_m), so a hand is let go and caught on the spot its
+## body's picture shows it.
 
 var actor: ElementalActor
 var list: Array[ElementalHand] = []
@@ -19,9 +20,10 @@ func _init(owner_actor: ElementalActor) -> void:
 	for layer: String in actor.data.layers.names:
 		var hand := ElementalHand.new(layer)
 		list.append(hand)
-		var piece := ElementalPiece.create(actor.library,layer)
-		actor.add_child(piece)
-		_pieces.append(piece)
+		if actor.drawn:
+			var piece := ElementalPiece.create(actor.library,layer)
+			actor.add_child(piece)
+			_pieces.append(piece)
 		var fist := ElementalFist.create(actor,hand)
 		actor.add_child(fist)
 		fists.append(fist)
@@ -78,6 +80,7 @@ func drop() -> void:
 
 ## Shows each hand: over the body `lift` m up like it, free where it is.
 func present(lift: float, glow: float) -> void:
+	if _pieces.size()!=list.size(): return
 	var over := CardinalFacing.screen_to_world(Vector2(0.0,1.0))*ElementalPiece.OVER_BODY_M
 	for index in range(list.size()):
 		var hand := list[index]
@@ -86,3 +89,17 @@ func present(lift: float, glow: float) -> void:
 
 func as_data() -> Array:
 	return list.map(func(hand: ElementalHand) -> Dictionary: return hand.as_data())
+
+## Whether `saved` holds a state of each of its hands, in order (as_data).
+func valid_data(saved: Variant) -> bool:
+	if not saved is Array or (saved as Array).size()!=list.size(): return false
+	for index in range(list.size()):
+		if not list[index].valid_data((saved as Array)[index],actor.data.timing_ms): return false
+	return true
+
+## Sets each hand back as `saved` holds it (valid_data was asked first); its
+## fist follows it.
+func restore(saved: Array) -> void:
+	for index in range(list.size()):
+		list[index].restore(saved[index])
+		fists[index].follow()
