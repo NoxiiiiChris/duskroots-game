@@ -74,6 +74,7 @@ class Limits:
     curve_cycles: tuple[float, ...] = (1.5, 2.0, 2.5, 3.0, 3.5, 4.0)    # a curve takes the first that fits
     curve_slow: tuple[float, ...] = (1.0, 0.85, 0.7, 0.55, 0.4)         # ... and the pace dips to the first share
     change_seconds: tuple[float, ...] = (0.4, 0.6, 0.2, 0.8)           # a gait change takes the first that joins
+    curve_settle: float = 0.5        # cycles before a curve's end by which its turn is complete (creature_gait.curve)
 
 
 @dataclass(frozen=True)
@@ -170,7 +171,7 @@ class Kit:
                             (limits.max_drop, limits.max_bend)):
             for cycles in limits.curve_cycles:
                 for slow in limits.curve_slow:
-                    motion = cg.curve(self.rest, pattern, strike, angle, cycles, slow)
+                    motion = cg.curve(self.rest, pattern, strike, angle, cycles, slow, limits.curve_settle)
                     clip = Clip(motion, count(motion.duration), False, gait_name, strike=strike)
                     if not self.reach_faults(name, clip, limit, bend):
                         return motion, cycles

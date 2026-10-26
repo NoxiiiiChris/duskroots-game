@@ -52,9 +52,14 @@ def squared_feet(char: dict) -> dict[str, tuple[float, float]]:
 
 @dataclasses.dataclass(frozen=True)
 class Body:
-    """The pose parts of one rig: `scale` turns the adult's distances into this rig's (the calf)."""
+    """The pose parts of one rig: `scale` turns the adult's distances into this rig's (the calf); `amp` is
+    the pose-style level (neutral 1.0, deutlich 1.3, stark 1.6): it scales every offset from the stance (angles,
+    the COG's drop, lean, roll and shift) but never the stance itself nor the feet, so a planned gait keeps
+    its pace and its planted feet (the shared creature_actions.stylize scales absolute values, which would
+    move the stance and the feet)."""
     char: dict
     scale: float = 1.0
+    amp: float = 1.0
 
     @property
     def legs(self) -> cr.Legs:
@@ -73,27 +78,27 @@ class Body:
         tail_wave = a sideways S-wave along the tail (deg); feet = {limb: (forward, up) or (inward, forward, up)}
         adult m off the stance (up from the ground: each control stands rig_setup.pad_float lower, as the model's
         pads float a little above its ground)."""
-        s = self.scale
-        pose = {"COG": {"loc": (0.0, -(STANCE_DROP + drop) * s, shift * s), "rot": (lean, 0.0, roll)}}
+        s, a = self.scale, self.amp
+        pose = {"COG": {"loc": (0.0, -(STANCE_DROP + drop * a) * s, shift * a * s), "rot": (lean * a, 0.0, roll * a)}}
         for bone, rot in (("PELVIS", pelvis), ("SPINE.1", spine), ("SPINE.2", withers), ("SPINE.3", withers),
                           ("NECK", neck), ("HEAD", head)):
             if any(rot):
-                pose[bone] = {"rot": tuple(rot)}
+                pose[bone] = {"rot": tuple(v * a for v in rot)}
         if jaw:
-            pose["JAW"] = {"rot": (-jaw, 0.0, 0.0)}
+            pose["JAW"] = {"rot": (-jaw * a, 0.0, 0.0)}
         for bone, own, sign in (("EAR.L", ear_l, 1.0), ("EAR.R", ear_r, -1.0)):
             back, spread = own if own is not None else ears
             if back or spread:
-                pose[bone] = {"rot": (-back, 0.0, sign * spread)}
+                pose[bone] = {"rot": (-back * a, 0.0, sign * spread * a)}
         if any(trunk):
             for bone, share in zip(TRUNK, TRUNK_CURL_SHARE):
-                pose[bone] = {"rot": (trunk[0] * share, 0.0, trunk[1] * share)}
+                pose[bone] = {"rot": (trunk[0] * share * a, 0.0, trunk[1] * share * a)}
         if scoop:
-            pose["SCOOP"] = {"rot": (scoop, 0.0, 0.0)}
+            pose["SCOOP"] = {"rot": (scoop * a, 0.0, 0.0)}
         if any(tail) or tail_wave:
             for k, (bone, share) in enumerate(zip(TAIL, TAIL_SHARE)):
                 wave = tail_wave * (1 if k % 2 == 0 else -1)
-                pose[bone] = {"rot": (-tail[0] * share, 0.0, tail[1] * share + wave)}
+                pose[bone] = {"rot": (-tail[0] * share * a, 0.0, (tail[1] * share + wave) * a)}
         pad = self.char["rig_setup"]["pad_float"]
         planted = {limb: (0.0, 0.0, 0.0) for limb in pad}
         for limb, value in (feet or {}).items():

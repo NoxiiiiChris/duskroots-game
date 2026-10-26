@@ -184,6 +184,10 @@ def build(char_dir: Path, save: bool = False, pose_style: dict | None = None, sa
                                             creature_rig.REACH_EPS)
             if misses:
                 raise ValueError("planned poses out of a leg's reach:\n" + "\n".join(misses[:20]))
+            flips = creature_rig.pole_faults(rig, char["rig_setup"]["legs"], actions.planned_frames(),
+                                             creature_rig.POLE_CLEAR)
+            if flips:
+                raise ValueError("planned poses whose knee may flip sideways:\n" + "\n".join(flips[:20]))
     else:
         info["joints"] = {k: [round(c, 4) for c in v] for k, v in sorted(joints.items())}
 

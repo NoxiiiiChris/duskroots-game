@@ -1,8 +1,16 @@
 """Firnhauer Blender Actions (keying in tools/blender_pixel/creature_actions.py).
 
-Rig gate (2026-10-25): the stance every clip stands on and the stress poses. Gaits, idles and the other clips
-come after the gate. Pose parts, bone axes, the stance and the gate's poses: poses.py (the calf keys the same
-poses on its own rig, characters/firnhauer_calf/actions.py).
+The stance every clip stands on, the rig gate's stress poses, the pose-style test idle (keyed pose by pose,
+below) and every clip in which the mammoth moves: the gaits with their starts, stops, curves and changes and
+the turns on the spot, planned in gaits.py as functions of time and sampled at the 100 ms beat (locomotion
+quality rule, user 2026-10-01/02). Pose parts, bone axes, the stance and the gate's poses: poses.py (the calf
+keys the same poses on its own rig, characters/firnhauer_calf/actions.py).
+
+Pose style: the shared creature_actions.stylize scales absolute channel values, which would move this rig's
+stance (the COG's drop, the squared feet). Every clip is therefore keyed as it is ("_fixed") and its
+pose-style level (character.json "pose_style" "body", or the --style of a variant master) is the pose
+parts' amplitude (poses.Body.amp): it scales the offsets from the stance and never the feet, so a planned
+gait keeps its pace and its planted feet.
 
 A rig without rig_setup.plan (the first build, before plan_measure.py has measured it) keys both clips on the
 rig's rest pose: the plan is what the stance is made from.
@@ -17,29 +25,75 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import creature_actions as ca  # noqa: E402
 
-poses, = ca.local_modules(HERE, ["poses"])
+poses, gaits = ca.local_modules(HERE, ["poses", "gaits"])
 CHAR = json.loads((HERE / "character.json").read_text())
 PREFIX = CHAR["prefix"]
 ANIMS = CHAR["animations"]
 PLANNED = "plan" in CHAR["rig_setup"]
+GATE_CLIPS = ("stance", "rig_stress")
 
 
-def action_keys() -> dict[str, dict[int, dict]]:
-    """Action name -> {timeline frame: pose}."""
+def style_idle(body) -> list[dict]:
+    """The pose-style test idle (rig gate decision: walk and idle in neutral, deutlich and stark): breathing,
+    a weight shift from side to side, the trunk swinging and curling, the ears flapping, the tail swishing.
+    Never exported (no game block)."""
+    p = body.p
+    return [
+        p(),
+        p(drop=0.01, withers=(1, 0, 0), head=(1, 0, 0), trunk=(3, 4), ears=(0, 4), tail=(2, 6)),
+        p(drop=0.02, roll=0.8, withers=(2, 0, 0), head=(2, 0, 2), trunk=(6, 8), ear_l=(0, 10), ear_r=(0, 4),
+          tail=(3, 10), tail_wave=4),
+        p(drop=0.015, roll=1.0, head=(1, 0, 3), trunk=(5, 4), scoop=6, ear_l=(-2, 14), ear_r=(0, 6), tail=(2, 4),
+          tail_wave=6),
+        p(drop=0.005, roll=0.5, head=(0, 0, 1), trunk=(2, -2), ears=(0, 6), tail=(1, -4)),
+        p(roll=-0.6, head=(-1, 0, -2), trunk=(3, -8), ear_l=(0, 4), ear_r=(-2, 12), tail=(2, -10), tail_wave=-4),
+        p(drop=0.01, roll=-0.8, head=(-2, 0, -3), trunk=(6, -6), scoop=-8, ears=(0, 8), tail=(3, -6)),
+        p(drop=0.01, head=(0, 0, -1), trunk=(4, -2), ears=(0, 4), tail=(2, 0)),
+    ]
+
+
+def _amp(style: dict | None, spec: dict, default: float = 1.0) -> float:
+    """A clip's pose-style level: the variant master's --style, else the clip's own pose_style, else `default`."""
+    return float((style if style is not None else spec.get("pose_style") or {}).get("body", default))
+
+
+def action_keys(style: dict | None = None) -> dict[str, dict[int, dict]]:
+    """Action name -> {timeline frame: pose}; `style` overrides every clip's own pose-style level."""
     if not PLANNED:
-        return {ANIMS["stance"]["action"]: ca.keyed([{}]),
-                ANIMS["rig_stress"]["action"]: ca.keyed([{}] * len(ANIMS["rig_stress"]["sample_frames"]))}
+        return {ANIMS[clip]["action"]: ca.keyed([{}] * len(ANIMS[clip]["sample_frames"])) for clip in GATE_CLIPS}
+    fixed = lambda poses_: [{**pose, "_fixed": True} for pose in poses_]  # noqa: E731
     body = poses.Body(CHAR)
-    return {ANIMS["stance"]["action"]: ca.keyed([body.p()]),
-            ANIMS["rig_stress"]["action"]: ca.keyed(poses.stress_poses(body))}
+    keys = {ANIMS["rig_stress"]["action"]: ca.keyed(fixed(poses.stress_poses(body)))}
+    if "style_idle" in ANIMS:
+        keys[ANIMS["style_idle"]["action"]] = ca.keyed(fixed(style_idle(
+            poses.Body(CHAR, amp=_amp(style, ANIMS["style_idle"])))))
+    amp = _amp(style, {}, gaits.STYLE)
+    plan = gaits.KIT if amp == gaits.STYLE else gaits.kit_for(amp)
+    for name, clip in gaits.KIT.clips.items():
+        if len(ANIMS.get(name, {}).get("frame_durations_ms", [])) != clip.poses:
+            raise ValueError(f"{name}: character.json is stale, run tools/blender_pixel/gait_specs.py firnhauer")
+        # a comparison variant's searches may find other lengths for a curve or a change: such a clip keeps
+        # the chosen level's plan (only the loops are compared on the pose-style sheet)
+        source = plan if plan.clips.get(name) and plan.clips[name].poses == clip.poses else gaits.KIT
+        keys[ANIMS[name]["action"]] = ca.keyed(fixed([source.pose_at(name, t) for t in source.clips[name].starts()]))
+    return keys
 
 
 def planned_frames() -> dict[str, list[int]]:
     """Action name -> key frames whose feet the legs must reach (checked after the build: creature_rig.ik_misses)."""
     if not PLANNED:
         return {}
-    return {ANIMS[clip]["action"]: ANIMS[clip]["sample_frames"] for clip in ("stance", "rig_stress")}
+    clips = [*GATE_CLIPS, *(name for name, clip in gaits.CLIPS.items() if clip.motion)]
+    if "style_idle" in ANIMS:
+        clips.append("style_idle")
+    return {ANIMS[clip]["action"]: ANIMS[clip]["sample_frames"] for clip in clips}
+
+
+def travel(anim: str) -> list[list[float]]:
+    """Master metres the body moves from each key pose to the next, [forward, to its right], so the planted
+    feet stay where they stand (creature_motion.py -> library.json travel_m)."""
+    return gaits.travel(anim)
 
 
 def build_all(rig, style: dict | None = None) -> list[str]:
-    return ca.build_all(rig, HERE, action_keys(), style)
+    return ca.build_all(rig, HERE, action_keys(style), None)

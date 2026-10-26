@@ -81,12 +81,30 @@ def bones() -> list[list]:
     return out
 
 
-def legs() -> list[dict]:
+def stance_shift(plan: dict | None) -> dict[str, float]:
+    """Per leg, master m along +Y (back) its foot moves from the rig's rest into the squared stance (poses.py
+    squared_feet: under the middle of its girdle's roots); 0 before the plan is measured."""
+    if not plan:
+        return {key: 0.0 for key in LEG_KEYS}
+    middle: dict[str, list[float]] = {}
+    for limb in plan["limbs"]:
+        middle.setdefault(limb["girdle"], []).append(limb["root"][1])
+    return {limb["name"]: sum(middle[limb["girdle"]]) / len(middle[limb["girdle"]]) - limb["paw"][1]
+            for limb in plan["limbs"]}
+
+
+def legs(plan: dict | None = None) -> list[dict]:
+    """The IK legs. Each pole stands POLE_DISTANCE behind the elbow (in front of the knee) as the leg stands
+    in the squared stance, not in the model's half step: a pole left at the half step's knee lies on the way
+    of the foot's stride, and the knee swings out sideways where the foot passes it (the right fore leg in
+    the walk, 2026-10-26)."""
+    shift = stance_shift(plan)
     out = []
     for key in LEG_KEYS:
         upper, lower, foot = leg_bones(key)
+        pole_y = round(POLE_SIDE[key[0]] * POLE_DISTANCE + shift[key], ROUND)
         out.append({"chain": [upper, lower], "foot": foot, "ik": f"IK_LEG_{key[0]}.{key[1]}",
-                    "pole": f"POLE_LEG_{key[0]}.{key[1]}", "pole_offset": [0.0, POLE_SIDE[key[0]] * POLE_DISTANCE, 0.0]})
+                    "pole": f"POLE_LEG_{key[0]}.{key[1]}", "pole_offset": [0.0, pole_y, 0.0]})
     return out
 
 
@@ -434,7 +452,7 @@ def rig_setup(character: str, char: dict, rig: str) -> dict:
         "root_bone": "ROOT",
         "guide_points": points,
         "bones": [[name, joint(head), joint(tail), parent, deform] for name, head, tail, parent, deform in bones()],
-        "legs": legs(),
+        "legs": legs(old.get("plan") if old.get("scheme", "guide") == rig else None),
         "legs_note": "the order is the planner's limb order: FL, FR, HL, HR",
         "weight_map": model.get("weight_map", {}),
         "weight_default": "SPINE.1",

@@ -94,6 +94,7 @@ def build_rig(char: dict, joints: dict, col, root_obj) -> bpy.types.Object:
 
 PLAN_EPS = 1.5e-3      # m the built rig may differ from rig_setup.plan (the plan is rounded to 0.1 mm)
 REACH_EPS = 1.5e-3     # m a leg's tip may stay away from its foot control in a planned pose
+POLE_CLEAR = 0.1       # share of a leg's length its pole stays off the line root -> foot in a planned pose
 
 
 def plan_faults(rig, setup: dict) -> list[str]:
@@ -161,6 +162,40 @@ def ik_misses(rig, legs: list[dict], frames: dict[str, list[int]], tolerance: fl
         bone.location, bone.rotation_euler, bone.scale = (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (1.0, 1.0, 1.0)
     scene.frame_set(frame_before)
     return misses
+
+
+def pole_faults(rig, legs: list[dict], frames: dict[str, list[int]], min_share: float) -> list[str]:
+    """Key poses in which a leg's IK pole comes closer than `min_share` of the leg's length to the line from
+    the leg's root to its tip: the plane the knee bends in is barely defined there and flips sideways as the
+    foot passes the pole (Firnhauer 2026-10-26: a pole left at the knee of the model's half step lay on the
+    way of the right fore foot's stride, and the knee flicked out in the walk)."""
+    scene = bpy.context.scene
+    frame_before = scene.frame_current
+    bones = rig.data.bones
+    length = {leg["ik"]: sum(bones[b].length for b in leg["chain"]) for leg in legs}
+    faults = []
+    rig.animation_data_create()
+    for name, keys in frames.items():
+        action = bpy.data.actions[name]
+        rig.animation_data.action = action
+        if hasattr(rig.animation_data, "action_slot") and action.slots:
+            rig.animation_data.action_slot = action.slots[0]
+        for frame in keys:
+            scene.frame_set(frame)
+            for leg in legs:
+                pb = rig.pose.bones
+                root, tip, pole = pb[leg["chain"][0]].head, pb[leg["chain"][-1]].tail, pb[leg["pole"]].head
+                line = (tip - root).normalized()
+                off = pole - root
+                share = (off - line * off.dot(line)).length / length[leg["ik"]]
+                if share < min_share:
+                    faults.append(f"{name} frame {frame}: the pole of {leg['ik']} lies {share * 100:.0f} % of the "
+                                  "leg from the line root -> foot")
+    rig.animation_data.action = None
+    for bone in rig.pose.bones:
+        bone.location, bone.rotation_euler, bone.scale = (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (1.0, 1.0, 1.0)
+    scene.frame_set(frame_before)
+    return faults
 
 
 # ---------------------------------------------------------------- weights

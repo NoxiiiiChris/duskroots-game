@@ -377,19 +377,20 @@ def change_fits(a: Pattern, b: Pattern, seconds: float, travel: float) -> bool:
 
 
 def curve(rest: tuple[Vec, ...], gait: Pattern, strike: float, angle: float, cycles: float = 1.0,
-          slow: float = 1.0) -> Motion:
+          slow: float = 1.0, settle: float = 0.5) -> Motion:
     """One cycle of the gait that ends facing `angle` further left: the body and its way turn over the foot
     that stands in the first half, the foot in the air lands along the new way, then the other follows; a
     foot only turns in the air. `cycles` (a whole number of half cycles above one): the turn is spread over
-    that many cycles, each foot landing along the way as it is then, and is complete half a cycle before
-    the end (a long body whose legs cannot follow an octant within one stance). `slow` (below 1): the pace
-    dips to that share while the body turns and is back when the turn is complete, so the steps shorten
-    meanwhile (a wide body on short legs: the outer legs' roots sweep further than they reach at the full
-    pace)."""
+    that many cycles, each foot landing along the way as it is then, and is complete `settle` cycles (half a
+    cycle) before the end (a long body whose legs cannot follow an octant within one stance; a gait whose
+    feet stand longer than half a cycle needs a settle of at least its stance, or a foot set down while the
+    body still turns stands off the loop at the end). `slow` (below 1): the pace dips to that share while the
+    body turns and is back when the turn is complete, so the steps shorten meanwhile (a wide body on short
+    legs: the outer legs' roots sweep further than they reach at the full pace)."""
     seconds = cycles * gait.period
     turned = ((lambda t: angle * smooth(2.0 * t / gait.period)) if cycles == 1.0 else
-              (lambda t: angle * smooth(t / (seconds - gait.period / 2.0))))
-    turning = gait.period / 2.0 if cycles == 1.0 else seconds - gait.period / 2.0
+              (lambda t: angle * smooth(t / (seconds - settle * gait.period))))
+    turning = gait.period / 2.0 if cycles == 1.0 else seconds - settle * gait.period
     pace = _ramped(gait.speed, gait.speed, seconds) if slow == 1.0 else _dipped(gait.speed, turning, slow)
     return _plan(rest, gait, gait, seconds, strike, pace, turned, lambda t: 0.0, lambda t: 0.0)
 
