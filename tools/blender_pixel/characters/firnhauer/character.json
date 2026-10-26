@@ -30,7 +30,8 @@
       "charge": "3.0 m/s, 8 poses a cycle (0.8 s, 2.4 m), below the player's run (3.9 m/s) so it can be outrun; every foot strikes exactly on a pose",
       "changes": "change clips of their own for all six gait pairs, both ways, _l and _r",
       "turns": "standing turns in 45 degree steps plus turn_fast_left/right for the hurried defence; no hop",
-      "reach_note": "strides are pace times cycle; the legs' stretch and reach are measured with plan_measure.py once the guide skeleton exists (read-only GLB slices 2026-10-25: pillar legs 0.6-0.7 m thick, free 0.85-0.95 m below the belly, feet 1.85 m apart along and 1.2-1.4 m across); if the strides do not fit, a stance test sheet goes to the user"
+      "reach_note": "strides are pace times cycle; the legs' stretch and reach are measured with plan_measure.py once the guide skeleton exists (read-only GLB slices 2026-10-25: pillar legs 0.6-0.7 m thick, free 0.85-0.95 m below the belly, feet 1.85 m apart along and 1.2-1.4 m across); if the strides do not fit, a stance test sheet goes to the user",
+      "review": "approved by the user 2026-10-26 on the gait review before the export (characters/firnhauer/gait_preview.py, eight directions, prints): slow, walk, amble, charge with starts, stops, curves, all twelve changes and the turns"
     },
     "clips": {
       "idles": "the base idle plus graze (scoop snow aside, pluck, chew), snow_shower (blows snow over back and crest), scent (trunk up, ears spread; also the alarm's lead-in) and twitch (ear flap, tail tuft)",
@@ -7891,6 +7892,7 @@
       "right": "turn_right",
       "fast_left": "turn_fast_left",
       "fast_right": "turn_fast_right"
-    }
+    },
+    "foot_planted_m": 0.001
   }
 }

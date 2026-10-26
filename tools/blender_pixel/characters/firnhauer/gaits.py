@@ -54,7 +54,12 @@ def kit_for(amp: float = STYLE) -> kit.Kit:
 
 KIT = kit_for()
 CLIPS = KIT.clips
-pose_at, travel, specs, runtime, check = KIT.pose_at, KIT.travel, KIT.specs, KIT.runtime, KIT.check
+pose_at, travel, specs, check = KIT.pose_at, KIT.travel, KIT.specs, KIT.check
+
+
+def runtime() -> dict:
+    """The gait table the game walks by (creature_gait_kit.Kit.runtime) and when a foot counts as standing."""
+    return {**KIT.runtime(), "foot_planted_m": parts.FOOT_PLANTED_M}
 
 
 if __name__ == "__main__":

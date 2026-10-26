@@ -48,6 +48,8 @@ TURN_LIFT = 0.2           # adult master m a foot lifts stepping round on the sp
 TURN_SECONDS = 1.6        # the adult's octant calm: each diagonal pair steps twice, 4 poses a step
 TURN_FAST_SECONDS = 0.6   # ... in a fight: each pair steps once, 3 poses a step
 CHANGE_SECONDS = (0.8, 1.2, 1.6, 2.0, 0.6, 2.4, 2.8)   # a gait change takes the first length that joins both loops
+FOOT_PLANTED_M = 0.001    # game m: a foot this close to the ground stands (runtime.foot_planted_m); the lowest
+                          # planned swing pose holds a foot 1.8 mm up (adult walk_to_charge), the calf's 2.7 mm
 STYLE = 1.3               # the gaits' pose-style level (poses.Body.amp): deutlich (user 2026-10-26, pose-style sheet)
 CURVE_SETTLE = 0.75       # cycles before a curve's end its turn is complete: the slow gait's feet stand 0.75 of a
                           # cycle, and a foot set down while the body still turns would stand off the loop

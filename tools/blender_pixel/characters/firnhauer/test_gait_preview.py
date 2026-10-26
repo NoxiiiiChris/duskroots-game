@@ -5,6 +5,9 @@
 """
 from __future__ import annotations
 
+import json
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -69,6 +72,78 @@ class StampTests(unittest.TestCase):
         self.assertNotIn("walk", stamps)
         self.assertFalse(gait_preview.fresh(stamps, "walk", STAMP, self.pixel, POSES))
         self.assertEqual(stamps, {"amble": STAMP})
+
+
+# The page's own script in Node with a stub DOM and pictures whose loading the test settles by hand.
+NODE_HARNESS = r"""
+const vm = require('vm');
+const script = process.argv[1];
+const pending = [];
+class Img { constructor(){ this.complete=false; this.naturalWidth=0; this.l={}; }
+  set src(v){ this._src=v; pending.push(this); } get src(){ return this._src; }
+  addEventListener(t,f){ (this.l[t]=this.l[t]||[]).push(f); }
+  settle(ok){ this.complete=true; this.naturalWidth=ok?10:0; (this.l[ok?'load':'error']||[]).forEach(f=>f()); } }
+const el = () => ({ value:'', checked:true, textContent:'', style:{}, children:[], add(){}, appendChild(c){ this.children.push(c); },
+  replaceChildren(){ this.children=[]; }, getContext(){ return { clearRect(){}, drawImage(){}, beginPath(){}, ellipse(){}, fill(){} }; } });
+const ids = {}; ['section','dir','zoom','prints','play','main','status'].forEach(k => ids[k] = el());
+ids.zoom.value = '1';
+const ctx = { document:{ getElementById:k=>ids[k], createElement:()=>el() }, Image:Img, Option:function(t,v){ this.text=t; this.value=v; },
+  performance:{ now:()=>0 }, requestAnimationFrame(){}, Promise, Math, String, Map, JSON };
+vm.createContext(ctx);
+vm.runInContext(script + '\nglobalThis.probe={isReady:()=>ready,build};', ctx);
+const flush = () => new Promise(r => setImmediate(r));
+(async () => {
+  const out = {};
+  // overlapping loads: section 0 still loading when section 1 is chosen; section 0's pictures arrive first
+  const first = pending.splice(0);
+  ids.section.value = '1'; ctx.probe.build();
+  const second = pending.splice(0);
+  first.forEach(i => i.settle(true)); await flush(); await flush();
+  out.ready_after_old_load = ctx.probe.isReady();
+  second.forEach(i => i.settle(true)); await flush(); await flush();
+  out.ready_after_new_load = ctx.probe.isReady();
+  // a picture that fails keeps the section stopped and is named
+  ids.section.value = '2'; ctx.probe.build();
+  const third = pending.splice(0);
+  if (third.length === 0) throw new Error('section 2 loaded nothing new');
+  third.forEach((i, k) => i.settle(k !== 0)); await flush(); await flush();
+  out.ready_after_failure = ctx.probe.isReady();
+  out.status_after_failure = ids.status.textContent;
+  // the failed picture is cached: building again names it at once instead of waiting for an event
+  ctx.probe.build(); await flush(); await flush();
+  out.ready_after_cached_failure = ctx.probe.isReady();
+  out.status_after_cached_failure = ids.status.textContent;
+  console.log(JSON.stringify(out));
+})();
+"""
+
+
+def _page_script() -> str:
+    data = {"title": "t", "frame": [8, 8], "pixel_size": 0.01, "elevation": 25.0,
+            "directions": gait_review_dirs(), "angles": [0] * 8, "anchor": [4, 6], "planted": 0.001,
+            "travel": {}, "feet": {}, "crops": {},
+            "sections": [{"title": f"s{k}", "rows": [{"label": "r", "frames": [[f"c{k}", 0, 0, 100], [f"c{k}", 1, 0, 100]]}]}
+                         for k in range(3)]}
+    page = gait_preview.PAGE.replace("__DATA__", json.dumps(data))
+    return page.split("<script>", 1)[1].split("</script>", 1)[0]
+
+
+def gait_review_dirs() -> list[str]:
+    return list(gait_preview.gait_review.DIRECTIONS)
+
+
+@unittest.skipUnless(shutil.which("node"), "node is needed to run the page's script")
+class PreloadTests(unittest.TestCase):
+    def test_only_the_newest_section_starts_and_a_missing_frame_stops_it(self):
+        proc = subprocess.run(["node", "-e", NODE_HARNESS, _page_script()], capture_output=True, text=True, timeout=60)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        out = json.loads(proc.stdout.strip().splitlines()[-1])
+        self.assertFalse(out["ready_after_old_load"])
+        self.assertTrue(out["ready_after_new_load"])
+        self.assertFalse(out["ready_after_failure"])
+        self.assertIn("fehlende Frames", out["status_after_failure"])
+        self.assertFalse(out["ready_after_cached_failure"])
+        self.assertIn("fehlende Frames", out["status_after_cached_failure"])
 
 
 if __name__ == "__main__":

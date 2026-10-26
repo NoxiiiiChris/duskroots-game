@@ -6,7 +6,8 @@
 render: every planned clip of character.json (the ones with "travel", and the stance) rendered from the
 master in eight directions and posted in look C+ (creature_layers.post_character); a clip this tool already
 rendered from the master as it is now (build/gait_review/<creature>/rendered.json) is skipped, so a stopped
-batch resumes.
+batch resumes. The raw renders are removed once posted: some 11,000 frames of both creatures with their data
+passes filled the disk (2026-10-26).
 page: the feet and the body's way measured on the master (creature_motion.py through creature_export, which
 also refuses a planted foot that drifts), the walks of gait_review.py (start, loop, stops, curves, gait
 changes, turns on the spot, as GaitWalker plays them) and one page that plays them in every direction with
@@ -88,6 +89,9 @@ def render(creature: str, clips: list[str]) -> None:
         for clip in batch:
             build.render_raw(creature, clip, raw_root)
         creature_layers.post_character(creature, char, prof, batch)
+        for clip in batch:      # the raw frames and data passes fill the disk (2x supersampled, 16-bit depth)
+            for suffix in build.RAW_LAYERS:
+                shutil.rmtree(raw_root / f"{clip}{suffix}", ignore_errors=True)
         stamps.update({clip: stamp for clip in batch})
         save_stamps(creature, stamps)
         print("RENDERED", k + len(batch), "of", len(todo), flush=True)
@@ -163,7 +167,7 @@ figure{margin:0} figcaption{color:#a9afba;font-size:11px;text-align:center} canv
 <label>Richtung <select id="dir"><option value="">alle 8</option></select></label>
 <label>Zoom <select id="zoom"><option>0.5</option><option selected>0.75</option><option>1</option></select></label>
 <label><input type="checkbox" id="prints" checked> Fußabdrücke</label>
-<button id="play">Pause</button></header>
+<button id="play">Pause</button><span id="status"></span></header>
 <main id="main"></main>
 <script>
 const D=__DATA__;
@@ -175,7 +179,21 @@ const imgs={};
 function img(clip,dir,pose){const k=clip+'/'+dir+'/'+pose;if(!imgs[k]){const i=new Image();i.src='frames/'+clip+'/'+dir+'/'+String(pose).padStart(2,'0')+'.webp';imgs[k]=i;}return imgs[k];}
 // screen vector of a facing (degrees from east, clockwise on screen) for forward and right
 function axes(oct){const a=(D.angles[((oct%8)+8)%8])*Math.PI/180;return {f:[Math.cos(a),Math.sin(a)*SIN],r:[-Math.sin(a),Math.cos(a)*SIN]};}
-let players=[],running=true;
+let players=[],running=true,ready=false,generation=0;
+// every frame of the shown section is loaded before it plays: a frame drawn before its picture arrived would
+// leave the canvas empty for a beat and read as flicker. Only the newest section's load may start it, and a
+// frame that failed to load keeps it stopped and is named.
+function loaded(i){return i.complete&&i.naturalWidth>0;}
+function failed(i){return i.complete&&i.naturalWidth===0;}
+function preload(list,mine){const status=document.getElementById('status');let done=0,bad=[];ready=false;
+  const show=()=>{if(mine!==generation)return;status.textContent=bad.length?'fehlende Frames: '+bad.length+' ('+bad[0]+')':
+    done<list.length?'lädt '+done+' / '+list.length:'';};
+  show();
+  return Promise.all(list.map(([c,d,p])=>new Promise(res=>{const i=img(c,d,p);
+    const ok=()=>{done++;show();res();},err=()=>{done++;bad.push(c+'/'+d+'/'+p);show();res();};
+    if(loaded(i))ok();else if(failed(i))err();
+    else{i.addEventListener('load',ok,{once:true});i.addEventListener('error',err,{once:true});}})))
+    .then(()=>mine===generation&&bad.length===0);}
 function build(){
   document.getElementById('main').replaceChildren();players=[];
   const s=D.sections[+secSel.value||0];const sec=document.createElement('section');const h2=document.createElement('h2');h2.textContent=s.title;sec.appendChild(h2);
@@ -202,6 +220,10 @@ function build(){
     });
   });
   document.getElementById('main').appendChild(sec);
+  const need=new Map();
+  players.forEach(p=>p.row.frames.forEach(fr=>{const dir=D.directions[((p.d0+fr[2])%8+8)%8];need.set(fr[0]+'/'+dir+'/'+fr[1],[fr[0],dir,fr[1]]);}));
+  const mine=++generation;
+  preload([...need.values()],mine).then(go=>{if(!go)return;players.forEach(p=>{p.i=0;p.t=0;p.prints=[];});ready=true;});
 }
 function draw(p){
   const fr=p.row.frames[p.i],[clip,pose,oct]=fr,dir=D.directions[((p.d0+oct)%8+8)%8];
@@ -217,7 +239,7 @@ function draw(p){
   if(im.complete&&im.naturalWidth)ctx.drawImage(im,p.ox+(bx+crop[0]-D.anchor[0])*p.z,p.oy+(by+crop[1]-D.anchor[1])*p.z,im.naturalWidth*p.z,im.naturalHeight*p.z);
 }
 let last=performance.now();
-function tick(now){const dt=now-last;last=now;players.forEach(p=>{if(running){p.t+=dt;while(p.t>=p.row.frames[p.i][3]){p.t-=p.row.frames[p.i][3];p.i++;if(p.i>=p.row.frames.length){p.i=0;p.prints=[];}}}draw(p);});requestAnimationFrame(tick);}
+function tick(now){const dt=now-last;last=now;players.forEach(p=>{if(running&&ready){p.t+=dt;while(p.t>=p.row.frames[p.i][3]){p.t-=p.row.frames[p.i][3];p.i++;if(p.i>=p.row.frames.length){p.i=0;p.prints=[];}}}draw(p);});requestAnimationFrame(tick);}
 secSel.onchange=dirSel.onchange=zoomSel.onchange=build;
 document.getElementById('play').onclick=e=>{running=!running;e.target.textContent=running?'Pause':'Weiter';};
 build();requestAnimationFrame(tick);

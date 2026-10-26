@@ -26,7 +26,8 @@
     "gaits": {
       "set": "herd paces with quicker steps: slow, walk and amble at 0.4/0.8/1.6 m/s with shorter cycles (walk about 8 poses, 0.67 m); no charge, the calf hides",
       "changes_turns": "taken over from the adult's answers and built (2026-10-26): change clips for all gait pairs both ways, 45 degree steps plus quick turns, no hop; turns 0.8 s calm and 0.4 s quick (user 2026-10-26, half the adult's 1.6 s / 0.6 s)",
-      "cycles": "user 2026-10-26: slow 12 poses (1.2 s, 0.48 m), walk 8 (0.8 s, 0.64 m), amble 8 (0.8 s, 1.28 m) with each foot standing 0.4 of the cycle so every strike falls on a pose (lateral-sequence four-beats like the adult's; measured: slow and walk keep every foot in reach on the stance, the amble's farthest pose brings the body 1 cm lower)"
+      "cycles": "user 2026-10-26: slow 12 poses (1.2 s, 0.48 m), walk 8 (0.8 s, 0.64 m), amble 8 (0.8 s, 1.28 m) with each foot standing 0.4 of the cycle so every strike falls on a pose (lateral-sequence four-beats like the adult's; measured: slow and walk keep every foot in reach on the stance, the amble's farthest pose brings the body 1 cm lower)",
+      "review": "approved by the user 2026-10-26 on the gait review before the export (characters/firnhauer/gait_preview.py, eight directions, prints): slow, walk, amble with starts, stops, curves, all six changes and the turns"
     },
     "clips": {
       "from_adult": "taken over scaled: all idles (base, graze, snow_shower, scent, twitch), dozing standing, the trunk greeting, hurt and exhausted in/hold/out",
@@ -4759,6 +4760,7 @@
       "right": "turn_right",
       "fast_left": "turn_fast_left",
       "fast_right": "turn_fast_right"
-    }
+    },
+    "foot_planted_m": 0.001
   }
 }
