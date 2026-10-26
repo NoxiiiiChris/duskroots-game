@@ -206,6 +206,19 @@ Decided for the game (user 2026-10-24):
   school's shape, burst and gathering, a school kept across an eviction, a Frosthecht eating one of a school, two
   bites on one prey, a snap toward a body on the shelf and one floating over deep water, a stranded fish
   vanishing).
+- **F5 the look under water (built 2026-10-26 on `claude/fish-f2`; user picks 2026-10-26 on the pictures of
+  `game/tests/capture_fish_depth.gd`):** `FishLook` (presentation only) tints a fish toward the water's colour by
+  its depth, a tenth of it just under the surface and 60 % at 1.2 m, and draws none of its pixels below 1.2 m: a
+  hard edge, no raster (`depth_cut` in `dr_creature_water.gdshaderinc`, honoured by the crack glow and halo shaders
+  the fish wear; far below and so off for every other creature). Picked from four variants (0.8 m/50 %, 1.2 m/60 %,
+  1.8 m/70 %, the whole fish hidden): B with the cut line. **Light:** a glowing form carries a real light in its
+  glow colour, energy 1.2 and 3 m reach, dimmed by the same share and dark below the limit, shown within 24 m of
+  the point the camera looks at, through the one budget of every creature's effect lights (`EffectLights`, at most
+  six shown); a school has one light (its first member's, reaching further per member). In
+  open water it lights nothing visible (the surface takes no light, the bed is hidden), at the bank little; its
+  effect under water is tuned with the visual finish (A8.5, user 2026-10-26). **Surface:** a leap leaving and
+  entering the water splashes with a wave (`Footfalls.splash`), a fish wading with its back out ripples
+  (`Footfalls.ripple`). Checked by `test_fish_swim.gd` (41 checks, the look and the light budget among them).
 
 Pulled ahead (user 2026-10-24), independent of package 7: **W0 "reactive water"**: rings round standing figures,
 a waterline foam rim, a wave field on the one water surface, drift plants bobbing on it and a pile-up wave and

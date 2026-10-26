@@ -66,6 +66,7 @@ void fragment() {
 	// It goes with the Riss-Sog's raster at its place; its cut is its root's
 	// (CutawayPieces: the sprite stands lifted off the ground).
 	if (!IN_SHADOW_PASS && sog_discards(NODE_POSITION_WORLD, FRAGCOORD.xy)) discard;
+	if (dr_creature_cut()) discard;
 	vec2 uv = (floor(UV / texel_size) + 0.5) * texel_size;
 	float nearest = halo_radius + 1.0;
 	int r = int(halo_radius);

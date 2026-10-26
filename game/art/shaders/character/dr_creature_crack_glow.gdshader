@@ -56,6 +56,7 @@ void fragment() {
 	// It goes with the Riss-Sog's raster at its place; its cut is its root's
 	// (CutawayPieces: the sprite stands lifted off the ground).
 	if (!IN_SHADOW_PASS && sog_discards(NODE_POSITION_WORLD, FRAGCOORD.xy)) discard;
+	if (dr_creature_cut()) discard;
 	// The frame through the one texel reader (dr_frame_texel: on for a kind whose look is CreatureLook,
 	// a frame of its own or a sheet's cell; off it is the sampler as before).
 	vec4 c = dr_frame_read(frame_texture, UV);

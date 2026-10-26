@@ -46,8 +46,10 @@ var wanted_mode := FishSwim.HOVER
 var wanted_depth := FishSwim.BAND_MIDDLE
 ## A height its mind wants its axis at outside its band (a hunt; NAN: its band).
 var wanted_height := NAN
-## Its mind (F4; null: its wishes are set from outside, as on a test stage).
+## Its mind (F4; null: its wishes are set from outside, as on a test stage)
+## and how it is seen under water (F5).
 var mind: FishBrain
+var look: FishLook
 var _clip := ""
 var _look_state := CreatureLookState.new()
 ## fish.json, read once.
@@ -119,6 +121,7 @@ func _ready() -> void:
 		_inert()
 		return
 	creature_look.pivot(facing)
+	look = FishLook.new(self)
 
 func _inert() -> void:
 	swim = null
@@ -133,6 +136,7 @@ func _physics_process(delta: float) -> void:
 func _process(_delta: float) -> void:
 	if creature_look==null or visual.sprite_frames==null or not visual.sprite_frames.has_animation(visual.animation): return
 	creature_look.present(_look_state)
+	if look!=null: look.present()
 
 ## Shows it facing `direction` (an OctantFacing name), on the same pose.
 func turn_to(direction: String) -> void:

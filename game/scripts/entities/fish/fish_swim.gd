@@ -91,6 +91,8 @@ var size := 1.0
 var blocked := false
 ## It is out of water to swim in (noted once until it swims again).
 var aground := false
+## The surface over it at its last step (NAN: none; its look reads it).
+var surface := NAN
 var jump := Jump.NONE
 var _jump_ms := 0.0
 var _vy := 0.0
@@ -178,6 +180,7 @@ func step(delta: float) -> void:
 	if delta<=0.0: return
 	var at := fish.global_position
 	var water := column(at)
+	surface = water.x
 	if jump!=Jump.NONE:
 		_jump(delta,water)
 		return

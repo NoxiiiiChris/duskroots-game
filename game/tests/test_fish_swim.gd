@@ -19,7 +19,13 @@ extends SceneTree
 ##     leaving and entering the water with a splash each; a fish of another
 ##     kind does not leap; at a flat bank closer than its whole leap it does
 ##     not leap, just beyond its leap ends with its snout in the water;
-##   * on dry ground it is stranded and still.
+##   * on dry ground it is stranded and still;
+##   * its look (F5): the water's colour by its depth and its pixels below
+##     FishLook.LIMIT_M cut (the shader parameters of every pass), a glowing
+##     form's light dimmed by the share and dark below the limit, of a school
+##     only the first member's, all of them in the one budget of effect
+##     lights (EffectLights.MAX_LIGHTS at most); a leap's splash and a ripple
+##     are wired.
 ##
 ## Run with `--fixed-fps 60` (one physics tick per frame).
 
@@ -66,6 +72,18 @@ const NEAR_SHARE := 0.75
 const LEAP_MARGIN := 0.05
 ## The wader starts this far into the basin along its shallowest step (m).
 const WADE_FROM := 0.6
+## The look's kinds (a glowing one, a glowing school), how deep its fish are
+## held above and below the limit (m), the members of its school, the ticks
+## for the look to show and its tolerance.
+const GLOW_KIND := "fish_trout"
+const GLOW_SCHOOL_KIND := "fish_cave_tetra"
+const SHALLOW_M := 0.5
+const DEEP_M := 1.6
+const SCHOOL_LIT := 3
+const LOOK_TICKS := 30
+## Glowing fish past the effect lights' budget.
+const BUDGET_EXTRA := 4
+const LOOK_TOLERANCE := 0.02
 ## The sprinter starts this far east of the lake's west edge (m).
 const SPRINT_FROM := 0.8
 ## The head-on fish starts this far north of the shelf, the bare mob stands
@@ -102,6 +120,7 @@ func run() -> void:
 		await _check_leap()
 		await _check_leap_bank()
 		await _check_stranded()
+		await _check_look()
 	await _end()
 
 func _start() -> void:
@@ -383,6 +402,58 @@ func _check_stranded() -> void:
 	await _ticks(SETTLE_TICKS/10)
 	check(noted[0]==1 and fish.swim.aground and fish.global_position.distance_to(start)<HEIGHT_TOLERANCE,"on dry ground it is stranded and still")
 	fish.queue_free()
+
+## Its look under water: the colour by its depth, the cut, the light.
+func _check_look() -> void:
+	var lake := SwimStage.lake_rect()
+	var c := lake.get_center()
+	# The camera looks at the lake (the light is dark far off the view).
+	app.player.global_position = Vector3(lake.position.x-1.0,0.0,c.y)
+	await _ticks(LOOK_TICKS)
+	var shallow := _held(GLOW_KIND,Vector3(c.x-1.0,-1.0,c.y-1.0),SHALLOW_M)
+	var deep := _held(GLOW_KIND,Vector3(c.x+1.0,-1.0,c.y+1.0),DEEP_M)
+	await _ticks(LOOK_TICKS)
+	var share := lerpf(FishLook.SURFACE_MIX,FishLook.LIMIT_MIX,SHALLOW_M/FishLook.LIMIT_M)
+	var passes_ok := true
+	for material: ShaderMaterial in shallow.creature_look.passes:
+		passes_ok = passes_ok and is_equal_approx(float(material.get_shader_parameter(FishLook.WATER_LINE)),SURFACE) \
+			and absf(float(material.get_shader_parameter(FishLook.WATER_MIX))-share)<=LOOK_TOLERANCE \
+			and is_equal_approx(float(material.get_shader_parameter(FishLook.DEPTH_CUT)),SURFACE-FishLook.LIMIT_M)
+	check(passes_ok and not shallow.creature_look.passes.is_empty(),"under water it takes the water's colour by its depth and is cut below the limit (share %.2f)" % share)
+	check(shallow.look.light!=null and shallow.look.light.visible and absf(shallow.look.light.light_energy-FishLook.LIGHT_ENERGY*(1.0-share))<=LOOK_TOLERANCE,"a glowing form's light is lit, dimmed by the same share")
+	check(deep.look.light!=null and not deep.look.light.visible,"below the limit its light is dark")
+	check(shallow.swim.left_water.is_connected(shallow.look._splash) and shallow.swim.entered_water.is_connected(shallow.look._splash) and shallow.swim.broke_surface.is_connected(shallow.look._ripple),"a leap's splash and a ripple are wired")
+	shallow.queue_free()
+	deep.queue_free()
+	# Of a school only its first member lights.
+	var spawner := FishSpawner.new()
+	spawner.player = app.player
+	app.world_root.add_child(spawner)
+	var members := []
+	for index in range(SCHOOL_LIT):
+		members.append({"spawn_id":"fish@look:0:%d" % index,"x":c.x-0.6+0.6*float(index),"z":c.y,"size":1.0})
+	var school := spawner.spawn_group("look",{"id":"fish@look:0","kind":GLOW_SCHOOL_KIND,"form":str((Fish.traits_of(GLOW_SCHOOL_KIND).forms as Array)[0]),"members":members})
+	await _ticks(LOOK_TICKS)
+	var lit := school.filter(func(fish: Fish) -> bool: return fish.look.light!=null and fish.look.light.visible).size()
+	check(school.size()==SCHOOL_LIT and lit==1,"of a school only one member lights (%d of %d)" % [lit,school.size()])
+	spawner.clear()
+	spawner.queue_free()
+	# More glowing fish than the budget holds: no more lights show than it allows.
+	var many := []
+	for index in range(EffectLights.MAX_LIGHTS+BUDGET_EXTRA):
+		many.append(_held(GLOW_KIND,Vector3(lake.position.x+0.4+0.4*float(index%8),-1.0,lake.position.y+0.8+0.8*float(index/8)),SHALLOW_M))
+	await _ticks(LOOK_TICKS)
+	var showing := many.filter(func(fish: Fish) -> bool: return fish.look.light.visible).size()
+	check(showing==EffectLights.MAX_LIGHTS and EffectLights.shown()<=EffectLights.MAX_LIGHTS,"glowing fish light through the one budget of effect lights (%d of %d shown)" % [showing,many.size()])
+	for fish: Fish in many: fish.queue_free()
+	_park_player()
+
+## A fish of `kind` held `depth` under the surface at `at` (its mind off).
+func _held(kind: String, at: Vector3, depth: float) -> Fish:
+	var fish := _fish(kind,"",at)
+	fish.wanted_height = SURFACE-depth
+	fish.position.y = SURFACE-depth
+	return fish
 
 # --- helpers --------------------------------------------------------------------
 
