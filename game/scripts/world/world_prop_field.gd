@@ -450,17 +450,21 @@ func drop(key: String) -> void:
 	var node: Node = entry.node
 	if is_instance_valid(node):
 		var owner_key: String = node.get_parent().get_meta("chunk_key","") if node.get_parent()!=null else ""
-		var claimed: Array = _chunk_props.get(owner_key,[])
-		if not entry.prop.is_empty():
-			for column: Vector2i in entry.columns:
-				if not claimed.has(column): continue
-				claimed.erase(column)
-				var count: int = _prop_columns.get(column,0)-1
-				if count<=0: _prop_columns.erase(column)
-				else: _prop_columns[column] = count
+		if not entry.prop.is_empty(): _unclaim(owner_key,entry.columns)
 		node.queue_free()
 	var chunk_key := ChunkRuntimeCoordinator.key_for(ChunkCoord.create(entry.chunk.x,entry.chunk.y))
 	(_chunk_keys.get(chunk_key,[]) as Array).erase(key)
+
+## Gives `columns` claimed for the chunk `owner_key` back: edits may change
+## them again (a dissolved prop, a boss room's broken piece).
+func _unclaim(owner_key: String, columns: Array) -> void:
+	var claimed: Array = _chunk_props.get(owner_key,[])
+	for column: Vector2i in columns:
+		if not claimed.has(column): continue
+		claimed.erase(column)
+		var count: int = _prop_columns.get(column,0)-1
+		if count<=0: _prop_columns.erase(column)
+		else: _prop_columns[column] = count
 
 ## Keys of dissolvable props/remnants standing on any of `columns` (A3).
 func props_on(columns: Array) -> Array[String]:

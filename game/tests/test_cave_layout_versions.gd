@@ -6,7 +6,8 @@ extends SceneTree
 ##     version 2 existed (GOLDEN, recorded on main 14f2f5f43 with `-- --record`);
 ##   * every medium and hard cave of version 2 ends in its boss hall (22 to
 ##     26 m across, the deepest floor, entered only through the anteroom's neck
-##     past the seal, dry, without finds and spawn sites, its chamber), with no
+##     past the seal, dry but for a flame hall's lava channel and its ash
+##     ring (CaveBossChannel), without finds and spawn sites, its chamber), with no
 ##     fallback in the sample; an easy cave is built as version 1 built it;
 ##   * versions the game does not know make no cave;
 ##   * the version file of a cave's folder (CaveVersion): the newest without a
@@ -188,10 +189,15 @@ func _boss_halls() -> void:
 				var in_room := func(point: Vector2) -> bool: return layout.in_boss(point) or point.distance_to(ante.centre)<=float(ante.radius)*(1.0+CaveLayout.WOBBLE)
 				check(not plan.finds.finds.any(func(find: Dictionary) -> bool: return int(find.room) in [layout.boss,layout.ante] or in_room.call(Vector2(find.x,find.z))),label+": no find in the hall or the anteroom")
 				check(not plan.spawns.any(func(spawn: Dictionary) -> bool: return in_room.call(Vector2(spawn.x,spawn.z))),label+": no spawn site in the hall or the anteroom")
+				var channel := {}
+				for cell: Vector2i in layout.waters.channel:
+					for dy in range(-CaveWaterPlan.ASH_RING,CaveWaterPlan.ASH_RING+1):
+						for dx in range(-CaveWaterPlan.ASH_RING,CaveWaterPlan.ASH_RING+1): channel[cell+Vector2i(dx,dy)] = true
 				var wet := 0
 				for cell: Vector2i in layout.cells():
-					if in_room.call((Vector2(cell)+Vector2(0.5,0.5))*CaveLayout.CELL) and layout.waters.wet(cell): wet += 1
-				check(wet==0,label+": the hall and the anteroom stay dry (%d wet cells)" % wet)
+					var middle := (Vector2(cell)+Vector2(0.5,0.5))*CaveLayout.CELL
+					if in_room.call(middle) and layout.waters.wet(cell) and not channel.has(cell) and not (layout.waters.behind.has(cell) and layout.in_boss(middle)): wet += 1
+				check(wet==0,label+": the hall and the anteroom stay dry but for the channel (%d wet cells)" % wet)
 				var chamber := plan.chamber
 				check(int(chamber.get("room",-1))==layout.boss and chamber.get("seal")==layout.seal_centre and int(chamber.get("ante",-1))==layout.ante,label+": the chamber is the boss hall, with its seal")
 				var pillars: Array = chamber.get("pillars",[])

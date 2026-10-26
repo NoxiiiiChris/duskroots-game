@@ -32,8 +32,7 @@ const LYING_WIDTH := 2.0
 const POST_IN := 0.25
 ## Prop roles: cover (the fights' pillars: solid, protected, never broken),
 ## hero (a large piece at the rim: solid, protected), light (a light
-## island), decoration (wobbles or breaks when hit), centre (where the warden
-## rests), seal and shrine.
+## island), decoration, centre (where the warden rests), seal and shrine.
 const COVER := "cover"
 const HERO := "hero"
 const LIGHT := "light"
@@ -80,6 +79,19 @@ const PROPS := {
 	"lava_crust_b":{"shape":FLAT,"radius":0.9,"height":0.12,"solid":false,"light":Vector2.ZERO,"colour":Color("42261e")},
 	"lava_vent":{"shape":UPRIGHT,"radius":0.5,"height":0.4,"solid":true,"light":Vector2(4.0,1.4),"colour":Color("ff6a20"),"light_colour":Color("ff8a3c")},
 }
+
+## What breaks when a blow reaches it (user 2026-10-25: every blow, the host
+## decides; gone for the visit, back on the next): the small decoration and
+## the light crystals and vents (their light goes out for the visit). Cover
+## pillars, the hero piece, what rests at the centre, the seal and the
+## shrine never break (test_boss_room guards it).
+const BREAKS: Array[String] = ["rubble_a","rubble_b","scree_a","scree_b","stalactite_stub_a","stalactite_stub_b","obsidian_shard_a","obsidian_shard_b",
+	"lava_crust_a","lava_crust_b","amber_cluster","lava_vent","pale_crystal"]
+## A room's own lights at most (its light islands and the seal's and the
+## shrine's state lights): with its warden's glow and a player's light they
+## stay under the 8 lights an object takes (GL Compatibility) until the
+## per-chunk light budget lands (visual-finish.md section 16.11).
+const MAX_LIGHTS := 5
 
 ## Template ids: one per built warden's element, and the empty socket.
 const EMPTY := "empty"

@@ -48,9 +48,9 @@ const KEEP_SHARE := 0.7
 const FOOT_SAMPLES := 8
 ## The shrine stands SHRINE_IN (m) in from the anteroom's rim, beside the way.
 const SHRINE_IN := 0.3
-## The lava channel (a flame room): the hall's carved cells whose middle lies
-## within LAVA_BAND (m) of the rim in the far arc, outside the seal's sector
-## and LAVA_SEAL_MARGIN degrees more.
+## The lava channel (a flame room): LAVA_BAND (m) along the rim of the far
+## arc, outside the seal's sector and LAVA_SEAL_MARGIN degrees more; the
+## cave's waters lay it (CaveBossChannel), the room's pieces keep off it.
 const LAVA_BAND := 2.0
 const LAVA_SEAL_MARGIN := 12.0
 
@@ -68,7 +68,7 @@ static func plan(seed: WorldSeed, layout: CaveLayout) -> Dictionary:
 	room.hall = layout.rooms[layout.boss]
 	room.mirror = 1.0 if rng.randf()<0.5 else -1.0
 	room.seal_angle = (-layout.seal_inward).angle()
-	if spec.has("lava"): room._lay_lava(float(spec.lava))
+	if spec.has("lava") and layout.waters!=null: room.lava.assign(layout.waters.channel)
 	for prop: String in spec.centre: room._add(prop,BossRoomKit.CENTRE,room.hall.centre,0.0)
 	room._add_seal(str(spec.seal))
 	room._add_shrine(str(spec.shrine))
@@ -97,7 +97,6 @@ var mirror := 1.0
 var seal_angle := 0.0
 var props: Array[Dictionary] = []
 var lava: Array[Vector2i] = []
-var _lava_cells := {}
 
 ## The direction (radians) of a template's angle (degrees from the far side).
 func _direction(angle: float) -> float:
@@ -190,29 +189,17 @@ func _place(prop: String, role: String, direction: float, ring: float, turn: flo
 	return false
 
 ## Whether a footprint of `radius` at `at` stands: on the hall's own floor
-## (carved, its level, dry, no lava), clear of the seal's way and of every
-## piece placed so far.
+## (carved, its level, no liquid; the ash ring beside the lava carries it),
+## clear of the seal's way and of every piece placed so far.
 func _stands(at: Vector2, radius: float) -> bool:
 	if _at_seal((at-(hall.centre as Vector2)).angle()) or at.distance_to(layout.seal_centre)<SEAL_CLEAR+radius: return false
 	for index in range(FOOT_SAMPLES+1):
 		var sample := at if index==0 else at+Vector2.from_angle(TAU*index/FOOT_SAMPLES)*radius
 		var cell := CaveLayout.cell_at(sample)
 		if not layout.in_boss(sample) or not layout.carved(cell.x,cell.y) or layout.level(cell.x,cell.y)!=int(hall.level): return false
-		if _lava_cells.has(cell) or (layout.waters!=null and layout.waters.wet(cell)): return false
+		if layout.waters!=null and layout.waters.liquid(cell): return false
 	for other: Dictionary in props:
 		if str(other.role)==BossRoomKit.CENTRE or str(other.role)==BossRoomKit.SEAL: continue
 		var reach := BossRoomKit.reach(str(other.prop))+radius+GAP
 		if at.distance_to(Vector2(other.x,other.z))<reach: return false
 	return true
-
-## The lava channel along the far arc (`half`: degrees either side of the
-## far side), off the seal's sector.
-func _lay_lava(half: float) -> void:
-	var centre: Vector2 = hall.centre
-	for cell: Vector2i in layout.cells():
-		var middle := (Vector2(cell)+Vector2(0.5,0.5))*CaveLayout.CELL
-		var offset := middle-centre
-		if not layout.in_boss(middle) or CaveLayout.rim_of(hall,offset)-offset.length()>LAVA_BAND: continue
-		if absf(angle_difference(offset.angle(),FAR.angle()))>deg_to_rad(half) or _at_seal(offset.angle(),LAVA_SEAL_MARGIN): continue
-		lava.append(cell)
-		_lava_cells[cell] = true

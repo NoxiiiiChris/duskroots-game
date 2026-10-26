@@ -203,6 +203,7 @@ func _build(rng: RandomNumberGenerator) -> void:
 	for index in range(lakes_wanted): _add_lake(rng,rng.randf()<CHAMBER_SHARE)
 	for index in range(lava_springs): _add_spring(rng,true)
 	for index in range(springs_wanted): _add_spring(rng,false)
+	for stretch: Array in CaveBossChannel.stretches(layout): CaveBossChannel.add(self,stretch)
 
 ## The floors, and the room each carved cell lies deepest inside (rooms'
 ## discs, as CaveLayout._carve scores them) at that room's floor; passage
@@ -544,9 +545,11 @@ func _index() -> void:
 ## plan's walk holds for them as they stand).
 func _settle(seed: WorldSeed) -> void:
 	while not _items.is_empty() and not _floor_walks(seed):
-		var last := _items.size()-1
+		# A boss hall's channel is the room's own: never dropped.
+		var last := -1
 		for index in range(_items.size()):
-			if str(_items[index].kind)!=POOL: last = index
+			if str(_items[index].kind)!=CaveBossChannel.KIND and (last<0 or str(_items[index].kind)!=POOL or str(_items[last].kind)==POOL): last = index
+		if last<0: break
 		var gone: Dictionary = _items.pop_at(last)
 		if str(gone.kind)==POOL:
 			var well: Vector2i = gone.record.cells[0]

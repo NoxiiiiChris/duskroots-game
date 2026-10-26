@@ -5,7 +5,9 @@ extends SceneTree
 ##   * the chamber's pillars stand on its floor, solid, and block the columns
 ##     under them for edits; an element without a built warden leaves them
 ##     standing in an empty chamber; a boss room's pieces all stand and the
-##     columns under each solid piece's collision are blocked;
+##     columns under each solid piece's collision are blocked; its lights
+##     stay within its most, a blow breaks what breaks for the visit (its
+##     columns given back) and a cover pillar stands one;
 ##   * the earth warden rests as a heap on the chamber's centre, its chamber
 ##     the hall, named by its chamber, woken only by a player on its level
 ##     (in a boss hall: past the seal, not in the anteroom; that player its
@@ -49,6 +51,13 @@ const CALM_LEFT := 10
 const TEST_SPIDER := "hohlspinne@test:9"
 ## The tier of a medium cave.
 const MEDIUM := 1
+## The blows that miss a piece: they land BREAK_BESIDE (m) past its edge, a
+## swing facing away within an arc of BREAK_ARC_COS (cosine), a line of
+## BREAK_WIDTH running BREAK_LINE (m) past it.
+const BREAK_BESIDE := 0.6
+const BREAK_ARC_COS := 0.5
+const BREAK_WIDTH := 0.4
+const BREAK_LINE := 6.0
 
 var checks := 0
 var failures := 0
@@ -102,6 +111,7 @@ func _earth(rift: Dictionary) -> void:
 	await _settled(func() -> bool: return is_instance_valid(residents.warden) and _placed(cave,chamber))
 	_check_pillars(cave,chamber)
 	_check_room(cave,chamber)
+	await _check_breaks(cave,chamber)
 	var warden: Node3D = residents.warden
 	check(is_instance_valid(warden),"the warden stands in its chamber")
 	if is_instance_valid(warden):
@@ -165,6 +175,7 @@ func _frost(rift: Dictionary) -> void:
 	await _settled(func() -> bool: return _placed(cave,chamber))
 	_check_pillars(cave,chamber)
 	_check_room(cave,chamber)
+	await _check_breaks(cave,chamber)
 	check(not is_instance_valid(residents.warden),"no warden while frost's is not built: an empty chamber")
 	check(app.spaces.leave(),"the player steps back")
 	await _travel()
@@ -357,9 +368,10 @@ func _pillars(cave: GeneratedWorld) -> Array:
 func _room_pieces(cave: GeneratedWorld) -> Array:
 	return _pillars(cave)+cave.find_children("BossProp_*","Node3D",true,false)
 
-## Whether every piece of the chamber stands (a boss room's all, else its pillars).
+## Whether every piece of the chamber stands (a boss room's all but those
+## broken on this visit, else its pillars).
 func _placed(cave: GeneratedWorld, chamber: Dictionary) -> bool:
-	if chamber.has("props"): return _room_pieces(cave).size()==(chamber.props as Array).size()
+	if chamber.has("props"): return _room_pieces(cave).size()+(cave.prop_field.chamber_props.get("broken") as Dictionary).size()==(chamber.props as Array).size()
 	return _pillars(cave).size()==(chamber.pillars as Array).size()
 
 ## A boss room: every piece stands, and the columns under each solid piece's
@@ -377,6 +389,44 @@ func _check_room(cave: GeneratedWorld, chamber: Dictionary) -> void:
 			var open := _footprint(shape).filter(func(point: Vector3) -> bool: return not cave.prop_field.blocks(TerrainEdits.column_at(point.x,point.z)))
 			check(open.is_empty(),"no edit under %s (%d of its footprint's points open)" % [piece.name,open.size()])
 	check(shapes>=(chamber.pillars as Array).size()+GATE_POSTS,"the room's solid pieces have their collision (%d shapes)" % shapes)
+
+## A boss room's lights stay within its most; a blow breaks what breaks for
+## the visit (user 2026-10-25) where its own area reaches (not behind its
+## arc, not beside its line): the piece goes, each of its columns is given
+## back once; a cover pillar in a blow stands.
+func _check_breaks(cave: GeneratedWorld, chamber: Dictionary) -> void:
+	if not chamber.has("props"): return
+	var lights := get_nodes_in_group(BossRoomLook.LIGHT_GROUP).filter(func(light: Node) -> bool: return cave.is_ancestor_of(light))
+	check(lights.size()>0 and lights.size()<=BossRoomKit.MAX_LIGHTS,"the room's lights stay within its most (%d)" % lights.size())
+	var props: Object = cave.prop_field.chamber_props
+	var breakables: Dictionary = props.get("_breakables")
+	check(not breakables.is_empty(),"a boss room has pieces that break")
+	if breakables.is_empty(): return
+	var key: String = breakables.keys()[0]
+	var node: Node3D = (breakables[key].node as WeakRef).get_ref()
+	var columns: Array = breakables[key].columns
+	var impacts := WorldImpacts.of(cave)
+	# A swing that faces away and a line that passes beside it, both near
+	# enough to reach it as a circle, leave it standing.
+	var beside := float(breakables[key].reach)+BREAK_BESIDE
+	var aside: Vector3 = node.global_position+Vector3(beside,0.0,0.0)
+	impacts.strike({"at":aside,"reach":beside+BREAK_BESIDE,"forward":Vector3.RIGHT,"arc_cos":BREAK_ARC_COS,"damage":1.0,"player":false,"mobs":false,"name":"test"})
+	impacts.strike({"at":aside,"line_to":aside+Vector3(0.0,0.0,BREAK_LINE),"width":BREAK_WIDTH,"reach":beside+BREAK_BESIDE,"damage":1.0,"player":false,"mobs":false,"name":"test"})
+	await process_frame
+	check(is_instance_valid(node) and not (props.get("broken") as Dictionary).has(key),"a swing facing away and a line beside it leave it standing (%s)" % key)
+	if not is_instance_valid(node): return
+	var counts: Dictionary = cave.prop_field.get("_prop_columns")
+	var before := {}
+	for column: Vector2i in columns: before[column] = int(counts.get(column,0))
+	impacts.strike({"at":node.global_position,"reach":0.0,"damage":1.0,"player":false,"mobs":false,"name":"test"})
+	await process_frame
+	check(not is_instance_valid(node) and (props.get("broken") as Dictionary).has(key),"a blow breaks it for the visit (%s)" % key)
+	var given := before.keys().all(func(column: Vector2i) -> bool: return int(counts.get(column,0))==int(before[column])-1)
+	check(given,"each of its columns is given back once")
+	var pillar: Node3D = _pillars(cave)[0]
+	impacts.strike({"at":pillar.global_position,"reach":0.5,"damage":1.0,"player":false,"mobs":false,"name":"test"})
+	await process_frame
+	check(is_instance_valid(pillar),"a cover pillar stands a blow")
 
 ## Points of a collision shape's footprint (world, a little inside its edge):
 ## a cylinder's middle and rim, a box's middle and corners.

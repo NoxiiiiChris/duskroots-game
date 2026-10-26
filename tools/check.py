@@ -288,6 +288,9 @@ commands = [
     # A4.8 boss rooms: the room's own cave cut (variant A) and the pieces that
     # go with it.
     ('boss-room-cut-tests', ['--headless', '--script', 'res://tests/test_boss_room_cut.gd']),
+    # A4.8 boss rooms: a flame hall's lava channel (real lava of the cave's
+    # waters, no end basin, the dry floor still walks, its vents beside it).
+    ('boss-channel-tests', ['--headless', '--script', 'res://tests/test_boss_channel.gd']),
     # A4.8 boss rooms: a warden's fight on the host (who takes part, its
     # health by the players in its hall, the rewards, the first victory in
     # the findings block of save schema 10).

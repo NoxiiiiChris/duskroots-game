@@ -8,7 +8,7 @@ extends SceneTree
 ##     hall's centre; one seal on the seal; the shrine in the anteroom; the
 ##     cover pillars (at least CaveChamber.PILLARS.x, of the template's
 ##     variants) round the fighting floor; every other piece on the hall's
-##     own floor (dry, off the lava), off the way in and clear of every other
+##     own floor (off every liquid), off the way in and clear of every other
 ##     piece; most of a template's light islands and hero pieces found; the
 ##     tall pieces on the far side; a flame room's lava channel only near the
 ##     rim in the far arc and off the way in; unique keys; the same plan
@@ -29,8 +29,11 @@ const RIFTS := 8
 const PLACED_SHARE := 0.8
 const TALL_METRES := 2.0
 const TALL_ARC := 100.0
-## A flame room's lava channel holds at least this many cells.
+## A flame room's lava channel holds at least this many cells; its cells
+## follow a way along the band, so they may lie a cell further in and their
+## middles CELL_ARC_DEG off its arc (CaveBossChannel).
 const LAVA_CELLS := 6
+const CELL_ARC_DEG := 10.0
 const SLACK := 0.01
 ## Rooms of a template differ (user 2026-10-25): at least this share of them
 ## lays its pieces out in its own way (props by angle in SIGNATURE_DEGREES
@@ -74,6 +77,20 @@ func _kit() -> void:
 		for place: Dictionary in spec.places: used.append_array(place.props)
 		for extra: Dictionary in spec.extras: used.append_array(extra.props)
 		check(used.all(func(prop: Variant) -> bool: return BossRoomKit.PROPS.has(str(prop))),"kit: every prop of %s is in the kit" % template)
+		# What never breaks (user 2026-10-25): the cover, the hero, the centre, the seal, the shrine.
+		var kept: Array = [spec.seal,spec.shrine]+spec.centre+spec.cover.props
+		for place: Dictionary in spec.places:
+			if str(place.role)==BossRoomKit.HERO: kept.append_array(place.props)
+		check(not kept.any(func(prop: Variant) -> bool: return BossRoomKit.BREAKS.has(str(prop))),"kit: nothing of %s's cover, hero, centre, seal or shrine breaks" % template)
+		# Its lights: the light islands and the two state lights, within MAX_LIGHTS; only a light island gives light.
+		var lights := 2
+		for place: Dictionary in spec.places:
+			if str(place.role)==BossRoomKit.LIGHT: lights += 1
+			else: check((place.props as Array).all(func(prop: Variant) -> bool: return (BossRoomKit.PROPS[str(prop)].light as Vector2).x<=0.0),"kit: a %s place of %s gives no light" % [place.role,template])
+		for extra: Dictionary in spec.extras:
+			check((extra.props as Array).all(func(prop: Variant) -> bool: return (BossRoomKit.PROPS[str(prop)].light as Vector2).x<=0.0),"kit: the extras of %s give no light" % template)
+		check(lights<=BossRoomKit.MAX_LIGHTS,"kit: %s holds %d lights, at most %d" % [template,lights,BossRoomKit.MAX_LIGHTS])
+	check(BossRoomKit.BREAKS.all(func(prop: String) -> bool: return BossRoomKit.PROPS.has(prop)),"kit: what breaks is in the kit")
 
 ## A warden inside its hall's rim never steps past it, even on a step nearer
 ## its home (the rim's lobes; Codex's counterexample of 2026-10-25: radius
@@ -134,7 +151,7 @@ func _room(seed: WorldSeed, plan: CavePlan, label: String) -> void:
 		var at := Vector2(prop.x,prop.z)
 		var radius := BossRoomKit.reach(str(prop.prop))
 		var what := label+": %s at %s" % [prop.prop,at]
-		check(_on_floor(layout,hall,lava,at,radius),what+" stands on the hall's own dry floor")
+		check(_on_floor(layout,hall,lava,at,radius),what+" stands on the hall's own floor, off every liquid")
 		check(absf(angle_difference((at-centre).angle(),seal_angle))>deg_to_rad(BossRoom.SEAL_SECTOR)-SLACK and at.distance_to(layout.seal_centre)>=BossRoom.SEAL_CLEAR+radius-SLACK,what+" keeps out of the way in")
 		for other: Dictionary in free:
 			if other==prop: continue
@@ -158,9 +175,9 @@ func _room(seed: WorldSeed, plan: CavePlan, label: String) -> void:
 		for cell: Vector2i in lava:
 			var middle := (Vector2(cell)+Vector2(0.5,0.5))*CaveLayout.CELL
 			var offset := middle-centre
-			var ok := layout.in_boss(middle) and CaveLayout.rim_of(hall,offset)-offset.length()<=BossRoom.LAVA_BAND+SLACK
-			ok = ok and absf(angle_difference(offset.angle(),BossRoom.FAR.angle()))<=deg_to_rad(float(spec.lava))+SLACK
-			ok = ok and absf(angle_difference(offset.angle(),seal_angle))>deg_to_rad(BossRoom.SEAL_SECTOR+BossRoom.LAVA_SEAL_MARGIN)-SLACK
+			var ok := layout.in_boss(middle) and CaveLayout.rim_of(hall,offset)-offset.length()<=BossRoom.LAVA_BAND+CaveLayout.CELL
+			ok = ok and absf(angle_difference(offset.angle(),BossRoom.FAR.angle()))<=deg_to_rad(float(spec.lava)+CELL_ARC_DEG)
+			ok = ok and absf(angle_difference(offset.angle(),seal_angle))>deg_to_rad(BossRoom.SEAL_SECTOR+BossRoom.LAVA_SEAL_MARGIN-CELL_ARC_DEG)
 			if not ok:
 				check(false,label+": lava cell %s lies near the rim in the far arc, off the way in" % cell)
 				break
@@ -185,11 +202,11 @@ func _room(seed: WorldSeed, plan: CavePlan, label: String) -> void:
 	check(pillars.size()==cover.size() and plan.chamber.get("props")==props and str(plan.chamber.get("template",""))==template,label+": the chamber's pillars are its cover pieces")
 
 ## Whether a footprint stands on the hall's own floor: carved, its level,
-## inside its rim, dry, off the lava.
+## inside its rim, off every liquid (the ash ring beside the lava carries it).
 static func _on_floor(layout: CaveLayout, hall: Dictionary, lava: Dictionary, at: Vector2, radius: float) -> bool:
 	for index in range(BossRoom.FOOT_SAMPLES+1):
 		var sample := at if index==0 else at+Vector2.from_angle(TAU*index/BossRoom.FOOT_SAMPLES)*radius
 		var cell := CaveLayout.cell_at(sample)
 		if not layout.in_boss(sample) or not layout.carved(cell.x,cell.y) or layout.level(cell.x,cell.y)!=int(hall.level): return false
-		if lava.has(cell) or (layout.waters!=null and layout.waters.wet(cell)): return false
+		if lava.has(cell) or (layout.waters!=null and layout.waters.liquid(cell)): return false
 	return true

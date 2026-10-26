@@ -39,6 +39,9 @@ to tune; what is open is asked in its package.
 | Schema 10 (2026-10-25) | **Released**: every player record carries its `findings` block; a schema 9 save gains an empty block on load (the file changes with the next save only); the golden save of `test_save_identity.gd` re-recorded |
 | Old victories (2026-10-25) | **Not a first victory**: a warden slain under the old rule counts as calmed only; the findings start empty, the first victory with this version counts |
 | Late joiner (2026-10-25, BR5) | **The warden and its encounter now**: its whole state (state, phase, health, the fight clock, the running attack, its hands, the encounter) reaches a late joiner; its effects in flight and thrown splinters come with A5, where their replication is designed for every creature together |
+| Lava channel (2026-10-25, BR6) | **Layout version 2 changed in place** (unreleased, version 1 caves stay byte for byte); the channel is real lava of the cave's water model and **ends in no basin** |
+| What breaks (2026-10-25, BR6) | **The small decoration and the light crystals and vents** (their light goes out for the visit); cover pillars, the hero piece, the centre, the seal and the shrine never |
+| What breaks it (2026-10-25, BR6) | **Every blow that reaches it**, decided on the host; the look follows |
 
 Kept from 2026-10-18 (research, row "Decisions"): 22–26 m through a boss
 footprint for **never-entered caves**, a layout version saved with a cave,
@@ -174,4 +177,14 @@ commit, pushed. Captures only where the user looks at something.
 The cut variant, the lava channel's width and course and the room's light
 count (on the blockout, BR2); what the room shows while its warden is calm
 and what the shrine shows (BR4); each prop's look and size (BR7, BR8); the
-room's sounds (BR9).
+room's sounds (BR9; a piece's break is silent until then).
+
+Comes with the art (BR7, BR8): a piece that a body touches wobbles through
+the props' touch path (PropTouches, WorldPropScatter.touch), which the
+placeholders' material cannot follow. The channel has no light of its own:
+the vents beside it are its light (BossRoomKit.MAX_LIGHTS keeps a room
+within the lights an object takes until the per-chunk light budget lands).
+It gathers no volume, so it stays one cell (2 m) wide and its zone is its
+own cells; the room's pieces keep off every liquid but stand in the ash
+ring beside it (CaveWaters.liquid), and the hall's dry-floor rules leave
+the channel and its ash ring out.

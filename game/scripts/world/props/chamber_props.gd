@@ -5,8 +5,11 @@ extends RefCounted
 ## pillars (CavePillarLook) and a boss hall's room plan (BossRoom, shown by
 ## BossRoomLook until its props pass their art gates). Every piece is
 ## protected like a ruin: it blocks the columns under it for edits and never
-## dissolves (user 2026-10-16 for the pillars; the room's small decoration
-## breaks for the visit with its own package); none stands under a plate.
+## dissolves (user 2026-10-16 for the pillars); none stands under a plate.
+## What breaks (BossRoomKit.BREAKS) breaks when a blow reaches it
+## (WorldImpacts.landed, on the host; user 2026-10-25): gone for the visit,
+## its columns given back, back on the next visit (the cave's world, and with
+## it this, is built anew each visit: no save data).
 ## Owned by WorldPropField, which hands itself in with every call (no
 ## reference back, so the two never hold each other).
 
@@ -14,12 +17,21 @@ extends RefCounted
 ## (BossRoomKit.reach) and this much round it (m), so a column a body's edge
 ## only touches is held too.
 const CLAIM_SLACK := 0.05
+## A blow breaks a piece its area reaches (WorldImpacts.reaches: its arc, its
+## line, its level); the break throws up dust like a footfall of
+## BREAK_WEIGHT (Footfalls).
+const BREAK_WEIGHT := 1.5
 
 ## The cave's chamber, planned once per cave: {cave, of: CaveChamber.of}.
 var _chamber := {}
 ## The state its seal and shrine show (BossRoomLook.READY, FIGHT, CALM), also
 ## on those built later, as their chunks come in.
 var room_state := BossRoomLook.CALM
+## The room's pieces broken on this visit (BossRoom keys), and the standing
+## ones that may break: key -> {node (weak), reach (m), chunk_key, columns}.
+var broken := {}
+var _breakables := {}
+var _watching := false
 
 ## Shows `state` on the boss room's seal and shrine (CaveResidents: its
 ## warden ready, fighting or calm; CALM without a warden).
@@ -41,8 +53,45 @@ func chamber(field: WorldPropField) -> Dictionary:
 func place(field: WorldPropField, body: StaticBody3D, key: String, chunk: Vector2i) -> void:
 	if field.world.finds==null: return
 	var of := chamber(field)
-	if of.has("props"): _place_room(field,body,key,chunk,of,self)
+	if of.has("props"):
+		_watch(field)
+		_place_room(field,body,key,chunk,of,self)
 	else: _place_pillars(field,body,key,chunk,of)
+
+## Listens to the blows of the world (once): what breaks breaks.
+func _watch(field: WorldPropField) -> void:
+	if _watching or field.world==null or not field.world.is_inside_tree(): return
+	var impacts := WorldImpacts.of(field.world)
+	if impacts==null: return
+	_watching = true
+	impacts.landed.connect(_on_blow.bind(weakref(field),impacts))
+
+## A blow landed (`impacts` sent it): every piece that breaks and that its
+## area reaches breaks.
+func _on_blow(blow: Dictionary, _report: Dictionary, held: WeakRef, impacts: WorldImpacts) -> void:
+	var field := held.get_ref() as WorldPropField
+	if field==null or not blow.get("at") is Vector3: return
+	for key: String in _breakables.keys():
+		var piece: Dictionary = _breakables[key]
+		var node := (piece.node as WeakRef).get_ref() as Node3D
+		if node==null or not node.is_inside_tree():
+			_breakables.erase(key)
+			continue
+		if impacts.reaches(blow,node,float(piece.reach)): break_piece(field,key)
+
+## Breaks the standing piece `key` for the visit: its columns given back, a
+## puff of dust where it stood.
+func break_piece(field: WorldPropField, key: String) -> void:
+	var piece: Dictionary = _breakables.get(key,{})
+	if piece.is_empty(): return
+	_breakables.erase(key)
+	broken[key] = true
+	var node := (piece.node as WeakRef).get_ref() as Node3D
+	if node==null: return
+	field._unclaim(str(piece.chunk_key),piece.columns)
+	var footfalls := Footfalls.of(node)
+	if footfalls!=null: footfalls.land(node.global_position,BREAK_WEIGHT,float(piece.reach),Vector3.ZERO,0.0,1.0,null,true)
+	node.queue_free()
 
 static func _place_pillars(field: WorldPropField, body: StaticBody3D, key: String, chunk: Vector2i, of: Dictionary) -> void:
 	var world := field.world
@@ -67,13 +116,16 @@ static func _place_room(field: WorldPropField, body: StaticBody3D, key: String, 
 	for index in range(props.size()):
 		var prop: Dictionary = props[index]
 		var spot := Vector2(prop.x,prop.z)
-		if CaveChamber.chunk_of(spot)!=chunk: continue
+		if CaveChamber.chunk_of(spot)!=chunk or props_of.broken.has(str(prop.key)): continue
 		world.queue_job("prop",key,func() -> void:
 			var column := TerrainEdits.column_at(spot.x,spot.y)
-			if field._plated(column): return
+			var holder := held.get_ref() as ChamberProps
+			if field._plated(column) or (holder!=null and holder.broken.has(str(prop.key))): return
 			var foot := Vector3(spot.x,float(world.authority.height(column))*TerrainEdits.STEP_METRES,spot.y)
 			var node := BossRoomLook.build(prop,foot-body.global_position,across,index)
 			body.add_child(node)
-			var holder := held.get_ref() as ChamberProps
 			if holder!=null and node.has_meta(BossRoomLook.PROP_META): BossRoomLook.show_state(node,holder.room_state)
-			field._claim_disc(key,spot,BossRoomKit.reach(str(prop.prop))+CLAIM_SLACK))
+			var reach := BossRoomKit.reach(str(prop.prop))
+			var claimed := field._claim_disc(key,spot,reach+CLAIM_SLACK)
+			if holder!=null and BossRoomKit.BREAKS.has(str(prop.prop)):
+				holder._breakables[str(prop.key)] = {"node":weakref(node),"reach":reach,"chunk_key":key,"columns":claimed})

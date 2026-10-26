@@ -28,6 +28,9 @@ const STATE_LIGHT := Vector2(2.5,0.8)
 ## How far a dark seal or shrine falls below its tone (share kept).
 const DARK_SHARE := 0.55
 const LIT_NAME := "StateGlow"
+## Every light a room's piece gives (its light islands' and its state
+## lights), for the per-chunk light budget once it lands.
+const LIGHT_GROUP := &"boss_room_light"
 const PROP_META := &"boss_prop"
 ## The seal's band: its height over the posts' and its thickness (m).
 const BAND_SHARE := 0.85
@@ -72,6 +75,7 @@ static func build(prop: Dictionary, foot: Vector3, across: Vector2, index: int) 
 		glow.shadow_enabled = false
 		glow.light_specular = 0.0
 		glow.position.y = height*LIGHT_LIFT
+		glow.add_to_group(LIGHT_GROUP)
 		root.add_child(glow)
 		CutawayPieces.follow(glow,root)
 	var role := str(prop.role)
@@ -87,6 +91,7 @@ static func build(prop: Dictionary, foot: Vector3, across: Vector2, index: int) 
 		lit.light_specular = 0.0
 		lit.position.y = height*LIGHT_LIFT
 		lit.visible = false
+		lit.add_to_group(LIGHT_GROUP)
 		root.add_child(lit)
 		CutawayPieces.follow(lit,root)
 	root.position = foot
