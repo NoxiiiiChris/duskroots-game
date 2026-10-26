@@ -18,7 +18,9 @@ recommendation.
 
 ## Decisions (user)
 
-Asked in three rounds on 2026-10-18; every recommendation was taken.
+Asked in three rounds on 2026-10-18; every recommendation was taken. The
+concept picks, the scope and the design of 2026-10-24 continue in
+[plan/boss-rooms.md](../../plan/boss-rooms.md).
 
 | Topic | Decision |
 |---|---|

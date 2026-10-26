@@ -6,8 +6,12 @@ extends Node3D
 ## is dropped: a hint or tool message (HINT) over a player emote (EMOTE) over
 ## a creature's reaction (REACTION). A reaction starts only on screen. Without
 ## bubble art nothing shows and every request answers false, so a caller can
-## keep its old way (the HUD keeps a message). Presentation only: it is told
-## what to show and reads nothing of the simulation.
+## keep its old way (the HUD keeps a message). An actor with a voice
+## (VoiceSpeaker) reads its text aloud as it types and calls its emotes
+## (Documentation/plan/voice-palette.md); the same text again within
+## REPEAT_SECONDS is silent and shows whole (or keeps standing while it still
+## shows). Presentation only: it is told what to show and reads nothing of
+## the simulation.
 
 const NODE_NAME := &"OverheadBubbles"
 const REACTION := 1
@@ -22,10 +26,15 @@ const HEAD_GAP := 0.12
 const DEFAULT_HEAD := 1.0
 ## The night share (Clock.night_factor) from which a greeting shows its moon.
 const NIGHT_FROM := 0.5
+## The same text said again within this many seconds stays silent.
+const REPEAT_SECONDS := 4.0
 
 var bubble: WorldBubble
 ## The head height over the actor's origin (m).
 var head := DEFAULT_HEAD
+## The text said last and the beat it was said on.
+var _said := ""
+var _said_beat := 0
 
 ## The bubbles of `actor`, made on first use (`head`: its head height in
 ## metres; < 0 asks the actor's head_height(), else DEFAULT_HEAD). Null for no
@@ -65,13 +74,42 @@ func set_head(height: float) -> void:
 func emote(id: String, priority: int, night: bool = false, beat: int = -1) -> bool:
 	if not EmoteTable.has(id) or not _may(priority,beat): return false
 	if priority==REACTION and not on_screen(): return false
-	return bubble.show_glyph(EmoteTable.glyph(id,night),EmoteTable.seconds(id),_beat(beat),priority)
+	var at := _beat(beat)
+	if not bubble.show_glyph(EmoteTable.glyph(id,night),EmoteTable.seconds(id),at,priority): return false
+	var speaker := voice()
+	# the call starts with the glyph's first grow step
+	if speaker!=null: speaker.speak(speaker.call_for(id,EmoteTable.call_contour(id)),beat_ms(at+WorldBubble.POP_BEATS-1))
+	return true
 
-## Shows `text` for `seconds` with `priority`. False when outranked or there
-## is no art (the caller then keeps its own way of showing it).
+## Shows `text` with `priority`: typed (read aloud by a voice) and then
+## standing `seconds`. False when outranked or there is no art (the caller
+## then keeps its own way of showing it).
 func say(text: String, priority: int, seconds: float, beat: int = -1) -> bool:
 	if text.strip_edges().is_empty() or not _may(priority,beat): return false
-	return bubble.show_text(text,seconds,_beat(beat),priority)
+	var at := _beat(beat)
+	var again := text==_said and at-_said_beat<WorldBubble.beats(REPEAT_SECONDS)
+	_said = text
+	_said_beat = at
+	if again and bubble.showing(at) and bubble.text==text:
+		bubble.extend(seconds,at)
+		return true
+	var speaker := voice()
+	var spoken := WorldBubble.spoken(text)
+	var line: VoiceLine = null
+	if not again: line = speaker.line_for(spoken) if speaker!=null else VoiceLine.read(spoken,0)
+	if not bubble.show_text(text,seconds,at,priority,line): return false
+	if speaker!=null:
+		if again: speaker.stop()
+		else: speaker.speak(line,beat_ms(at+WorldBubble.POP_BEATS))
+	return true
+
+## The voice of the actor, or null (it types silently).
+func voice() -> VoiceSpeaker:
+	return VoiceSpeaker.of(get_parent() as Node3D,false) if get_parent() is Node3D else null
+
+## Time.get_ticks_msec() at the start of `beat` (InteractPrompt.beat_now()).
+static func beat_ms(beat: int) -> float:
+	return float(beat)*InteractPrompt.BEAT_MS
 
 ## Whether bubbles can show at all (the art is there).
 func available() -> bool:
@@ -83,7 +121,10 @@ func showing(beat: int = -1) -> bool:
 
 ## Clears the bubble shown when its priority is `priority` or lower.
 func clear(priority: int = HINT) -> void:
-	if bubble.level<=priority: bubble.clear()
+	if bubble.level>priority: return
+	bubble.clear()
+	var speaker := voice()
+	if speaker!=null: speaker.stop()
 
 func _may(priority: int, beat: int) -> bool:
 	return bubble.art!=null and (not bubble.showing(_beat(beat)) or priority>=bubble.level)

@@ -163,6 +163,14 @@ func colours_for(element_id: String) -> Array[Color]:
 func form(index: int) -> String:
 	return forms[posmod(index,forms.size())]
 
+## Whether its export's `data` holds what its flight reads where nothing is
+## drawn (A4.8 boss rooms BR5): the runtime, with its light where it takes
+## the export's (light_from_export).
+func flies_from(data: Dictionary) -> bool:
+	var runtime: Variant = data.get("runtime")
+	if not runtime is Dictionary: return false
+	return light_from_export<=0.0 or ["light_range_m","light_energy"].all(func(key: String) -> bool: return (runtime as Dictionary).get(key) is float or (runtime as Dictionary).get(key) is int)
+
 ## Its look profile (CreatureLook) at `anchor`, or at its export's pivot
 ## (anchor_pivot); an export's own look from its library.json `data` at its
 ## channel's pivot.

@@ -29,7 +29,8 @@ extends RefCounted
 ## neighbours are ash too, so a rim of cracked ash always surrounds the lava;
 ## it turns away from other ground and water), runs at most LAVA_MAX_CELLS and
 ## always ends in a lava lake, a wider, rounded basin (the user wanted real
-## lakes in hollows of uneven ground). Its cells carry `lava`; the generator
+## lakes in hollows of uneven ground; a boss hall's channel ends in none: its
+## record's `basin` is false, CaveBossChannel). Its cells carry `lava`; the generator
 ## sinks their bed deeper (TerracedWorldGenerator.LAVA_BED_STEPS). Water
 ## never enters the ash: a water trace turns away from it or ends before it
 ## in a pond.
@@ -287,7 +288,7 @@ func _basins(field: TerracedWorldGenerator.Field, records: Array, traced: Dictio
 			var last := i==cells.size()-1
 			var onward := mini(i+1,cells.size()-1)
 			var stack_foot := stacked>=FALL_BASIN_STEPS and floor-_floor(traced,cells[onward],floors[onward])<FALL_STEPS
-			var lake := last and (lava or bool(record.hollow))
+			var lake := last and (lava or bool(record.hollow)) and bool(record.get("basin",true))
 			var pool := (drop>=FALL_BASIN_STEPS or stack_foot or lake) and not field.is_water(cell.x,cell.y)
 			if pool and near.has_point(cell): _basin(field,cell,floor,cell-above,pooled,lava,size if lake and lava else Vector2i.ZERO,area,result)
 			pooled = pool

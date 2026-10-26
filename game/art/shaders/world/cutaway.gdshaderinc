@@ -44,6 +44,20 @@ const float TUNNEL_CUT = 1.5;
 // far above the world when off) is hidden, so the rock mass round the
 // passages disappears and the dark behind it shows. Set by DepthCutaway.
 global uniform float cave_cut;
+// A4.8 boss rooms (user 2026-10-18: a higher cut inside the boss room, so its
+// statues, columns and far walls show whole): while the player is in a boss
+// hall, its anteroom or the neck between them, what stands up to the room's
+// own cut is shown there (DepthCutaway). `cave_room` is the hall's centre
+// (world x, z), its radius (m; off when 0) and its floor (world y);
+// `cave_room_rim` its outline's lobes, phase and wobble (CaveLayout.rim_of)
+// and the room's cut (world y). Inside the rim everything shows up to that
+// cut; within CAVE_ROOM_WALL of the rim (its walls) only where the view ray
+// past it meets no floor of the hall (user 2026-10-25, variant A): the far
+// walls rise, the walls on the camera side stay at the cave's cut and never
+// hide the room.
+global uniform vec4 cave_room;
+global uniform vec4 cave_room_rim;
+const float CAVE_ROOM_WALL = 2.0;
 // The Riss-Sog (user 2026-10-09): stepping through a rift, a pixel raster
 // spreads from it over the world. Terrain, cover and props are drawn only
 // within `rift_sog.z` metres of the rift (x, z: its ground point) and thin
@@ -76,8 +90,30 @@ bool cutaway_in_cut(vec3 p) {
 	return cutaway_in(cutaway_rect, p) || cutaway_in(cutaway_near_row, p) || cutaway_in(cutaway_near_col, p);
 }
 
+// The boss hall's radius toward `offset` from its centre, with its wobble.
+float cave_room_rim_at(vec2 offset) {
+	return cave_room.z * (1.0 + cave_room_rim.z * sin(atan(offset.y, offset.x) * cave_room_rim.x + cave_room_rim.y));
+}
+
+// Whether the boss room's own cut shows `p` (DepthCutaway.room_shows).
+bool cave_room_shows(vec3 p) {
+	if (cave_room.z <= 0.0 || p.y > cave_room_rim.w) return false;
+	vec2 offset = p.xz - cave_room.xy;
+	float rim = cave_room_rim_at(offset);
+	float dist = length(offset);
+	if (dist > rim + CAVE_ROOM_WALL) return false;
+	if (dist < rim - CAVE_ROOM_WALL) return true;
+	vec2 behind = p.xz - CUTAWAY_VIEW_TOWARD * (p.y - cave_room.w) / CUTAWAY_VIEW_RISE - cave_room.xy;
+	return length(behind) >= cave_room_rim_at(behind);
+}
+
+// Above the cave's cut and not shown by a boss room's own.
+bool cave_cut_hides(vec3 p) {
+	return p.y > cave_cut && !cave_room_shows(p);
+}
+
 bool cutaway_hides(vec3 p) {
-	return p.y > cave_cut || (cutaway_in_cut(p) && p.y > cutaway_floor + 1.0) || (cutaway_in(cutaway_outer, p) && p.y > cutaway_ceiling);
+	return cave_cut_hides(p) || (cutaway_in_cut(p) && p.y > cutaway_floor + 1.0) || (cutaway_in(cutaway_outer, p) && p.y > cutaway_ceiling);
 }
 
 // Inside the tunnel view's window (DepthCutaway; never while it is off).

@@ -98,9 +98,9 @@ class TraceAudio extends AudioDirector:
 		catalogue = SfxCatalogue.new()
 	func follow(_target: Node3D, _camera: Camera3D) -> void:
 		pass
-	func play(id: StringName, position: Variant = null, volume_db: float = 0.0, pitch: float = 1.0) -> void:
+	func play(id: StringName, position: Variant = null, volume_db: float = 0.0, pitch: float = 1.0, _bus: StringName = &"") -> void:
 		into.append("sound play %s at=%s db=%s pitch=%s" % [id,str(position),str(volume_db),str(pitch)])
-	func start_loop(key: StringName, id: StringName, anchor: Node3D = null, volume_db: float = 0.0) -> void:
+	func start_loop(key: StringName, id: StringName, anchor: Node3D = null, volume_db: float = 0.0, _fade_in_s: float = AudioDirector.LOOP_FADE_IN_S, _from_s: float = 0.0) -> void:
 		if _running.has(key): return
 		_running[key] = true
 		into.append("sound loop %s %s at=%s db=%s" % [_name(key),id,str(anchor.global_position) if anchor!=null and anchor.is_inside_tree() else "-",str(volume_db)])

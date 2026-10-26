@@ -275,8 +275,33 @@ commands = [
     # A4.8: creature spawn sites (the warden's chamber and its pillars, cave
     # slimes, the arrival hall's shelter, the moving Erzknacker, the slain heap).
     ('cave-spawn-site-tests', ['--headless', '--script', 'res://tests/test_cave_spawn_sites.gd']),
-    # A4.8: the spawn sites in the real app (an earth and a frost cave of tier 1).
+    # A4.8: the spawn sites in the real app (an earth and a frost cave of tier
+    # 1), the boss room's pieces, the warden's calm and return, the room's states.
     ('cave-spawn-site-app-tests', ['--headless', '--script', 'res://tests/test_cave_spawn_sites_app.gd']),
+    # A4.8 boss rooms: a cave's layout version (cave.json; version 1 byte for
+    # byte, version 2's boss hall, refused versions, the version file).
+    ('cave-layout-version-tests', ['--headless', '--script', 'res://tests/test_cave_layout_versions.gd']),
+    # A4.8 boss rooms: the room kit and plan (every built warden's template,
+    # the pieces on the hall's floor, the seal's way, variety), the hall's
+    # steps and its shelter.
+    ('boss-room-tests', ['--headless', '--script', 'res://tests/test_boss_room.gd']),
+    # A4.8 boss rooms: the room's own cave cut (variant A) and the pieces that
+    # go with it.
+    ('boss-room-cut-tests', ['--headless', '--script', 'res://tests/test_boss_room_cut.gd']),
+    # A4.8 boss rooms: a flame hall's lava channel (real lava of the cave's
+    # waters, no end basin, the dry floor still walks, its vents beside it).
+    ('boss-channel-tests', ['--headless', '--script', 'res://tests/test_boss_channel.gd']),
+    # A4.8 boss rooms: a warden's fight on the host (who takes part, its
+    # health by the players in its hall, the rewards, the first victory in
+    # the findings block of save schema 10).
+    ('warden-encounter-tests', ['--headless', '--script', 'res://tests/test_warden_encounter.gd']),
+    # A4.8 boss rooms BR5: a warden fights from its data alone where nothing
+    # is drawn, the very fight of one that is shown (the creature trace's
+    # scenario, its lines compared), its splinters flying unseen.
+    ('elemental-unseen-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_elemental_unseen.gd']),
+    # A4.8 boss rooms BR5: a warden's running fight handed to a late joiner
+    # goes on as the host's; states that do not fit are refused whole.
+    ('elemental-state-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_elemental_state.gd']),
     # A4.8: everything drawn in the world goes with the cave view and the
     # Riss-Sog (world pieces, the particle pool, creatures by their ground,
     # followed pieces, the creature shaders' raster line).
@@ -515,7 +540,7 @@ commands = [
     ('hit-stop-tests', ['--headless', '--script', 'res://tests/test_hit_stop.gd']),
     # The player HUD on a stage of its own: parts, vials, portrait, status row, plaque.
     ('hud-vitals-tests', ['--headless', '--script', 'res://tests/test_hud_vitals.gd']),
-    # The hint over something to use: the interact input's icon, per device, in its speech bubble.
+    # The hint over something to use: the interact input's icon, per device, alone (no speech bubble).
     ('interact-prompt-tests', ['--headless', '--script', 'res://tests/test_interact_prompt.gd']),
     # Speech and emote bubbles (speech-bubbles.md): the art's manifest, the pop,
     # bob, loop and close on the beat, one bubble per head by priority, every
@@ -524,12 +549,16 @@ commands = [
     # Creature reactions: one shared Creature.react with cooldowns for every kind,
     # its bubble at the bar's head, every hook and state table naming known emotes.
     ('creature-react-tests', ['--headless', '--script', 'res://tests/test_creature_react.gd']),
-    # The rift tool's words over the player: the new mode or layer name and each
-    # tool message sent once to the player's bubble, the HUD's own text without it.
+    # The rift tool's words over the player: each tool message sent once to the
+    # player's bubble; hints, discoveries and messages without a bubble in the HUD.
     ('bubble-routing-tests', ['--headless', '--script', 'res://tests/test_bubble_routing.gd']),
     # Player emotes: EmoteEvent round trip and checks, the repeat gap, the
     # session's send and apply, V tap and hold, the wheel's places and names.
     ('emote-wheel-tests', ['--headless', '--script', 'res://tests/test_emote_wheel.gd']),
+    # The figures' syllable voices (voice-palette.md): the shipped palette and the
+    # letter map, a line's schedule and melody, the speaker's timing, cut and bed,
+    # the bubble typing and growing with it, silent repeats, the voice settings.
+    ('voice-palette-tests', ['--headless', '--script', 'res://tests/test_voice_palette.gd']),
     # The creatures' health bars: who shows, the fade, the pale rest of a blow, the names.
     ('mob-bar-tests', ['--headless', '--script', 'res://tests/test_mob_bars.gd']),
     # Animals take a blow's damage but are never defeated: exhaustion, recovery, a spared companion.

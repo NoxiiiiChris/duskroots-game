@@ -49,6 +49,9 @@ var spells_unlocked := false:
 		if world!=null: _hand_spells(world)
 ## The tick of each actor's last accepted emote (EmoteEvent.accept).
 var _emote_ticks := {}
+## The local player's voice (VoiceSettingsAdapter); it goes with the player's
+## identity, so the others hear it in co-op (A5).
+var player_voice := VoiceChoice.new()
 
 ## Hands the developer switch to `target`'s spells: unlocked and free.
 func _hand_spells(target: World) -> void:
@@ -57,6 +60,16 @@ func _hand_spells(target: World) -> void:
 
 func configure(owner_app: Node3D) -> void:
 	app = owner_app
+
+## The player's voice from now on, the figure's at once.
+func set_player_voice(choice: VoiceChoice) -> void:
+	player_voice = choice if choice!=null else VoiceChoice.new()
+	var body: Variant = app.get("player") if app!=null else null
+	if body is Node3D: voice_player(body)
+
+## Gives the local player's figure `body` its voice (heard without position).
+func voice_player(body: Node3D) -> void:
+	VoiceSpeaker.of(body).configure(player_voice.voice,player_voice.pitch)
 
 ## Opens the authority state for `target` (null: an unsaved developer/test
 ## world). A catalogue world loads its own save; a new one takes `element`

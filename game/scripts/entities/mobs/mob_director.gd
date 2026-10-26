@@ -540,12 +540,12 @@ func _on_defeated(_brain: SlimeBrain, spawn_id: String) -> void:
 		# is the only one who fights until co-op attribution (A5).
 		authority.credit_matter(credited_actor(),{"essence":MaterialRegistry.ESSENCE_SLIME})
 
-## Every defeated spawn (slimes, fragments) waits `respawn_minutes` and comes
-## back as a new entity (generation); the authority keeps both. Returns the
-## new generation.
-func record_defeat(spawn_id: String) -> int:
+## Every defeated spawn (slimes, fragments) waits `respawn_minutes` (a cave's
+## warden its calm, `minutes`) and comes back as a new entity (generation);
+## the authority keeps both. Returns the new generation.
+func record_defeat(spawn_id: String, minutes: int = -1) -> int:
 	if world!=null and world.cave!=null: visit_defeated[spawn_id] = true
-	defeated_until[spawn_id] = (authority.total_minutes() if authority!=null else 0)+respawn_minutes
+	defeated_until[spawn_id] = (authority.total_minutes() if authority!=null else 0)+(respawn_minutes if minutes<0 else minutes)
 	spawn_generation[spawn_id] = int(spawn_generation.get(spawn_id,0))+1
 	if authority!=null:
 		authority.mark_defeated(spawn_id,defeated_until[spawn_id],spawn_generation[spawn_id])

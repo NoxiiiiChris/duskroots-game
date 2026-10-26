@@ -3,7 +3,8 @@ extends RefCounted
 ## The emotes there are (Documentation/plan/speech-bubbles.md §2, §6,
 ## `game/data/ui/emotes.json`): per id its group, its glyph art (by night the
 ## greeting's moon), how long its bubble shows, a creature's cooldown for it
-## and the player figure's voice for it, and the emote wheel's places. Read once and shared by the simulation
+## and the call a figure with a voice gives it (pitch factors, one per
+## syllable), and the emote wheel's places. Read once and shared by the simulation
 ## (Creature.react, EmoteEvent) and the presentation (OverheadBubbles,
 ## EmoteWheel). An emote with a missing or bad value is left out, said once:
 ## an id not in the table is refused everywhere (fails closed).
@@ -13,6 +14,8 @@ const SCHEMA := 1
 const GROUPS: Array[String] = ["reaction","feeling","state","social"]
 ## The locale key of an emote's name is NAME_PREFIX + its id in upper case.
 const NAME_PREFIX := "EMOTE_"
+## A call has one to this many syllables.
+const CALL_SYLLABLES := 3
 
 static var _emotes := {}
 static var _wheel: Array[String] = []
@@ -46,9 +49,12 @@ static func glyph(id: String, night: bool = false) -> String:
 static func group(id: String) -> String:
 	return str((_table().get(id,{}) as Dictionary).get("group",""))
 
-## The player figure's sound for `id` ("" for none or an unknown id).
-static func voice(id: String) -> StringName:
-	return StringName(str((_table().get(id,{}) as Dictionary).get("voice","")))
+## The call's pitch factors of `id`, one per syllable (empty: silent, or an
+## unknown id).
+static func call_contour(id: String) -> Array[float]:
+	var out: Array[float] = []
+	out.assign((_table().get(id,{}) as Dictionary).get("call",[]))
+	return out
 
 ## The locale key of the name of `id`.
 static func name_key(id: String) -> String:
@@ -88,5 +94,9 @@ static func _refusal(entry: Variant) -> String:
 		var value: Variant = entry.get(key)
 		if not (value is float or value is int) or float(value)<=0.0: return "%s must be above 0" % key
 	if entry.has("night_glyph") and str(entry.night_glyph).is_empty(): return "empty night glyph"
-	if entry.has("voice") and not str(entry.voice).begins_with("sfx_"): return "a voice is a catalogue sound id"
+	if entry.has("call"):
+		var contour: Variant = entry.call
+		if not (contour is Array) or (contour as Array).is_empty() or (contour as Array).size()>CALL_SYLLABLES: return "a call has 1 to %d syllables" % CALL_SYLLABLES
+		for factor: Variant in contour:
+			if not (factor is float or factor is int) or float(factor)<=0.0: return "a call's pitch factors are above 0"
 	return ""

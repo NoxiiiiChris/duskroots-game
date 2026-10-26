@@ -15,6 +15,10 @@ extends SceneTree
 ## RELEASED 2026-10-11: schema 9 (an effect record carries its stacks); the
 ## schema 8 golden save loaded through the 8 -> 9 reader before it was
 ## replaced, and only the schema number differs in the new one.
+## RELEASED 2026-10-25: schema 10 (a findings block per player, A4.8 boss
+## rooms); the schema 9 golden save loaded through the 9 -> 10 reader before
+## it was replaced, and the new one differs only in the schema number and the
+## player's empty findings block.
 
 const WORLD := "res://scripts/gameplay/duskroot_world.gd"
 const SAVES := "res://scripts/persistence/save_system.gd"

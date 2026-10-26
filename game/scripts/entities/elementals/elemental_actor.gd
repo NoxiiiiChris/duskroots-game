@@ -90,12 +90,21 @@ var data: Dictionary
 var runtime: Dictionary
 var look: ElementalFigure
 var visual: AnimatedSprite3D
+## Whether it is shown (its library can be shown). Where nothing is drawn
+## (LookContract.draws: a headless host) one whose frames are not there
+## fights unseen from its library's data: no look, no pieces (A4.8 boss rooms
+## BR5, user 2026-10-25).
+var drawn := true
 var fight: ElementalFight
 var player: CharacterBody3D
 var hands: ElementalHands
 var way := ElementalWay.new(self)
 var home := Vector3.ZERO
 var chamber_m := CHAMBER_M
+## A cave's warden's fight on the host (WardenEncounter: who takes part, the
+## health it assembles with, the rewards); null on the stage, where the one
+## player is credited as before.
+var encounter: WardenEncounter
 var state := ""
 var state_time := 0.0
 var phase := 1
@@ -158,17 +167,23 @@ func _ready() -> void:
 	# pieces it shows (hands, columns, splinters) are shown from it.
 	CreatureLibraries.own(root,self,BASE_ROLE)
 	data = library.data
-	look = ElementalFigure.new()
-	add_child(look)
-	# Fails closed: a kind it does not know or a library it cannot show leaves it inert.
-	if spec==null or not LookContract.loaded(library) or not data.has("layers") or not look.configure(library):
+	drawn = LookContract.loaded(library)
+	if drawn:
+		look = ElementalFigure.new()
+		add_child(look)
+	# Fails closed: a kind it does not know, a library without its layers or one
+	# it cannot show leaves it inert; where nothing is drawn one whose pictures
+	# alone are missing fights unseen, its data whole (ElementalExport).
+	var unseen := not drawn and not LookContract.draws() and LookContract.pictures_missing(root,library) and ElementalExport.fights_from(data,element)
+	if spec==null or not data.has("layers") or (not drawn and not unseen) or (drawn and not look.configure(library)):
 		push_warning("ElementalActor: no layered library for "+element)
 		data = {}
 		set_process(false)
 		set_physics_process(false)
 		return
 	runtime = data.runtime
-	visual = look.visual
+	if drawn: visual = look.visual
+	else: set_process(false)
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = body_radius()
@@ -272,6 +287,7 @@ func sound(event: String, at: Vector3) -> void:
 ## falls apart it takes none; in its shell hardly any. It is never thrown.
 func take_hit(amount: float, _from: Vector3, hit_element: String = "", _push: float = 0.0, _attacker: Node = null) -> float:
 	if state in UNHURT_STATES or amount<=0.0: return 0.0
+	if encounter!=null: encounter.hit(_attacker,effect_clock())
 	var share := fight.arts.hit_share(state,plain(),pose)
 	return _hurt(amount*share,hit_element,share>=1.0)
 
@@ -285,6 +301,7 @@ func take_steady(amount: float, steady_element: String) -> void:
 ## Its stuck fist was hit (ElementalFist).
 func fist_hit(amount: float, _from: Vector3, hit_element: String, _attacker: Node) -> float:
 	if state in UNHURT_STATES or amount<=0.0: return 0.0
+	if encounter!=null: encounter.hit(_attacker,effect_clock())
 	return _hurt(amount*FIST_SHARE,hit_element,true)
 
 func _hurt(amount: float, hit_element: String, may_flinch: bool) -> float:
@@ -375,6 +392,8 @@ func _tick_rest(_delta: float) -> void:
 
 func _enter_assemble() -> void:
 	react("alert")
+	# Its health for the players in its hall, fixed until it rests again.
+	if encounter!=null: encounter.assemble(entity,float(MAX_HEALTH[element]),way.occupants())
 	play("assemble")
 	sound("assemble",global_position)
 
@@ -522,7 +541,8 @@ func _enter_death() -> void:
 	sound("death",global_position)
 	# What it leaves (ElementalDrops), rolled from its record's id.
 	var gains := ElementalDrops.of(element,tier,hash(entity.entity_id))
-	ElementalDrops.credit(self,player,gains)
+	if encounter!=null: encounter.reward(global_position,effect_clock(),gains)
+	else: ElementalDrops.credit(self,player,gains)
 	defeated.emit(self,gains)
 
 func _end_death() -> void:
@@ -533,17 +553,18 @@ func _end_death() -> void:
 func _exit_tree() -> void:
 	ElementalVoice.loop(self,false)
 
-## Its state as plain data (a host hands it to a client, a save keeps the
-## heap of a slain one).
+## Its whole state as plain data (ElementalState: what a host hands a late
+## joiner of its running fight; a calmed one's is its heap).
 func as_data() -> Dictionary:
-	return {"element":element,"tier":tier,"state":state,"state_time":state_time,"phase":phase,"clip":clip,"pose":pose,"pose_ms":_pose_ms,
-		"facing":facing,"health":entity.health,"position":[global_position.x,global_position.y,global_position.z],
-		"home":[home.x,home.y,home.z],"chamber_m":chamber_m,"hands":hands.as_data(),
-		"fight":fight.as_data()}
+	return ElementalState.of(self)
 
-## Sets a heap back as it was saved: slain (its heap stays for good) or resting.
-func restore(saved: Dictionary) -> void:
-	if str(saved.get("state",""))!="dead": return
+## Sets it back as `saved` holds it: its whole state as a late joiner
+## receives it (as_data, versioned: ElementalState; false, and nothing set,
+## when it does not fit this elemental), or a calmed one's heap (the marker
+## {"state": "dead"}, CaveResidents).
+func restore(saved: Dictionary) -> bool:
+	if saved.has("version"): return ElementalState.restore(self,saved)
+	if str(saved.get("state",""))!="dead": return false
 	entity.damage(entity.health)
 	contact.leave()
 	phase = int(saved.get("phase",1))
@@ -552,6 +573,7 @@ func restore(saved: Dictionary) -> void:
 	clip = phased("death")
 	pose = data.timing_ms[clip].size()-1
 	_done = true
+	return true
 
 ## Whether it has the player as its aim right now (awake, whole and not on
 ## its way home).

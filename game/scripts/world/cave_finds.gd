@@ -115,7 +115,8 @@ func _build(rng: RandomNumberGenerator) -> void:
 	var by_storey := {}
 	for index in range(layout.rooms.size()):
 		var room: Dictionary = layout.rooms[index]
-		if int(room.kind)==CaveLayout.LANDING: continue
+		# A boss hall and its anteroom hold none (their room plan brings its own).
+		if int(room.kind) in [CaveLayout.LANDING,CaveLayout.BOSS,CaveLayout.ANTE]: continue
 		_survey(index,room,edges,open)
 		if not by_storey.has(int(room.storey)): by_storey[int(room.storey)] = []
 		by_storey[int(room.storey)].append(index)
