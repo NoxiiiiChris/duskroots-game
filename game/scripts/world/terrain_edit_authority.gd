@@ -125,6 +125,10 @@ var guarded := Callable()
 var bears := Callable()
 var ceiling := func(_column: Vector2i, _from: int) -> int: return TerrainEdits.MAX_HEIGHT
 var gate := IntentGate.new()
+## The water held back for one gesture (`hold_flow`) and the columns its
+## parts touched meanwhile.
+var _flow_held := false
+var _held_flow := {}
 
 static func create(source_edits: TerrainEdits, source_natural: TerrainNaturalField) -> TerrainEditAuthority:
 	if source_edits==null or source_natural==null: return null
@@ -156,7 +160,25 @@ static func height_of(source_edits: TerrainEdits, source_natural: TerrainNatural
 ## the columns whose water changed (TerrainWater.update), for the re-mesh.
 func flow(columns: Array) -> Array[Vector2i]:
 	var none: Array[Vector2i] = []
+	if _flow_held:
+		for column: Vector2i in columns: _held_flow[column] = true
+		return none
 	return liquids.update(columns) if liquids!=null else none
+
+## Holds the water back for the parts of one gesture (a row broken across a
+## plate and the ground beside it, A4.8 part 8; Codex 2026-10-18, 15): each
+## part's columns are kept, none moves the water, so no part decides on
+## water another part let in; `release_flow` solves them once.
+func hold_flow() -> void:
+	_flow_held = true
+
+## Ends `hold_flow`: the water solved once over every column the held parts
+## touched; the columns whose water changed.
+func release_flow() -> Array[Vector2i]:
+	_flow_held = false
+	var columns: Array = _held_flow.keys()
+	_held_flow.clear()
+	return flow(columns)
 
 ## Water surface over a column (lake or flood), or NO_WATER.
 func water(column: Vector2i) -> int:

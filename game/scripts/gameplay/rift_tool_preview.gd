@@ -152,10 +152,21 @@ func _place_tint() -> Color:
 	return PIECE_TINT
 
 ## The band a held right click breaks: a piece's footprint and span, else the
-## aimed face's band in its column.
+## aimed face's band in its column, and while it is dragged the band in every
+## column of its row that holds a plate or ground there.
 func _break_boxes() -> Array:
 	var boxes: Array = []
 	var face := tool.breaking
+	if tool.break_path.size()>1:
+		var planned := RiftToolBreak.plan_row(tool.world.builds.space,face.band,tool.break_path)
+		var seen := {}
+		for part: Dictionary in planned.values():
+			for cell: Array in part.get("cells",part.get("targets",[])):
+				var column := Vector2i(int(cell[0]),int(cell[1]))
+				if seen.has(column): continue
+				seen[column] = true
+				boxes.append([column,face.band.x,maxi(face.band.y-face.band.x,1)])
+		return boxes
 	if face.owner==FaceAnchor.PIECE:
 		var value := tool.world.structures.piece(face.piece)
 		if value.is_empty(): return boxes

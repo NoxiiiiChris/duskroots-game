@@ -107,6 +107,7 @@ func hold(delta: float) -> void:
 	if second_held and not Input.is_action_pressed("tool_second"):
 		second_held = false
 		tool.breaking = null
+		tool.break_path.clear()
 	if back_time<0.0: return
 	back_time += delta
 	if back_time>=GRID_HOLD and not back_fired:

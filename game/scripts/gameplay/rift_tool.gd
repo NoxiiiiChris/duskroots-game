@@ -68,6 +68,9 @@ var target_column: Variant = null
 var anchor: FaceAnchor = null
 var start: FaceAnchor = null
 var breaking: FaceAnchor = null
+## The columns a held right click passed: its row, broken at the start
+## face's band (A4.8 part 8 package 6b).
+var break_path: Array[Vector2i] = []
 ## The stroke: grid cells in drawing order and the step its cells start on;
 ## the direction its stair steps and slopes rise (a StructureLayer.DIRS
 ## index, away from the figure at the press).
@@ -299,6 +302,7 @@ func _cancel() -> void:
 	path.clear()
 	start = null
 	breaking = null
+	break_path.clear()
 	if app!=null and app.audio!=null: app.audio.stop_loop(&"rift_lasso")
 
 ## Whether the tool is in a mode the ult key casts in (Kampf, Magie): there
@@ -359,19 +363,30 @@ func _end() -> void:
 	_cancel()
 
 ## Right click in Bauen pressed: the face aimed now is what its release
-## breaks (A4.8 part 8; not while a row is drawn).
+## breaks (A4.8 part 8; not while a row is drawn); held and dragged, every
+## column the aim passes joins its row (`extend_break`).
 func begin_break() -> void:
 	if using or not building() or _body_refused(): return
 	breaking = anchor
+	break_path.clear()
+	if anchor!=null: break_path.append(anchor.column)
 
-## Right click let go: breaks the face aimed at the press, one undo step.
+## While right click is held: the row grows to `column` along a grid line.
+func extend_break(column: Vector2i) -> void:
+	if breaking!=null: RiftToolStroke.extend_path(break_path,column)
+
+## Right click let go: breaks the face aimed at the press, or the row at its
+## band (RiftToolBreak), one undo step.
 func end_break() -> void:
 	var target := breaking
+	var row := break_path.duplicate()
 	breaking = null
+	break_path.clear()
 	if target==null or using or _body_refused(): return
 	last_result = {}
 	world.undo.begin(actor())
-	breaker.submit(target)
+	if row.size()>1: breaker.submit_row(target,row)
+	else: breaker.submit(target)
 	world.undo.end()
 	_result_sound()
 
@@ -476,6 +491,7 @@ func _process(delta: float) -> void:
 		_far = not _far
 		RiftFx.recolor_focus(focus,RiftFx.OUT_OF_REACH if _far else element)
 	if using and target_column!=null: strokes.extend(target_column)
+	if breaking!=null and anchor!=null: extend_break(anchor.column)
 	var feet: Vector3 = app.player.global_position
 	var right: Vector3 = app.camera.global_transform.basis.x
 	right = Vector3(right.x,0.0,right.z).normalized()

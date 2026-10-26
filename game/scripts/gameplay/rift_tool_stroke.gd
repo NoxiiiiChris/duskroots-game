@@ -24,7 +24,11 @@ func stroke_extent() -> Vector2i:
 
 ## Extends the stroke to `column` along a grid line (no gaps between cells).
 func extend(column: Vector2i) -> void:
-	var path := tool.path
+	extend_path(tool.path,column)
+
+## Extends `path` to `column` along a grid line (a stroke, a row being
+## broken), up to RiftTool.MAX_CELLS cells.
+static func extend_path(path: Array[Vector2i], column: Vector2i) -> void:
 	if path.is_empty() or path[-1]==column or path.size()>=RiftTool.MAX_CELLS: return
 	var from: Vector2i = path[-1]
 	var delta := column-from

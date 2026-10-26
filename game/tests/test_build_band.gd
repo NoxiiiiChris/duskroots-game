@@ -1,5 +1,5 @@
 extends SceneTree
-## The build band (A4.8 part 8 packages 6a and 4b, build-rework.md §2.1,
+## The build band (A4.8 part 8 packages 6a, 4b and 6b, build-rework.md §2.1,
 ## §2.2, §2.4, §2.5), headless:
 ##   * BuildCatalogue: the band's ids in the concept's order, what is valid,
 ##     each entry's form, material, piece, name and disc;
@@ -16,7 +16,10 @@ extends SceneTree
 ##     block, a niche under it, a roof of ROOF holding and a thinner one
 ##     falling, the scoop under water, the locks by interval (a chest's band
 ##     stays, a band far under it breaks; a cut over a tunnel holding a chest),
-##     one band per column.
+##     one band per column;
+##   * a right drag (package 6b): the row grows along the grid, its plan cuts
+##     the plates in the start band and breaks the ground in it, pieces only
+##     by a single click.
 
 const SEED := "1"
 const ACTOR := "solo"
@@ -27,6 +30,14 @@ const GROUND := 8
 const PILLAR := 12
 ## The lowest floor of a column filled with TerrainHollows.MAX_SPANS hollows.
 const FULL_FLOOR := -60
+
+## The water model as a test double: counts its solves and the columns of each.
+class CountingWater extends TerrainWater:
+	var solves: Array[Array] = []
+	func update(changed: Array) -> Array[Vector2i]:
+		solves.append(changed.duplicate())
+		var none: Array[Vector2i] = []
+		return none
 
 var checks := 0
 var failures := 0
@@ -49,6 +60,7 @@ func run() -> void:
 	_anchors()
 	_rows()
 	_breaks()
+	_broken_rows()
 	print("BUILD BAND TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
 
@@ -260,9 +272,47 @@ func _breaks() -> void:
 	authority.edits.revision += 1
 	var crowded := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[full.x,full.y,PILLAR-2,PILLAR]]})
 	check(crowded.ok and authority.height(full)==PILLAR-2 and authority.hollows.spans(full)==spans,"a column holding the most hollows breaks its top band: %s" % crowded.reason)
+	# A broken row's two parts hold the water back and solve it once (Codex
+	# 2026-10-26: a plate cut out of a barrier lets no water onto the ground
+	# the terrain part decides on).
+	var plate_column := Vector2i(1,3)
+	var dry := Vector2i(2,3)
+	builds.layer.put_plate(plate_column,authority.height(plate_column),StructureLayer.make_plate(MaterialRegistry.index_of("stone"),2,7),builds.revision()+1)
+	var water := CountingWater.new()
+	authority.liquids = water
+	authority.hold_flow()
+	var cut := _structure(builds,"cut",{"cells":[[plate_column.x,plate_column.y,authority.height(plate_column),authority.height(plate_column)+2]]})
+	var dug := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[dry.x,dry.y,authority.height(dry)-2,authority.height(dry)]]})
+	check(cut.ok and dug.ok and water.solves.is_empty(),"while held no part solves the water: %s %s" % [cut.reason,dug.reason])
+	authority.release_flow()
+	check(water.solves.size()==1 and (water.solves[0] as Array).has(plate_column) and (water.solves[0] as Array).has(dry),"the release solves it once over both parts' columns (%s)" % str(water.solves))
+	_terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[dry.x,dry.y,authority.height(dry)-2,authority.height(dry)]]})
+	check(water.solves.size()==2,"and the water moves with every edit again")
+	authority.liquids = null
 	check(_terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[column.x,column.y,2,4,6]]}).reason=="invalid" and _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[column.x,column.y,2]]}).reason=="invalid",
 		"a break names exactly one band per column")
 	builds.release()
 
 func _chest(column: Vector2i, level: int) -> Dictionary:
 	return {"id":"chest:%d:%d:%d" % [column.x,level,column.y],"kind":"chest","column":column,"level":level,"rot":0,"owner":ACTOR,"data":{"matter":{}}}
+
+func _broken_rows() -> void:
+	var space := _space()
+	var row: Array[Vector2i] = [Vector2i(0,1),Vector2i(1,1),Vector2i(2,1)]
+	check(RiftToolBreak.plan_row(space,Vector2i(GROUND-2,GROUND),row)=={RiftToolBreak.TERRAIN:{"op":TerrainHollowOps.BREAK,"targets":[[0,1,GROUND-2,GROUND],[1,1,GROUND-2,GROUND],[2,1,GROUND-2,GROUND]]}},
+		"a row over the ground breaks its top band in every column")
+	var past_block: Array[Vector2i] = [Vector2i(4,1),Vector2i(5,1),Vector2i(6,1)]
+	check(RiftToolBreak.plan_row(space,Vector2i(GROUND,GROUND+2),past_block)=={RiftToolBreak.STRUCTURE:{"op":"cut","cells":[[5,1,GROUND,GROUND+2]]}},
+		"a row at a block's band cuts the block and leaves the air beside it")
+	check(RiftToolBreak.plan_row(space,Vector2i(GROUND-1,GROUND+1),[Vector2i(5,1)] as Array[Vector2i])=={RiftToolBreak.STRUCTURE:{"op":"cut","cells":[[5,1,GROUND-1,GROUND+1]]},
+		RiftToolBreak.TERRAIN:{"op":TerrainHollowOps.BREAK,"targets":[[5,1,GROUND-1,GROUND+1]]}},"a band across a block and its ground goes to both authorities")
+	check(RiftToolBreak.plan_row(space,Vector2i(GROUND,GROUND+2),[Vector2i(0,4)] as Array[Vector2i]).is_empty(),"a row passes a piece by")
+	var tool := RiftTool.new()
+	tool.breaking = FaceAnchor.new()
+	tool.break_path = [Vector2i.ZERO] as Array[Vector2i]
+	tool.extend_break(Vector2i(3,1))
+	check(tool.break_path==[Vector2i(0,0),Vector2i(1,0),Vector2i(2,1),Vector2i(3,1)],"a held right click's row grows along a grid line (%s)" % str(tool.break_path))
+	tool.breaking = null
+	tool.extend_break(Vector2i(6,1))
+	check(tool.break_path.size()==4,"and only while it is held")
+	tool.free()

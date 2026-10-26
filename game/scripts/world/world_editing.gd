@@ -33,6 +33,18 @@ static func undo(world: GeneratedWorld, intent: Dictionary) -> Dictionary:
 	if not (result.chunks as Array).is_empty(): world.structures_changed.emit({"chunks":result.chunks})
 	return result
 
+## Holds the water back while the parts of one gesture are submitted (a row
+## broken across plates and ground: a structure and a terrain intent).
+static func hold_water(world: GeneratedWorld) -> void:
+	if world.authority!=null: world.authority.hold_flow()
+
+## Solves the held water once over what the parts touched and re-meshes the
+## water it moved.
+static func release_water(world: GeneratedWorld) -> void:
+	if world.authority==null: return
+	var flowed := world.authority.release_flow()
+	if not flowed.is_empty(): world.rebuilds.schedule([],flowed)
+
 ## Validates and applies one structure intent (StructureAuthority).
 static func structure(world: GeneratedWorld, intent: Dictionary) -> Dictionary:
 	if world.builds==null or world.status!="READY": return StructureAuthority.reject("not_ready")
