@@ -45,16 +45,17 @@ In order; the IDs stay (user 2026-09-30).
 | 6 | A4.7 | Terrain v6 | done | merged and closed 2026-09-30 (c68c8cdc) |
 | 7 | A4.8 | Depth, water and caves | in progress | in progress since 2026-09-30 |
 | – | A4.6 | Caves | absorbed into another phase | moved into A4.8 (user 2026-09-30) |
-| 8 | A4.85 | House kit | planned | after A4.8, before A4.9 (user 2026-10-17) |
-| 9 | A4.9 | Magic and ash biomes: the rest | next | after A4.85 (house kit; user 2026-10-17), which follows A4.8 |
-| 10 | A4.95 | Menu codex and real preloading | in progress | in progress since 2026-10-08 (user: build it now although A4.8 and A4.9 are open); first part in main since 2026-10-09 |
-| 11 | A5 | Co-op core | planned | after A4.95 (menu codex, user 2026-10-07) |
-| 12 | A5.5 | Map and compass | planned | after A5 (decided and planned 2026-09-28, not built) |
-| 13 | A6 | Progression | planned | after A5.5 |
-| 14 | A7 | Creatures | planned | after A6 |
-| 15 | A7.5 | Villages and NPCs | planned | after A7 |
-| 16 | A8.5 | Visual finish | planned | the last phase before A9 |
-| 17 | A9 | Closed Playtest | planned | target Spring 2027 |
+| 8 | A4.82 | Underworld | next | after the A4.8 phase end, before A4.85 (user 2026-10-25) |
+| 9 | A4.85 | House kit | planned | after A4.82 (underworld), before A4.9 (user 2026-10-17; the underworld placed before it on 2026-10-25) |
+| 10 | A4.9 | Magic and ash biomes: the rest | planned | after A4.85 (house kit; user 2026-10-17), which follows A4.82 (underworld) |
+| 11 | A4.95 | Menu codex and real preloading | in progress | in progress since 2026-10-08 (user: build it now although A4.8 and A4.9 are open); first part in main since 2026-10-09 |
+| 12 | A5 | Co-op core | planned | after A4.95 (menu codex, user 2026-10-07) |
+| 13 | A5.5 | Map and compass | planned | after A5 (decided and planned 2026-09-28, not built) |
+| 14 | A6 | Progression | planned | after A5.5 |
+| 15 | A7 | Creatures | planned | after A6 |
+| 16 | A7.5 | Villages and NPCs | planned | after A7 |
+| 17 | A8.5 | Visual finish | planned | the last phase before A9 |
+| 18 | A9 | Closed Playtest | planned | target Spring 2027 |
 
 ### A1 Terrain foundation (done)
 
@@ -96,7 +97,7 @@ See: [Terrain v6 decisions (§3.2)](plan/world.md#32-terrain-v6-decisions-user-2
 
 Water that reacts to editing, depth forms, visibility, the caves (the former A4.6, moved here by the user because they fit best) and a final check. A spike with captures per form and cave mockups come before the build.
 
-Session: `A4.8: tunnels complete (packages 1-3 in main, Graben since 2026-10-16); underground water and lava in tunnels in main since 2026-10-16 (e9a17a122, looks and rules approved on captures); the Riss-Sog leftovers in main since 2026-10-18 (looks approved, count run clean; crack_glow, unlit and the spider's thread follow CreatureLook's merge); creature spawn sites in main since 2026-10-18; order from there (user 2026-10-16 and 2026-10-18): cave waters (in main since 2026-10-20, d65feafd7: looks approved 2026-10-18, count run clean; the cave plan made on a worker, CavePlan, in main since 2026-10-20, 1beef7a89), then the global build rework (part 8; planned and decided 2026-10-17, built on feature/a48-build-rework since cave waters reached main: packages 1 to 5c and 7, built 2026-10-20 to 2026-10-24, in main since 2026-10-24, build-rework.md §3; package 6, the input and the band, on a branch from main once spells v1 and the ults are in main), then the large decorated boss rooms (own package, plan/boss-rooms.md: BR1-BR9 and the art BR7/BR8, built 2026-10-24 to 2026-10-26, in main since 2026-10-26, 780ea1afe; open: the room's sounds with the cave sounds), then the phase end (audio check, final check)`; Branch: `main`.
+Session: `A4.8: tunnels complete (packages 1-3 in main, Graben since 2026-10-16); underground water and lava in tunnels in main since 2026-10-16 (e9a17a122, looks and rules approved on captures); the Riss-Sog leftovers in main since 2026-10-18 (looks approved, count run clean; crack_glow, unlit and the spider's thread follow CreatureLook's merge); creature spawn sites in main since 2026-10-18; order from there (user 2026-10-16 and 2026-10-18): cave waters (in main since 2026-10-20, d65feafd7: looks approved 2026-10-18, count run clean; the cave plan made on a worker, CavePlan, in main since 2026-10-20, 1beef7a89), then the global build rework (part 8; planned and decided 2026-10-17, built on feature/a48-build-rework since cave waters reached main: packages 1 to 5c and 7, built 2026-10-20 to 2026-10-24, in main since 2026-10-24, build-rework.md §3; package 6, the input and the band, on a branch from main once spells v1 and the ults are in main), then the large decorated boss rooms (own package, plan/boss-rooms.md: BR1-BR9 and the art BR7/BR8, built 2026-10-24 to 2026-10-26, in main since 2026-10-26, 780ea1afe; open: the room's sounds with the cave sounds), then the phase end (audio check, final check); then the underworld phase A4.82 (user 2026-10-25, plan/underworld.md)`; Branch: `main`.
 
 Parts:
 
@@ -199,6 +200,43 @@ See: [World decisions: water when editing, depth (§3.2)](plan/world.md#32-terra
 
 No longer a phase of its own: the caves are part 4 of A4.8.
 
+### A4.82 Underworld (next)
+
+The caves behind the rifts become one continuous underworld below the whole world: three stacked layers (upper depth, middle depth, abyss), each a continuous space of its own, joined by descent tunnels and shafts; a rift leads into the layer of its tier. The network is a synthetic look-alike of the fruit-fly connectome (hub halls, small-world loops and shortcuts, dendrite-like side tunnels), planned per 320 m region on workers and carved with the existing cave carver. Cave biomes, depth-only ores, camps, ruins, shrines and brain landmarks, nests and ambushes in the dark, outposts with a travel network. Plan and research: plan/underworld.md.
+
+Parts:
+
+- U0 Phase start: the user's notes, board and claims, phase branch from main, check that BossRoom/BossRoomKit stay usable without the per-rift layout.
+- U1 Spike: headless UnderTopology and carver prototype, map sheets of a 3x3-region area per layer in three densities, seam and reachability checks; the user picks density, hub size and loop share on the sheets.
+- U2 Core: three layer spaces (UnderField, region plans on workers with an LRU cache, border portals from a hash of the edge), rift tier to layer, descent tunnels and shafts, travel in WorldSpaces, saves under under/<layer>/, the world version, discovery tiled per region; the per-rift chain (CaveLayout, CaveVersion, caves/<id>/) removed after a usage check.
+- U3 Biomes, deco, lore: biome table (layer 1 by the surface climate above, layers 2 and 3 by element region), ground and wall looks through the art gate, flora with real light, the lore hints (pulsing veins in hub halls, fossil nerve-like roots, energy along passages); props through the Blender pipeline.
+- U4 Content: finds per layer (the four ores mapped, new layer-only ores asked), structures as kit and templates (camps, ruins with lock and key, Ancient shrines, brain landmarks), chests with placeholder loot until A6, waters per region, the boss rooms placed in element regions of layers 2 and 3.
+- U5 Creatures and hazards: a resident table a new kind joins by a row, spawning only in the dark (built light, light islands and closed rooms are safe), nests, ambushes, light reaction, one environment hazard per biome as status effects.
+- U6 Outposts: the anchor piece (re-entry point, travel between all own anchors and the home core), safe zones, ropes and ladders for shafts, farm and workshop spots prepared for A6.
+- U7 Phase end: docs, the audio check against the sound backlog, merge on the user's word.
+
+Decisions:
+
+- Underworld (user 2026-10-25, five question rounds after research on the fruit-fly connectome and on the undergrounds of Terraria, Minecraft, Starbound, Deep Rock Galactic and others): one continuous underworld below the whole world, every rift leads in at its own spot; three stacked layers; a rift leads into the layer of its tier (easy 1, medium 2, hard the abyss); descent tunnels and shafts between layers (up a shaft only with built ropes or ladders).
+- Connectome (user 2026-10-25): a synthetic look-alike only (hub halls, small-world loops, dendrite-like side tunnels); no real brain data ships (FlyWire is CC BY-NC 4.0); lore hints only, no spoken story.
+- Content (user 2026-10-25): depth-only ores and crystals (A6 builds on them), structures and chests hinted ahead (camps, ruins, Ancient shrines, brain landmarks), cave biomes (layer 1 mirrors the surface biome above, deeper layers follow element regions), hub halls as outposts; ores one-time, flora and crystals grow back.
+- Danger (user 2026-10-25): darkness and light (creatures spawn only in the dark, built light makes a place safe for good) and one environment hazard per biome; no cave-ins, floods or stealth zone; light as today plus biome light; nests, ambushes and light reaction; the existing cave creatures now, more kinds keep coming after the alpha.
+- Building and travel (user 2026-10-25): outposts as re-entry points with travel between all own anchors and the home core, safe zones; cave farming and place-bound workshops prepared now, finished in A6; the map view of the layers comes with A5.5, the discovery data are recorded now.
+- Saves and timing (user 2026-10-25): a new world version (old worlds listed and left untouched, no mixed operation); a phase of its own after the A4.8 phase end and before A4.85; the boss rooms and wardens move into the underworld as templates.
+
+Exit criteria:
+
+- Determinism: a region's plan made on a worker equals the main thread's; neighbouring regions carve the same portal seam.
+- Reachability: in every region of a sample of seeds each arrival reaches a portal and every descent and shaft site.
+- Save and load of edits per layer exact; old worlds listed and untouched.
+- The user's gates passed: network density on map sheets, biome looks, structure concepts, the anchor.
+
+Open questions (ask the user):
+
+- Density, hub size and loop share (U1 sheets); names and values of the new ores; the looks of camps, ruins, shrines and brain landmarks; behaviour per creature kind; hazard values; the anchor's look, cost and travel rules; ropes and ladders as pieces.
+
+See: [Underworld plan](plan/underworld.md); [Underworld decisions (§3)](plan/underworld.md#3-decisions-user-2026-10-25-askuserquestion).
+
 ### A4.85 House kit (planned)
 
 Houses drawn from modular pieces instead of blocks, upgraded with a hammer; the same kit and blueprints later generate the houses of villages and other sites (A7.5). Built on the forms, measures and rules of the Codex-era 3D library game/art/3d (unused in the game), rebuilt in Blender in the game's pixel look. Concept: tools/ui_concepts/build_rework/house.html.
@@ -226,7 +264,7 @@ Open questions (ask the user):
 
 See: [House kit decisions (§7.3)](plan/base-and-housing.md#73-house-kit-user-2026-10-17); [Build rework decisions (§4.3)](plan/rift-tool.md#43-build-rework-user-2026-10-17).
 
-### A4.9 Magic and ash biomes: the rest (next)
+### A4.9 Magic and ash biomes: the rest (planned)
 
 Finish the two biomes of the package decided on 2026-09-30; mockups first. Much is done already (see below); the phase adds what is missing.
 
