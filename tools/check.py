@@ -514,7 +514,7 @@ commands = [
     ('hit-stop-tests', ['--headless', '--script', 'res://tests/test_hit_stop.gd']),
     # The player HUD on a stage of its own: parts, vials, portrait, status row, plaque.
     ('hud-vitals-tests', ['--headless', '--script', 'res://tests/test_hud_vitals.gd']),
-    # The hint over something to use: the interact input's icon, per device, in its speech bubble.
+    # The hint over something to use: the interact input's icon, per device, alone (no speech bubble).
     ('interact-prompt-tests', ['--headless', '--script', 'res://tests/test_interact_prompt.gd']),
     # Speech and emote bubbles (speech-bubbles.md): the art's manifest, the pop,
     # bob, loop and close on the beat, one bubble per head by priority, every

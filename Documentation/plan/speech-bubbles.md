@@ -2,8 +2,9 @@
 
 Pixel bubbles over figures in the HUD style (track B of the UI plan of
 2026-10-24): the rift tool's hints and messages over the player figure, mob
-reactions, player emotes (co-op ready) and the interact prompt inside a small
-bubble. Built on branch `feature/speech-bubbles`. Every decision here was
+reactions and player emotes (co-op ready); the interact prompt's small
+bubble of 2026-10-24 was taken back on 2026-10-26. Built on branch
+`feature/speech-bubbles`. Every decision here was
 given by the user; open details are asked, not decided.
 
 The look is taken from a third-party reference sheet (192 x 208 px, 16 px
@@ -16,7 +17,7 @@ pipeline.
 
 | Topic | Decision |
 |---|---|
-| Uses | (1) the mode wheel's name hints and the rift tool's messages, shown as a bubble **over the player figure**, no longer in the HUD; (2) mob reactions; (3) player emotes, co-op ready; (4) the interact prompt: its key icon sits **inside a small bubble** |
+| Uses | (1) the mode wheel's name hints and the rift tool's messages, shown as a bubble **over the player figure**, no longer in the HUD; (2) mob reactions; (3) player emotes, co-op ready; (4) the interact prompt: its key icon sat **inside a small bubble**; taken back 2026-10-26 (user: a rift or an animal does not speak), the key shows **alone** over every thing and animal again |
 | Look | **HUD style**: dark body, light pixel outline, teal accent, coloured glyphs (palette in §3) |
 | Build | **Blender pixel pipeline** (`docs/pipeline/README.md`, `tools/blender_pixel/`): the text bubble's body as a **9-slice** (stretchable for text, tail centred below) plus a **fixed 16 px emote bubble**; every glyph in **three grow steps**, loop frames for Zzz, note and dots; packed sheet + manifest JSON. The art is shipped only after the user approves the review sheet, as a new `game/assets/runtime/ui/bubbles/v1/` |
 | Emote set | Reaction: `!`, `?`, `!?`, `…`. Feeling: heart, broken heart, anger vein, sweat drop. State: Zzz, music note, idea crystal. Social: thumb up, thumb down, greeting (sun / moon) |
@@ -66,7 +67,8 @@ the beat while they show.
   below it; a glyph's full step fits the body's inner field.
 - **Text bubble**: a 9-slice body (corner, edge and centre pieces) whose edges
   and centre repeat, and the tail as its own piece centred under the bottom
-  edge. The same body holds the interact prompt's key icon (B4).
+  edge. The same body held the interact prompt's key icon (B4) until
+  2026-10-26.
 - **Palette**: taken from the HUD's shipped parts (`hud/v2`, `bars/v1`): the
   body in the plaque's dark navy, the outline light (the HUD's paper tone),
   the line between them the HUD's near-black, a teal rim inside the body;
@@ -93,7 +95,7 @@ the beat while they show.
 | `WorldBubble` (Node3D) | One billboard bubble, modelled on `InteractPrompt`: texel-snapped size, a beat-stepped pop (the prompt's `POP_STEPS` for the body, the glyph's grow steps one per beat), a texel's bob on the beat, loop frames on the beat. Shows either a glyph in the emote bubble or Pixelify text in the 9-slice body (wrapped to at most `TEXT_LINES` lines of `TEXT_WIDTH` texels). It closes with the pop steps reversed |
 | `OverheadBubbles` (Node3D) | One per actor, over its head: **one bubble per head**. A request replaces the shown bubble when its priority is at least the shown one's (§5); a lower one is dropped. Head height: the player's from `StatusFeedback` (the stun stars' height), a creature's from its kind (`Creature.head_height()`: the height its health bar uses, handed over by `MobBars.show_creature`, else its collision shape's top). A creature's reaction starts only while its head is in the camera's view |
 | Messages (B3) | `RiftTool.say(text, to_bubble)` counts its messages; `ModeWheelHud` sends each one to the player's bubbles for `RiftTool.MESSAGE_SECONDS` and stops drawing it. A discovery is said with `to_bubble` false and stays in the HUD, as do the mode and layer hint and the matter flashes (user 2026-10-25). Where the bubble art is unavailable the HUD keeps drawing every message (it is never lost) |
-| Interact prompt (B4) | `InteractPrompt` draws the 9-slice body round its key icon; bob and press stay (the key sinks inside the bubble). Without bubble art it shows as today |
+| Interact prompt (B4) | Built 2026-10-24 (`InteractPrompt` drew the 9-slice body round its key icon), removed 2026-10-26 on the user's word: the key shows alone, with its bob and press |
 | Mob reactions (B5) | `Creature.react(emote_id)` on the creature base: refused for an unknown id and inside the creature's cooldown for that emote (§6), else it emits `reacted(emote_id)`; the creature's `OverheadBubbles` show it. One-line hooks at the kinds' transitions (§5). Guarded for every mob, Elemental and Ancient by a guard test |
 | Player emotes (B6) | `EmoteWheel` (HUD control in the mode wheel's style, 8 places). A pick becomes an `EmoteEvent {actor_id, emote_id, tick}` (serialisable, validated) that goes through the session: `DuskrootSession.send_emote()` applies it locally today and is the one place an RPC goes in A5; `apply_emote()` validates it and shows it on that actor's bubbles. Simulation (the event, its checks) stays apart from presentation (the bubble) |
 

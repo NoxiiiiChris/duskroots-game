@@ -8,12 +8,11 @@ extends SceneTree
 ##   * on the world's beat it bobs a texel, is pressed (a texel under its
 ##     rest, darker) for 2 beats in every 16, and pops in when it appears;
 ##   * its flags stay a look the catalogue holds (GeneratedLooks).
-## Since 2026-10-24 the key sits inside a small speech bubble that pops and
-## bobs with it while the key alone sinks when pressed; without bubble art
-## the key shows alone.
+## Since 2026-10-26 the key shows alone again, without the speech bubble of
+## 2026-10-24: the things and animals it stands over do not speak.
 
 const OLD_PIXEL_SIZE := 0.03
-## A Sprite3D's own pixel size: a bubble still at it was never placed.
+## A Sprite3D's own pixel size: a key still at it was never placed.
 const UNPLACED_PIXEL := 0.01
 ## Screen pixels per metre of a few zooms (the game's camera), and none.
 const ZOOMS: Array[float] = [23.7,37.3,64.0,101.5,0.0]
@@ -64,7 +63,7 @@ func run() -> void:
 	check(not prompt.icon.visible and prompt.label.visible and prompt.label.text==SettingsSchema.input_label("key:%d" % KEY_F24),"an input without an icon shows its settings label")
 	HintLine.device = HintLine.DEVICE_KEYBOARD
 	await _motion(prompt)
-	await _bubble()
+	await _alone()
 	print("INTERACT PROMPT TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
 
@@ -115,39 +114,14 @@ func _motion(prompt: InteractPrompt) -> void:
 	check(GeneratedLooks.unknown_in(prompt).is_empty(),"its look is one the catalogue holds %s" % [GeneratedLooks.unknown_in(prompt)])
 	await process_frame
 
-func _bubble() -> void:
-	var made: Array = preload("res://tests/test_world_bubble.gd").fixture()
-	var bare := InteractPrompt.new()
-	bare.bubble_art = null
-	root.add_child(bare)
-	bare.show_input("key:%d" % KEY_E)
-	check(bare.icon.visible and not bare.bubble.visible,"without bubble art the key shows alone")
-	var prompt := InteractPrompt.new()
-	prompt.bubble_art = BubbleArt.from_data(made[0],made[1])
-	root.add_child(prompt)
-	prompt.visible = true
-	prompt.show_input("key:%d" % KEY_E)
-	var key := Vector2i(prompt.icon.texture.get_width(),prompt.icon.texture.get_height())
-	var body := key+2*InteractPrompt.KEY_PAD+Vector2i(2,2)
-	check(prompt.bubble.visible and prompt.bubble.texture.get_width()==body.x and prompt.bubble.texture.get_height()==body.y+prompt.bubble_art.tail_below(),"the key sits in a bubble grown round it")
-	var zoom := 64.0
-	var start := prompt._appeared
-	prompt.place(start,zoom)
-	check(is_equal_approx(prompt.bubble.pixel_size,prompt.icon.pixel_size),"the bubble pops with the key")
-	var beat := start+InteractPrompt.POP_STEPS.size()
-	while not InteractPrompt.pressed(beat): beat += 1
-	prompt.place(beat,zoom)
-	var rest := -prompt.bubble_art.tail_below()*0.5
-	check(is_equal_approx(prompt.icon.offset.y,-InteractPrompt.PRESS_DEPTH) and is_equal_approx(prompt.bubble.offset.y,rest+InteractPrompt.bob(beat)),"pressed, the key sinks inside the bubble")
-	check(GeneratedLooks.unknown_in(prompt).is_empty(),"the bubble's look is one the catalogue holds %s" % [GeneratedLooks.unknown_in(prompt)])
-	# Its first frame on screen: the key is shown and the bubble placed in the same frame.
+## No speech bubble round the key, and on its first frame it stands placed.
+func _alone() -> void:
 	var fresh := InteractPrompt.new()
-	fresh.bubble_art = prompt.bubble_art
 	root.add_child(fresh)
 	fresh.visible = true
 	fresh._process(0.0)
-	check(fresh.bubble.visible and is_equal_approx(fresh.bubble.pixel_size,fresh.icon.pixel_size) and not is_equal_approx(fresh.bubble.pixel_size,UNPLACED_PIXEL),"on its first frame the bubble already stands placed round the key")
+	var sprites := fresh.find_children("*","Sprite3D",false,false)
+	check(sprites.size()==1 and sprites[0]==fresh.icon,"the key shows alone, no speech bubble round it")
+	check(fresh.icon.visible and not is_equal_approx(fresh.icon.pixel_size,UNPLACED_PIXEL),"on its first frame the key already stands placed")
 	fresh.queue_free()
-	bare.queue_free()
-	prompt.queue_free()
 	await process_frame
