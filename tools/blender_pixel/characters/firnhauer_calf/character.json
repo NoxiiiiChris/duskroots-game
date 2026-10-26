@@ -25,13 +25,14 @@
     },
     "gaits": {
       "set": "herd paces with quicker steps: slow, walk and amble at 0.4/0.8/1.6 m/s with shorter cycles (walk about 8 poses, 0.67 m); no charge, the calf hides",
-      "changes_turns": "taken over from the adult's answers (all gait pairs, 45 degree steps plus quick turns, no hop); confirmed when the calf's gaits are built"
+      "changes_turns": "taken over from the adult's answers and built (2026-10-26): change clips for all gait pairs both ways, 45 degree steps plus quick turns, no hop; turns 0.8 s calm and 0.4 s quick (user 2026-10-26, half the adult's 1.6 s / 0.6 s)",
+      "cycles": "user 2026-10-26: slow 12 poses (1.2 s, 0.48 m), walk 8 (0.8 s, 0.64 m), amble 8 (0.8 s, 1.28 m) with each foot standing 0.4 of the cycle so every strike falls on a pose (lateral-sequence four-beats like the adult's; measured: slow and walk keep every foot in reach on the stance, the amble's farthest pose brings the body 1 cm lower)"
     },
     "clips": {
       "from_adult": "taken over scaled: all idles (base, graze, snow_shower, scent, twitch), dozing standing, the trunk greeting, hurt and exhausted in/hold/out",
       "own": "trunk_helicopter (very rare), a squeaky alarm call of its own, hide under the mother (in/hold/out), suckle (loop), play buck (rare), plop down (instead of the adult's lie down) with the lying loop and stand up",
       "end": "never defeated (EnduringVitals): hurt, flees under the mother, rests exhausted and recovers",
-      "pose_style": "the same test sheet as the adult"
+      "pose_style": "deutlich for the gaits and for the keyed clips (user 2026-10-26, pose-style test sheet of walk and idle in neutral, deutlich and stark): the pose parts' amplitude 1.3 (poses.Body.amp; it scales the offsets from the stance, never the stance or the feet, so a gait keeps its pace); gaits: gaits.STYLE, keyed clips: their animation's pose_style body"
     },
     "fx": "no environment attacks",
     "growing": "three stages rendered clean: calf 1.1 m (the calf model), juvenile about 1.8 m (the adult master built smaller and rendered on its own, like the fox juvenile), adult 2.6 m; the mount role is a later package",
@@ -589,7 +590,7 @@
         "pole": "POLE_LEG_F.R",
         "pole_offset": [
           0.0,
-          0.8,
+          1.0479,
           0.0
         ]
       },
@@ -603,7 +604,7 @@
         "pole": "POLE_LEG_H.L",
         "pole_offset": [
           0.0,
-          -0.8,
+          -0.663,
           0.0
         ]
       },
@@ -617,7 +618,7 @@
         "pole": "POLE_LEG_H.R",
         "pole_offset": [
           0.0,
-          -0.8,
+          -0.9502,
           0.0
         ]
       }
@@ -1198,7 +1199,7 @@
           "length": 1.1133,
           "pole": [
             -0.4504,
-            0.2969,
+            0.5448,
             0.7443
           ],
           "girdle": "SPINE.1"
@@ -1218,7 +1219,7 @@
           "length": 1.2473,
           "pole": [
             0.4243,
-            -0.3894,
+            -0.2524,
             0.6529
           ],
           "girdle": "PELVIS"
@@ -1238,7 +1239,7 @@
           "length": 1.2453,
           "pole": [
             -0.4373,
-            -0.1936,
+            -0.3438,
             0.5876
           ],
           "girdle": "PELVIS"
@@ -1467,6 +1468,3297 @@
           0
         ]
       }
+    },
+    "slow": {
+      "action": "FIRNHAUER_CALF_SLOW",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HL",
+        "stand_FR-HL-HR",
+        "stand_FR-HL-HR.2",
+        "strike_FL",
+        "stand_FL-FR-HL",
+        "stand_FL-FR-HL.2",
+        "strike_HR",
+        "stand_FL-HL-HR",
+        "stand_FL-HL-HR.2",
+        "strike_FR",
+        "stand_FL-FR-HR",
+        "stand_FL-FR-HR.2"
+      ],
+      "frame_count_rationale": "12 poses at the world's 100 ms beat: 0.4 m/s in the game, lateral-sequence four-beat: left hind, left fore, right hind, right fore",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "slow_start": {
+      "action": "FIRNHAUER_CALF_SLOW_START",
+      "frame_start": 1,
+      "frame_end": 18,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_FL-FR-HL-HR",
+        "stand_FL-FR-HL",
+        "stand_FL-FR-HL.2",
+        "strike_HR",
+        "stand_FL-HL-HR",
+        "stand_FL-HL-HR.2",
+        "strike_FR",
+        "stand_FL-FR-HR",
+        "stand_FL-FR-HR.2"
+      ],
+      "frame_count_rationale": "out of the stance: the body gathers speed, the first feet step out and the clip ends on the loop's first pose",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "slow_stop_l": {
+      "action": "FIRNHAUER_CALF_SLOW_STOP_L",
+      "frame_start": 1,
+      "frame_end": 20,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HL",
+        "stand_FR-HL-HR",
+        "stand_FR-HL-HR.2",
+        "strike_FL",
+        "stand_FL-FR-HL",
+        "stand_FL-FR-HL.2",
+        "strike_HR",
+        "stand_FL-HL-HR",
+        "stand_FL-HL-HR.2",
+        "strike_FR"
+      ],
+      "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "slow_left_l": {
+      "action": "FIRNHAUER_CALF_SLOW_LEFT_L",
+      "frame_start": 1,
+      "frame_end": 36,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31,
+        33,
+        35
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HL",
+        "stand_FR-HL-HR",
+        "stand_FR-HL-HR.2",
+        "strike_FL",
+        "stand_FL-FR-HL",
+        "stand_FL-FR-HL.2",
+        "strike_HR",
+        "stand_FL-HL-HR",
+        "stand_FL-HL-HR.2",
+        "strike_FR",
+        "stand_FL-FR-HR",
+        "stand_FL-FR-HR.2",
+        "strike_HL.2",
+        "stand_FR-HL-HR.3",
+        "stand_FR-HL-HR.4",
+        "strike_FL.2",
+        "stand_FL-FR-HL.3",
+        "stand_FL-FR-HL.4"
+      ],
+      "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over the feet that stand, each foot turns only in the air",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "slow_right_l": {
+      "action": "FIRNHAUER_CALF_SLOW_RIGHT_L",
+      "frame_start": 1,
+      "frame_end": 72,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31,
+        33,
+        35,
+        37,
+        39,
+        41,
+        43,
+        45,
+        47,
+        49,
+        51,
+        53,
+        55,
+        57,
+        59,
+        61,
+        63,
+        65,
+        67,
+        69,
+        71
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HL",
+        "stand_FR-HL-HR",
+        "stand_FR-HL-HR.2",
+        "strike_FL",
+        "stand_FL-FR-HL",
+        "stand_FL-FR-HL.2",
+        "strike_HR",
+        "stand_FL-HL-HR",
+        "stand_FL-HL-HR.2",
+        "strike_FR",
+        "stand_FL-FR-HR",
+        "stand_FL-FR-HR.2",
+        "strike_HL.2",
+        "stand_FR-HL-HR.3",
+        "stand_FR-HL-HR.4",
+        "strike_FL.2",
+        "stand_FL-FR-HL.3",
+        "stand_FL-FR-HL.4",
+        "strike_HR.2",
+        "stand_FL-HL-HR.3",
+        "stand_FL-HL-HR.4",
+        "strike_FR.2",
+        "stand_FL-FR-HR.3",
+        "stand_FL-FR-HR.4",
+        "strike_HL.3",
+        "stand_FR-HL-HR.5",
+        "stand_FR-HL-HR.6",
+        "strike_FL.3",
+        "stand_FL-FR-HL.5",
+        "stand_FL-FR-HL.6",
+        "strike_HR.3",
+        "stand_FL-HL-HR.5",
+        "stand_FL-HL-HR.6",
+        "strike_FR.3",
+        "stand_FL-FR-HR.5",
+        "stand_FL-FR-HR.6"
+      ],
+      "frame_count_rationale": "3.0 cycles that turn an octant: the body turns a little over the feet that stand, each foot turns only in the air",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "slow_stop_r": {
+      "action": "FIRNHAUER_CALF_SLOW_STOP_R",
+      "frame_start": 1,
+      "frame_end": 20,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HR",
+        "stand_FL-HL-HR",
+        "stand_FL-HL-HR.2",
+        "strike_FR",
+        "stand_FL-FR-HR",
+        "stand_FL-FR-HR.2",
+        "strike_HL",
+        "stand_FR-HL-HR",
+        "stand_FR-HL-HR.2",
+        "strike_FL"
+      ],
+      "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "slow_left_r": {
+      "action": "FIRNHAUER_CALF_SLOW_LEFT_R",
+      "frame_start": 1,
+      "frame_end": 60,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31,
+        33,
+        35,
+        37,
+        39,
+        41,
+        43,
+        45,
+        47,
+        49,
+        51,
+        53,
+        55,
+        57,
+        59
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HR",
+        "stand_FL-HL-HR",
+        "stand_FL-HL-HR.2",
+        "strike_FR",
+        "stand_FL-FR-HR",
+        "stand_FL-FR-HR.2",
+        "strike_HL",
+        "stand_FR-HL-HR",
+        "stand_FR-HL-HR.2",
+        "strike_FL",
+        "stand_FL-FR-HL",
+        "stand_FL-FR-HL.2",
+        "strike_HR.2",
+        "stand_FL-HL-HR.3",
+        "stand_FL-HL-HR.4",
+        "strike_FR.2",
+        "stand_FL-FR-HR.3",
+        "stand_FL-FR-HR.4",
+        "strike_HL.2",
+        "stand_FR-HL-HR.3",
+        "stand_FR-HL-HR.4",
+        "strike_FL.2",
+        "stand_FL-FR-HL.3",
+        "stand_FL-FR-HL.4",
+        "strike_HR.3",
+        "stand_FL-HL-HR.5",
+        "stand_FL-HL-HR.6",
+        "strike_FR.3",
+        "stand_FL-FR-HR.5",
+        "stand_FL-FR-HR.6"
+      ],
+      "frame_count_rationale": "2.5 cycles that turn an octant: the body turns a little over the feet that stand, each foot turns only in the air",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "slow_right_r": {
+      "action": "FIRNHAUER_CALF_SLOW_RIGHT_R",
+      "frame_start": 1,
+      "frame_end": 72,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31,
+        33,
+        35,
+        37,
+        39,
+        41,
+        43,
+        45,
+        47,
+        49,
+        51,
+        53,
+        55,
+        57,
+        59,
+        61,
+        63,
+        65,
+        67,
+        69,
+        71
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HR",
+        "stand_FL-HL-HR",
+        "stand_FL-HL-HR.2",
+        "strike_FR",
+        "stand_FL-FR-HR",
+        "stand_FL-FR-HR.2",
+        "strike_HL",
+        "stand_FR-HL-HR",
+        "stand_FR-HL-HR.2",
+        "strike_FL",
+        "stand_FL-FR-HL",
+        "stand_FL-FR-HL.2",
+        "strike_HR.2",
+        "stand_FL-HL-HR.3",
+        "stand_FL-HL-HR.4",
+        "strike_FR.2",
+        "stand_FL-FR-HR.3",
+        "stand_FL-FR-HR.4",
+        "strike_HL.2",
+        "stand_FR-HL-HR.3",
+        "stand_FR-HL-HR.4",
+        "strike_FL.2",
+        "stand_FL-FR-HL.3",
+        "stand_FL-FR-HL.4",
+        "strike_HR.3",
+        "stand_FL-HL-HR.5",
+        "stand_FL-HL-HR.6",
+        "strike_FR.3",
+        "stand_FL-FR-HR.5",
+        "stand_FL-FR-HR.6",
+        "strike_HL.3",
+        "stand_FR-HL-HR.5",
+        "stand_FR-HL-HR.6",
+        "strike_FL.3",
+        "stand_FL-FR-HL.5",
+        "stand_FL-FR-HL.6"
+      ],
+      "frame_count_rationale": "3.0 cycles that turn an octant: the body turns a little over the feet that stand, each foot turns only in the air",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "walk": {
+      "action": "FIRNHAUER_CALF_WALK",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HL",
+        "stand_FR-HL-HR",
+        "strike_FL",
+        "stand_FL-FR-HL",
+        "strike_HR",
+        "stand_FL-HL-HR",
+        "strike_FR",
+        "stand_FL-FR-HR"
+      ],
+      "frame_count_rationale": "8 poses at the world's 100 ms beat: 0.8 m/s in the game, lateral-sequence four-beat: left hind, left fore, right hind, right fore",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "walk_start": {
+      "action": "FIRNHAUER_CALF_WALK_START",
+      "frame_start": 1,
+      "frame_end": 12,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_FL-FR-HL-HR",
+        "stand_FL-FR-HL",
+        "strike_HR",
+        "stand_FL-HL-HR",
+        "strike_FR",
+        "stand_FL-FR-HR"
+      ],
+      "frame_count_rationale": "out of the stance: the body gathers speed, the first feet step out and the clip ends on the loop's first pose",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "walk_stop_l": {
+      "action": "FIRNHAUER_CALF_WALK_STOP_L",
+      "frame_start": 1,
+      "frame_end": 14,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HL",
+        "stand_FR-HL-HR",
+        "strike_FL",
+        "stand_FL-FR-HL",
+        "strike_HR",
+        "stand_FL-HL-HR",
+        "strike_FR"
+      ],
+      "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "walk_left_l": {
+      "action": "FIRNHAUER_CALF_WALK_LEFT_L",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HL",
+        "stand_FR-HL-HR",
+        "strike_FL",
+        "stand_FL-FR-HL",
+        "strike_HR",
+        "stand_FL-HL-HR",
+        "strike_FR",
+        "stand_FL-FR-HR",
+        "strike_HL.2",
+        "stand_FR-HL-HR.2",
+        "strike_FL.2",
+        "stand_FL-FR-HL.2"
+      ],
+      "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over the feet that stand, each foot turns only in the air",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "walk_right_l": {
+      "action": "FIRNHAUER_CALF_WALK_RIGHT_L",
+      "frame_start": 1,
+      "frame_end": 40,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31,
+        33,
+        35,
+        37,
+        39
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HL",
+        "stand_FR-HL-HR",
+        "strike_FL",
+        "stand_FL-FR-HL",
+        "strike_HR",
+        "stand_FL-HL-HR",
+        "strike_FR",
+        "stand_FL-FR-HR",
+        "strike_HL.2",
+        "stand_FR-HL-HR.2",
+        "strike_FL.2",
+        "stand_FL-FR-HL.2",
+        "strike_HR.2",
+        "stand_FL-HL-HR.2",
+        "strike_FR.2",
+        "stand_FL-FR-HR.2",
+        "strike_HL.3",
+        "stand_FR-HL-HR.3",
+        "strike_FL.3",
+        "stand_FL-FR-HL.3"
+      ],
+      "frame_count_rationale": "2.5 cycles that turn an octant: the body turns a little over the feet that stand, each foot turns only in the air",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "walk_stop_r": {
+      "action": "FIRNHAUER_CALF_WALK_STOP_R",
+      "frame_start": 1,
+      "frame_end": 14,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HR",
+        "stand_FL-HL-HR",
+        "strike_FR",
+        "stand_FL-FR-HR",
+        "strike_HL",
+        "stand_FR-HL-HR",
+        "strike_FL"
+      ],
+      "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "walk_left_r": {
+      "action": "FIRNHAUER_CALF_WALK_LEFT_R",
+      "frame_start": 1,
+      "frame_end": 40,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31,
+        33,
+        35,
+        37,
+        39
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HR",
+        "stand_FL-HL-HR",
+        "strike_FR",
+        "stand_FL-FR-HR",
+        "strike_HL",
+        "stand_FR-HL-HR",
+        "strike_FL",
+        "stand_FL-FR-HL",
+        "strike_HR.2",
+        "stand_FL-HL-HR.2",
+        "strike_FR.2",
+        "stand_FL-FR-HR.2",
+        "strike_HL.2",
+        "stand_FR-HL-HR.2",
+        "strike_FL.2",
+        "stand_FL-FR-HL.2",
+        "strike_HR.3",
+        "stand_FL-HL-HR.3",
+        "strike_FR.3",
+        "stand_FL-FR-HR.3"
+      ],
+      "frame_count_rationale": "2.5 cycles that turn an octant: the body turns a little over the feet that stand, each foot turns only in the air",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "walk_right_r": {
+      "action": "FIRNHAUER_CALF_WALK_RIGHT_R",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HR",
+        "stand_FL-HL-HR",
+        "strike_FR",
+        "stand_FL-FR-HR",
+        "strike_HL",
+        "stand_FR-HL-HR",
+        "strike_FL",
+        "stand_FL-FR-HL",
+        "strike_HR.2",
+        "stand_FL-HL-HR.2",
+        "strike_FR.2",
+        "stand_FL-FR-HR.2"
+      ],
+      "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over the feet that stand, each foot turns only in the air",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "amble": {
+      "action": "FIRNHAUER_CALF_AMBLE",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HL",
+        "stand_FR-HL",
+        "strike_FL",
+        "stand_FL-HL",
+        "strike_HR",
+        "stand_FL-HR",
+        "strike_FR",
+        "stand_FR-HR"
+      ],
+      "frame_count_rationale": "8 poses at the world's 100 ms beat: 1.6 m/s in the game, lateral-sequence four-beat: left hind, left fore, right hind, right fore",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "amble_start": {
+      "action": "FIRNHAUER_CALF_AMBLE_START",
+      "frame_start": 1,
+      "frame_end": 12,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_FL-FR-HL-HR",
+        "stand_FL-HL",
+        "strike_HR",
+        "stand_FL-HR",
+        "strike_FR",
+        "stand_FR-HR"
+      ],
+      "frame_count_rationale": "out of the stance: the body gathers speed, the first feet step out and the clip ends on the loop's first pose",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "amble_stop_l": {
+      "action": "FIRNHAUER_CALF_AMBLE_STOP_L",
+      "frame_start": 1,
+      "frame_end": 12,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HL",
+        "stand_FR-HL",
+        "strike_FL",
+        "stand_FL-HL",
+        "strike_HR",
+        "stand_FL-HL-HR"
+      ],
+      "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "amble_left_l": {
+      "action": "FIRNHAUER_CALF_AMBLE_LEFT_L",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HL",
+        "stand_FR-HL",
+        "strike_FL",
+        "stand_FL-HL",
+        "strike_HR",
+        "stand_FL-HR",
+        "strike_FR",
+        "stand_FR-HR",
+        "strike_HL.2",
+        "stand_FR-HL.2",
+        "strike_FL.2",
+        "stand_FL-HL.2"
+      ],
+      "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over the feet that stand, each foot turns only in the air",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "amble_right_l": {
+      "action": "FIRNHAUER_CALF_AMBLE_RIGHT_L",
+      "frame_start": 1,
+      "frame_end": 32,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HL",
+        "stand_FR-HL",
+        "strike_FL",
+        "stand_FL-HL",
+        "strike_HR",
+        "stand_FL-HR",
+        "strike_FR",
+        "stand_FR-HR",
+        "strike_HL.2",
+        "stand_FR-HL.2",
+        "strike_FL.2",
+        "stand_FL-HL.2",
+        "strike_HR.2",
+        "stand_FL-HR.2",
+        "strike_FR.2",
+        "stand_FR-HR.2"
+      ],
+      "frame_count_rationale": "2.0 cycles that turn an octant: the body turns a little over the feet that stand, each foot turns only in the air",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "amble_stop_r": {
+      "action": "FIRNHAUER_CALF_AMBLE_STOP_R",
+      "frame_start": 1,
+      "frame_end": 12,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HR",
+        "stand_FL-HR",
+        "strike_FR",
+        "stand_FR-HR",
+        "strike_HL",
+        "stand_FR-HL-HR"
+      ],
+      "frame_count_rationale": "out of the gait after this strike: the body brakes, every foot not at rest takes a last step into the stance",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "amble_left_r": {
+      "action": "FIRNHAUER_CALF_AMBLE_LEFT_R",
+      "frame_start": 1,
+      "frame_end": 32,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HR",
+        "stand_FL-HR",
+        "strike_FR",
+        "stand_FR-HR",
+        "strike_HL",
+        "stand_FR-HL",
+        "strike_FL",
+        "stand_FL-HL",
+        "strike_HR.2",
+        "stand_FL-HR.2",
+        "strike_FR.2",
+        "stand_FR-HR.2",
+        "strike_HL.2",
+        "stand_FR-HL.2",
+        "strike_FL.2",
+        "stand_FL-HL.2"
+      ],
+      "frame_count_rationale": "2.0 cycles that turn an octant: the body turns a little over the feet that stand, each foot turns only in the air",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "amble_right_r": {
+      "action": "FIRNHAUER_CALF_AMBLE_RIGHT_R",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HR",
+        "stand_FL-HR",
+        "strike_FR",
+        "stand_FR-HR",
+        "strike_HL",
+        "stand_FR-HL",
+        "strike_FL",
+        "stand_FL-HL",
+        "strike_HR.2",
+        "stand_FL-HR.2",
+        "strike_FR.2",
+        "stand_FR-HR.2"
+      ],
+      "frame_count_rationale": "1.5 cycles that turn an octant: the body turns a little over the feet that stand, each foot turns only in the air",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "slow_to_walk_l": {
+      "action": "FIRNHAUER_CALF_SLOW_TO_WALK_L",
+      "frame_start": 1,
+      "frame_end": 12,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HL",
+        "stand_FR-HL-HR",
+        "strike_FL",
+        "stand_FL-FR-HL",
+        "strike_HR",
+        "stand_FL-HL-HR"
+      ],
+      "frame_count_rationale": "the pace and the body's motion change; every foot that lands is set down where the new gait has it",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "slow_to_walk_r": {
+      "action": "FIRNHAUER_CALF_SLOW_TO_WALK_R",
+      "frame_start": 1,
+      "frame_end": 12,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HR",
+        "stand_FL-HL-HR",
+        "strike_FR",
+        "stand_FL-FR-HR",
+        "strike_HL",
+        "stand_FR-HL-HR"
+      ],
+      "frame_count_rationale": "the pace and the body's motion change; every foot that lands is set down where the new gait has it",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "slow_to_amble_l": {
+      "action": "FIRNHAUER_CALF_SLOW_TO_AMBLE_L",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HL",
+        "stand_FR-HL-HR",
+        "strike_FL",
+        "stand_FL-FR-HL",
+        "strike_HR",
+        "stand_FL-HR",
+        "strike_FR",
+        "stand_FR-HR"
+      ],
+      "frame_count_rationale": "the pace and the body's motion change; every foot that lands is set down where the new gait has it",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "slow_to_amble_r": {
+      "action": "FIRNHAUER_CALF_SLOW_TO_AMBLE_R",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HR",
+        "stand_FL-HL-HR",
+        "strike_FR",
+        "stand_FL-FR-HR",
+        "strike_HL",
+        "stand_FR-HL",
+        "strike_FL",
+        "stand_FL-HL"
+      ],
+      "frame_count_rationale": "the pace and the body's motion change; every foot that lands is set down where the new gait has it",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "walk_to_slow_l": {
+      "action": "FIRNHAUER_CALF_WALK_TO_SLOW_L",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HL",
+        "stand_FR-HL-HR",
+        "stand_FR-HL-HR.2",
+        "stand_FL-FR-HL",
+        "stand_FL-FR-HL.2",
+        "stand_FL-HL-HR",
+        "stand_FL-HL-HR.2",
+        "stand_FL-HL-HR.3"
+      ],
+      "frame_count_rationale": "the pace and the body's motion change; every foot that lands is set down where the new gait has it",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "walk_to_slow_r": {
+      "action": "FIRNHAUER_CALF_WALK_TO_SLOW_R",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HR",
+        "stand_FL-HL-HR",
+        "stand_FL-HL-HR.2",
+        "stand_FL-FR-HR",
+        "stand_FL-FR-HR.2",
+        "stand_FR-HL-HR",
+        "stand_FR-HL-HR.2",
+        "stand_FR-HL-HR.3"
+      ],
+      "frame_count_rationale": "the pace and the body's motion change; every foot that lands is set down where the new gait has it",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "walk_to_amble_l": {
+      "action": "FIRNHAUER_CALF_WALK_TO_AMBLE_L",
+      "frame_start": 1,
+      "frame_end": 12,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HL",
+        "stand_FR-HL-HR",
+        "stand_FR-HL",
+        "stand_FL-HL",
+        "stand_FL-HL.2",
+        "stand_FL-HR"
+      ],
+      "frame_count_rationale": "the pace and the body's motion change; every foot that lands is set down where the new gait has it",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "walk_to_amble_r": {
+      "action": "FIRNHAUER_CALF_WALK_TO_AMBLE_R",
+      "frame_start": 1,
+      "frame_end": 12,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HR",
+        "stand_FL-HL-HR",
+        "stand_FL-HR",
+        "stand_FR-HR",
+        "stand_FR-HR.2",
+        "stand_FR-HL"
+      ],
+      "frame_count_rationale": "the pace and the body's motion change; every foot that lands is set down where the new gait has it",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "amble_to_slow_l": {
+      "action": "FIRNHAUER_CALF_AMBLE_TO_SLOW_L",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HL",
+        "stand_FR-HL",
+        "stand_FL-HL",
+        "strike_HR",
+        "stand_FL-HR",
+        "stand_FL-FR-HR",
+        "strike_HL.2",
+        "stand_FR-HL-HR"
+      ],
+      "frame_count_rationale": "the pace and the body's motion change; every foot that lands is set down where the new gait has it",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "amble_to_slow_r": {
+      "action": "FIRNHAUER_CALF_AMBLE_TO_SLOW_R",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HR",
+        "stand_FL-HR",
+        "stand_FR-HR",
+        "strike_HL",
+        "stand_FR-HL",
+        "stand_FL-FR-HL",
+        "strike_HR.2",
+        "stand_FL-HL-HR"
+      ],
+      "frame_count_rationale": "the pace and the body's motion change; every foot that lands is set down where the new gait has it",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "amble_to_walk_l": {
+      "action": "FIRNHAUER_CALF_AMBLE_TO_WALK_L",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HL",
+        "stand_FR-HL",
+        "strike_FL",
+        "stand_FL-HL",
+        "strike_HR",
+        "stand_FL-HR",
+        "strike_FR",
+        "stand_FL-FR-HR"
+      ],
+      "frame_count_rationale": "the pace and the body's motion change; every foot that lands is set down where the new gait has it",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "amble_to_walk_r": {
+      "action": "FIRNHAUER_CALF_AMBLE_TO_WALK_R",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HR",
+        "stand_FL-HR",
+        "strike_FR",
+        "stand_FR-HR",
+        "strike_HL",
+        "stand_FR-HL",
+        "strike_FL",
+        "stand_FL-FR-HL"
+      ],
+      "frame_count_rationale": "the pace and the body's motion change; every foot that lands is set down where the new gait has it",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "turn_left": {
+      "action": "FIRNHAUER_CALF_TURN_LEFT",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_FR-HL",
+        "stand_FR-HL.2",
+        "stand_FL-HR",
+        "stand_FL-HR.2",
+        "stand_FR-HL.3",
+        "stand_FR-HL.4",
+        "stand_FL-HR.3",
+        "stand_FL-HR.4"
+      ],
+      "frame_count_rationale": "an octant on the spot: each group of feet steps round 2 times, one in the air in every pose (taken mid-beat)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "turn_fast_left": {
+      "action": "FIRNHAUER_CALF_TURN_FAST_LEFT",
+      "frame_start": 1,
+      "frame_end": 8,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_FR-HL",
+        "stand_FR-HL.2",
+        "stand_FL-HR",
+        "stand_FL-HR.2"
+      ],
+      "frame_count_rationale": "an octant on the spot in a fight: each group of feet steps round once (taken mid-beat)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "turn_right": {
+      "action": "FIRNHAUER_CALF_TURN_RIGHT",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_FL-HR",
+        "stand_FL-HR.2",
+        "stand_FR-HL",
+        "stand_FR-HL.2",
+        "stand_FL-HR.3",
+        "stand_FL-HR.4",
+        "stand_FR-HL.3",
+        "stand_FR-HL.4"
+      ],
+      "frame_count_rationale": "an octant on the spot: each group of feet steps round 2 times, one in the air in every pose (taken mid-beat)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    },
+    "turn_fast_right": {
+      "action": "FIRNHAUER_CALF_TURN_FAST_RIGHT",
+      "frame_start": 1,
+      "frame_end": 8,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "stand_FL-HR",
+        "stand_FL-HR.2",
+        "stand_FR-HL",
+        "stand_FR-HL.2"
+      ],
+      "frame_count_rationale": "an octant on the spot in a fight: each group of feet steps round once (taken mid-beat)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "travel": true
+    }
+  },
+  "runtime": {
+    "gaits": {
+      "slow": {
+        "speed_mps": 0.4,
+        "loop": "slow",
+        "start": "slow_start",
+        "exits": {
+          "0": {
+            "stop": "slow_stop_l",
+            "left": "slow_left_l",
+            "right": "slow_right_l",
+            "to": {
+              "walk": "slow_to_walk_l",
+              "amble": "slow_to_amble_l"
+            }
+          },
+          "6": {
+            "stop": "slow_stop_r",
+            "left": "slow_left_r",
+            "right": "slow_right_r",
+            "to": {
+              "walk": "slow_to_walk_r",
+              "amble": "slow_to_amble_r"
+            }
+          }
+        },
+        "hop_turn": false
+      },
+      "walk": {
+        "speed_mps": 0.8,
+        "loop": "walk",
+        "start": "walk_start",
+        "exits": {
+          "0": {
+            "stop": "walk_stop_l",
+            "left": "walk_left_l",
+            "right": "walk_right_l",
+            "to": {
+              "slow": "walk_to_slow_l",
+              "amble": "walk_to_amble_l"
+            }
+          },
+          "4": {
+            "stop": "walk_stop_r",
+            "left": "walk_left_r",
+            "right": "walk_right_r",
+            "to": {
+              "slow": "walk_to_slow_r",
+              "amble": "walk_to_amble_r"
+            }
+          }
+        },
+        "hop_turn": false
+      },
+      "amble": {
+        "speed_mps": 1.6,
+        "loop": "amble",
+        "start": "amble_start",
+        "exits": {
+          "0": {
+            "stop": "amble_stop_l",
+            "left": "amble_left_l",
+            "right": "amble_right_l",
+            "to": {
+              "slow": "amble_to_slow_l",
+              "walk": "amble_to_walk_l"
+            }
+          },
+          "4": {
+            "stop": "amble_stop_r",
+            "left": "amble_left_r",
+            "right": "amble_right_r",
+            "to": {
+              "slow": "amble_to_slow_r",
+              "walk": "amble_to_walk_r"
+            }
+          }
+        },
+        "hop_turn": false
+      }
+    },
+    "enters": {
+      "slow_start": [
+        "slow",
+        0
+      ],
+      "slow_left_l": [
+        "slow",
+        6
+      ],
+      "slow_right_l": [
+        "slow",
+        0
+      ],
+      "slow_left_r": [
+        "slow",
+        0
+      ],
+      "slow_right_r": [
+        "slow",
+        6
+      ],
+      "walk_start": [
+        "walk",
+        0
+      ],
+      "walk_left_l": [
+        "walk",
+        4
+      ],
+      "walk_right_l": [
+        "walk",
+        4
+      ],
+      "walk_left_r": [
+        "walk",
+        0
+      ],
+      "walk_right_r": [
+        "walk",
+        0
+      ],
+      "amble_start": [
+        "amble",
+        0
+      ],
+      "amble_left_l": [
+        "amble",
+        4
+      ],
+      "amble_right_l": [
+        "amble",
+        0
+      ],
+      "amble_left_r": [
+        "amble",
+        4
+      ],
+      "amble_right_r": [
+        "amble",
+        0
+      ],
+      "slow_to_walk_l": [
+        "walk",
+        6
+      ],
+      "slow_to_walk_r": [
+        "walk",
+        2
+      ],
+      "slow_to_amble_l": [
+        "amble",
+        0
+      ],
+      "slow_to_amble_r": [
+        "amble",
+        4
+      ],
+      "walk_to_slow_l": [
+        "slow",
+        10
+      ],
+      "walk_to_slow_r": [
+        "slow",
+        4
+      ],
+      "walk_to_amble_l": [
+        "amble",
+        5
+      ],
+      "walk_to_amble_r": [
+        "amble",
+        1
+      ],
+      "amble_to_slow_l": [
+        "slow",
+        4
+      ],
+      "amble_to_slow_r": [
+        "slow",
+        10
+      ],
+      "amble_to_walk_l": [
+        "walk",
+        0
+      ],
+      "amble_to_walk_r": [
+        "walk",
+        4
+      ]
+    },
+    "turns": {
+      "slow_left_l": -1,
+      "slow_right_l": 1,
+      "slow_left_r": -1,
+      "slow_right_r": 1,
+      "walk_left_l": -1,
+      "walk_right_l": 1,
+      "walk_left_r": -1,
+      "walk_right_r": 1,
+      "amble_left_l": -1,
+      "amble_right_l": 1,
+      "amble_left_r": -1,
+      "amble_right_r": 1,
+      "turn_left": -1,
+      "turn_fast_left": -1,
+      "turn_right": 1,
+      "turn_fast_right": 1
+    },
+    "stand_turns": {
+      "left": "turn_left",
+      "right": "turn_right",
+      "fast_left": "turn_fast_left",
+      "fast_right": "turn_fast_right"
     }
   }
 }

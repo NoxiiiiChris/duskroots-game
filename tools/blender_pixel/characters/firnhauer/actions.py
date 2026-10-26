@@ -12,8 +12,9 @@ pose-style level (character.json "pose_style" "body", or the --style of a varian
 parts' amplitude (poses.Body.amp): it scales the offsets from the stance and never the feet, so a planned
 gait keeps its pace and its planted feet.
 
-A rig without rig_setup.plan (the first build, before plan_measure.py has measured it) keys both clips on the
-rig's rest pose: the plan is what the stance is made from.
+A rig without rig_setup.plan (the first build, before plan_measure.py has measured it, or rig_scheme.py
+switching to the other rig) keys every clip on the rig's rest pose and loads no gaits:
+the plan is what the stance and the gaits are made from.
 """
 from __future__ import annotations
 
@@ -25,11 +26,13 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import creature_actions as ca  # noqa: E402
 
-poses, gaits = ca.local_modules(HERE, ["poses", "gaits"])
+poses, = ca.local_modules(HERE, ["poses"])
 CHAR = json.loads((HERE / "character.json").read_text())
 PREFIX = CHAR["prefix"]
 ANIMS = CHAR["animations"]
 PLANNED = "plan" in CHAR["rig_setup"]
+# the gaits are planned on rig_setup.plan: a rig being measured (no plan yet) builds without them
+gaits = ca.local_modules(HERE, ["gaits"])[0] if PLANNED else None
 GATE_CLIPS = ("stance", "rig_stress")
 
 
@@ -60,7 +63,7 @@ def _amp(style: dict | None, spec: dict, default: float = 1.0) -> float:
 def action_keys(style: dict | None = None) -> dict[str, dict[int, dict]]:
     """Action name -> {timeline frame: pose}; `style` overrides every clip's own pose-style level."""
     if not PLANNED:
-        return {ANIMS[clip]["action"]: ca.keyed([{}] * len(ANIMS[clip]["sample_frames"])) for clip in GATE_CLIPS}
+        return {spec["action"]: ca.keyed([{}] * len(spec["sample_frames"])) for spec in ANIMS.values()}
     fixed = lambda poses_: [{**pose, "_fixed": True} for pose in poses_]  # noqa: E731
     body = poses.Body(CHAR)
     keys = {ANIMS["rig_stress"]["action"]: ca.keyed(fixed(poses.stress_poses(body)))}

@@ -1,11 +1,14 @@
 """Firnhauer calf Blender Actions (keying in tools/blender_pixel/creature_actions.py).
 
-Rig gate (2026-10-25): the calf has the adult's bone scheme on guide points of its own
-(characters/firnhauer/rig_scheme.py) and keys the adult's poses (characters/firnhauer/poses.py) on its rig,
-their distances scaled by CALF_SCALE (user 2026-10-25: the adult's pose and gait modules at scale 0.42).
+The calf has the adult's bone scheme on guide points of its own (characters/firnhauer/rig_scheme.py) and keys
+the adult's poses (characters/firnhauer/poses.py) on its rig, their distances scaled by gaits.CALF_SCALE (user
+2026-10-25: the adult's pose and gait modules at scale 0.42): the stance, the rig gate's stress poses and every
+clip in which it moves, planned in gaits.py (the adult's gait parts at the calf's paces). Every clip is keyed
+as it is ("_fixed"; the pose style is the pose parts' amplitude, see characters/firnhauer/actions.py).
 
-A rig without rig_setup.plan (the first build, before plan_measure.py has measured it) keys every clip on the
-rig's rest pose: the plan is what the stance is made from.
+A rig without rig_setup.plan (the first build, before plan_measure.py has measured it, or rig_scheme.py
+switching to the other rig) keys every clip on the rig's rest pose and loads no gaits:
+the plan is what the stance and the gaits are made from.
 """
 from __future__ import annotations
 
@@ -22,24 +25,41 @@ CHAR = json.loads((HERE / "character.json").read_text())
 ANIMS = CHAR["animations"]
 PLANNED = "plan" in CHAR["rig_setup"]
 GATE_CLIPS = ("stance", "rig_stress")
-CALF_SCALE = 0.42           # the calf's distances against the adult's: 1.1 m against 2.6 m at the shoulder
+# the gaits are planned on rig_setup.plan: a rig being measured (no plan yet) builds without them
+gaits = ca.local_modules(HERE, ["gaits"])[0] if PLANNED else None
 
 
-def action_keys() -> dict[str, dict[int, dict]]:
-    """Action name -> {timeline frame: pose}."""
+def action_keys(style: dict | None = None) -> dict[str, dict[int, dict]]:
+    """Action name -> {timeline frame: pose}; `style` (a variant master) sets every clip's pose-style level."""
     if not PLANNED:
-        return {ANIMS[clip]["action"]: ca.keyed([{}] * len(ANIMS[clip]["sample_frames"])) for clip in GATE_CLIPS}
-    body = poses.Body(CHAR, CALF_SCALE)
-    return {ANIMS["stance"]["action"]: ca.keyed([body.p()]),
-            ANIMS["rig_stress"]["action"]: ca.keyed(poses.stress_poses(body))}
+        return {spec["action"]: ca.keyed([{}] * len(spec["sample_frames"])) for spec in ANIMS.values()}
+    fixed = lambda poses_: [{**pose, "_fixed": True} for pose in poses_]  # noqa: E731
+    keys = {ANIMS["rig_stress"]["action"]: ca.keyed(fixed(poses.stress_poses(poses.Body(CHAR, gaits.CALF_SCALE))))}
+    amp = float((style or {}).get("body", gaits.STYLE))
+    plan = gaits.KIT if amp == gaits.STYLE else gaits.kit_for(amp)
+    for name, clip in gaits.KIT.clips.items():
+        if len(ANIMS.get(name, {}).get("frame_durations_ms", [])) != clip.poses:
+            raise ValueError(f"{name}: character.json is stale, run tools/blender_pixel/gait_specs.py firnhauer_calf")
+        # a comparison variant's searches may find other lengths for a curve or a change: such a clip keeps
+        # the chosen level's plan
+        source = plan if plan.clips.get(name) and plan.clips[name].poses == clip.poses else gaits.KIT
+        keys[ANIMS[name]["action"]] = ca.keyed(fixed([source.pose_at(name, t) for t in source.clips[name].starts()]))
+    return keys
 
 
 def planned_frames() -> dict[str, list[int]]:
     """Action name -> key frames whose feet the legs must reach (checked after the build: creature_rig.ik_misses)."""
     if not PLANNED:
         return {}
-    return {ANIMS[clip]["action"]: ANIMS[clip]["sample_frames"] for clip in GATE_CLIPS}
+    clips = [*GATE_CLIPS, *(name for name, clip in gaits.CLIPS.items() if clip.motion)]
+    return {ANIMS[clip]["action"]: ANIMS[clip]["sample_frames"] for clip in clips}
+
+
+def travel(anim: str) -> list[list[float]]:
+    """Master metres the body moves from each key pose to the next, [forward, to its right], so the planted
+    feet stay where they stand (creature_motion.py -> library.json travel_m)."""
+    return gaits.travel(anim)
 
 
 def build_all(rig, style: dict | None = None) -> list[str]:
-    return ca.build_all(rig, HERE, action_keys(), style)
+    return ca.build_all(rig, HERE, action_keys(style), None)
