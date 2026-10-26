@@ -23,7 +23,6 @@ const int GROUNDED = 1;
 const int FLAT = 2;
 
 uniform sampler2D frame_texture : source_color, filter_nearest, hint_default_transparent;
-uniform vec2 texel_size = vec2(0.01);   // 1 / the frame's canvas, handed with the frame (the sampler's column scan)
 uniform float texel_world = 0.0;   // world metres of a texel upright (the column scan's step)
 uniform int depth_mode = 0;
 uniform int column_scan = 0;
@@ -50,7 +49,7 @@ void fragment() {
 	if (depth_mode == FLAT) {
 		DEPTH = dr_sprite_depth_flat(VERTEX, NODE_POSITION_WORLD, VIEW_MATRIX, PROJECTION_MATRIX, depth_bias);
 	} else if (depth_mode == GROUNDED) {
-		float rows = frame_reader ? dr_frame_column_rows(frame_texture, UV, column_scan) : dr_column_rows(frame_texture, UV, texel_size, column_scan);
+		float rows = dr_frame_column_rows(frame_texture, UV, column_scan);
 		DEPTH = dr_sprite_depth_grounded(VERTEX, NODE_POSITION_WORLD, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, depth_radius,
 			depth_bias, rows * texel_world);
 	} else {
