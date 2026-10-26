@@ -1579,3 +1579,91 @@ work are section 8; the traps are section 7.
 12. Order by dependency: a package starts when what it builds on is in
     `main` (section 6, "Order and start conditions"), so no session waits on
     or merges against work in progress.
+
+## 10. The world's actors (2026-10-26, branch `claude/fish-f2`)
+
+User order of 2026-10-26: the frame rate dropped visibly near fish and
+stuttered hard at a river full of fish, plants and water (seed 1, x 157.5,
+z 241.2, found with `play_fish_water.gd --probe=<file>`, a line a second of
+where the player stands and what the frame cost); then the world's actors
+after the Minecraft pattern. Every number below is MEASURED with the tools
+named; the machine's load swung between 2 and 27 that day (other sessions'
+git, Python and Blender runs), so only runs read back to back under the
+`measuring` lock are compared, alternating where it matters.
+
+**Tools.** `game/tests/bench_fish.gd` (the fish by the nearest river: their
+minds, bodies and looks timed by hand, the rate with and without them);
+`game/tests/bench_actors.gd` (every creature counted by kind and by its
+distance, every script tick timed by kind and class, the rate read uncapped
+with the creatures, the cover, the props and the wake each switched off;
+`--at=x,z`, `--wake-parts`, `--quick`, and `--no-sim-tiers` for the A/B).
+
+| Cause | What was built | Effect (measured) |
+|---|---|---|
+| A fish read its water column four times a tick (surface, lava, bed ray) | the surface kept per 0.5 m terrain column for `FishSwim.COLUMN_TICKS`, the bed always by an exact ray (an edge under water can lie inside a column), no look-ahead holding its place, the actors gathered once a frame, the alarm asks only predators, the look sets parameters only on change (8b5d7f619) | bench_fish, 120 fish, back to back: bodies 9.7 -> 3.9 ms a tick, minds 1.1 -> 0.4, looks 0.4 -> 0.3; 30.5 -> 38.6 fps with the fish |
+| `LiquidRipples.publish` wrote the waves' texture on every physics tick (two a frame when slow) while the GPU still drew with it: the game waited | three textures written in turn, at most once a frame, only when the sources changed; the texture holding the global is not bound again (6ebf9e1fb) | bench_actors at the river, uncapped: writing alone about 20 ms a frame (`--wake-parts`: 33.7 ms with it, 13.7 ms without); 32.4 ms frames before, 18.5 ms after |
+| Every creature ticked at full rate on every loaded chunk | the simulation tiers (below) | bench_actors at the river, two A/B pairs alternating: 24.1 / 24.3 ms frames (41.6 / 41.1 fps) without the tiers, 20.4 / 20.4 ms (49.0 / 49.1 fps) with them; per physics tick fish 6.4-6.5 -> 4.7-4.8 ms, Slimes 2.95 -> 2.1, foxes 0.53 -> 0.19, Mooslinge 0.40 -> 0.36 |
+
+At the river the creatures are 100 fish, 18 Slimes, 3 foxes and 2 Mooslinge
+on 27 to 28 loaded chunks: 14 within 16 m of the player, 30 within 24 m, 53
+within 32 m, 119 within 48 m; with the tiers 32 near, 87 middle, 4 frozen.
+Ground cover and props hidden changed nothing there (bench_actors).
+
+**The simulation tiers (`SimTiers`, `game/scripts/entities/creature/`;
+user decisions 2026-10-26).** One node per world (`App`, beside
+`LiquidWake`) places every creature before any of them ticks
+(`process_physics_priority` -1000): NEAR within 24 m of the nearest player
+at full rate; MIDDLE to 48 m the whole tick every third physics tick, each
+creature in a slot of its own handed out in turn (as many in every tick),
+with three ticks' delta, its picture (`Creature.picture()`, the kind's
+`visual`, and its contact shadow) eased each frame between where its last
+tick began and ended, its poses stepped on the beat as before; FROZEN
+beyond: loaded and shown, not simulated. At full rate whatever the
+distance: who fights a player (`MobBars.engaged()`: its kind's `fights`, or
+a blow within `MobBars.HIT_SECONDS`), a boss (`CreatureSpec.ROLE_BOSS`), a
+player's companion (`EnduringVitals.COMPANION`), whatever is on screen (the
+picture grown by a tenth of its height), and what a kind wants now
+(`Creature.sim_full()`: a fish's leap or snap). The members of a group
+(`Creature.sim_group()`: a fish school, a moth swarm) take the most active
+member's tier and one slot; a swarm's clock steps only in a tick the tier
+gives (Codex). Hysteresis 1 m at each radius; a picture's offset fades out
+(0.05 s) when a creature comes back to full rate. Pattern: a central
+scheduler plus a two-line gate at the top of every kind's tick
+(`delta = SimTiers.step(self,delta)`); velocity-based movement goes through
+`Creature.slide()` (move_and_slide over the tick's span: it reads the
+physics delta itself). Rejected: the scheduler taking the ticks over (it
+would fight the kinds' own `set_physics_process` and change the order), a
+component node per creature (135 more ticking nodes), the engine's
+`VisibleOnScreenEnabler3D` (on or off only, no middle, no groups, no
+exemptions).
+
+**What new work must keep.** (1) Every creature enters through
+`ActorContact.enter` (it joins the tiers there) and its tick starts with
+`SimTiers.step`; a creature's part with a tick of its own asks with its
+creature (`SlimeBrain`). (2) Velocity-based movement of a creature goes
+through `Creature.slide()`, never `move_and_slide()`; displacement-based
+movement (`move_and_collide`, direct positions) takes the tick's delta and
+needs nothing. (3) Per-tick logic that runs before the gate (a subclass's
+code before `super._physics_process`) runs every frame on the real delta:
+cooldowns may, a shared clock or anything that moves the world may not (the
+swarm). (4) A group that must stay in step names itself in `sim_group()`.
+(5) Near the player nothing changes: the gate returns the physics delta and
+`slide()` is `move_and_slide()`; the creature trace (`trace_creatures.gd`)
+recorded on the commit before and after is identical (337,626 lines).
+
+**Fail-safe.** A creature not placed in this physics frame, one in a world
+without the node, and every creature in a headless run (tests; the server
+until A5 gives every player its simulation distance, `coop-and-servers.md`
+§10.4) runs at full rate; switched off (`SimTiers.enabled`,
+`--no-sim-tiers`) or gone, every creature is released at full rate with its
+picture on its body. `test_sim_tiers.gd` (suite row `sim-tier-tests`) checks
+slots, the middle's way and time, freezing and waking, the picture with no
+jump, the exemptions, groups and a real swarm, and the fail-safe.
+
+**Open.** The absolute frame times of the last readings (24 ms without the
+tiers) lie above an earlier reading the same day on the same code (10.0 ms
+at 17:16, before the hour of heavy load from other sessions); no thermal
+warning was recorded, the display's state was not read. The A/B pairs are
+valid against each other; the one measuring date before the release reads
+the absolute numbers. The tiers' radii and rate are constants of
+`SimTiers` (A5 moves them into `server.toml` per server).
