@@ -5,7 +5,9 @@ extends SceneTree
 ## BODIES bodies and forgets them on begin) and lays them out as the shaders
 ## read them; LiquidWake leaves a body standing in water a ring once a beat
 ## (none while it moves, a heavier body more slowly, none out of water) and
-## its waterline every frame, also in an open natural pond (a decal on flat
+## its waterline every frame (moving within MOVING_MS of its last wake step,
+## treading water after: the wake's arms only while it moves, user
+## 2026-10-26), also in an open natural pond (a decal on flat
 ## ground: no frozen pond, no puddle); changed sources go into the next of
 ## its textures (at most once a frame), unchanged ones write none, and a
 ## texture holding the global is not bound again (a cave's world binds its
@@ -78,7 +80,10 @@ func _layout() -> void:
 	var at := LiquidRipples.RINGS*LiquidRipples.TEXELS_PER_SOURCE
 	var body := image.get_pixel(at,0)
 	check(is_equal_approx(body.r,-2.0) and is_equal_approx(body.g,7.0) and is_equal_approx(body.b,0.16),"a body's first texel: x, z, radius")
-	check(is_equal_approx(image.get_pixel(at+1,0).g,LiquidRipples.KIND_BODY),"a body's second texel: kind body")
+	check(is_equal_approx(image.get_pixel(at+1,0).g,LiquidRipples.KIND_BODY) and is_zero_approx(image.get_pixel(at+1,0).b),"a body's second texel: kind body, treading water")
+	ripples.begin()
+	ripples.body(Vector3(-2.0,0.5,7.0),0.16,true)
+	check(is_equal_approx(ripples.image().get_pixel(at+1,0).b,1.0),"a moving body's second texel says it moves")
 
 func _standing() -> void:
 	var wake := LiquidWake.new()
@@ -106,6 +111,16 @@ func _standing() -> void:
 	line.standing(5,Vector3(1.0,0.0,2.0),0.5,1.0,10,0)
 	var waterline := line.ripples.image().get_pixel(LiquidRipples.RINGS*LiquidRipples.TEXELS_PER_SOURCE,0)
 	check(is_equal_approx(waterline.r,1.0) and is_equal_approx(waterline.b,LiquidWake.WATERLINE_RADIUS),"a body in water has its waterline every frame")
+	# Regression (user 2026-10-26): treading water in a current its waterline
+	# trails no wake arms; just after a wake step it does.
+	var tread := LiquidWake.STAND_RING_SECONDS*1000.0
+	line.ripples.begin()
+	line.standing(5,Vector3(1.0,0.0,2.0),0.5,1.0,int(tread),0)
+	var treading := line.ripples.image().get_pixel(LiquidRipples.RINGS*LiquidRipples.TEXELS_PER_SOURCE+1,0)
+	line.ripples.begin()
+	line.standing(5,Vector3(1.0,0.0,2.0),0.5,1.0,int(tread),int(tread)-LiquidWake.MOVING_MS/2)
+	var swimming := line.ripples.image().get_pixel(LiquidRipples.RINGS*LiquidRipples.TEXELS_PER_SOURCE+1,0)
+	check(is_zero_approx(treading.b) and is_equal_approx(swimming.b,1.0),"treading water its waterline trails no arms, moving it does")
 	for node: LiquidWake in [wake,moving,heavy,dry,line]: node.free()
 
 ## Regression (Codex 2026-10-24): a natural pond (TerrainPools, its decal a

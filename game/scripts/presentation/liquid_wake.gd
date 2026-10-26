@@ -72,6 +72,10 @@ const STAND_RING_SECONDS := 1.1
 const STAND_RING_SCALE := 0.6
 const WATERLINE_RADIUS := 0.16
 const WATER_CHECK_MS := 100
+## A body whose last wake step lies no longer back than this (ms) moves: its
+## waterline trails the wake's arms in a current, a body treading water
+## shows its rim and pile-up alone (user 2026-10-26).
+const MOVING_MS := 300
 ## A surface wave of scale 1 (Footfalls' particle scale, the Rifthollow's
 ## step): its amplitude and wavelength (m); the wavelength grows with the
 ## square root of the scale.
@@ -223,12 +227,13 @@ func _stand(world: GeneratedWorld, id: int, at: Vector3, weight: float, size: fl
 
 ## A body (`id`) at `at` in water whose surface lies at `level` (NAN: not in
 ## water) at `now` ms, its last wake step at `stepped` ms: its waterline this
-## frame, and a ring once it has stood a beat (true when it left one).
+## frame (moving within MOVING_MS of that step), and a ring once it has
+## stood a beat (true when it left one).
 func standing(id: int, at: Vector3, level: float, weight: float, now: int, stepped: int) -> bool:
 	if is_nan(level): return false
 	var size := sqrt(maxf(weight,0.0))
 	var surface := Vector3(at.x,level+LIFT_M,at.z)
-	ripples.body(surface,WATERLINE_RADIUS*size)
+	ripples.body(surface,WATERLINE_RADIUS*size,now-stepped<MOVING_MS)
 	var known: Array = _water.get(id,[level,now,at,stepped])
 	if now-maxi(stepped,int(known[3]))<int(STAND_RING_SECONDS*size*1000.0): return false
 	known[3] = now

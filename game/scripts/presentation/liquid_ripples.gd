@@ -41,8 +41,8 @@ var strength := 1.0
 ## Per ring slot: x, z, start (s), amplitude (m) and wavelength (m).
 var _rings := PackedFloat32Array()
 var _next := 0
-## This frame's bodies: (x, z, radius m).
-var _bodies: Array[Vector3] = []
+## This frame's bodies: (x, z, radius m, 1 while it moves).
+var _bodies: Array[Vector4] = []
 ## The texture written last, the ones written in turn, the data written
 ## last and the frame it was written in.
 var _texture: ImageTexture
@@ -72,10 +72,11 @@ func ring(at: Vector3, amplitude: float, wavelength: float, now: float) -> void:
 	_rings[base+4] = wavelength
 	_next = (_next+1)%RINGS
 
-## A body of `radius` m standing in the water at `at` this frame (ignored
-## once BODIES stand).
-func body(at: Vector3, radius: float) -> void:
-	if _bodies.size()<BODIES: _bodies.append(Vector3(at.x,at.z,radius))
+## A body of `radius` m in the water at `at` this frame, `moving` or
+## treading water (its waterline trails the wake's arms in a current only
+## while it moves; ignored once BODIES stand).
+func body(at: Vector3, radius: float, moving: bool = false) -> void:
+	if _bodies.size()<BODIES: _bodies.append(Vector4(at.x,at.z,radius,1.0 if moving else 0.0))
 
 ## Forgets the last frame's bodies (LiquidWake calls it before following).
 func begin() -> void:
@@ -111,6 +112,7 @@ func _data() -> PackedFloat32Array:
 		data[at+1] = _bodies[j].y
 		data[at+2] = _bodies[j].z
 		data[at+FLOATS_PER_TEXEL+1] = KIND_BODY
+		data[at+FLOATS_PER_TEXEL+2] = _bodies[j].w
 	return data
 
 ## Hands the sources and the clock at `now` to the shaders: changed sources
