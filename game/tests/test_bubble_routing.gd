@@ -28,7 +28,6 @@ func _tool(player: Node3D) -> RiftTool:
 	var app: Node = HUD_TEST.FakeApp.new()
 	root.add_child(app)
 	app.session.world.memory.credit(STOCK)
-	for shape: String in RiftTool.TEMPLATES: app.session.world.memory.learn_shape(shape)
 	app.player = player
 	if player!=null: app.add_child(player)
 	tool.app = app

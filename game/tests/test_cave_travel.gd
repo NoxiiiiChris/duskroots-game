@@ -86,8 +86,8 @@ func _travels() -> void:
 	check(spaces.gates!=null and not spaces.in_cave(),"the overworld shows its gates")
 	var tool: Node = app.tool
 	var stood: Vector3 = app.player.position
-	tool.dial.choose(ModeWheel.BUILDS,"roof_gable")
-	check(tool.dial.refusal().is_empty(),"a roof can be built in the overworld")
+	tool.set_shape("stair")
+	check(tool.dial.refusal().is_empty() and tool.entry=="shape:stair","a stair step is chosen on the band in the overworld")
 	var overworld_mobs: Node = app.mobs
 	check(spaces.enter(rift),"the player steps into the rift")
 	check(spaces.get("_planning")!=null and spaces.get("_plan")==null,"the key's frame leaves the cave's plan to a worker (CavePlan.Job)")
@@ -116,11 +116,10 @@ func _travels() -> void:
 	view = null
 	check(is_equal_approx(app.spaces.darkness(),1.0) and app.environment_settings.ambient_light_energy<=app.CAVE_AMBIENT_ENERGY+0.001,"the cave is dark")
 	check(str(cell.get("biome",""))==CaveLayout.BIOME and int(cell.get("level",0))==int(layout.rooms[0].level),"the cells are the layout's")
-	# The tool keeps what was chosen; roof forms are not built underground.
-	check(app.tool.build=="roof_gable" and app.tool.wheel.mode_id()==ModeWheel.BUILD,"the cave's tool takes the selection over")
-	check(not app.tool.dial.refusal().is_empty(),"no roof underground")
-	app.tool.dial.choose(ModeWheel.BUILDS,"plate")
-	check(app.tool.dial.refusal().is_empty(),"a plate is built underground")
+	# The tool keeps what was chosen, the shape's material with it (A4.8 part 8).
+	check(app.tool.entry=="shape:stair" and app.tool.material==tool.material and app.tool.wheel.mode_id()==ModeWheel.BUILD,"the cave's tool takes the selection over")
+	app.tool.set_build("door")
+	check(app.tool.dial.refusal().is_empty() and app.tool.build=="door","a piece is chosen underground (the authority refuses the core there)")
 	# What the figure's glow showed is remembered.
 	var saved_mark := layout.arrival+MEMORY_MARKS[0]
 	var unsaved_mark := layout.arrival+MEMORY_MARKS[1]
@@ -147,7 +146,7 @@ func _travels() -> void:
 	await _travel()
 	check(app.world_root==overworld and overworld.is_inside_tree() and not overworld.parked and not spaces.in_cave(),"the same overworld again")
 	check(app.tool==tool and app.tool.world==overworld and app.mobs==overworld_mobs,"with its own tool and mobs")
-	check(app.tool.build=="plate","which takes the cave's selection back")
+	check(app.tool.build=="door" and app.tool.entry=="piece:door","which takes the cave's selection back")
 	check(not overworld.structure_view.depth_view.view.has("cut") and is_zero_approx(app.spaces.darkness()),"the cave view and its dark are gone")
 	check(app.player.position.distance_to(stood)<0.5 and app.player.controls_enabled,"the player stands where they stepped in")
 	check(app.player.visible and not app.player.scripted and app.player.is_physics_processing(),"thrown out and the physics' again")

@@ -2,11 +2,14 @@ class_name RiftToolWheel
 extends RefCounted
 ## The mode wheel's part of the rift tool (A4.8 part 6, rift-tool.md §4.2):
 ## feeds the wheel with what the lists hold right now, turns its selection
-## into the tool's work, template, material and piece, and reads the wheel
-## input. Keys: Tab the next mode, right click the next layer (free in fight
-## mode), mouse wheel entries, a held key the matter list. Pad: LT mode,
-## d-pad up/down layer, d-pad left/right entries, L3 held the matter list.
-## Keys only switch forward (user 2026-10-09: Shift is the sprint).
+## into the tool's band entry, material and piece, and reads the wheel
+## input. Keys: Tab the next mode, right click the next layer in Magie (it
+## breaks in Bauen and stays free in Kampf: RiftToolInput), mouse wheel
+## entries, a held key the matter list. Pad (build-rework.md §6.3): d-pad up
+## the next mode, d-pad down the next layer, d-pad left/right entries, L3
+## held the matter list; LT is the second button as right click is. Keys
+## only switch forward (user 2026-10-09: Shift is the sprint). Bauen's one
+## list is the band (A4.8 part 8, BuildCatalogue).
 
 ## Seconds between two refreshes of the lists (stock, plot); input refreshes at once.
 const SYNC_SECONDS := 0.25
@@ -16,9 +19,6 @@ const SOUND_TICK := &"sfx_ui_wheel_tick"
 const SOUND_MODE := &"sfx_ui_wheel_mode"
 const SOUND_LAYER := &"sfx_ui_wheel_layer"
 const SOUND_REFUSE := &"sfx_ui_wheel_refuse"
-## Translation keys of the stroke templates.
-const TEMPLATE_KEYS := {"free":"TOOL_TPL_FREE","stairs":"TOOL_TPL_STAIRS","ramp":"TOOL_TPL_RAMP","level":"TOOL_TPL_LEVEL",
-	"wall":"TOOL_TPL_WALL","pillar":"TOOL_TPL_PILLAR","swap":"TOOL_TPL_SWAP"}
 
 var tool: RiftTool
 var state := ModeWheel.new()
@@ -49,18 +49,18 @@ func materials() -> Array[String]:
 ## Refreshes the wheel's facts and keeps the tool on a valid selection.
 func sync() -> void:
 	_sync_left = SYNC_SECONDS
-	state.lists = {ModeWheel.WORK:ModeWheel.WORKS,ModeWheel.TEMPLATE:RiftTool.TEMPLATES,ModeWheel.MATERIAL:materials(),
-		ModeWheel.BUILDS:RiftTool.BUILDS,ModeWheel.FURNISH:RiftTool.FURNISH,ModeWheel.FORM:ModeWheel.FORMS,
+	state.lists = {ModeWheel.BAND:BuildCatalogue.entries(materials()),ModeWheel.FORM:ModeWheel.FORMS,
 		ModeWheel.SPELLS:spells(),ModeWheel.ELEMENT:elements()}
 	# Magie opens before A6 only with the developer switch (SpellAuthority.unlocked).
 	var opened: Array[String] = []
 	if tool.magic.unlocked(): opened.append(ModeWheel.MAGIC)
 	state.unlocked = opened
-	var idle: Array[String] = []
-	if not tool.on_own_plot(): idle.append(ModeWheel.FURNISH)
-	state.idle = idle
 	# The focus forms A6 brings are shown dimmed; today's attack stays chosen.
-	state.fixed = {ModeWheel.FORM:ModeWheel.FORMS.filter(func(id: String) -> bool: return id!=ModeWheel.STRIKE)}
+	# Off the own plot the furniture is shown dimmed and turned past (as its
+	# layer was skipped before the band).
+	var fixed := {ModeWheel.FORM:ModeWheel.FORMS.filter(func(id: String) -> bool: return id!=ModeWheel.STRIKE)}
+	if not tool.on_own_plot(): fixed[ModeWheel.BAND] = (state.lists[ModeWheel.BAND] as Array).filter(func(id: String) -> bool: return BuildCatalogue.kind_of(id)==BuildCatalogue.FURN)
+	state.fixed = fixed
 	state.settle()
 	apply()
 
@@ -84,14 +84,12 @@ func elements() -> Array[String]:
 func blocked(list: String, id: String) -> String:
 	var memory := tool.matter()
 	match list:
-		ModeWheel.TEMPLATE:
-			if memory!=null and not memory.has_shape(id): return DuskrootLocale.t("WHEEL_UNDISCOVERED")
-		ModeWheel.BUILDS:
-			if id=="ladder" and not RiftTool.CLIMB_READY: return DuskrootLocale.t("TOOL_LADDER_WAITS")
-			if id in RiftTool.ROOFS and tool.world!=null and tool.world.builds!=null and tool.world.builds.underground: return DuskrootLocale.t("TOOL_NO_ROOF_UNDERGROUND")
-		ModeWheel.FURNISH:
-			if ModeWheel.FURNISH in state.idle: return DuskrootLocale.t("TOOL_OWN_PLOT")
-			if id in MaterialRegistry.SPECIAL_PIECES and memory!=null and not memory.has_piece(id): return DuskrootLocale.t("TOOL_UNKNOWN_PIECE")
+		ModeWheel.BAND:
+			var kind := BuildCatalogue.build_of(id)
+			if kind=="ladder" and not RiftTool.CLIMB_READY: return DuskrootLocale.t("TOOL_LADDER_WAITS")
+			if BuildCatalogue.kind_of(id)==BuildCatalogue.FURN:
+				if id in state.fixed.get(ModeWheel.BAND,[]): return DuskrootLocale.t("TOOL_OWN_PLOT")
+				if kind in MaterialRegistry.SPECIAL_PIECES and memory!=null and not memory.has_piece(kind): return DuskrootLocale.t("TOOL_UNKNOWN_PIECE")
 		ModeWheel.FORM:
 			if id!=ModeWheel.STRIKE: return DuskrootLocale.t("WHEEL_COMING") % ModeWheel.FORMS_PHASE
 		ModeWheel.SPELLS:
@@ -105,27 +103,26 @@ func refusal() -> String:
 	match state.action():
 		ModeWheel.FIGHT: return blocked(ModeWheel.FORM,state.selected(ModeWheel.FORM))
 		ModeWheel.MAGIC: return blocked(ModeWheel.SPELLS,state.selected(ModeWheel.SPELLS))
-		ModeWheel.SHAPE: return blocked(state.piece,state.selected(state.piece))
-		ModeWheel.DISSOLVE: return blocked(ModeWheel.TEMPLATE,state.selected(ModeWheel.TEMPLATE))
+		ModeWheel.BUILD: return blocked(ModeWheel.BAND,state.selected(ModeWheel.BAND))
 	return ""
 
-## Writes the wheel's selection into the tool. A piece that cannot be used
-## stays chosen on the wheel; the use button then names the reason.
+## Writes the wheel's selection into the tool: the band's entry, the piece or
+## furniture it places, and a block's material (the shapes keep the last
+## block's). A piece that cannot be used stays chosen on the wheel; the use
+## button then names the reason.
 func apply() -> void:
-	var template := maxi(0,RiftTool.TEMPLATES.find(state.selected(ModeWheel.TEMPLATE)))
-	var material := state.selected(ModeWheel.MATERIAL)
-	var build := "" if state.piece==ModeWheel.TEMPLATE else state.selected(state.piece)
+	var entry := state.selected(ModeWheel.BAND)
+	var material := BuildCatalogue.material_of(entry)
 	if material.is_empty(): material = tool.material
-	if template==tool.template and material==tool.material and build==tool.build: return
-	# A lid starts right on the stroke's start level (A4).
-	if build!=tool.build and build in RiftTool.LIDS: tool.steps = RiftTool.MIN_STEPS
-	tool.template = template
+	var build := BuildCatalogue.build_of(entry)
+	if entry==tool.entry and material==tool.material and build==tool.build: return
+	tool.entry = entry
 	tool.material = material
 	tool.build = build
 	tool.changed.emit()
 
-## Picks entry `id` of `list` directly (pipette, captures); Bauen lists also
-## bring the wheel to Bauen.
+## Picks entry `id` of `list` directly (pipette, captures); the band also
+## brings the wheel to Bauen.
 func choose(list: String, id: String) -> void:
 	if list in ModeWheel.LAYERS[ModeWheel.BUILD] and state.mode_id()!=ModeWheel.BUILD: state.mode = ModeWheel.MODES.find(ModeWheel.BUILD)
 	state.choose(list,id)
@@ -151,13 +148,8 @@ func handle(event: InputEvent) -> bool:
 	elif event.is_action_released("wheel_mode_next"):
 		_mode_held = false
 		return false
-	elif event.is_action_pressed("wheel_layer_next") or event.is_action_pressed("wheel_layer_prev"):
-		# Right click stays free in fight mode (decided with the fight system).
-		if event is InputEventMouseButton and state.mode_id()==ModeWheel.FIGHT: return false
-		if not tool.using:
-			var before := state.list()
-			state.switch_layer(-1 if event.is_action_pressed("wheel_layer_prev") else 1)
-			if state.list()!=before: _sound(SOUND_LAYER)
+	elif event.is_action_pressed("wheel_layer_next"):
+		_switch_layer()
 	elif event.is_action_pressed("wheel_entry_next") or event.is_action_pressed("wheel_entry_prev"):
 		if not tool.using:
 			var dir := 1 if event.is_action_pressed("wheel_entry_next") else -1
@@ -176,6 +168,20 @@ func handle(event: InputEvent) -> bool:
 	tool.changed.emit()
 	return true
 
+## The second button in Magie (RiftToolInput): the next layer, as the pad's
+## d-pad down.
+func next_layer() -> void:
+	_switch_layer()
+	sync()
+	tool.changed.emit()
+
+## The next usable layer, forward only (not while a stroke is drawn).
+func _switch_layer() -> void:
+	if tool.using: return
+	var before := state.list()
+	state.switch_layer(1)
+	if state.list()!=before: _sound(SOUND_LAYER)
+
 ## A turn met an entry that cannot be chosen yet: its name and the reason.
 func _say_fixed(id: String) -> void:
 	var list := state.list()
@@ -193,10 +199,7 @@ func _sound(id: StringName) -> void:
 ## takes that element's name when it has one (`spell_name`).
 static func entry_name(list: String, id: String, element: String = "") -> String:
 	match list:
-		ModeWheel.WORK: return DuskrootLocale.t("TOOL_MODE_"+id.to_upper())
-		ModeWheel.TEMPLATE: return DuskrootLocale.t(str(TEMPLATE_KEYS.get(id,"")))
-		ModeWheel.MATERIAL: return DuskrootLocale.t("MAT_"+id.to_upper())
-		ModeWheel.BUILDS, ModeWheel.FURNISH: return RiftTool.build_name(id)
+		ModeWheel.BAND: return BuildCatalogue.label(id)
 		ModeWheel.FORM: return DuskrootLocale.t("WHEEL_FORM_"+id.to_upper())
 		ModeWheel.SPELLS: return spell_name(id,element)
 		ModeWheel.ELEMENT: return DuskrootLocale.t("ELEMENT_"+id.to_upper())

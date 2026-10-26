@@ -3,10 +3,12 @@ extends RefCounted
 ## The rift tool's input events (split from RiftTool in A4.8 part 8 by the
 ## ~600-line rule, before package 6 reworks them): one event of the active
 ## tool is read once (RiftTool._input sets it handled). The use button begins
-## and ends a stroke or a blow, the keys and the pad's chords reach undo,
-## pick, grid, fusion, size, style, lock and rotation, and the rest goes to
-## the wheel (RiftToolWheel.handle). It keeps the state of the pad's chord
-## and of a held Back.
+## and ends a stroke or a blow; the second button (right click) breaks in
+## Bauen (A4.8 part 8) and switches the layer in Magie, once per press or
+## per pull of the pad's LT; Kampf leaves it free. The keys and the pad's
+## chords reach undo, pick, grid, fusion, Graben's size and rotation, and the
+## rest goes to the wheel (RiftToolWheel.handle). It keeps the state of the
+## pad's chord, of the second button and of a held Back.
 
 ## Back (N / pad Back) held this long shows the grid (a short press opens the
 ## fusion panel); held on to RIFTWEAVE_HOLD it opens the Rissgeflecht (user
@@ -17,6 +19,9 @@ const RIFTWEAVE_HOLD := 1.2
 var tool: RiftTool
 ## Pad LB was held for a chord (undo/redo, a stroke): no rotation on release.
 var chorded := false
+## The second button is down: an analog trigger sends many events per pull,
+## the button acts once.
+var second_held := false
 ## Seconds Back has been held (-1: not held), and whether its hold fired.
 var back_time := -1.0
 var back_fired := false
@@ -29,11 +34,22 @@ func handle(event: InputEvent) -> bool:
 	if event is InputEventMouseMotion: tool.pad = false
 	elif event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value)>0.3: tool.pad = true
 	var handled := true
-	if tool.using and (_right_click(event) or event.is_action_pressed("menu") or event.is_action_pressed("tool_cancel")):
-		# A started stroke is dropped (user 2026-09-27): RMB, Esc or pad B;
-		# nothing is built, the layer and the pause menu stay as they are.
+	if tool.using and (event.is_action_pressed("menu") or event.is_action_pressed("tool_cancel")):
+		# A started stroke is dropped (user 2026-09-27): Esc or pad B; nothing
+		# is built, the pause menu stays closed (A4.8 part 8: right click no
+		# longer drops it, build-rework.md §2.10).
 		tool._cancel()
 		tool.say(DuskrootLocale.t("TOOL_CANCELLED"))
+	elif event.is_action_released("tool_second") and second_held:
+		second_held = false
+		if tool.terrain_mode(): tool.end_break()
+	elif event.is_action("tool_second") and (tool.terrain_mode() or tool.wheel.mode_id()==ModeWheel.MAGIC):
+		# Bauen breaks the face aimed at the press (a drawn row keeps the
+		# button; Graben has nothing to break), Magie switches the layer.
+		if event.is_action_pressed("tool_second") and not second_held:
+			second_held = true
+			if tool.terrain_mode(): tool.begin_break()
+			else: tool.dial.next_layer()
 	elif event.is_action_pressed("tool_use"):
 		chorded = chorded or Input.is_action_pressed("tool_chord")
 		tool._begin()
@@ -62,16 +78,12 @@ func handle(event: InputEvent) -> bool:
 		# A short press opens the fusion panel (held: the grid, see hold).
 		if back_time>=0.0 and not back_fired and tool.app.fusion!=null: tool.app.fusion.toggle()
 		back_time = -1.0
-	elif event.is_action_pressed("tool_size_up") or (_chord(event) and event.is_action_pressed("wheel_layer_prev")):
+	elif event.is_action_pressed("tool_size_up") or (_chord(event) and event.is_action_pressed("wheel_mode_next")):
 		chorded = chorded or _chord(event)
 		_size(1)
 	elif event.is_action_pressed("tool_size_down") or (_chord(event) and event.is_action_pressed("wheel_layer_next")):
 		chorded = chorded or _chord(event)
 		_size(-1)
-	elif event.is_action_pressed("tool_style"):
-		tool.toggle_style()
-	elif event.is_action_pressed("tool_level_lock"):
-		tool.toggle_lock()
 	elif event is InputEventJoypadButton and event.is_action_pressed("tool_chord"):
 		chorded = false
 		handled = false
@@ -81,18 +93,20 @@ func handle(event: InputEvent) -> bool:
 	elif event.is_action_pressed("tool_rotate") and not event is InputEventJoypadButton:
 		tool.rotate_build()
 	elif tool.using and InputBindings.is_wheel(event) and event.pressed and not InputBindings.is_wheel_zoom(event):
-		# While a stroke is drawn the wheel picks its height (Graben: its
-		# slope) instead of an entry.
-		var dir := 1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1
-		if tool.digging(): tool.digger.adjust_slope(dir)
-		else: tool.adjust_steps(dir)
+		# While a stroke is drawn the wheel turns no entry: Graben's slope, and
+		# nothing for a row (its material stays).
+		if tool.digging(): tool.digger.adjust_slope(1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1)
 	else:
 		handled = tool.dial.handle(event)
 	return handled
 
 ## Back held (RiftTool._process): the grid at GRID_HOLD, the Rissgeflecht at
-## RIFTWEAVE_HOLD.
+## RIFTWEAVE_HOLD. A second button whose release went elsewhere (a menu took
+## it) is let go here, so its next press counts.
 func hold(delta: float) -> void:
+	if second_held and not Input.is_action_pressed("tool_second"):
+		second_held = false
+		tool.breaking = null
 	if back_time<0.0: return
 	back_time += delta
 	if back_time>=GRID_HOLD and not back_fired:
@@ -103,15 +117,12 @@ func hold(delta: float) -> void:
 		back_time = -1.0
 		if riftweave.open(): tool.toggle_grid()   # the grid of the first stage goes back
 
-## The size keys: the height, or Graben's width before the drag and its
-## slope while it is dragged (the pad's chord sends them too).
+## The size keys: Graben's width before the drag and its slope while it is
+## dragged (the pad's chord sends them too); nothing else has a size.
 func _size(dir: int) -> void:
-	if not tool.digging(): tool.adjust_steps(dir)
-	elif tool.using: tool.digger.adjust_slope(dir)
+	if not tool.digging(): return
+	if tool.using: tool.digger.adjust_slope(dir)
 	else: tool.digger.adjust_width(dir)
-
-func _right_click(event: InputEvent) -> bool:
-	return event is InputEventMouseButton and event.is_action_pressed("wheel_layer_next")
 
 ## True for a pad button pressed while the chord key (LB) is held.
 func _chord(event: InputEvent) -> bool:

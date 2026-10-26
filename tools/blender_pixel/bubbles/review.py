@@ -36,7 +36,7 @@ KEY_ATLAS = GAME / "assets/runtime/ui/input_icons/v1/rune_stone.png"
 KEY_RECT = (0, 32, 16, 16)          # key:E in the rune stone atlas (input_icons/v1/index.json)
 LOCALE = GAME / "data/localization/ui.json"
 # sample texts: a mode hint, a layer hint, a short and the longest tool message, in both languages
-SAMPLES = ["WHEEL_MODE_BUILD", "WHEEL_LAYER_TEMPLATE", "TOOL_PICK_NONE", "TOOL_DIG_NOTHING"]
+SAMPLES = ["WHEEL_MODE_BUILD", "WHEEL_LAYER_SPELLS", "TOOL_PICK_NONE", "TOOL_DIG_NOTHING"]
 LANGUAGES = ("de", "en")
 SCALES = (1, 2, 3)
 # text at the screen pixels per texel the game draws it with (one pixel per texel is too far out to read,

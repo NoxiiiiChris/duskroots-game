@@ -88,7 +88,6 @@ func _check_words() -> void:
 	check(full_stops.is_empty(),"one-line messages end without a full stop: %s" % ", ".join(full_stops))
 	check(str(table.HUD_LEVEL.en).begins_with("LV") and str(table.HUD_LEVEL.de).begins_with("ST"),"the player level is LV / ST")
 	check(str(table.TOOL_LEVEL.de).contains("Stufe"),"German player level is Stufe")
-	check(str(table.TOOL_LEVEL_TAG.de).contains("Ebene"),"height layers stay Ebene")
 	for label: String in DuskrootHud.FACING_LABELS.values():
 		check(table.has(label),"the compass label %s is in the table" % label)
 

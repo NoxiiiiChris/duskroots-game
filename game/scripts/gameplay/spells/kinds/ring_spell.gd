@@ -94,7 +94,7 @@ func _cut(magic: RiftToolMagic, cast_id: int, target: Vector3, radius: float) ->
 		return
 	var centre := _column(target)
 	var result: Dictionary = tool.world.submit_edit({"intent_id":intent_id,"actor":tool.actor(),"op":"set","center":[centre.x,centre.y],
-		"size":1,"style":tool.style,"base_revision":tool.world.authority.revision(),"targets":targets.slice(0,RiftTool.MAX_CELLS),"fit":"cut"})
+		"size":1,"style":"hard","base_revision":tool.world.authority.revision(),"targets":targets.slice(0,RiftTool.MAX_CELLS),"fit":"cut"})
 	# Accepted or not, the grant is spent with this one intent.
 	spells.retire_dissolve(tool.actor())
 	if result.ok: tool.ledger.effects(result,"cut")

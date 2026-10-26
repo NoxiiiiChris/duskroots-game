@@ -2,14 +2,12 @@ class_name RiftToolMatter
 extends RefCounted
 ## The rift tool's matter side (split out of RiftTool in A4.5): the
 ## TerrainEditAuthority cost hook (energy, building material through
-## StructureAuthority.pay, dissolved matter and remnant finds), shape
-## discovery from free strokes, and the pixel bursts of accepted strokes,
-## placements and removals.
+## StructureAuthority.pay, dissolved matter and remnant finds) and the pixel
+## bursts of accepted strokes, placements and removals. Shape discovery by
+## freehand drawing left with the lasso (user 2026-10-25); the learned shapes
+## stay in the save, unread.
 
 var tool: RiftTool
-
-## Recent free builds for stairs/ramp discovery: {cells, top, centre}.
-var _builds: Array[Dictionary] = []
 
 ## Props/remnants the last accepted intent dissolved (for their effects).
 var fx_props: Array = []
@@ -135,8 +133,9 @@ func _short(intent: Dictionary, planned: Dictionary) -> bool:
 		if int(entry[2])>tool.world.authority.height(column) and int(planned.get(column,tool.world.authority.height(column)))<int(entry[2]): return true
 	return false
 
-## A rift remnant's content (A3 world find): an unknown shape, an unknown
-## recipe, else (or for a cache) matter added to `gains`. Returns the note.
+## A rift remnant's content (A3 world find): an unknown recipe, else (or for a
+## cache, and for a shape find since the tool's shapes left, user
+## 2026-10-25) matter added to `gains`. Returns the note.
 func _take_find(actor: String, find: Dictionary, gains: Dictionary) -> String:
 	var authority: DuskrootWorld = tool.app.session.world
 	var memory: MatterMemory = authority.player_matter(actor)
@@ -159,65 +158,12 @@ func _take_find(actor: String, find: Dictionary, gains: Dictionary) -> String:
 				break
 	if find.kind=="splinter": return taught
 	if not taught.is_empty(): tool.say(taught,false)
-	if find.kind=="shape":
-		for shape: String in MaterialRegistry.DISCOVERABLE_SHAPES:
-			if not memory.has_shape(shape) and authority.learn_shape(actor,shape):
-				return DuskrootLocale.t("TOOL_LEARNED_SHAPE") % RiftToolWheel.entry_name(ModeWheel.TEMPLATE,shape)
-	elif find.kind=="recipe":
+	if find.kind=="recipe":
 		for recipe: String in MaterialRegistry.RECIPES:
 			if not memory.has_recipe(recipe) and authority.learn_recipe(actor,recipe):
 				return DuskrootLocale.t("TOOL_LEARNED_RECIPE") % DuskrootLocale.t("MAT_"+MaterialRegistry.result_of(recipe).to_upper())
 	gains[find.material] = int(gains.get(find.material,0))+int(find.amount)
 	return DuskrootLocale.t("TOOL_FOUND_CACHE") % [int(find.amount),DuskrootLocale.t("MAT_"+str(find.material).to_upper())]
-
-## Shape discovery from a free Shape stroke (user rules 2026-09-26).
-func discover(cells: Array[Vector2i]) -> void:
-	var top := tool.base_level+tool.steps
-	var found: Array[String] = []
-	var low := cells[0]
-	var high := cells[0]
-	var centre := Vector2.ZERO
-	for cell: Vector2i in cells:
-		low = Vector2i(mini(low.x,cell.x),mini(low.y,cell.y))
-		high = Vector2i(maxi(high.x,cell.x),maxi(high.y,cell.y))
-		centre += Vector2(cell)
-	centre /= cells.size()
-	if not tool.strokes.closed() and cells.size()>=RiftTool.WALL_MIN_CELLS and cells.size()==tool.path.size() and tool.steps>=RiftTool.WALL_MIN_STEPS: found.append("wall")
-	var span := high-low+Vector2i.ONE
-	if span.x<=2 and span.y<=2 and tool.steps>=RiftTool.PILLAR_MIN_STEPS: found.append("pillar")
-	var own := {}
-	for cell: Vector2i in cells: own[cell] = true
-	var build := {"cells":own,"top":top,"centre":centre,"rises":[],"dir":Vector2i.ZERO}
-	if not _builds.is_empty():
-		var last: Dictionary = _builds[-1]
-		var rise := top-int(last.top)
-		var delta: Vector2 = centre-(last.centre as Vector2)
-		var dir := Vector2i(signi(roundi(delta.x)),0) if absf(delta.x)>=absf(delta.y) else Vector2i(0,signi(roundi(delta.y)))
-		if rise>=1 and rise<=2 and _touches(own,last.cells) and (last.dir==Vector2i.ZERO or last.dir==dir):
-			build.rises = (last.rises as Array)+[rise]
-			build.dir = dir
-	_builds.append(build)
-	if _builds.size()>8: _builds.pop_front()
-	var rises: Array = build.rises
-	if rises.size()+1>=RiftTool.STAIRS_BUILDS: found.append("stairs")
-	if rises.size()+1>=RiftTool.RAMP_BUILDS and rises.all(func(r: int) -> bool: return r==1): found.append("ramp")
-	var notes: Array[String] = []
-	for shape: String in found:
-		if tool.app.session.world.learn_shape(tool.actor(),shape):
-			notes.append(DuskrootLocale.t("TOOL_LEARNED_SHAPE") % RiftToolWheel.entry_name(ModeWheel.TEMPLATE,shape))
-	if not notes.is_empty():
-		tool.say(" · ".join(notes),false)
-		tool.changed.emit()
-		if tool.app.audio!=null: tool.app.audio.play(&"sfx_note_discovery")
-
-## True when two cell sets touch side by side without overlapping.
-static func _touches(a: Dictionary, b: Dictionary) -> bool:
-	var touching := false
-	for cell: Vector2i in a:
-		if b.has(cell): return false
-		for step: Vector2i in TerrainEditAuthority.NEIGHBOURS:
-			if b.has(cell+step): touching = true
-	return touching
 
 ## Pixel bursts where pieces and plates appeared or dissolved.
 func build_effects(result: Dictionary) -> void:

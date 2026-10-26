@@ -24,8 +24,6 @@ const GAIN := Color("9ae6a0")
 const GEM_CORE := Color("3a7cf0")
 const GEM_OFF := RiftToolHud.GEM_OFF
 const FILL := Color(0.05,0.07,0.12,0.9)
-const BAND_FILL := RiftToolHud.RADIAL_FILL
-const GAUGE_OFF := Color(0.63,0.6,0.53,0.45)
 
 ## Dial geometry (native px; the concept's stage values halved).
 const MARGIN := 38.0
@@ -73,12 +71,6 @@ const DOT_MARGIN_DEG := 10.0
 const MARKER_GAP := 4.5
 const MARKER_LENGTH := 5.0
 const MARKER_HALF := 3.0
-## Height gauge of a drawn stroke: degrees per step, inset of the ticks (the
-## current step's is longer) and their width.
-const GAUGE_STEP_DEG := 6.0
-const GAUGE_INSET := 6.0
-const GAUGE_INSET_CURRENT := 3.0
-const GAUGE_WIDTH := 2.0
 ## Hub: the mode's disc in its frame; one gem per mode set into the frame's
 ## lower rim, either side of its stud (radius, degrees from the stud to the
 ## first gem and between two gems).
@@ -144,9 +136,8 @@ const EDGE := 8.0
 const SCREEN_PAD := 4.0
 
 const MODE_KEYS := {ModeWheel.BUILD:"WHEEL_MODE_BUILD",ModeWheel.FIGHT:"TOOL_MODE_FIGHT",ModeWheel.MAGIC:"WHEEL_MODE_MAGIC",ModeWheel.BIND:"TOOL_MODE_BIND"}
-const LAYER_KEYS := {ModeWheel.WORK:"WHEEL_LAYER_WORK",ModeWheel.TEMPLATE:"WHEEL_LAYER_TEMPLATE",ModeWheel.MATERIAL:"WHEEL_LAYER_MATERIAL",
-	ModeWheel.BUILDS:"WHEEL_LAYER_BUILDS",ModeWheel.FURNISH:"WHEEL_LAYER_FURNISH",ModeWheel.FORM:"WHEEL_LAYER_FORM",
-	ModeWheel.SPELLS:"WHEEL_LAYER_SPELLS",ModeWheel.ELEMENT:"WHEEL_LAYER_ELEMENT"}
+## The layers' names (Bauen's one list, the band, goes unnamed).
+const LAYER_KEYS := {ModeWheel.FORM:"WHEEL_LAYER_FORM",ModeWheel.SPELLS:"WHEEL_LAYER_SPELLS",ModeWheel.ELEMENT:"WHEEL_LAYER_ELEMENT"}
 
 var tool: RiftTool
 ## Physical pixels per HUD unit (the tool layer cancels the engine's
@@ -263,18 +254,20 @@ func _draw() -> void:
 	var chosen := wheel.index_of(list)
 	var rest_radius := lerpf(HUB+REST_GAP,BAND_RADIUS,_open)
 	_draw_layers(c,wheel,list,whole*_open)
-	if not list.is_empty() and _drawing(): _draw_gauge(c,whole)
-	elif not items.is_empty(): _draw_entries(c,wheel,list,items,chosen,rest_radius,whole)
+	if not items.is_empty(): _draw_entries(c,wheel,list,items,chosen,rest_radius,whole)
 	_draw_hub(c,wheel,whole)
 	_draw_label(c,wheel,list,items,chosen,rest_radius,whole)
 	_draw_status(c,wheel,list,whole)
 	_draw_flashes(Vector2(screen.x-EDGE,c.y-FLASH_RISE))
 	if tool.dial.matter_held: _draw_matter(Vector2(screen.x-EDGE,c.y-LIST_RISE))
 
-## True while a terrain stroke is drawn (the band is its height gauge;
-## Graben has no height, its slope shows in the label).
+## True while a row is drawn in Bauen (Graben's slope shows in the label).
 func _drawing() -> bool:
-	return tool.using and tool.terrain_mode() and not tool.digging()
+	return tool.using and tool.building()
+
+## The key that drops a drawn stroke on the device in use: Esc, pad B.
+func _cancel_key() -> String:
+	return "tool_cancel" if tool.pad else "menu"
 
 func _at(c: Vector2, degrees: float, radius: float) -> Vector2:
 	return c+Vector2.from_angle(deg_to_rad(degrees))*radius
@@ -288,12 +281,6 @@ func _right(at: Vector2, value: String, size: float, colour: Color, font: Font =
 
 func _width(value: String, size: float, font: Font = DuskrootTypography.SCREEN_REGULAR) -> float:
 	return RiftUiArt.text_width(font,value,size,float(_pixel))
-
-func _sector(c: Vector2, inner: float, outer: float, from: float, to: float) -> PackedVector2Array:
-	var points := PackedVector2Array()
-	for k in range(ARC_POINTS+1): points.append(_at(c,lerpf(from,to,float(k)/ARC_POINTS),outer))
-	for k in range(ARC_POINTS+1): points.append(_at(c,lerpf(to,from,float(k)/ARC_POINTS),inner))
-	return points
 
 ## The size of what grows with the wheel: `most` while it is open, 1 at rest
 ## (in the steps the wheel opens in).
@@ -334,15 +321,6 @@ func _draw_layers(c: Vector2, wheel: ModeWheel, list: String, alpha: float) -> v
 		WheelChain.draw(self,WheelChain.SMALL,at,_pixel,alpha*minf(1.0,shade+SOCKET_LIFT))
 		if id==list: draw_arc(at,TAB_RING,0.0,TAU,ARC_POINTS*2,Color(SELECT,alpha),RIM)
 
-## While a stroke is drawn a dark band shows its height: 16 steps of 0.25 m.
-func _draw_gauge(c: Vector2, alpha: float) -> void:
-	var half := (RiftTool.MAX_STEPS-RiftTool.MIN_STEPS+2)*0.5*GAUGE_STEP_DEG
-	draw_colored_polygon(_sector(c,BAND_RADIUS-BAND*0.5,BAND_RADIUS+BAND*0.5,POINTER_DEG-half,POINTER_DEG+half),Color(BAND_FILL,BAND_FILL.a*alpha))
-	for level in range(RiftTool.MIN_STEPS,RiftTool.MAX_STEPS+1):
-		var degrees := POINTER_DEG+(level-(RiftTool.MAX_STEPS+1)*0.5)*GAUGE_STEP_DEG
-		var inset := GAUGE_INSET_CURRENT if level==tool.steps else GAUGE_INSET
-		draw_line(_at(c,degrees,BAND_RADIUS-BAND*0.5+inset),_at(c,degrees,BAND_RADIUS+BAND*0.5-inset),
-			Color(SELECT,alpha) if level<=tool.steps else Color(GAUGE_OFF,GAUGE_OFF.a*alpha),GAUGE_WIDTH)
 
 func _draw_entries(c: Vector2, wheel: ModeWheel, list: String, items: Array, chosen: int, rest_radius: float, alpha: float) -> void:
 	var frame := int(wheel.turn_age/FRAME)
@@ -384,14 +362,6 @@ func _draw_entries(c: Vector2, wheel: ModeWheel, list: String, items: Array, cho
 	var side := Vector2(-out.y,out.x)
 	draw_colored_polygon(PackedVector2Array([tip,tip+out*MARKER_LENGTH+side*MARKER_HALF,tip+out*MARKER_LENGTH-side*MARKER_HALF]),Color(SELECT,alpha))
 
-## The disc of an entry and of a layer (ModeWheelDiscs): test_spell_book
-## reads them here until package 6's band replaces the layers.
-static func entry_disc(list: String, id: String, element: String = "") -> String:
-	return ModeWheelDiscs.entry_disc(list,id,element)
-
-static func layer_disc(id: String, element: String) -> String:
-	return ModeWheelDiscs.layer_disc(id,element)
-
 ## An entry without a disc (a material that is an element): its icon, the
 ## padlock on what cannot be picked. An entry without any art shows the
 ## padlock alone.
@@ -422,17 +392,17 @@ func _draw_hub(c: Vector2, wheel: ModeWheel, alpha: float) -> void:
 		_gem(_at(c,HUB_STUD_DEG+away,HUB_GEM_RADIUS*grown),GEM_ACTIVE if index==wheel.mode else GEM_REST,index==wheel.mode,alpha)
 
 ## Name and second line of the chosen entry beside the pointer (while a
-## stroke is drawn: its height and the keys that set and drop it).
+## stroke is drawn: the key that drops it, Graben's slope and its key).
 func _draw_label(c: Vector2, wheel: ModeWheel, list: String, items: Array, chosen: int, rest_radius: float, alpha: float) -> void:
 	var at := _at(c,POINTER_DEG,rest_radius+LABEL_GAP+WheelChain.SOCKET_RADIUS*(_grown(CHOSEN_GROW)-1.0))
 	var bold := DuskrootTypography.SCREEN_BOLD
 	if tool.using and tool.digging():
 		_right(at,tool.digger.slope_text(),NAME_SIZE,Color(ACCENT,alpha),bold)
-		_hint_keys(at+Vector2(0,SUB_DROP),[["wheel_entry_prev",DuskrootLocale.t("TOOL_DIG_SLOPE")],["wheel_layer_next",DuskrootLocale.t("HINT_WORD_CANCEL")]],alpha)
+		_hint_keys(at+Vector2(0,SUB_DROP),[["wheel_entry_prev",DuskrootLocale.t("TOOL_DIG_SLOPE")],[_cancel_key(),DuskrootLocale.t("HINT_WORD_CANCEL")]],alpha)
 		return
 	if _drawing():
-		_right(at,ModeWheelTexts.height_text(tool),NAME_SIZE,Color(ACCENT,alpha),bold)
-		_hint_keys(at+Vector2(0,SUB_DROP),[["wheel_entry_prev",DuskrootLocale.t("TOOL_HEIGHT")],["wheel_layer_next",DuskrootLocale.t("HINT_WORD_CANCEL")]],alpha)
+		_right(at,RiftToolWheel.entry_name(ModeWheel.BAND,tool.entry),NAME_SIZE,Color(ACCENT,alpha),bold)
+		_hint_keys(at+Vector2(0,SUB_DROP),[[_cancel_key(),DuskrootLocale.t("HINT_WORD_CANCEL")]],alpha)
 		return
 	if items.is_empty():
 		_right(at,DuskrootLocale.t(MODE_KEYS[wheel.mode_id()]),NAME_SIZE,Color(DIM,alpha),bold)
@@ -441,9 +411,9 @@ func _draw_label(c: Vector2, wheel: ModeWheel, list: String, items: Array, chose
 	var why: String = tool.dial.blocked(list,id)
 	var title := RiftToolWheel.entry_name(list,id,tool.magic.cast_element())
 	var sub := why
-	if list==ModeWheel.TEMPLATE and not why.is_empty(): title = DuskrootLocale.t("WHEEL_UNKNOWN_SHAPE")
-	elif why.is_empty() and list==ModeWheel.MATERIAL: sub = DuskrootLocale.t("WHEEL_STOCK") % _short(ModeWheelTexts.stock(tool,id))
-	elif why.is_empty() and list==ModeWheel.WORK: sub = DuskrootLocale.t("WHEEL_SUB_"+id.to_upper())
+	# A block or shape names the stock of its material.
+	if why.is_empty() and list==ModeWheel.BAND and BuildCatalogue.is_cell(id):
+		sub = DuskrootLocale.t("WHEEL_STOCK") % _short(ModeWheelTexts.stock(tool,BuildCatalogue.material_of(id) if BuildCatalogue.kind_of(id)==BuildCatalogue.BLOCK else tool.material))
 	_right(at,title,NAME_SIZE,Color(DIM if not why.is_empty() else ACCENT,alpha),bold)
 	if not sub.is_empty() and _open>0.0: _right(at+Vector2(0,SUB_DROP),sub,SUB_SIZE,Color(WARN if not why.is_empty() else IDLE,alpha*_open))
 
@@ -472,7 +442,7 @@ func _draw_status(c: Vector2, wheel: ModeWheel, list: String, alpha: float) -> v
 	var at := c+STATUS_OFFSET
 	var bold := DuskrootTypography.SCREEN_BOLD
 	var title := DuskrootLocale.t(MODE_KEYS[wheel.mode_id()])
-	if not list.is_empty(): title += " · "+DuskrootLocale.t(LAYER_KEYS[list])
+	if LAYER_KEYS.has(list): title += " · "+DuskrootLocale.t(LAYER_KEYS[list])
 	_right(at-Vector2(0,TITLE_RISE),title,NAME_SIZE,Color(ACCENT,alpha),bold)
 	var x := at.x
 	for cost: Array in ModeWheelTexts.costs(tool):
@@ -505,7 +475,7 @@ func _draw_hint(at: Vector2, wheel: ModeWheel) -> void:
 		if index>0:
 			_right(Vector2(x,at.y),HINT_SEPARATOR,HINT_SIZE,DIM)
 			x -= _width(HINT_SEPARATOR,HINT_SIZE)
-	_hint_keys(Vector2(x-KEY_GAP,at.y),[["wheel_mode_next" if modes else "wheel_layer_next",""]],1.0)
+	_hint_keys(Vector2(x-KEY_GAP,at.y),[["wheel_mode_next" if modes else ("wheel_layer_next" if tool.pad else "tool_second"),""]],1.0)
 
 func _draw_flashes(at: Vector2) -> void:
 	var row := 0
