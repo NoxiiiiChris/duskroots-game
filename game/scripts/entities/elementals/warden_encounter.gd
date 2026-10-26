@@ -20,6 +20,8 @@ extends RefCounted
 const PART_SECONDS := 30.0
 const PART_METRES := 30.0
 const SCALE_PER_PLAYER := 0.6
+## At most this many players' hits are held (co-op is designed up to 16).
+const MAX_HITTERS := 16
 
 ## Its element and the cave's tier ("medium", "hard").
 var element := ""
@@ -95,3 +97,19 @@ func reset() -> void:
 ## The fight's state for a late joiner.
 func as_data() -> Dictionary:
 	return {"element":element,"tier":tier,"last_hits":last_hits.duplicate(),"scale":scale}
+
+## Whether `saved` is a fight's state (as_data): who hit when and the
+## health factor (one player or more).
+static func valid_data(saved: Variant) -> bool:
+	if not saved is Dictionary: return false
+	var fight: Dictionary = saved
+	if not fight.get("last_hits") is Dictionary or (fight.last_hits as Dictionary).size()>MAX_HITTERS: return false
+	if not ElementalState.number(fight.get("scale")) or float(fight.scale)<1.0: return false
+	for id: Variant in fight.last_hits:
+		if not id is String or str(id).is_empty() or not ElementalState.number(fight.last_hits[id]): return false
+	return true
+
+## Sets the fight back as a late joiner receives it (as_data; valid_data was asked first).
+func restore(saved: Dictionary) -> void:
+	last_hits = (saved.last_hits as Dictionary).duplicate()
+	scale = float(saved.scale)

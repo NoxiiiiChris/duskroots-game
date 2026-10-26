@@ -89,3 +89,17 @@ func present(lift: float, glow: float) -> void:
 
 func as_data() -> Array:
 	return list.map(func(hand: ElementalHand) -> Dictionary: return hand.as_data())
+
+## Whether `saved` holds a state of each of its hands, in order (as_data).
+func valid_data(saved: Variant) -> bool:
+	if not saved is Array or (saved as Array).size()!=list.size(): return false
+	for index in range(list.size()):
+		if not list[index].valid_data((saved as Array)[index],actor.data.timing_ms): return false
+	return true
+
+## Sets each hand back as `saved` holds it (valid_data was asked first); its
+## fist follows it.
+func restore(saved: Array) -> void:
+	for index in range(list.size()):
+		list[index].restore(saved[index])
+		fists[index].follow()

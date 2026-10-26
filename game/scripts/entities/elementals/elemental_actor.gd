@@ -553,17 +553,18 @@ func _end_death() -> void:
 func _exit_tree() -> void:
 	ElementalVoice.loop(self,false)
 
-## Its state as plain data (a host hands it to a client, a save keeps the
-## heap of a slain one).
+## Its whole state as plain data (ElementalState: what a host hands a late
+## joiner of its running fight; a calmed one's is its heap).
 func as_data() -> Dictionary:
-	return {"element":element,"tier":tier,"state":state,"state_time":state_time,"phase":phase,"clip":clip,"pose":pose,"pose_ms":_pose_ms,
-		"facing":facing,"health":entity.health,"position":[global_position.x,global_position.y,global_position.z],
-		"home":[home.x,home.y,home.z],"chamber_m":chamber_m,"hands":hands.as_data(),
-		"fight":fight.as_data()}
+	return ElementalState.of(self)
 
-## Sets a heap back as it was saved: slain (its heap stays for good) or resting.
-func restore(saved: Dictionary) -> void:
-	if str(saved.get("state",""))!="dead": return
+## Sets it back as `saved` holds it: its whole state as a late joiner
+## receives it (as_data, versioned: ElementalState; false, and nothing set,
+## when it does not fit this elemental), or a calmed one's heap (the marker
+## {"state": "dead"}, CaveResidents).
+func restore(saved: Dictionary) -> bool:
+	if saved.has("version"): return ElementalState.restore(self,saved)
+	if str(saved.get("state",""))!="dead": return false
 	entity.damage(entity.health)
 	contact.leave()
 	phase = int(saved.get("phase",1))
@@ -572,6 +573,7 @@ func restore(saved: Dictionary) -> void:
 	clip = phased("death")
 	pose = data.timing_ms[clip].size()-1
 	_done = true
+	return true
 
 ## Whether it has the player as its aim right now (awake, whole and not on
 ## its way home).

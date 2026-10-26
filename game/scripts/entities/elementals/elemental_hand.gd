@@ -8,6 +8,8 @@ extends RefCounted
 ## the catch clip takes it again, without a jump (user 2026-10-10).
 
 enum Mode {ATTACHED, FLY, HIT, PULL, RETURN, WAIT}
+## The clip a hand away from its body plays in each mode, by its side.
+const MODE_CLIPS := {Mode.FLY:"fist_fly_",Mode.HIT:"fist_hit_",Mode.PULL:"fist_pull_",Mode.RETURN:"hand_return_",Mode.WAIT:"hand_return_"}
 
 ## Phase one: it steers toward its target while it flies FLY_S at FLY_SPEED
 ## (4.5 m in 0.5 s); phase two: it hunts for HUNT_S at HUNT_SPEED.
@@ -173,4 +175,40 @@ func _advance(delta: float, data: Dictionary) -> bool:
 
 func as_data() -> Dictionary:
 	return {"layer":layer,"mode":mode,"at":[at.x,at.y,at.z],"height":height,"heading":[heading.x,heading.z],"facing":facing,
-		"clip":clip,"pose":pose,"pose_ms":pose_ms,"time":time,"stuck":stuck,"hunting":hunting}
+		"clip":clip,"pose":pose,"pose_ms":pose_ms,"time":time,"stuck":stuck,"hunting":hunting,
+		"from":[_from.x,_from.y,_from.z],"from_height":_from_height,"launch_height":_launch_height}
+
+## Whether `saved` is this hand's state (as_data) with the clips of `timing`
+## (its library's timing_ms; ElementalState checks the whole).
+func valid_data(saved: Variant, timing: Dictionary) -> bool:
+	if not saved is Dictionary: return false
+	var hand: Dictionary = saved
+	if str(hand.get("layer",""))!=layer or not ElementalState.whole(hand.get("mode"),0,Mode.size()-1) or not hand.get("hunting") is bool: return false
+	if not hand.get("clip") is String or not hand.get("facing") is String or not str(hand.facing) in OctantFacing.DIRECTIONS: return false
+	# At the body it plays none; away the clip of its mode on its side (as step plays them).
+	var away := int(hand.mode)!=Mode.ATTACHED
+	var shown := str(hand.clip)
+	if shown!=(str(MODE_CLIPS[int(hand.mode)])+side if away else ""): return false
+	if away and (not timing.has(shown) or not ElementalState.whole(hand.get("pose"),0,(timing[shown] as Array).size()-1)): return false
+	if not ElementalState.is_point(hand.get("at")) or not ElementalState.is_point(hand.get("from")): return false
+	if not hand.get("heading") is Array or (hand.heading as Array).size()!=2 or not (hand.heading as Array).all(func(item: Variant) -> bool: return ElementalState.number(item)): return false
+	for key: String in ["height","pose_ms","time","stuck","from_height","launch_height"]:
+		if not ElementalState.number(hand.get(key)): return false
+	return ElementalState.whole(hand.get("pose"),0,ElementalState.MAX_COUNT)
+
+## Sets it back as `saved` holds it (as_data; valid_data was asked first).
+func restore(saved: Dictionary) -> void:
+	mode = int(saved.mode) as Mode
+	at = ElementalState.point(saved.at)
+	height = float(saved.height)
+	heading = Vector3(float(saved.heading[0]),0.0,float(saved.heading[1]))
+	facing = str(saved.facing)
+	clip = str(saved.clip)
+	pose = int(saved.pose)
+	pose_ms = float(saved.pose_ms)
+	time = float(saved.time)
+	stuck = float(saved.stuck)
+	hunting = bool(saved.hunting)
+	_from = ElementalState.point(saved.from)
+	_from_height = float(saved.from_height)
+	_launch_height = float(saved.launch_height)
