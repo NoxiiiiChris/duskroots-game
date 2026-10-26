@@ -1,5 +1,6 @@
 """The Firnhauer's and the calf's master build (runs inside Blender): the shared creature_master.build, then the
-tusks bound to the skull (tusk_weights.py), then saved with the generated base texture packed in.
+weights smoothed along the mesh (weight_smooth.py, where rig_setup asks for it), the tusks bound to the skull
+(tusk_weights.py), then saved with the generated base texture packed in.
 
     Blender --background --factory-startup --python tools/blender_pixel/characters/<id>/build_master.py -- --save
         [--save-copy=<path>] [--style=<json pose_style for every clip>]
@@ -37,7 +38,9 @@ def main(char_dir: Path) -> None:
                              f"{setup['source_ground_centre']}: run characters/firnhauer/rig_scheme.py again")
         sys.path.insert(0, str(HERE))
         tusk_weights = importlib.reload(importlib.import_module("tusk_weights"))
+        weight_smooth = importlib.reload(importlib.import_module("weight_smooth"))
         body = bpy.data.objects[f"{char['prefix']}_GEO_body"]
+        result.update(weight_smooth.smooth(char, body))
         result["tusks"] = tusk_weights.apply(char, body, bpy.data.objects[char["rig"]])
     if copy is not None:
         master_common.save_blend_copy(copy, [img for img in bpy.data.images if img.filepath])

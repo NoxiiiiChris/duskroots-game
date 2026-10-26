@@ -117,6 +117,19 @@ Both files hold one unnamed mesh (about 31k triangles, a 2k base-colour JPEG) an
 units long along glTF Z; which end faces front is checked on the first clay turnaround. The pipeline builds its
 own rig from guide points (Meshy rigs bipeds only).
 
+**Smart rigs (2026-10-26).** The user ran Meshy's smart rigging on our own GLB exports of the two masters
+(rest pose, real metres, no rig). The results are the rig base since 2026-10-26; the guide-point rig is kept as
+the fallback (`rig_scheme.py --rig guide`). Meshy scaled each to 1.7 units high; every vertex is a vertex of
+the raw source above, scaled and lifted (matched to 0.01 mm). Originals with `SHA256SUMS` in
+`~/Desktop/Duskroot_Archive/source_models/2026-10-26_meshy_firnhauer_smartrig/`.
+
+| Repo file (LFS) | sha256 | Download | Use |
+|---|---|---|---|
+| `art/blender/creatures/firnhauer/source/firnhauer_adult_smartrig_source.glb` | `44692408f9131f03ced6f24130f07f14485d7913b981ba1988e9054c2e3e35f9` | `Meshy_AI_Character_output.glb` | adult: 34 bones (spine, shoulders, legs, tail, one head + trunk chain), x 1.21767, + 0.85 up |
+| `art/blender/creatures/firnhauer/source/firnhauer_calf_smartrig_source.glb` | `8489f3995d99f3b5b0c852db805e9be72ef892dbe0a7614b246b5f15fcfb3bb0` | `Meshy_AI_Character_output-2.glb` | calf: 40 bones (as the adult plus ears and a 4-bone trunk), x 1.18885, + 0.85 up |
+
+Blender's glTF importer adds an `Icosphere` (its bone display shape) beside the armature; the builder drops it and the armature (`drop_objects`).
+
 ## Fish references of 2026-10-23 (CC0, reference only)
 
 Fetched for the fish palette (user 2026-10-23: "fetch fitting models from the internet"; downloads approved

@@ -1,10 +1,14 @@
 """The Firnhauer's bone scheme and its weight recipe, written into character.json rig_setup (pure Python).
 
-    python3 tools/blender_pixel/characters/firnhauer/rig_scheme.py firnhauer|firnhauer_calf
+    python3 tools/blender_pixel/characters/firnhauer/rig_scheme.py firnhauer|firnhauer_calf [--rig meshy|guide]
 
-The Meshy models carry no armature (the GLB faces -Y, +X is the model's left), so the rig is built from
-`guide_points` (GLB world units, read off orthographic views and height slices of each model). Adult and
-calf share one scheme (user 2026-10-25, the rig gate's design questions):
+Two rigs of one bone scheme (the scheme: user 2026-10-25, the rig gate's design questions):
+- "meshy" (the base since 2026-10-26, user): the user's Meshy smart rigs of our own GLB exports. Their
+  skeleton and weights carry the spine, the shoulder blades, the legs and the tail; head, jaw, ears, the
+  6-bone trunk with its scoop and the rigid tusks are ours (Meshy has one bone for head and upper trunk, and
+  no tusk, jaw or, on the adult, ear bones).
+- "guide" (rig v1, kept as the fallback): our own guide points on the raw Meshy model without armature.
+The scheme:
 - COG on the ground below the body's pivot; PELVIS (back) and SPINE.1 (forward) from that one pivot, the
   girdles the planner turns (creature_reach.Legs); SPINE.2, SPINE.3 (the withers), NECK, HEAD.
 - The trunk a 6-bone chain TRUNK.1-6 on HEAD and the folding SCOOP on its tip; JAW on HEAD; one bone per
@@ -12,14 +16,14 @@ calf share one scheme (user 2026-10-25, the rig gate's design questions):
   rigidly to HEAD (tusk_weights.py), the crest rides the spine bones.
 - Four IK legs of three bones (upper, lower and the foot on its control at the wrist or ankle), front legs on
   SPINE.1, hind legs on PELVIS; elbows bend back, knees forward (poles behind and in front).
-The leg roots stand symmetric about the legs' middle; the feet stand where the model has them (its half
-step), the stance (poses.py) squares them.
+The feet stand where the model has them (its half step); the stance (poses.py) squares them.
 
-Weights (creature_rig.bind, the shared kit unchanged): every vertex starts on SPINE.1, then boxes hand their
-vertices to bones by inverse distance (`weight_regions`, here in GLB units, written in master metres): the
-body to the spine bones, the head, jaw, trunk, ears, tail and the four legs. The model is some 2700 loose
-Meshy shells, so every share is a smooth function of position. What the boxes cannot part (the tusks pass
-the trunk 2 to 5 cm apart) the creature's own tusk_weights.py fixes after the build.
+Weights (creature_rig.bind, the shared kit unchanged): "guide" starts every vertex on SPINE.1 and hands boxes
+to bones by inverse distance; "meshy" maps the smart rig's groups to our bones (`weight_map`, the spine's by
+inverse distance) and then uses the same boxes for the head's parts only (`weight_regions`, written here in
+GLB units of the "guide" source and moved onto the smart rig's GLB). The model is some 2700 loose Meshy
+shells, so every share is a smooth function of position. What the boxes cannot part (the tusks pass the trunk
+2 to 5 cm apart) the creature's own tusk_weights.py fixes after the build.
 """
 from __future__ import annotations
 
@@ -147,6 +151,10 @@ CALF_POINTS = {
 }
 
 
+FACE = ["HEAD", "NECK", "JAW"]                      # weight probes: the face beside the trunk's root
+BODY = ["PELVIS", "SPINE.*", "NECK"]
+
+
 MODELS = {
     "firnhauer": {
         "note": "adult: read off orthographic views of the GLB with a 0.025-unit grid and height slices of the "
@@ -187,6 +195,19 @@ MODELS = {
         "tusks": {"box": [-0.40, -1.10, -0.40, 0.25, -0.50, 0.20], "blue_over_red": 0.25},
         # how far each foot pad's lowest point floats above the model's ground (GLB units, measured on the source)
         "pad_float": {"FL": 0.0, "FR": 0.0046, "HL": 0.0112, "HR": 0.0113},
+        # weight probes: vertices of the mesh in the master (master m; the mesh stands the same in both rigs)
+        "probes": [("cheek_r", [-0.6765, -2.6725, 2.7344], FACE),
+                   ("cheek_l", [0.3298, -2.7511, 2.6244], FACE),
+                   ("trunk_mid", [-0.1845, -3.2341, 1.8045], ["TRUNK.*"]),
+                   ("trunk_tip", [-0.6109, -4.0445, 1.0505], ["SCOOP", "TRUNK.6"]),
+                   ("ear_l", [0.8747, -2.1379, 3.8088], ["EAR.L"]),
+                   ("ear_r", [-0.7613, -1.9347, 4.1405], ["EAR.R"]),
+                   ("tail_tip", [-0.2669, 3.6342, 1.5795], ["TAIL.3"]),
+                   ("crest_back", [-0.1313, -0.0929, 4.9281], BODY),
+                   ("pad_fl", [0.8872, -0.5107, 0.0746], ["LEG_F_FOOT.L"]),
+                   ("pad_fr", [-0.8394, -1.6571, 0.058], ["LEG_F_FOOT.R"]),
+                   ("pad_hl", [1.1104, 1.8799, 0.0567], ["LEG_H_FOOT.L"]),
+                   ("pad_hr", [-1.2054, 2.1412, 0.0557], ["LEG_H_FOOT.R"])],
     },
     "firnhauer_calf": {
         "note": "calf: read off orthographic views of the calf GLB with a 0.05-unit grid and height slices of the "
@@ -204,7 +225,7 @@ MODELS = {
             ([-2, -2, -2, 2, 2, 2], 0.0, ["PELVIS", "SPINE.1", "SPINE.2", "SPINE.3", "NECK"], None),
             ([-2, -2, -0.12, 2, -0.50, 2], 0.06, ["NECK", "HEAD"], None),
             ([-0.45, -1.10, -0.30, 0.15, -0.65, -0.12], 0.03, ["HEAD"], None),   # the face below the trunk's root
-            *_trunk(CALF_POINTS, 0.06, [-0.35, -1.02, -0.46, -0.12, -0.78, -0.30], 0.06),
+            *_trunk(CALF_POINTS, 0.1, [-0.35, -1.02, -0.46, -0.12, -0.78, -0.24], 0.06),
             ([-0.22, -0.78, -0.14, -0.06, -0.64, 0.0], 0.02, ["JAW"], ["HEAD", "NECK"]),
             ([0.08, -0.66, 0.15, 0.30, -0.48, 0.48], 0.025, ["EAR.L"], ["HEAD", "NECK", "SPINE.3"]),
             ([-0.42, -0.66, 0.15, -0.22, -0.46, 0.48], 0.025, ["EAR.R"], ["HEAD", "NECK", "SPINE.3"]),
@@ -219,8 +240,149 @@ MODELS = {
         ],
         "tusks": {"box": [-0.45, -1.05, -0.25, 0.10, -0.65, 0.12], "blue_over_red": 0.2},
         "pad_float": {"FL": 0.0044, "FR": 0.0039, "HL": 0.0, "HR": 0.0048},
+        # weight probes: vertices of the mesh in the master (master m; the mesh stands the same in both rigs)
+        "probes": [("cheek_r", [-0.5504, -1.4307, 1.1719], FACE),
+                   ("cheek_l", [-0.001, -1.3961, 1.1651], FACE),
+                   ("trunk_mid", [-0.3011, -1.5648, 0.9074], ["TRUNK.*"]),
+                   ("trunk_tip", [-0.3155, -1.7437, 0.6079], ["SCOOP", "TRUNK.6"]),
+                   ("ear_l", [0.3843, -1.0134, 1.6391], ["EAR.L"]),
+                   ("ear_r", [-0.4209, -1.0911, 1.6468], ["EAR.R"]),
+                   ("tail_tip", [-0.1159, 1.5289, 0.8276], ["TAIL.3"]),
+                   ("crest_back", [-0.0372, -0.112, 2.162], BODY),
+                   ("pad_fl", [0.3274, -0.4836, 0.0103], ["LEG_F_FOOT.L"]),
+                   ("pad_fr", [-0.3728, -0.6319, 0.0084], ["LEG_F_FOOT.R"]),
+                   ("pad_hl", [0.2647, 0.5727, 0.0101], ["LEG_H_FOOT.L"]),
+                   ("pad_hr", [-0.293, 0.8419, 0.0134], ["LEG_H_FOOT.R"])],
     },
 }
+
+
+# ---------------------------------------------------------------- the Meshy smart rigs (user 2026-10-26)
+# the smart rig's weights carry the body; the head parts and the rigid foot pads are ours. Its trunk groups go
+# to HEAD (our boxes along the trunk part it), an ear takes from every bone it lies on (the smart rig gave the
+# adult's right ear to the spine)
+HEAD_PARTS = {"HEAD", "JAW", "EAR.L", "EAR.R", "SCOOP", *TRUNK_CHAIN}
+SPINE_TO_HEAD = ["HEAD", "NECK", "SPINE.1", "SPINE.2", "SPINE.3"]
+TAIL_PARTS = {"TAIL.1", "TAIL.2", "TAIL.3"}     # the smart rigs leave the tail's root on the pelvis: our tail box,
+TAIL_FROM = ["PELVIS", "TAIL.1", "TAIL.2", "TAIL.3"]   # which leaves the hind legs' rump to the legs
+# weight_smooth.py: only the shells in rigid_boxes are evened out (they ride as one piece). Smoothing the skin's
+# large shells along their edges (some 30 on the adult: trunk, face) parted face shells from each other and drew
+# dark cracks across the face in look C+, and it did not ease the stress poses' stretch: no smoothing passes.
+WEIGHT_SMOOTH = {"iterations": 0, "factor": 0.5}
+SMART_RIG_DROP = ["Icosphere", "SmartRigArmature"]   # the importer's bone shape and the armature
+
+
+def _legs_from(bones_by_leg: dict) -> dict:
+    """Leg joints from smart-rig bones: {leg: (upper, lower, foot_first, foot_last)}."""
+    return {leg: {"root": f"{u}.head", "mid": f"{u}.tail", "wrist": f"{lo}.tail", "toe": f"{last}.tail"}
+            for leg, (u, lo, _, last) in bones_by_leg.items()}
+
+
+def _leg_map(bones_by_leg: dict) -> dict:
+    out = {}
+    for leg, (u, lo, first, last) in bones_by_leg.items():
+        upper, lower, foot = leg_bones(leg.upper())
+        out.update({u: upper, lo: lower, first: foot, last: foot})
+    return out
+
+
+ADULT_LEGS = {"fl": ("Bone_027", "Bone_026", "Bone_025", "Bone_024"), "fr": ("Bone_032", "Bone_031", "Bone_030", "Bone_029"),
+              "hl": ("Bone_016", "Bone_015", "Bone_014", "Bone_013"), "hr": ("Bone_020", "Bone_019", "Bone_018", "Bone_017")}
+CALF_LEGS = {"fl": ("Bone_033", "Bone_032", "Bone_031", "Bone_030"), "fr": ("Bone_038", "Bone_037", "Bone_036", "Bone_035"),
+             "hl": ("Bone_015", "Bone_014", "Bone_013", "Bone_012"), "hr": ("Bone_019", "Bone_018", "Bone_017", "Bone_016")}
+
+MESHY = {
+    "firnhauer": {
+        "source": {"file": "art/blender/creatures/firnhauer/source/firnhauer_adult_smartrig_source.glb",
+                   "sha256": "44692408f9131f03ced6f24130f07f14485d7913b981ba1988e9054c2e3e35f9",
+                   "object": "firnhauer_adult", "drop_objects": SMART_RIG_DROP, "real_scale": 1.95866,
+                   "scale_note": "metres per GLB unit: Meshy scaled our export (real metres) to 1.7 units high; every "
+                                 "vertex is a vertex of firnhauer_adult_source.glb x 1.21767 + 0.85 up (matched "
+                                 "2026-10-26, 0.01 mm), so 2.385 / 1.21767"},
+        "transform": (1.21767, 0.85),         # this GLB = the guide source x k, z + dz
+        "points": {"pivot": "Bone_012.tail", "spine1_end": {"mix": ["Bone_011.head", "Bone_011.tail", 0.53]},
+                   "spine2_end": "Bone_010.head", "spine3_end": "Bone_023.head", "head_base": "Bone_023.tail",
+                   "pelvis_end": "Bone_000.head", "tail_0": "Bone_008.head", "tail_1": "Bone_008.tail",
+                   "tail_2": "Bone_007.tail", "tail_3": "Bone_004.tail"},
+        "legs": ADULT_LEGS,
+        "smooth_min_extent": 1.0,             # master m (60 cm): shells up to this size may ride rigid
+        "weight_map": {**{b: "_idw" for b in ("Bone_000", "Bone_001", "Bone_003", "Bone_002", "Bone_012", "Bone_011",
+                                              "Bone_010", "Bone_009")},
+                       "Bone_028": "SPINE.1", "Bone_033": "SPINE.1", "Bone_023": "NECK", "Bone_022": "HEAD",
+                       "Bone_021": "HEAD", "Bone_008": "TAIL.1", "Bone_007": "TAIL.2", "Bone_006": "TAIL.3",
+                       "Bone_005": "TAIL.3", "Bone_004": "TAIL.3", **_leg_map(ADULT_LEGS)},
+    },
+    "firnhauer_calf": {
+        "source": {"file": "art/blender/creatures/firnhauer/source/firnhauer_calf_smartrig_source.glb",
+                   "sha256": "8489f3995d99f3b5b0c852db805e9be72ef892dbe0a7614b246b5f15fcfb3bb0",
+                   "object": "firnhauer_calf", "drop_objects": SMART_RIG_DROP, "real_scale": 0.83274,
+                   "scale_note": "metres per GLB unit: Meshy scaled our export (real metres) to 1.7 units high; every "
+                                 "vertex is a vertex of firnhauer_calf_source.glb x 1.18885 + 0.85 up (matched "
+                                 "2026-10-26), so 0.99 / 1.18885"},
+        "transform": (1.18885, 0.85),
+        "points": {"spine3_end": "Bone_029.head", "head_base": "Bone_029.tail", "tail_0": "Bone_008.head",
+                   "tail_1": "Bone_008.tail", "tail_2": "Bone_007.tail", "tail_3": "Bone_004.tail"},
+        "legs": CALF_LEGS,
+        "smooth_min_extent": 0.42,            # master m: the adult's at the calf's size
+        # fur cards the smart rig hung across two bones, torn in the stance: the belly's middle between the hind
+        # legs (both thighs) and the tail's root (tail and thigh)
+        "rigid_boxes": [[-0.10, 0.0, -0.45, 0.08, 0.30, -0.15], [-0.25, 0.60, -0.20, 0.10, 0.82, 0.12]],
+        "weight_map": {**{b: "_idw" for b in ("Bone_000", "Bone_001", "Bone_003", "Bone_002", "Bone_011", "Bone_010",
+                                              "Bone_009")},
+                       "Bone_034": "SPINE.1", "Bone_039": "SPINE.1", "Bone_029": "NECK", "Bone_028": "HEAD",
+                       "Bone_027": "HEAD", "Bone_026": "TRUNK.4", "Bone_025": "TRUNK.5", "Bone_024": "TRUNK.6",
+                       "Bone_021": "EAR.L", "Bone_020": "EAR.L", "Bone_023": "EAR.R", "Bone_022": "EAR.R",
+                       "Bone_008": "TAIL.1", "Bone_007": "TAIL.2", "Bone_006": "TAIL.3", "Bone_005": "TAIL.3",
+                       "Bone_004": "TAIL.3", **_leg_map(CALF_LEGS)},
+    },
+}
+GUIDE_SOURCES = {
+    "firnhauer": {"file": "art/blender/creatures/firnhauer/source/firnhauer_adult_source.glb",
+                  "sha256": "1ba3955652ad240622163ea90fb1f76500f7ff14da94c4579e544ec8b0fb5eb9", "object": "Mesh_0",
+                  "drop_objects": [], "real_scale": 2.385,
+                  "scale_note": "metres per GLB unit: 2.6 m at the shoulder (user) / 1.09 GLB units, the fur's top over "
+                                "the front legs measured on a side view with 0.1-unit lines (2026-10-25); the crystal "
+                                "crest reaches 1.396 units (3.33 m)"},
+    "firnhauer_calf": {"file": "art/blender/creatures/firnhauer/source/firnhauer_calf_source.glb",
+                       "sha256": "755babb9c71140c7ad8ff10c79203703f210f899655b7664143cbb6b4e31c63b",
+                       "object": "Mesh_0", "drop_objects": [], "real_scale": 0.99,
+                       "scale_note": "metres per GLB unit: 1.1 m at the shoulder (user) / 1.11 GLB units, the fur's top "
+                                     "over the front legs measured on a side view with 0.1-unit lines (2026-10-25); the "
+                                     "crest reaches 1.43 units (1.42 m)"},
+}
+
+
+def _moved(v: list[float], k: float, dz: float) -> list[float]:
+    return [round(v[0] * k, ROUND), round(v[1] * k, ROUND), round(v[2] * k + dz, ROUND)]
+
+
+def _moved_box(b: list[float], k: float, dz: float) -> list[float]:
+    return _moved(b[:3], k, dz) + _moved(b[3:], k, dz)
+
+
+def meshy_model(character: str) -> dict:
+    """The "meshy" rig: the guide model moved onto the smart rig's GLB, its spine, legs and tail on the smart
+    rig's joints, only the head parts' boxes kept (the smart rig's weights carry the rest)."""
+    base, rig = MODELS[character], MESHY[character]
+    k, dz = rig["transform"]
+    points = {name: _moved(p, k, dz) for name, p in base["points"].items()}
+    points.update(rig["points"])
+    for leg, joints in _legs_from(rig["legs"]).items():
+        points.update({f"{leg}_{name}": ref for name, ref in joints.items()})
+    regions = [(_moved_box(b, k, dz), round(falloff * k, ROUND), names,
+                SPINE_TO_HEAD if names[0].startswith("EAR") else TAIL_FROM if names[0] in TAIL_PARTS else sources)
+               for b, falloff, names, sources in base["regions"]
+               if set(names) <= HEAD_PARTS | TAIL_PARTS or (len(names) == 1 and "_FOOT." in names[0])]
+    regions += [(_moved_box(b, k, dz), round(falloff * k, ROUND), names, sources)
+                for b, falloff, names, sources in rig.get("regions", [])]
+    return {"note": base["note"] + f"; moved onto the Meshy smart rig (x {k}, z + {dz})",
+            "ground_centre": _moved(base["ground_centre"], k, dz), "points": points, "legs": {},
+            "regions": regions, "tusks": {**base["tusks"], "box": _moved_box(base["tusks"]["box"], k, dz)},
+            "pad_float": {limb: round(v * k, ROUND) for limb, v in base["pad_float"].items()},
+            "probes": base["probes"],
+            "weight_map": rig["weight_map"], "source": rig["source"],
+            "weight_smooth": {"min_extent": rig["smooth_min_extent"], **WEIGHT_SMOOTH,
+                              "rigid_boxes": [_moved_box(b, k, dz) for b in rig.get("rigid_boxes", [])]}}
 
 
 # ---------------------------------------------------------------- writing
@@ -231,8 +393,9 @@ def master_scale(char: dict) -> float:
     return src["real_scale"] * (profile["ortho_scale"] / profile["logical_width"]) / src["game_pixel_size"]
 
 
-def rig_setup(character: str, char: dict) -> dict:
-    model = MODELS[character]
+def rig_setup(character: str, char: dict, rig: str) -> dict:
+    """rig_setup for the rig "meshy" or "guide"; char["source_model"] must already be that rig's source."""
+    model = meshy_model(character) if rig == "meshy" else MODELS[character]
     s, (cx, cy, cz) = master_scale(char), model["ground_centre"]
 
     def box(b: list[float]) -> list[float]:
@@ -241,6 +404,13 @@ def rig_setup(character: str, char: dict) -> dict:
     points = dict(model["points"])
     for leg, joints in model["legs"].items():
         points.update({f"{leg}_{name}": [round(v, ROUND) for v in p] for name, p in joints.items()})
+    refs = {name: p for name, p in points.items() if not isinstance(p, list)}   # smart-rig joints
+    points = {name: p for name, p in points.items() if isinstance(p, list)}
+
+    def joint(ref):
+        if isinstance(ref, dict):
+            return {key: joint(v) for key, v in ref.items()}
+        return refs.get(ref, ref) if isinstance(ref, str) else ref
     regions = []
     for b, falloff, names, sources in model["regions"]:
         region = {"box": box(b), "falloff": round(s * falloff, ROUND)}
@@ -249,41 +419,65 @@ def rig_setup(character: str, char: dict) -> dict:
             region["from"] = sources
         regions.append(region)
     old = char.get("rig_setup", {})
+    how = ("on the Meshy smart rig's joints (spine, legs, tail) and guide points (head, jaw, ears, trunk)"
+           if rig == "meshy" else "from guide points")
+    weights = ("the smart rig's groups mapped (weight_map, the spine by inverse distance), then boxes for the "
+               "head parts by inverse distance" if rig == "meshy" else "boxes by inverse distance")
     setup = {
-        "note": "Own named rig from guide points (characters/firnhauer/rig_scheme.py writes this block: edit the "
+        "scheme": rig,
+        "note": f"Own named rig {how} (characters/firnhauer/rig_scheme.py writes this block: edit the "
                 "scheme there, not here). " + model["note"] + ". Bones: COG on the ground; PELVIS and SPINE.1 "
                 "from one pivot (the girdles), SPINE.2-3, NECK, HEAD with JAW, EAR.L/R and the trunk TRUNK.1-6 + "
                 "SCOOP; TAIL.1-3 on PELVIS; legs upper + lower on IK, the foot on its control at the wrist / "
-                "ankle, poles behind the elbows and in front of the knees. Weights: boxes by inverse distance "
+                f"ankle, poles behind the elbows and in front of the knees. Weights: {weights} "
                 "(weight_regions, master m), the tusks bound to HEAD by tusk_weights.py.",
         "root_bone": "ROOT",
         "guide_points": points,
-        "bones": bones(),
+        "bones": [[name, joint(head), joint(tail), parent, deform] for name, head, tail, parent, deform in bones()],
         "legs": legs(),
         "legs_note": "the order is the planner's limb order: FL, FR, HL, HR",
-        "weight_map": {},
+        "weight_map": model.get("weight_map", {}),
         "weight_default": "SPINE.1",
+        "idw_bones": ["PELVIS", "SPINE.1", "SPINE.2", "SPINE.3"],
         "idw_power": IDW_POWER,
         "weight_regions": regions,
         "tusks": {"box": box(model["tusks"]["box"]), "blue_over_red": model["tusks"]["blue_over_red"],
                   "bone": "HEAD"},
+        **({"weight_smooth": {**model["weight_smooth"],
+                              "rigid_boxes": [box(b) for b in model["weight_smooth"]["rigid_boxes"]]}}
+           if "weight_smooth" in model else {}),
         "source_ground_centre": model["ground_centre"],
         "pad_float": {limb: round(s * v, ROUND) for limb, v in model["pad_float"].items()},
+        "weight_probes": [{"name": name, "at": at, "bones": allowed} for name, at, allowed in model["probes"]],
+        "weight_probes_note": "rig_check.py: the vertex at each point (rest pose, master m) must ride one of the "
+                              "bones (* = any bone of that name's start)",
         "pad_float_note": "master m each foot pad floats above the ground as modelled: the stance (poses.py) and "
                           "every planted foot stand that much lower, so each pad meets the ground",
     }
+    # the mesh stands the same in the master in both rigs, so the ground guards (points on head and trunk) hold;
+    # the legs' plan is measured again on another rig
     for kept in ("plan", "ground_guards", "markers"):
-        if kept in old:
+        if kept in old and not (kept == "plan" and old.get("scheme", "guide") != rig):
             setup[kept] = old[kept]
     return setup
 
 
+def source_model(character: str, char: dict, rig: str) -> dict:
+    """char["source_model"] with the rig's own GLB (file, sha256, object, dropped objects, real scale)."""
+    src = MESHY[character]["source"] if rig == "meshy" else GUIDE_SOURCES[character]
+    return {**char["source_model"], **src}
+
+
 def main() -> None:
     character = sys.argv[1]
+    rig = sys.argv[sys.argv.index("--rig") + 1] if "--rig" in sys.argv else "meshy"
+    if rig not in ("meshy", "guide"):
+        raise SystemExit(f"unknown rig {rig!r}: meshy or guide")
     path = TOOLS / "characters" / character / "character.json"
     text = path.read_text()
     char = json.loads(text)
-    char["rig_setup"] = rig_setup(character, char)
+    char["source_model"] = source_model(character, char, rig)
+    char["rig_setup"] = rig_setup(character, char, rig)
     path.write_text(gait_specs.dump(char, text))
     print("RIG_SETUP_WRITTEN", path, len(char["rig_setup"]["bones"]), "bones")
 

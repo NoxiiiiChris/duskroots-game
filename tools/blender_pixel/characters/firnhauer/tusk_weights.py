@@ -40,7 +40,8 @@ def _base_image(body):
     return images[0]
 
 
-def apply(char: dict, body, rig) -> dict:
+def tusk_vertices(char: dict, body) -> list[int]:
+    """The vertices of every tusk shell (rig_setup.tusks: ice-coloured shells in the box)."""
     cfg = char["rig_setup"]["tusks"]
     mesh = body.data
     n = len(mesh.vertices)
@@ -65,9 +66,14 @@ def apply(char: dict, body, rig) -> dict:
     middle = np.stack([np.bincount(shell, co[:, k], n) / vcount for k in range(3)], 1)
     lo, hi = np.array(cfg["box"][:3]), np.array(cfg["box"][3:])
     tusk_shell = (ice >= cfg["blue_over_red"]) & np.all((middle >= lo) & (middle <= hi), axis=1)
-    tusk = tusk_shell[shell]
-    index = np.nonzero(tusk)[0].tolist()
+    return np.nonzero(tusk_shell[shell])[0].tolist()
+
+
+def apply(char: dict, body, rig) -> dict:
+    cfg = char["rig_setup"]["tusks"]
+    index = tusk_vertices(char, body)
+    shell = _shells(body.data)
     for group in body.vertex_groups:
         group.remove(index)
     body.vertex_groups[cfg["bone"]].add(index, 1.0, "REPLACE")
-    return {"tusk_vertices": len(index), "tusk_shells": int(np.unique(shell[tusk]).size)}
+    return {"tusk_vertices": len(index), "tusk_shells": int(np.unique(shell[index]).size)}

@@ -40,8 +40,14 @@ TAIL_SHARE = (0.6, 1.0, 1.3)
 
 
 def squared_feet(char: dict) -> dict[str, tuple[float, float]]:
-    """Each foot moved along the body until it stands under its leg's root: {limb: (inward, forward)}."""
-    return {limb["name"]: (0.0, limb["paw"][1] - limb["root"][1]) for limb in char["rig_setup"]["plan"]["limbs"]}
+    """Each foot moved along the body until it stands level with the other foot of its girdle, under the middle
+    of their two roots (the smart rig's roots follow the model's half step): {limb: (inward, forward)}."""
+    limbs = char["rig_setup"]["plan"]["limbs"]
+    middle = {}
+    for limb in limbs:
+        middle.setdefault(limb["girdle"], []).append(limb["root"][1])
+    return {limb["name"]: (0.0, limb["paw"][1] - sum(middle[limb["girdle"]]) / len(middle[limb["girdle"]]))
+            for limb in limbs}
 
 
 @dataclasses.dataclass(frozen=True)

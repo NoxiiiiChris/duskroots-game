@@ -52,14 +52,17 @@
     "sounds": "for the audio backlog only, nothing generated: footfalls by surface (heavy), trumpet, alarm call, calf squeak call, graze and chew, snow shower blow, scoop shove, stomp thud, shockwave crack, ice spikes breaking out, frost breath hiss, charge rumble, tusk impact, hurt, death, exhausted groan, lying-down thump, a quiet crystal shimmer, trunk helicopter whoosh"
   },
   "source_model": {
-    "file": "art/blender/creatures/firnhauer/source/firnhauer_adult_source.glb",
-    "sha256": "1ba3955652ad240622163ea90fb1f76500f7ff14da94c4579e544ec8b0fb5eb9",
+    "file": "art/blender/creatures/firnhauer/source/firnhauer_adult_smartrig_source.glb",
+    "sha256": "44692408f9131f03ced6f24130f07f14485d7913b981ba1988e9054c2e3e35f9",
     "origin": "Meshy API 2026-10-25, see art/blender/SOURCE_MODELS.md",
-    "object": "Mesh_0",
-    "drop_objects": [],
+    "object": "firnhauer_adult",
+    "drop_objects": [
+      "Icosphere",
+      "SmartRigArmature"
+    ],
     "facing": "the GLB faces -Y (South): trunk and tusks at -Y, tail at +Y (side view and height profile, 2026-10-25)",
-    "real_scale": 2.385,
-    "scale_note": "metres per GLB unit: 2.6 m at the shoulder (user) / 1.09 GLB units, the fur's top over the front legs measured on a side view with 0.1-unit lines (2026-10-25); the crystal crest reaches 1.396 units (3.33 m)",
+    "real_scale": 1.95866,
+    "scale_note": "metres per GLB unit: Meshy scaled our export (real metres) to 1.7 units high; every vertex is a vertex of firnhauer_adult_source.glb x 1.21767 + 0.85 up (matched 2026-10-26, 0.01 mm), so 2.385 / 1.21767",
     "game_pixel_size": 0.0079,
     "game_pixel_size_note": "the mob density (Fadenfuchs, Glutkaefer, Erzknacker)",
     "ground_band": 0.03,
@@ -247,263 +250,146 @@
     ]
   },
   "rig_setup": {
-    "note": "Own named rig from guide points (characters/firnhauer/rig_scheme.py writes this block: edit the scheme there, not here). adult: read off orthographic views of the GLB with a 0.025-unit grid and height slices of the legs (2026-10-25); the body's middle x -0.01, the head turned a little to its right (x -0.05). Bones: COG on the ground; PELVIS and SPINE.1 from one pivot (the girdles), SPINE.2-3, NECK, HEAD with JAW, EAR.L/R and the trunk TRUNK.1-6 + SCOOP; TAIL.1-3 on PELVIS; legs upper + lower on IK, the foot on its control at the wrist / ankle, poles behind the elbows and in front of the knees. Weights: boxes by inverse distance (weight_regions, master m), the tusks bound to HEAD by tusk_weights.py.",
+    "scheme": "meshy",
+    "note": "Own named rig on the Meshy smart rig's joints (spine, legs, tail) and guide points (head, jaw, ears, trunk) (characters/firnhauer/rig_scheme.py writes this block: edit the scheme there, not here). adult: read off orthographic views of the GLB with a 0.025-unit grid and height slices of the legs (2026-10-25); the body's middle x -0.01, the head turned a little to its right (x -0.05); moved onto the Meshy smart rig (x 1.21767, z + 0.85). Bones: COG on the ground; PELVIS and SPINE.1 from one pivot (the girdles), SPINE.2-3, NECK, HEAD with JAW, EAR.L/R and the trunk TRUNK.1-6 + SCOOP; TAIL.1-3 on PELVIS; legs upper + lower on IK, the foot on its control at the wrist / ankle, poles behind the elbows and in front of the knees. Weights: the smart rig's groups mapped (weight_map, the spine by inverse distance), then boxes for the head parts by inverse distance (weight_regions, master m), the tusks bound to HEAD by tusk_weights.py.",
     "root_bone": "ROOT",
     "guide_points": {
-      "pivot": [
-        -0.012,
-        0.16,
-        0.04
-      ],
-      "spine1_end": [
-        -0.02,
-        -0.18,
-        0.1
-      ],
-      "spine2_end": [
-        -0.03,
-        -0.3,
-        0.18
-      ],
-      "spine3_end": [
-        -0.04,
-        -0.37,
-        0.22
-      ],
-      "head_base": [
-        -0.05,
-        -0.43,
-        0.2
-      ],
       "head_tip": [
-        -0.065,
-        -0.665,
-        0.15
-      ],
-      "pelvis_end": [
-        -0.02,
-        0.66,
-        0.02
+        -0.0791,
+        -0.8098,
+        1.0327
       ],
       "jaw_base": [
-        -0.07,
-        -0.5,
-        0.0
+        -0.0852,
+        -0.6088,
+        0.85
       ],
       "jaw_tip": [
-        -0.08,
-        -0.47,
-        -0.23
+        -0.0974,
+        -0.5723,
+        0.5699
       ],
       "ear_l_base": [
-        0.09,
-        -0.46,
-        0.37
+        0.1096,
+        -0.5601,
+        1.3005
       ],
       "ear_l_tip": [
-        0.21,
-        -0.46,
-        0.25
+        0.2557,
+        -0.5601,
+        1.1544
       ],
       "ear_r_base": [
-        -0.19,
-        -0.46,
-        0.37
+        -0.2314,
+        -0.5601,
+        1.3005
       ],
       "ear_r_tip": [
-        -0.3,
-        -0.46,
-        0.25
+        -0.3653,
+        -0.5601,
+        1.1544
       ],
       "trunk_0": [
-        -0.08,
-        -0.64,
-        0.06
+        -0.0974,
+        -0.7793,
+        0.9231
       ],
       "trunk_1": [
-        -0.085,
-        -0.665,
-        -0.05
+        -0.1035,
+        -0.8098,
+        0.7891
       ],
       "trunk_2": [
-        -0.09,
-        -0.685,
-        -0.16
+        -0.1096,
+        -0.8341,
+        0.6552
       ],
       "trunk_3": [
-        -0.095,
-        -0.705,
-        -0.27
+        -0.1157,
+        -0.8585,
+        0.5212
       ],
       "trunk_4": [
-        -0.118,
-        -0.755,
-        -0.37
+        -0.1437,
+        -0.9193,
+        0.3995
       ],
       "trunk_5": [
-        -0.146,
-        -0.8,
-        -0.44
+        -0.1778,
+        -0.9741,
+        0.3142
       ],
       "trunk_6": [
-        -0.16,
-        -0.85,
-        -0.48
+        -0.1948,
+        -1.035,
+        0.2655
       ],
       "scoop_tip": [
-        -0.17,
-        -0.95,
-        -0.465
-      ],
-      "tail_0": [
-        -0.08,
-        0.7,
-        0.02
-      ],
-      "tail_1": [
-        -0.08,
-        0.8,
-        -0.09
-      ],
-      "tail_2": [
-        -0.08,
-        0.885,
-        -0.19
-      ],
-      "tail_3": [
-        -0.085,
-        0.97,
-        -0.3
-      ],
-      "fl_root": [
-        0.25,
-        -0.22,
-        0.06
-      ],
-      "fl_mid": [
-        0.258,
-        -0.1178,
-        -0.25
-      ],
-      "fl_wrist": [
-        0.265,
-        -0.085,
-        -0.52
-      ],
-      "fl_toe": [
-        0.285,
-        -0.25,
-        -0.67
-      ],
-      "fr_root": [
-        -0.27,
-        -0.22,
-        0.06
-      ],
-      "fr_mid": [
-        -0.278,
-        -0.2595,
-        -0.25
-      ],
-      "fr_wrist": [
-        -0.285,
-        -0.35,
-        -0.52
-      ],
-      "fr_toe": [
-        -0.305,
-        -0.53,
-        -0.67
-      ],
-      "hl_root": [
-        0.19,
-        0.53,
-        0.0
-      ],
-      "hl_mid": [
-        0.1846,
-        0.4731,
-        -0.29
-      ],
-      "hl_wrist": [
-        0.18,
-        0.48,
-        -0.54
-      ],
-      "hl_toe": [
-        0.21,
-        0.36,
-        -0.67
-      ],
-      "hr_root": [
-        -0.225,
-        0.53,
-        0.0
-      ],
-      "hr_mid": [
-        -0.2196,
-        0.5269,
-        -0.29
-      ],
-      "hr_wrist": [
-        -0.215,
-        0.58,
-        -0.54
-      ],
-      "hr_toe": [
-        -0.24,
-        0.45,
-        -0.67
+        -0.207,
+        -1.1568,
+        0.2838
       ]
     },
     "bones": [
       [
         "COG",
         {
-          "ground": "pivot"
+          "ground": "Bone_012.tail"
         },
-        "pivot",
+        "Bone_012.tail",
         "ROOT",
         false
       ],
       [
         "PELVIS",
-        "pivot",
-        "pelvis_end",
+        "Bone_012.tail",
+        "Bone_000.head",
         "COG",
         true
       ],
       [
         "SPINE.1",
-        "pivot",
-        "spine1_end",
+        "Bone_012.tail",
+        {
+          "mix": [
+            "Bone_011.head",
+            "Bone_011.tail",
+            0.53
+          ]
+        },
         "COG",
         true
       ],
       [
         "SPINE.2",
-        "spine1_end",
-        "spine2_end",
+        {
+          "mix": [
+            "Bone_011.head",
+            "Bone_011.tail",
+            0.53
+          ]
+        },
+        "Bone_010.head",
         "SPINE.1",
         true
       ],
       [
         "SPINE.3",
-        "spine2_end",
-        "spine3_end",
+        "Bone_010.head",
+        "Bone_023.head",
         "SPINE.2",
         true
       ],
       [
         "NECK",
-        "spine3_end",
-        "head_base",
+        "Bone_023.head",
+        "Bone_023.tail",
         "SPINE.3",
         true
       ],
       [
         "HEAD",
-        "head_base",
+        "Bone_023.tail",
         "head_tip",
         "NECK",
         true
@@ -580,106 +466,106 @@
       ],
       [
         "TAIL.1",
-        "tail_0",
-        "tail_1",
+        "Bone_008.head",
+        "Bone_008.tail",
         "PELVIS",
         true
       ],
       [
         "TAIL.2",
-        "tail_1",
-        "tail_2",
+        "Bone_008.tail",
+        "Bone_007.tail",
         "TAIL.1",
         true
       ],
       [
         "TAIL.3",
-        "tail_2",
-        "tail_3",
+        "Bone_007.tail",
+        "Bone_004.tail",
         "TAIL.2",
         true
       ],
       [
         "LEG_F_UPPER.L",
-        "fl_root",
-        "fl_mid",
+        "Bone_027.head",
+        "Bone_027.tail",
         "SPINE.1",
         true
       ],
       [
         "LEG_F_LOWER.L",
-        "fl_mid",
-        "fl_wrist",
+        "Bone_027.tail",
+        "Bone_026.tail",
         "LEG_F_UPPER.L",
         true
       ],
       [
         "LEG_F_FOOT.L",
-        "fl_wrist",
-        "fl_toe",
+        "Bone_026.tail",
+        "Bone_024.tail",
         "LEG_F_LOWER.L",
         true
       ],
       [
         "LEG_F_UPPER.R",
-        "fr_root",
-        "fr_mid",
+        "Bone_032.head",
+        "Bone_032.tail",
         "SPINE.1",
         true
       ],
       [
         "LEG_F_LOWER.R",
-        "fr_mid",
-        "fr_wrist",
+        "Bone_032.tail",
+        "Bone_031.tail",
         "LEG_F_UPPER.R",
         true
       ],
       [
         "LEG_F_FOOT.R",
-        "fr_wrist",
-        "fr_toe",
+        "Bone_031.tail",
+        "Bone_029.tail",
         "LEG_F_LOWER.R",
         true
       ],
       [
         "LEG_H_UPPER.L",
-        "hl_root",
-        "hl_mid",
+        "Bone_016.head",
+        "Bone_016.tail",
         "PELVIS",
         true
       ],
       [
         "LEG_H_LOWER.L",
-        "hl_mid",
-        "hl_wrist",
+        "Bone_016.tail",
+        "Bone_015.tail",
         "LEG_H_UPPER.L",
         true
       ],
       [
         "LEG_H_FOOT.L",
-        "hl_wrist",
-        "hl_toe",
+        "Bone_015.tail",
+        "Bone_013.tail",
         "LEG_H_LOWER.L",
         true
       ],
       [
         "LEG_H_UPPER.R",
-        "hr_root",
-        "hr_mid",
+        "Bone_020.head",
+        "Bone_020.tail",
         "PELVIS",
         true
       ],
       [
         "LEG_H_LOWER.R",
-        "hr_mid",
-        "hr_wrist",
+        "Bone_020.tail",
+        "Bone_019.tail",
         "LEG_H_UPPER.R",
         true
       ],
       [
         "LEG_H_FOOT.R",
-        "hr_wrist",
-        "hr_toe",
+        "Bone_019.tail",
+        "Bone_017.tail",
         "LEG_H_LOWER.R",
         true
       ]
@@ -743,65 +629,73 @@
       }
     ],
     "legs_note": "the order is the planner's limb order: FL, FR, HL, HR",
-    "weight_map": {},
+    "weight_map": {
+      "Bone_000": "_idw",
+      "Bone_001": "_idw",
+      "Bone_003": "_idw",
+      "Bone_002": "_idw",
+      "Bone_012": "_idw",
+      "Bone_011": "_idw",
+      "Bone_010": "_idw",
+      "Bone_009": "_idw",
+      "Bone_028": "SPINE.1",
+      "Bone_033": "SPINE.1",
+      "Bone_023": "NECK",
+      "Bone_022": "HEAD",
+      "Bone_021": "HEAD",
+      "Bone_008": "TAIL.1",
+      "Bone_007": "TAIL.2",
+      "Bone_006": "TAIL.3",
+      "Bone_005": "TAIL.3",
+      "Bone_004": "TAIL.3",
+      "Bone_027": "LEG_F_UPPER.L",
+      "Bone_026": "LEG_F_LOWER.L",
+      "Bone_025": "LEG_F_FOOT.L",
+      "Bone_024": "LEG_F_FOOT.L",
+      "Bone_032": "LEG_F_UPPER.R",
+      "Bone_031": "LEG_F_LOWER.R",
+      "Bone_030": "LEG_F_FOOT.R",
+      "Bone_029": "LEG_F_FOOT.R",
+      "Bone_016": "LEG_H_UPPER.L",
+      "Bone_015": "LEG_H_LOWER.L",
+      "Bone_014": "LEG_H_FOOT.L",
+      "Bone_013": "LEG_H_FOOT.L",
+      "Bone_020": "LEG_H_UPPER.R",
+      "Bone_019": "LEG_H_LOWER.R",
+      "Bone_018": "LEG_H_FOOT.R",
+      "Bone_017": "LEG_H_FOOT.R"
+    },
     "weight_default": "SPINE.1",
+    "idw_bones": [
+      "PELVIS",
+      "SPINE.1",
+      "SPINE.2",
+      "SPINE.3"
+    ],
     "idw_power": 3.0,
     "weight_regions": [
       {
         "box": [
-          -8.0019,
-          -8.2934,
-          -5.2406,
-          8.0993,
-          7.8079,
-          10.8607
+          -1.5616,
+          -4.6704,
+          1.2,
+          0.8535,
+          -2.4565,
+          2.3273
         ],
-        "falloff": 0.0,
-        "bones": [
-          "PELVIS",
-          "SPINE.1",
-          "SPINE.2",
-          "SPINE.3",
-          "NECK"
-        ]
-      },
-      {
-        "box": [
-          -8.0019,
-          -8.2934,
-          2.327,
-          8.0993,
-          -1.8529,
-          10.8607
-        ],
-        "falloff": 0.2415,
-        "bones": [
-          "NECK",
-          "HEAD"
-        ]
-      },
-      {
-        "box": [
-          -1.5614,
-          -4.6706,
-          1.1999,
-          0.8538,
-          -2.4567,
-          2.327
-        ],
-        "falloff": 0.1208,
+        "falloff": 0.1207,
         "bone": "HEAD"
       },
       {
         "box": [
-          -0.5953,
+          -0.5954,
           -3.2215,
-          2.6088,
-          0.0286,
-          -2.2151,
-          3.2126
+          2.6089,
+          0.0284,
+          -2.2152,
+          3.2129
         ],
-        "falloff": 0.0604,
+        "falloff": 0.0605,
         "bones": [
           "HEAD",
           "TRUNK.1",
@@ -816,13 +710,13 @@
       {
         "box": [
           -0.6155,
-          -3.302,
-          2.166,
-          0.0085,
-          -2.3158,
-          2.6088
+          -3.3018,
+          2.1663,
+          0.0083,
+          -2.3157,
+          2.6089
         ],
-        "falloff": 0.0604,
+        "falloff": 0.0605,
         "bones": [
           "TRUNK.1",
           "TRUNK.2",
@@ -835,14 +729,14 @@
       },
       {
         "box": [
-          -0.6356,
-          -3.3825,
-          1.7232,
-          -0.0117,
+          -0.6357,
+          -3.3824,
+          1.7233,
+          -0.0119,
           -2.3963,
-          2.166
+          2.1663
         ],
-        "falloff": 0.0604,
+        "falloff": 0.0605,
         "bones": [
           "TRUNK.1",
           "TRUNK.2",
@@ -855,14 +749,14 @@
       },
       {
         "box": [
-          -0.7282,
-          -3.5837,
-          1.3207,
-          -0.0318,
-          -2.7787,
-          1.7232
+          -0.7283,
+          -3.5838,
+          1.321,
+          -0.0321,
+          -2.7785,
+          1.7233
         ],
-        "falloff": 0.0604,
+        "falloff": 0.0605,
         "bones": [
           "TRUNK.1",
           "TRUNK.2",
@@ -875,14 +769,14 @@
       },
       {
         "box": [
-          -0.8409,
+          -0.841,
           -3.7649,
-          1.0389,
-          -0.1244,
-          -2.9799,
-          1.3207
+          1.039,
+          -0.1246,
+          -2.9798,
+          1.321
         ],
-        "falloff": 0.0604,
+        "falloff": 0.0605,
         "bones": [
           "TRUNK.1",
           "TRUNK.2",
@@ -895,14 +789,14 @@
       },
       {
         "box": [
-          -0.8972,
-          -3.9661,
-          0.8779,
-          -0.2371,
-          -3.1611,
-          1.0389
+          -0.8975,
+          -3.9659,
+          0.878,
+          -0.2374,
+          -3.161,
+          1.039
         ],
-        "falloff": 0.0604,
+        "falloff": 0.0605,
         "bones": [
           "TRUNK.1",
           "TRUNK.2",
@@ -915,14 +809,14 @@
       },
       {
         "box": [
-          -1.0381,
-          -4.1875,
-          0.5156,
-          -0.1928,
-          -3.141,
-          1.1999
+          -1.0383,
+          -4.1874,
+          0.5157,
+          -0.1931,
+          -3.1408,
+          1.2
         ],
-        "falloff": 0.0604,
+        "falloff": 0.0605,
         "bones": [
           "TRUNK.1",
           "TRUNK.2",
@@ -935,14 +829,14 @@
       },
       {
         "box": [
-          -0.5953,
-          -2.7384,
+          -0.5954,
+          -2.7385,
           1.522,
-          0.0487,
+          0.0486,
           -2.0139,
-          2.6491
+          2.6492
         ],
-        "falloff": 0.0604,
+        "falloff": 0.0605,
         "bones": [
           "TRUNK.1",
           "TRUNK.2",
@@ -951,14 +845,14 @@
       },
       {
         "box": [
-          -0.6356,
-          -2.2554,
-          1.6025,
-          0.089,
+          -0.6357,
+          -2.2552,
+          1.6026,
+          0.0889,
           -1.8529,
           2.7296
         ],
-        "falloff": 0.0805,
+        "falloff": 0.0807,
         "bone": "JAW",
         "from": [
           "HEAD",
@@ -968,49 +862,59 @@
       },
       {
         "box": [
-          0.3707,
-          -2.4164,
-          3.5346,
-          1.2563,
-          -1.7723,
-          4.5812
+          0.3706,
+          -2.4162,
+          3.5348,
+          1.2562,
+          -1.7722,
+          4.5814
         ],
-        "falloff": 0.1006,
+        "falloff": 0.1005,
         "bone": "EAR.L",
         "from": [
           "HEAD",
           "NECK",
+          "SPINE.1",
+          "SPINE.2",
           "SPINE.3"
         ]
       },
       {
         "box": [
-          -1.3199,
-          -2.4164,
-          3.5346,
-          -0.6356,
-          -1.7723,
-          4.5812
+          -1.32,
+          -2.4162,
+          3.5348,
+          -0.6357,
+          -1.7722,
+          4.5814
         ],
-        "falloff": 0.1006,
+        "falloff": 0.1005,
         "bone": "EAR.R",
         "from": [
           "HEAD",
           "NECK",
+          "SPINE.1",
+          "SPINE.2",
           "SPINE.3"
         ]
       },
       {
         "box": [
-          -0.9576,
+          -0.9577,
           2.6555,
           0.9987,
-          0.5317,
+          0.5316,
           4.1851,
-          3.2931
+          3.2932
         ],
         "falloff": 0.161,
         "bones": [
+          "TAIL.1",
+          "TAIL.2",
+          "TAIL.3"
+        ],
+        "from": [
+          "PELVIS",
           "TAIL.1",
           "TAIL.2",
           "TAIL.3"
@@ -1018,76 +922,12 @@
       },
       {
         "box": [
-          0.5317,
-          -1.5308,
+          0.5316,
+          -1.5309,
           -0.2089,
-          1.9809,
+          1.9808,
           0.0793,
-          2.2063
-        ],
-        "falloff": 0.322,
-        "bones": [
-          "LEG_F_UPPER.L",
-          "LEG_F_LOWER.L",
-          "LEG_F_FOOT.L"
-        ]
-      },
-      {
-        "box": [
-          -1.8834,
-          -2.5774,
-          -0.2089,
-          -0.5148,
-          -0.9673,
-          2.2063
-        ],
-        "falloff": 0.322,
-        "bones": [
-          "LEG_F_UPPER.R",
-          "LEG_F_LOWER.R",
-          "LEG_F_FOOT.R"
-        ]
-      },
-      {
-        "box": [
-          0.2902,
-          1.0454,
-          -0.2089,
-          1.7393,
-          2.736,
-          2.2063
-        ],
-        "falloff": 0.322,
-        "bones": [
-          "LEG_H_UPPER.L",
-          "LEG_H_LOWER.L",
-          "LEG_H_FOOT.L"
-        ]
-      },
-      {
-        "box": [
-          -1.7627,
-          1.2869,
-          -0.2089,
-          -0.2733,
-          2.897,
-          2.2063
-        ],
-        "falloff": 0.322,
-        "bones": [
-          "LEG_H_UPPER.R",
-          "LEG_H_LOWER.R",
-          "LEG_H_FOOT.R"
-        ]
-      },
-      {
-        "box": [
-          0.5317,
-          -1.5308,
-          -0.2089,
-          1.9809,
-          0.0793,
-          0.3949
+          0.395
         ],
         "falloff": 0.2013,
         "bone": "LEG_F_FOOT.L",
@@ -1099,12 +939,12 @@
       },
       {
         "box": [
-          -1.8834,
-          -2.5774,
+          -1.8836,
+          -2.5772,
           -0.2089,
-          -0.5148,
+          -0.515,
           -0.9673,
-          0.3949
+          0.395
         ],
         "falloff": 0.2013,
         "bone": "LEG_F_FOOT.R",
@@ -1117,11 +957,11 @@
       {
         "box": [
           0.2902,
-          1.0454,
+          1.0456,
           -0.2089,
-          1.7393,
-          2.736,
-          0.3949
+          1.7392,
+          2.7362,
+          0.395
         ],
         "falloff": 0.2013,
         "bone": "LEG_H_FOOT.L",
@@ -1133,12 +973,12 @@
       },
       {
         "box": [
-          -1.7627,
+          -1.763,
           1.2869,
           -0.2089,
-          -0.2733,
-          2.897,
-          0.3949
+          -0.2734,
+          2.8972,
+          0.395
         ],
         "falloff": 0.2013,
         "bone": "LEG_H_FOOT.R",
@@ -1151,125 +991,273 @@
     ],
     "tusks": {
       "box": [
-        -1.5614,
-        -4.6706,
-        1.1999,
-        1.055,
-        -2.2554,
-        3.6151
+        -1.5616,
+        -4.6704,
+        1.2,
+        1.0549,
+        -2.2552,
+        3.6152
       ],
       "blue_over_red": 0.25,
       "bone": "HEAD"
     },
+    "weight_smooth": {
+      "min_extent": 1.0,
+      "iterations": 0,
+      "factor": 0.5,
+      "rigid_boxes": []
+    },
     "source_ground_centre": [
-      -0.0121,
-      0.0603,
-      -0.6981
+      -0.0147,
+      0.0734,
+      -0.0001
     ],
     "pad_float": {
       "FL": 0.0,
       "FR": 0.0185,
-      "HL": 0.0451,
-      "HR": 0.0455
+      "HL": 0.045,
+      "HR": 0.0456
     },
+    "weight_probes": [
+      {
+        "name": "cheek_r",
+        "at": [
+          -0.6765,
+          -2.6725,
+          2.7344
+        ],
+        "bones": [
+          "HEAD",
+          "NECK",
+          "JAW"
+        ]
+      },
+      {
+        "name": "cheek_l",
+        "at": [
+          0.3298,
+          -2.7511,
+          2.6244
+        ],
+        "bones": [
+          "HEAD",
+          "NECK",
+          "JAW"
+        ]
+      },
+      {
+        "name": "trunk_mid",
+        "at": [
+          -0.1845,
+          -3.2341,
+          1.8045
+        ],
+        "bones": [
+          "TRUNK.*"
+        ]
+      },
+      {
+        "name": "trunk_tip",
+        "at": [
+          -0.6109,
+          -4.0445,
+          1.0505
+        ],
+        "bones": [
+          "SCOOP",
+          "TRUNK.6"
+        ]
+      },
+      {
+        "name": "ear_l",
+        "at": [
+          0.8747,
+          -2.1379,
+          3.8088
+        ],
+        "bones": [
+          "EAR.L"
+        ]
+      },
+      {
+        "name": "ear_r",
+        "at": [
+          -0.7613,
+          -1.9347,
+          4.1405
+        ],
+        "bones": [
+          "EAR.R"
+        ]
+      },
+      {
+        "name": "tail_tip",
+        "at": [
+          -0.2669,
+          3.6342,
+          1.5795
+        ],
+        "bones": [
+          "TAIL.3"
+        ]
+      },
+      {
+        "name": "crest_back",
+        "at": [
+          -0.1313,
+          -0.0929,
+          4.9281
+        ],
+        "bones": [
+          "PELVIS",
+          "SPINE.*",
+          "NECK"
+        ]
+      },
+      {
+        "name": "pad_fl",
+        "at": [
+          0.8872,
+          -0.5107,
+          0.0746
+        ],
+        "bones": [
+          "LEG_F_FOOT.L"
+        ]
+      },
+      {
+        "name": "pad_fr",
+        "at": [
+          -0.8394,
+          -1.6571,
+          0.058
+        ],
+        "bones": [
+          "LEG_F_FOOT.R"
+        ]
+      },
+      {
+        "name": "pad_hl",
+        "at": [
+          1.1104,
+          1.8799,
+          0.0567
+        ],
+        "bones": [
+          "LEG_H_FOOT.L"
+        ]
+      },
+      {
+        "name": "pad_hr",
+        "at": [
+          -1.2054,
+          2.1412,
+          0.0557
+        ],
+        "bones": [
+          "LEG_H_FOOT.R"
+        ]
+      }
+    ],
+    "weight_probes_note": "rig_check.py: the vertex at each point (rest pose, master m) must ride one of the bones (* = any bone of that name's start)",
     "pad_float_note": "master m each foot pad floats above the ground as modelled: the stance (poses.py) and every planted foot stand that much lower, so each pad meets the ground",
     "plan": {
       "limbs": [
         {
           "name": "FL",
           "paw": [
-            1.1155,
-            -0.5851,
-            0.7167
+            1.1966,
+            -0.636,
+            0.5614
           ],
           "root": [
-            1.0551,
-            -1.1285,
-            3.0514
+            1.1337,
+            -0.7933,
+            3.0143
           ],
-          "length": 2.4095,
+          "length": 2.5769,
           "pole": [
-            1.0873,
-            0.0829,
-            1.8035
+            1.1652,
+            0.4785,
+            1.5991
           ],
           "girdle": "SPINE.1"
         },
         {
           "name": "FR",
           "paw": [
-            -1.0985,
-            -1.6518,
-            0.7167
+            -1.162,
+            -1.7681,
+            0.5614
           ],
           "root": [
-            -1.0381,
-            -1.1285,
-            3.0514
+            -0.9733,
+            -0.9505,
+            3.0143
           ],
-          "length": 2.405,
+          "length": 2.646,
           "pole": [
-            -1.0703,
-            -0.4875,
-            1.8035
+            -1.0991,
+            -0.4021,
+            1.4419
           ],
           "girdle": "SPINE.1"
         },
         {
           "name": "HL",
           "paw": [
-            0.7733,
-            1.6892,
-            0.6362
+            0.7878,
+            1.8798,
+            0.467
           ],
           "root": [
-            0.8136,
-            1.8905,
-            2.8099
+            0.7249,
+            1.8798,
+            2.857
           ],
-          "length": 2.1967,
+          "length": 2.5868,
           "pole": [
-            0.7918,
-            0.8615,
-            1.6425
+            0.8821,
+            0.6396,
+            1.1589
           ],
           "girdle": "PELVIS"
         },
         {
           "name": "HR",
           "paw": [
-            -0.8167,
-            2.0918,
-            0.6362
+            -0.879,
+            2.1314,
+            0.467
           ],
           "root": [
-            -0.8569,
-            1.8905,
-            2.8099
+            -0.7217,
+            1.8169,
+            2.857
           ],
-          "length": 2.1966,
+          "length": 2.5592,
           "pole": [
-            -0.8352,
-            1.078,
-            1.6425
+            -0.9104,
+            0.8597,
+            1.1274
           ],
           "girdle": "PELVIS"
         }
       ],
       "pivot": [
-        0.0004,
-        0.4011,
-        2.9709
+        0.0959,
+        0.0244,
+        3.8319
       ],
       "cog": [
-        0.0004,
-        0.4011,
+        0.0959,
+        0.0244,
         0.0
       ],
       "tail": [
-        0.5984,
-        0.5283,
-        0.5599
+        0.4492,
+        0.681,
+        1.1439
       ]
     },
     "ground_guards": [
