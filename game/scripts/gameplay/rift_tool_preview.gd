@@ -144,9 +144,16 @@ func _place_boxes(view: StructurePresenter) -> Array:
 			var free := tool.world.builds.plot_free(at,StructureAuthority.STAGE_HALF[0]) and layer.core_of(tool.actor()).is_empty()
 			view.preview_plot = {"column":at,"half":StructureAuthority.STAGE_HALF[0],"ok":free}
 	elif tool.build=="fence":
-		var cells: Array[Vector2i] = tool.strokes.row() if tool.using else [tool.target_column]
-		for cell: Vector2i in cells: boxes.append([cell,int(tool.world.builds.surface(cell,tool.target_level).top),3])
+		for cell: Vector2i in _fence_cells(): boxes.append([cell,int(tool.world.builds.surface(cell,tool.target_level).top),3])
 	return boxes
+
+## A fence's cells: the drawn row, or the aimed column alone. The literal is
+## typed on its own line: an untyped one in a ternary failed the typed
+## assignment every frame the tool was not in use (found in play 2026-10-26).
+func _fence_cells() -> Array[Vector2i]:
+	if tool.using: return tool.strokes.row()
+	var cells: Array[Vector2i] = [tool.target_column]
+	return cells
 
 ## The material's colour for a block or shape, the piece tint else; red when
 ## the stock does not hold what it costs.
