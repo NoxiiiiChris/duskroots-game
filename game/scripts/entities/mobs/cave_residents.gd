@@ -10,16 +10,30 @@ extends Node3D
 ## is no time of day, so they are always there and never rest.
 ## The warden is the elemental of the rift's element (ElementalActor; only the
 ## built ones, ElementalActor.VERSIONS): a heap at its chamber's centre that
-## wakes when the player enters the hall. Slain, its key joins the removed
-## set of its chamber's chunk (TerrainEditAuthority.retire), saved with the
-## cave: on every later visit its heap lies there, dead, for good.
+## wakes when the player enters the hall (a boss hall: crosses its seal, and
+## it keeps to the hall, ElementalWay.hall). Its fight is a WardenEncounter
+## (who takes part, its health by the players in the hall, the rewards).
+## Calmed (A4.8 boss rooms, user 2026-10-24), its heap lies cold for
+## CALM_MINUTES, saved by its chamber key in the world's list of defeated
+## spawns (MobDirector.record_defeat); it is back on the first visit after
+## that, as every cave creature (never on the visit it was calmed on). The
+## boss room's seal and shrine show its state (ChamberProps.show).
 ## Every cave creature (the fragment spawner's kinds too) spawns only once
 ## the libraries of the cave's plan are loaded (`loaded`): a chunk resident
 ## before that waits, so nothing is built on the main thread.
 
+const Clock = preload("res://scripts/gameplay/time_system.gd")
 ## A cave slime's clock: none (SlimeHabitat.present and rests read below 0
 ## as "always there, never resting").
 const NO_CLOCK := -1
+## A calmed warden's heap lies cold this long (user 2026-10-24: 3 game days).
+const CALM_MINUTES := 3*Clock.END_OF_DAY
+## Beside the key of a warden slain under the old rule (for good, in its
+## chamber chunk's removed set): this mark with the game minute it returns,
+## set when that key was first read. The minute rides in the mark itself, so
+## no save order can keep the mark and lose the calm (Codex 2026-10-25: a
+## cave's edits are saved before the world's state).
+const READ_KEY := "warden-read@%s:"
 
 var director: MobDirector
 ## CaveChamber.of for the director's cave ({} without one).
@@ -142,7 +156,7 @@ func _spawn_slimes(key: String, spawn: Dictionary) -> void:
 			if brain!=null:
 				brain.clock = func() -> int: return NO_CLOCK
 				brain.avoid = func(point: Vector3) -> bool:
-					return director.on_plot(point) or director.world.near_built_light(point) or CaveSpawns.in_arrival(director.world.cave,point)
+					return director.on_plot(point) or director.world.near_built_light(point) or CaveSpawns.in_shelter(director.world.cave,point)
 		if brain==null: continue
 		pack.append(brain)
 		stood.append(Vector2(brain.home.x,brain.home.z))
@@ -150,8 +164,8 @@ func _spawn_slimes(key: String, spawn: Dictionary) -> void:
 		brain.mates.assign(pack.filter(func(other: SlimeBrain) -> bool: return other!=brain))
 
 ## The warden on its chamber's centre: resting as a heap, or its heap lying
-## dead when it was slain on an earlier visit. Fails closed (no warden) while
-## its element's elemental is not built or its library failed.
+## cold while it is calm. Fails closed (no warden) while its element's
+## elemental is not built or its library failed.
 func _spawn_warden() -> void:
 	if is_instance_valid(warden): return
 	var world := director.world
@@ -161,18 +175,84 @@ func _spawn_warden() -> void:
 	if app==null or not "world_root" in app or not "player" in app: return
 	var centre: Vector2 = chamber.centre
 	var floor := float(chamber.level)*CaveLayout.STEP
-	warden = ElementalActor.spawn(app,world.cave.element,Vector3(centre.x,floor,centre.y),"south",str(CaveChamber.TIER_NAMES.get(world.cave.tier,"medium")),str(chamber.key))
+	var tier := str(CaveChamber.TIER_NAMES.get(world.cave.tier,"medium"))
+	warden = ElementalActor.spawn(app,world.cave.element,Vector3(centre.x,floor,centre.y),"south",tier,str(chamber.key))
 	if warden==null: return
 	warden.chamber_m = float(chamber.radius)
-	if world.edits.is_removed(chamber.chunk,str(chamber.key)):
+	# The players who may fight it: the local one until A5.
+	var players := func() -> Array: return [app.player] if is_instance_valid(app.player) else []
+	# A boss hall's warden keeps to its hall and wakes when a player crosses
+	# the seal (A4.8 boss rooms).
+	var layout := world.cave
+	if layout.boss==int(chamber.room):
+		warden.way.hall = func(point: Vector2, inset: float) -> bool: return layout.in_boss(point,inset)
+		warden.way.bodies = players
+	warden.encounter = WardenEncounter.create(layout.element,tier,director.authority,players)
+	_read_old_rule()
+	if calm():
 		warden.restore({"state":"dead"})
+		_show_room(BossRoomLook.CALM)
 		return
-	warden.defeated.connect(_on_warden_slain)
+	_show_room(BossRoomLook.READY)
+	warden.state_changed.connect(_on_warden_state.bind(warden))
+	warden.defeated.connect(_on_warden_calmed)
 
-## Slain: its heap stays for good (the brief's chamber rule), saved with the cave.
-func _on_warden_slain(_actor: ElementalActor, _drops: Dictionary) -> void:
+## Whether the warden is calm: calmed on this visit, or its return still to
+## come on the world's clock.
+func calm() -> bool:
+	var key := str(chamber.key)
+	if director.visit_defeated.has(key): return true
+	return director.authority!=null and director.authority.total_minutes()<int(director.defeated_until.get(key,0))
+
+## A warden slain under the old rule (its key in the chamber chunk's removed
+## set) counts as calmed from the first load with this version (user
+## 2026-10-24): for CALM_MINUTES from then on, the minute it returns kept in a
+## READ_KEY mark beside the old key (the old entry stays as it is). Every
+## later load reads its return from that mark.
+func _read_old_rule() -> void:
 	var world := director.world
-	if world!=null and world.authority!=null: world.authority.retire(chamber.chunk,str(chamber.key))
+	var key := str(chamber.key)
+	if world.authority==null or director.authority==null or not world.edits.is_removed(chamber.chunk,key): return
+	var back := old_return()
+	if back<0:
+		back = director.authority.total_minutes()+CALM_MINUTES
+		if not world.authority.retire(chamber.chunk,READ_KEY % world.cave.id+str(back)): return
+		director.visit_defeated[key] = true
+	director.defeated_until[key] = maxi(int(director.defeated_until.get(key,0)),back)
+
+## The game minute a warden read under the old rule returns (the latest of its
+## READ_KEY marks), -1 before it was read.
+func old_return() -> int:
+	var prefix := READ_KEY % director.world.cave.id
+	var back := -1
+	for mark: Variant in director.world.edits.removed(chamber.chunk):
+		var minute := str(mark).trim_prefix(prefix)
+		if str(mark).begins_with(prefix) and minute.is_valid_int(): back = maxi(back,int(minute))
+	return back
+
+## Calmed (its health at zero, the encounter's rewards given): its heap lies
+## cold for CALM_MINUTES. A full list of defeated spawns gives up its soonest
+## return for it (DuskrootWorld.mark_defeated); only a world without its
+## state keeps none.
+func _on_warden_calmed(_actor: ElementalActor, _drops: Dictionary) -> void:
+	var key := str(chamber.key)
+	director.record_defeat(key,CALM_MINUTES)
+	if director.authority!=null and director.authority.defeated_entry(key).is_empty():
+		push_warning("CaveResidents: the warden's calm is not saved; it holds for this visit only")
+
+## The room shows the warden's state; resting again, its fight is forgotten.
+func _on_warden_state(next: String, actor: ElementalActor) -> void:
+	if next=="rest" and actor.encounter!=null: actor.encounter.reset()
+	_show_room(room_state_of(next))
+
+## The state a boss room shows for its warden's (BossRoomLook.READY, FIGHT, CALM).
+static func room_state_of(warden_state: String) -> String:
+	if warden_state=="rest": return BossRoomLook.READY
+	return BossRoomLook.CALM if warden_state in ["death","dead"] else BossRoomLook.FIGHT
+
+func _show_room(state: String) -> void:
+	var field := director.world.prop_field
+	if field.chamber_props.room_state!=state: field.chamber_props.show(field,state)
 
 func on_evicted(key: String) -> void:
 	_waiting.erase(key)

@@ -275,8 +275,33 @@ commands = [
     # A4.8: creature spawn sites (the warden's chamber and its pillars, cave
     # slimes, the arrival hall's shelter, the moving Erzknacker, the slain heap).
     ('cave-spawn-site-tests', ['--headless', '--script', 'res://tests/test_cave_spawn_sites.gd']),
-    # A4.8: the spawn sites in the real app (an earth and a frost cave of tier 1).
+    # A4.8: the spawn sites in the real app (an earth and a frost cave of tier
+    # 1), the boss room's pieces, the warden's calm and return, the room's states.
     ('cave-spawn-site-app-tests', ['--headless', '--script', 'res://tests/test_cave_spawn_sites_app.gd']),
+    # A4.8 boss rooms: a cave's layout version (cave.json; version 1 byte for
+    # byte, version 2's boss hall, refused versions, the version file).
+    ('cave-layout-version-tests', ['--headless', '--script', 'res://tests/test_cave_layout_versions.gd']),
+    # A4.8 boss rooms: the room kit and plan (every built warden's template,
+    # the pieces on the hall's floor, the seal's way, variety), the hall's
+    # steps and its shelter.
+    ('boss-room-tests', ['--headless', '--script', 'res://tests/test_boss_room.gd']),
+    # A4.8 boss rooms: the room's own cave cut (variant A) and the pieces that
+    # go with it.
+    ('boss-room-cut-tests', ['--headless', '--script', 'res://tests/test_boss_room_cut.gd']),
+    # A4.8 boss rooms: a flame hall's lava channel (real lava of the cave's
+    # waters, no end basin, the dry floor still walks, its vents beside it).
+    ('boss-channel-tests', ['--headless', '--script', 'res://tests/test_boss_channel.gd']),
+    # A4.8 boss rooms: a warden's fight on the host (who takes part, its
+    # health by the players in its hall, the rewards, the first victory in
+    # the findings block of save schema 10).
+    ('warden-encounter-tests', ['--headless', '--script', 'res://tests/test_warden_encounter.gd']),
+    # A4.8 boss rooms BR5: a warden fights from its data alone where nothing
+    # is drawn, the very fight of one that is shown (the creature trace's
+    # scenario, its lines compared), its splinters flying unseen.
+    ('elemental-unseen-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_elemental_unseen.gd']),
+    # A4.8 boss rooms BR5: a warden's running fight handed to a late joiner
+    # goes on as the host's; states that do not fit are refused whole.
+    ('elemental-state-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_elemental_state.gd']),
     # A4.8: everything drawn in the world goes with the cave view and the
     # Riss-Sog (world pieces, the particle pool, creatures by their ground,
     # followed pieces, the creature shaders' raster line).

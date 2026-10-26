@@ -147,4 +147,25 @@ func tick(_attack: String, delta: float) -> void:
 
 func as_data() -> Dictionary:
 	return {"embers_left":embers_left,"ember_wait":ember_wait,"trail_centre":[trail_centre.x,trail_centre.y,trail_centre.z],
-		"trail_turned":trail_turned}
+		"trail_turned":trail_turned,"marked":_marked.map(func(spot: Vector3) -> Array: return ElementalState.vector(spot)),
+		"trail_way":_trail_way,"stuck":_stuck,"dodge":_dodge}
+
+func valid_data(saved: Variant) -> bool:
+	if not saved is Dictionary: return false
+	var fire: Dictionary = saved
+	if not ElementalState.whole(fire.get("embers_left"),0,int(EMBERS[2])) or not ElementalState.is_point(fire.get("trail_centre")): return false
+	if not fire.get("marked") is Array or (fire.marked as Array).size()>int(EMBERS[2]) or not (fire.marked as Array).all(func(spot: Variant) -> bool: return ElementalState.is_point(spot)): return false
+	for key: String in ["ember_wait","trail_turned","trail_way","stuck","dodge"]:
+		if not ElementalState.number(fire.get(key)): return false
+	return true
+
+func restore(saved: Dictionary) -> void:
+	embers_left = int(saved.embers_left)
+	ember_wait = float(saved.ember_wait)
+	_marked.clear()
+	for spot: Variant in saved.marked: _marked.append(ElementalState.point(spot))
+	trail_centre = ElementalState.point(saved.trail_centre)
+	trail_turned = float(saved.trail_turned)
+	_trail_way = float(saved.trail_way)
+	_stuck = float(saved.stuck)
+	_dodge = float(saved.dodge)

@@ -8,7 +8,9 @@ const Clock = preload("res://scripts/gameplay/time_system.gd")
 ## Schema 7 (2026-09-26, A3): every player carries its MatterMemory.
 ## Schema 8 (2026-09-29, fragment mobs): every player carries its running
 ## StatusEffects (user decision: effects are saved).
-const STATE_SCHEMA := 9
+## Schema 10 (2026-10-25, A4.8 boss rooms): every player carries its findings
+## block (PlayerFindings: the wardens it calmed; released by the user).
+const STATE_SCHEMA := 10
 ## Persistent mob memory: tamed companion and defeated-spawn cooldowns.
 const MAX_DEFEATED := 256
 const MAX_COUNTER := 2147483647
@@ -80,16 +82,36 @@ func set_companion(spawn_id: String, element: String) -> bool:
 	return true
 
 ## Records a defeated spawn; expired entries are pruned to keep saves bounded.
+## A full list gives up the creature's entry that returns soonest, or refuses
+## the new one when it would return first: a creature comes back early,
+## nothing that waits longer is lost. A cave's warden's calm (its key begins
+## with CaveChamber.WARDEN_PREFIX; three game days) is never given up for a
+## creature's cooldown (Codex 2026-10-25); a list full of calms gives up the
+## one that returns soonest (user 2026-10-25: 256 calms at once would take
+## more than four wardens a minute, so the bound stays).
 func mark_defeated(spawn_id: String, respawn_at: int, generation: int) -> bool:
 	if state.is_empty() or spawn_id.is_empty() or spawn_id.length()>64: return false
 	var defeated: Dictionary = state.mobs.defeated
 	var now := total_minutes()
 	for key: String in defeated.keys():
 		if int(defeated[key].respawn_at)<=now: defeated.erase(key)
-	if defeated.size()>=MAX_DEFEATED and not defeated.has(spawn_id): return false
+	if defeated.size()>=MAX_DEFEATED and not defeated.has(spawn_id):
+		var soonest := _soonest_defeated(defeated,false)
+		if soonest.is_empty() and spawn_id.begins_with(CaveChamber.WARDEN_PREFIX): soonest = _soonest_defeated(defeated,true)
+		if soonest.is_empty() or int(defeated[soonest].respawn_at)>=respawn_at: return false
+		defeated.erase(soonest)
 	defeated[spawn_id] = {"respawn_at":maxi(respawn_at,0),"generation":clampi(generation,0,1000000)}
 	_touch()
 	return true
+
+## The entry of `defeated` that returns soonest among the creatures' (among
+## the wardens', `wardens`); "" without one.
+static func _soonest_defeated(defeated: Dictionary, wardens: bool) -> String:
+	var soonest := ""
+	for key: String in defeated:
+		if key.begins_with(CaveChamber.WARDEN_PREFIX)!=wardens: continue
+		if soonest.is_empty() or int(defeated[key].respawn_at)<int(defeated[soonest].respawn_at): soonest = key
+	return soonest
 
 func defeated_entry(spawn_id: String) -> Dictionary:
 	return state.mobs.defeated.get(spawn_id,{}) if not state.is_empty() else {}
@@ -103,7 +125,8 @@ func add_player(player_id: String) -> bool:
 		return false
 	var record := PlayerEntity.create(player_id,PlayerEntity.DEFAULT_ELEMENT)
 	var memory := MatterMemory.create()
-	state.players[player_id] = {"revision":0,"vitals":PlayerVitalsState.new().as_data(),"entity":record.as_data(),"matter":memory.as_data(),"effects":[]}
+	state.players[player_id] = {"revision":0,"vitals":PlayerVitalsState.new().as_data(),"entity":record.as_data(),"matter":memory.as_data(),"effects":[],
+		"findings":PlayerFindings.empty()}
 	vitals[player_id] = PlayerVitalsState.new()
 	entities[player_id] = record
 	matters[player_id] = memory
@@ -194,6 +217,26 @@ func learn_lore(player_id: String, ancient: String) -> int:
 ## A world find (rift remnant) grants its bonus XP.
 func found_remnant(player_id: String) -> void:
 	if matters.has(player_id): _discovered(player_id,"find")
+
+# --- Wardens (A4.8 boss rooms) -------------------------------------------------
+
+## The first victory over a cave's warden, once per element and player (user
+## 2026-10-24, plan/dungeons-and-bosses.md §1): XP by the cave's tier.
+const WARDEN_XP := {"medium":400,"hard":800}
+
+## Whether `player_id` has calmed the warden of `element` before.
+func calmed_warden(player_id: String, element: String) -> bool:
+	return state.players.has(player_id) and PlayerFindings.calmed(state.players[player_id].findings,element)
+
+## Authority-side: `player_id` took part in calming the warden of `element`
+## in a cave of `tier` ("medium", "hard"). The first time per element it is
+## recorded in the player's findings and grants WARDEN_XP; returns whether it
+## was the first.
+func calm_warden(player_id: String, element: String, tier: String) -> bool:
+	if not state.players.has(player_id) or not PlayerFindings.note_calmed(state.players[player_id].findings,element): return false
+	_touch()
+	grant_xp(player_id,int(WARDEN_XP.get(tier,0)))
+	return true
 
 ## One fusion step: two ingredients (known materials or elements) into one
 ## result (alpha-plan §5.1). {ok, reason: ""|"nothing"|"unknown"|"matter"|

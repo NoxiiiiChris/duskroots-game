@@ -60,6 +60,9 @@ var ash_ring := {}
 ## (the generator thins a lava lake's corners, which may stay dry between
 ## the lava and the rock) and the dry floor the lava cuts off in its room.
 var behind := {}
+## A flame boss hall's lava channel's cells (CaveBossChannel); the room's
+## pieces keep off them (BossRoom).
+var channel: Array[Vector2i] = []
 var _carved := {}
 
 ## The waters of `cave` (a connected layout), or null for no cave.
@@ -101,7 +104,12 @@ func ash(cell: Vector2i) -> bool:
 ## its ash ring, the floor behind the lava): finds, spawn sites and the
 ## chamber's pillars keep off.
 func wet(cell: Vector2i) -> bool:
-	return water_zone.has(cell) or lava_zone.has(cell) or ash_ring.has(cell)
+	return liquid(cell) or ash_ring.has(cell)
+
+## Whether a liquid itself may reach a cell (wet, the ash ring left out): a
+## boss room's pieces stand beside the lava (BossRoom).
+func liquid(cell: Vector2i) -> bool:
+	return water_zone.has(cell) or lava_zone.has(cell)
 
 ## Whether a point (m) lies on a wet cell.
 func wet_at(point: Vector2) -> bool:
@@ -121,3 +129,4 @@ func _freeze() -> void:
 	traces.make_read_only()
 	lakes.make_read_only()
 	pools.make_read_only()
+	channel.make_read_only()
