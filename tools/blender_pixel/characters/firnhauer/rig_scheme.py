@@ -96,25 +96,64 @@ def _leg(root, wrist, toe, mid_z: float, bend: float) -> dict:
     return {"root": list(root), "mid": mid, "wrist": list(wrist), "toe": list(toe)}
 
 
+TRUNK_CHAIN = [f"TRUNK.{k + 1}" for k in range(TRUNK_BONES)] + ["SCOOP"]
+
+
+def _trunk(points: dict, radius: float, tip_box: list[float], fin_back: float, root_above: float = 0.04) -> list[tuple]:
+    """The trunk's weight regions: one box round each segment of the trunk's middle line (its points `radius`
+    wide; the root's box reaches `root_above` up into the face and lets HEAD compete there) and one round the
+    scoop. A single box round the whole trunk took the cheeks and the tusks' sockets beside its root along,
+    and a swinging trunk tore them out as a wedge. The Meshy trunk carries a fin down its back from the root
+    (the lip under it, part of the trunk's own shells): the upper three boxes reach `fin_back` behind the middle
+    line so the fin rides the trunk alone (shared with the jaw and the neck it was drawn out to a long wedge)."""
+    line = [points[f"trunk_{k}"] for k in range(TRUNK_BONES + 1)]
+    regions = []
+    for k, (a, b) in enumerate(zip(line, line[1:])):
+        lo = [min(a[0], b[0]) - radius, min(a[1], b[1]) - radius, min(a[2], b[2])]
+        hi = [max(a[0], b[0]) + radius, max(a[1], b[1]) + (fin_back if k < 3 else radius),
+              max(a[2], b[2]) + (root_above if k == 0 else 0.0)]
+        regions.append(([round(v, ROUND) for v in lo + hi], 0.015, (["HEAD"] if k == 0 else []) + TRUNK_CHAIN, None))
+    regions.append((tip_box, 0.015, TRUNK_CHAIN, None))
+    return regions
+
+
+# guide points in GLB units
+ADULT_POINTS = {
+    "pivot": [-0.012, 0.16, 0.04], "spine1_end": [-0.02, -0.18, 0.10], "spine2_end": [-0.03, -0.30, 0.18],
+    "spine3_end": [-0.04, -0.37, 0.22], "head_base": [-0.05, -0.43, 0.20], "head_tip": [-0.065, -0.665, 0.15],
+    "pelvis_end": [-0.02, 0.66, 0.02],
+    "jaw_base": [-0.07, -0.50, 0.0], "jaw_tip": [-0.08, -0.47, -0.23],
+    "ear_l_base": [0.09, -0.46, 0.37], "ear_l_tip": [0.21, -0.46, 0.25],
+    "ear_r_base": [-0.19, -0.46, 0.37], "ear_r_tip": [-0.30, -0.46, 0.25],
+    "trunk_0": [-0.08, -0.64, 0.06], "trunk_1": [-0.085, -0.665, -0.05], "trunk_2": [-0.09, -0.685, -0.16],
+    "trunk_3": [-0.095, -0.705, -0.27], "trunk_4": [-0.118, -0.755, -0.37], "trunk_5": [-0.146, -0.80, -0.44],
+    "trunk_6": [-0.16, -0.85, -0.48], "scoop_tip": [-0.17, -0.95, -0.465],
+    "tail_0": [-0.08, 0.70, 0.02], "tail_1": [-0.08, 0.80, -0.09], "tail_2": [-0.08, 0.885, -0.19],
+    "tail_3": [-0.085, 0.97, -0.30],
+}
+
+CALF_POINTS = {
+    "pivot": [0.0, 0.04, 0.12], "spine1_end": [-0.01, -0.30, 0.20], "spine2_end": [-0.02, -0.42, 0.26],
+    "spine3_end": [-0.04, -0.50, 0.29], "head_base": [-0.06, -0.55, 0.27], "head_tip": [-0.17, -0.83, 0.20],
+    "pelvis_end": [-0.01, 0.58, 0.08],
+    "jaw_base": [-0.08, -0.62, 0.06], "jaw_tip": [-0.14, -0.76, -0.06],
+    "ear_l_base": [0.10, -0.57, 0.42], "ear_l_tip": [0.22, -0.57, 0.28],
+    "ear_r_base": [-0.25, -0.57, 0.42], "ear_r_tip": [-0.36, -0.55, 0.28],
+    "trunk_0": [-0.17, -0.80, 0.07], "trunk_1": [-0.17, -0.835, -0.02], "trunk_2": [-0.18, -0.845, -0.10],
+    "trunk_3": [-0.19, -0.86, -0.18], "trunk_4": [-0.20, -0.88, -0.25], "trunk_5": [-0.21, -0.905, -0.31],
+    "trunk_6": [-0.215, -0.93, -0.36], "scoop_tip": [-0.22, -1.0, -0.38],
+    "tail_0": [-0.06, 0.62, 0.06], "tail_1": [-0.065, 0.73, -0.03], "tail_2": [-0.07, 0.84, -0.12],
+    "tail_3": [-0.075, 0.96, -0.23],
+}
+
+
 MODELS = {
     "firnhauer": {
         "note": "adult: read off orthographic views of the GLB with a 0.025-unit grid and height slices of the "
                 "legs (2026-10-25); the body's middle x -0.01, the head turned a little to its right (x -0.05)",
         # the source's ground centre (creature_master.import_body: centre of the lowest 3 %) and z0
         "ground_centre": [-0.0121, 0.0603, -0.6981],
-        "points": {
-            "pivot": [-0.012, 0.16, 0.04], "spine1_end": [-0.02, -0.18, 0.10], "spine2_end": [-0.03, -0.30, 0.18],
-            "spine3_end": [-0.04, -0.37, 0.22], "head_base": [-0.05, -0.43, 0.20], "head_tip": [-0.065, -0.665, 0.15],
-            "pelvis_end": [-0.02, 0.66, 0.02],
-            "jaw_base": [-0.05, -0.47, 0.06], "jaw_tip": [-0.07, -0.60, -0.06],
-            "ear_l_base": [0.09, -0.46, 0.37], "ear_l_tip": [0.21, -0.46, 0.25],
-            "ear_r_base": [-0.19, -0.46, 0.37], "ear_r_tip": [-0.30, -0.46, 0.25],
-            "trunk_0": [-0.08, -0.64, 0.06], "trunk_1": [-0.085, -0.665, -0.05], "trunk_2": [-0.09, -0.685, -0.16],
-            "trunk_3": [-0.095, -0.705, -0.27], "trunk_4": [-0.118, -0.755, -0.37], "trunk_5": [-0.146, -0.80, -0.44],
-            "trunk_6": [-0.16, -0.85, -0.48], "scoop_tip": [-0.17, -0.95, -0.465],
-            "tail_0": [-0.08, 0.70, 0.02], "tail_1": [-0.08, 0.80, -0.09], "tail_2": [-0.08, 0.885, -0.19],
-            "tail_3": [-0.085, 0.97, -0.30],
-        },
+        "points": ADULT_POINTS,
         "legs": {
             "fl": _leg([0.25, -0.22, 0.06], [0.265, -0.085, -0.52], [0.285, -0.25, -0.67], -0.25, 0.03),
             "fr": _leg([-0.27, -0.22, 0.06], [-0.285, -0.35, -0.52], [-0.305, -0.53, -0.67], -0.25, 0.03),
@@ -125,9 +164,12 @@ MODELS = {
         "regions": [
             ([-2, -2, -2, 2, 2, 2], 0.0, ["PELVIS", "SPINE.1", "SPINE.2", "SPINE.3", "NECK"], None),
             ([-2, -2, -0.12, 2, -0.40, 2], 0.06, ["NECK", "HEAD"], None),
-            ([-0.20, -0.64, -0.14, 0.10, -0.48, 0.04], 0.03, ["JAW"], ["HEAD", "NECK"]),
-            ([-0.30, -1.10, -0.70, 0.08, -0.62, 0.06], 0.03, [f"TRUNK.{k + 1}" for k in range(TRUNK_BONES)] + ["SCOOP"],
-             None),
+            ([-0.40, -1.10, -0.40, 0.20, -0.55, -0.12], 0.03, ["HEAD"], None),   # the face below the trunk's root
+            *_trunk(ADULT_POINTS, 0.075, [-0.27, -0.98, -0.57, -0.06, -0.72, -0.40], 0.15),
+            # the fin's tip, back to where it ends, rides the trunk's root alone
+            ([-0.16, -0.62, -0.32, 0.0, -0.44, -0.04], 0.015, ["TRUNK.1", "TRUNK.2", "TRUNK.3"], None),
+            # the chin behind the fin
+            ([-0.17, -0.50, -0.30, 0.01, -0.40, -0.02], 0.02, ["JAW"], ["HEAD", "NECK", "SPINE.3"]),
             ([0.08, -0.54, 0.18, 0.30, -0.38, 0.44], 0.025, ["EAR.L"], ["HEAD", "NECK", "SPINE.3"]),
             ([-0.34, -0.54, 0.18, -0.17, -0.38, 0.44], 0.025, ["EAR.R"], ["HEAD", "NECK", "SPINE.3"]),
             ([-0.25, 0.72, -0.45, 0.12, 1.1, 0.12], 0.04, ["TAIL.1", "TAIL.2", "TAIL.3"], None),
@@ -145,6 +187,38 @@ MODELS = {
         "tusks": {"box": [-0.40, -1.10, -0.40, 0.25, -0.50, 0.20], "blue_over_red": 0.25},
         # how far each foot pad's lowest point floats above the model's ground (GLB units, measured on the source)
         "pad_float": {"FL": 0.0, "FR": 0.0046, "HL": 0.0112, "HR": 0.0113},
+    },
+    "firnhauer_calf": {
+        "note": "calf: read off orthographic views of the calf GLB with a 0.05-unit grid and height slices of the "
+                "legs (2026-10-25); the legs' middle x 0.0, the body's x -0.04, the head turned to its right "
+                "(the trunk at x -0.2); a big head on a short neck, short tusk stubs, a short trunk",
+        "ground_centre": [0.0, 0.055, -0.715],
+        "points": CALF_POINTS,
+        "legs": {
+            "fl": _leg([0.26, -0.34, 0.10], [0.30, -0.28, -0.55], [0.31, -0.40, -0.69], -0.27, 0.03),
+            "fr": _leg([-0.26, -0.34, 0.10], [-0.295, -0.40, -0.55], [-0.305, -0.55, -0.69], -0.27, 0.03),
+            "hl": _leg([0.22, 0.42, 0.02], [0.23, 0.355, -0.56], [0.23, 0.21, -0.69], -0.31, -0.03),
+            "hr": _leg([-0.24, 0.42, 0.02], [-0.25, 0.49, -0.56], [-0.26, 0.36, -0.69], -0.31, -0.03),
+        },
+        "regions": [
+            ([-2, -2, -2, 2, 2, 2], 0.0, ["PELVIS", "SPINE.1", "SPINE.2", "SPINE.3", "NECK"], None),
+            ([-2, -2, -0.12, 2, -0.50, 2], 0.06, ["NECK", "HEAD"], None),
+            ([-0.45, -1.10, -0.30, 0.15, -0.65, -0.12], 0.03, ["HEAD"], None),   # the face below the trunk's root
+            *_trunk(CALF_POINTS, 0.06, [-0.35, -1.02, -0.46, -0.12, -0.78, -0.30], 0.06),
+            ([-0.22, -0.78, -0.14, -0.06, -0.64, 0.0], 0.02, ["JAW"], ["HEAD", "NECK"]),
+            ([0.08, -0.66, 0.15, 0.30, -0.48, 0.48], 0.025, ["EAR.L"], ["HEAD", "NECK", "SPINE.3"]),
+            ([-0.42, -0.66, 0.15, -0.22, -0.46, 0.48], 0.025, ["EAR.R"], ["HEAD", "NECK", "SPINE.3"]),
+            ([-0.25, 0.62, -0.45, 0.12, 1.1, 0.15], 0.04, ["TAIL.1", "TAIL.2", "TAIL.3"], None),
+            ([0.12, -0.48, -0.75, 0.50, 0.0, -0.20], 0.08, list(leg_bones("FL")), None),
+            ([-0.50, -0.62, -0.75, -0.12, -0.14, -0.20], 0.08, list(leg_bones("FR")), None),
+            ([0.06, 0.12, -0.75, 0.42, 0.58, -0.20], 0.08, list(leg_bones("HL")), None),
+            ([-0.44, 0.28, -0.75, -0.06, 0.74, -0.20], 0.08, list(leg_bones("HR")), None),
+            *[(box[:2] + [-0.75] + box[3:5] + [-0.62], 0.05, [leg_bones(key)[2]], list(leg_bones(key)))
+              for key, box in (("FL", [0.12, -0.48, 0, 0.50, 0.0]), ("FR", [-0.50, -0.62, 0, -0.12, -0.14]),
+                               ("HL", [0.06, 0.12, 0, 0.42, 0.58]), ("HR", [-0.44, 0.28, 0, -0.06, 0.74]))],
+        ],
+        "tusks": {"box": [-0.45, -1.05, -0.25, 0.10, -0.65, 0.12], "blue_over_red": 0.2},
+        "pad_float": {"FL": 0.0044, "FR": 0.0039, "HL": 0.0, "HR": 0.0048},
     },
 }
 

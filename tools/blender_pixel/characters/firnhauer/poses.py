@@ -31,9 +31,10 @@ if str(HERE.parents[1]) not in sys.path:
     sys.path.insert(0, str(HERE.parents[1]))
 import creature_reach as cr  # noqa: E402
 
-STANCE_DROP = 0.08          # adult master m the body stands below the rig's rest height (legs slightly bent)
+STANCE_DROP = 0.17          # adult master m (10 cm) the body stands below the rig's rest height (user 2026-10-25,
+                            # stance test B: legs slightly bent, the walk's farthest poses dip at most 6 cm more)
 TRUNK = tuple(f"TRUNK.{k}" for k in range(1, 7))
-TRUNK_CURL_SHARE = (0.5, 0.7, 0.85, 1.0, 1.1, 1.2)   # a trunk curl grows from the root to the tip
+TRUNK_CURL_SHARE = (0.3, 0.6, 0.85, 1.0, 1.1, 1.2)   # a trunk curl grows from the root (in the face) to the tip
 TAIL = ("TAIL.1", "TAIL.2", "TAIL.3")
 TAIL_SHARE = (0.6, 1.0, 1.3)
 
@@ -94,3 +95,26 @@ class Body:
         pose.update(self.legs.foot_offsets({limb: (inward, fwd, up - pad[limb])
                                             for limb, (inward, fwd, up) in planted.items()}))
         return pose
+
+
+def stress_poses(body: "Body") -> list[dict]:
+    """The rig gate's stress poses (never exported to the game): the stance, then every part at its limits."""
+    p = body.p
+    return [
+        p(),                                                                                   # stance
+        p(shift=0.12, feet={"FL": (0.45, 0.25), "HR": (-0.3, 0.0), "FR": (-0.15, 0.0),         # stride
+                           "HL": (0.2, 0.18)}, trunk=(8, 0), tail=(4, -6)),
+        p(drop=0.2, lean=2, head=(-4, 0, 0), trunk=(-4, 0), ears=(10, 0)),                      # crouch
+        p(drop=0.1, lean=-4, withers=(6, 0, 0), neck=(6, 0, 0), head=(14, 0, 0), jaw=18,       # trumpet
+          trunk=(32, 0), scoop=35, ears=(-10, 40), tail=(20, 0)),
+        p(drop=0.08, lean=5, withers=(-4, 0, 0), neck=(-6, 0, 0), head=(-12, 0, 0), jaw=8,       # graze
+          trunk=(6, 6), scoop=-25, ears=(6, 6)),
+        p(withers=(0, 0, 6), neck=(0, 0, 10), head=(4, 0, 14), trunk=(10, 30), ear_l=(-6, 30),  # trunk swing
+          ear_r=(12, 4), tail=(0, 18)),
+        p(pelvis=(0, 0, 10), spine=(0, 0, 10), withers=(0, 0, 6), head=(0, 0, 8), trunk=(4, 12),  # curve
+          tail=(6, -14), tail_wave=12, ears=(20, -4)),
+        p(drop=0.24, lean=6, shift=0.1, withers=(-6, 0, 0), neck=(-6, 0, 0), head=(-10, 0, 0),  # charge
+          trunk=(14, 0), scoop=10, ears=(30, -6), tail=(30, 0)),
+        p(drop=0.16, lean=-5, shift=-0.08, withers=(5, 0, 0), head=(10, 0, 0), jaw=10,          # stomp
+          trunk=(22, -8), scoop=20, ears=(-6, 30), feet={"FL": (0.1, 0.55)}),
+    ]
