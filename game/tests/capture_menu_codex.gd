@@ -4,11 +4,11 @@ extends SceneTree
 ##     Godot --path game --script res://tests/capture_menu_codex.gd [-- WIDTHxHEIGHT] [--menus-only]
 ## `--menus-only` stops before the worlds are made and loaded (title, Play,
 ## credits, settings).
-## Writes artifacts/a495-menus/<size>_<screen>.png: title, credits, the
-## settings in the codex, world
-## list (two worlds, one with statistics), delete confirmation, the loading
-## screen at several points of a real load, the opened world and the pause
-## menu. Uses the test catalogue, never the player's worlds, and removes its
+## Writes artifacts/a495-menus/<size>_<screen>.png: title (and with the rune
+## stone before its second entry), credits, the settings in the codex, world
+## list (two worlds, one with statistics), delete confirmation (and its lit
+## Delete), the loading screen at several points of a real load, the opened
+## world and the pause menu (and with its second entry lit). Uses the test catalogue, never the player's worlds, and removes its
 ## two worlds again.
 
 const DEFAULT_SIZE := Vector2i(1920,1080)
@@ -93,6 +93,8 @@ func run() -> void:
 	if drawn!=size: print("capture: asked for ",size,", the window draws ",drawn)
 	for old: WorldDescriptor in app.catalogue.list(): app.catalogue.delete(old.world_id)
 	await shot("title")
+	await _shot_focused("SettingsButton","title_second")
+	(app.menu_items.find_child("PlayButton",true,false) as Control).grab_focus()
 	# Play: the codex opens (a shot per beat), then the calm fade.
 	var book := app.menu_items.find_child("TitleBook",true,false) as CodexBook
 	if book!=null:
@@ -159,6 +161,7 @@ func run() -> void:
 	app.world_menu._preview_world(first.world_id)
 	app.world_menu._confirm_delete()
 	await shot("delete")
+	await _shot_focused("ConfirmDelete","delete_lit")
 	app.world_menu.back()
 	print("before the load: preload ",app.shared_preload.counters()," warm-up ",app.warmup.counters()," at ",Time.get_ticks_msec()," ms")
 	# A real load.
@@ -180,12 +183,21 @@ func run() -> void:
 	await shot("world")
 	app.show_menu()
 	await shot("pause")
+	await _shot_focused("SaveButton","pause_second")
 	app.resume()
 	app.close_world(false)
 	app.show_menu()
 	app.catalogue.delete(first.world_id)
 	app.catalogue.delete(second.world_id)
 	await _quit_quietly()
+
+## A shot with `entry` lit, once the rune stone has glided there.
+func _shot_focused(entry: String, screen: String) -> void:
+	var found := app.menu_items.find_child(entry,true,false) as Control
+	if found==null: return
+	found.grab_focus()
+	await create_timer(MenuMarker.GLIDE_SECONDS*2.0).timeout
+	await shot(screen)
 
 ## Stops the app's sounds, frees it and quits.
 func _quit_quietly() -> void:

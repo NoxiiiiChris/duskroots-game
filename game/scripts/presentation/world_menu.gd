@@ -454,7 +454,7 @@ func _confirm_delete() -> void:
 	var confirm := MenuLayout.entry(column,_t("DELETE_CONFIRM"),_delete_selected)
 	confirm.name = "ConfirmDelete"
 	confirm.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	confirm.tint(MenuStyle.ERROR.darkened(0.2),MenuStyle.ERROR)
+	confirm.tint(MenuStyle.ERROR.darkened(0.2),MenuStyle.ERROR,MenuStyle.ERROR)
 	var cancel := MenuLayout.entry(column,_t("COMMON_CANCEL"),back)
 	cancel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	MenuLayout.hints(app.menu_items,HintLine.menu())
