@@ -40,8 +40,6 @@ var owner := GROUND
 ## The piece (id) or plate (key x, bottom, z) the face belongs to.
 var piece := ""
 var plate := Vector3i.ZERO
-## The column's ground top (ground faces): a band reaching it is the top band.
-var top := 0
 var air_column := Vector2i.ZERO
 var air_bottom := 0
 var point := Vector3.ZERO
@@ -84,7 +82,6 @@ static func of_hit(space: BuildSpace, hit_point: Vector3, hit_normal: Vector3, h
 			low = maxi(bottom,mini(run.y-BAND,low))
 			anchor.band = Vector2i(low,mini(low+BAND,run.y))
 			anchor.air_bottom = low
-	if anchor.owner==GROUND: anchor.top = space.height(anchor.column)
 	return anchor
 
 ## The StructureLayer.DIRS index nearest `direction` (x, z) by its dominant axis.
@@ -102,11 +99,6 @@ static func away(feet: Vector3, cell: Vector2i) -> int:
 ## or beside a side face at the air cell, under a ceiling hanging from it.
 func place_bottom(thickness: int) -> int:
 	return air_bottom-thickness if face==Face.DOWN else air_bottom
-
-## True for a band of the ground's top (it lowers the column), false for one
-## under the top (a niche, a hollow's floor or ceiling).
-func top_band() -> bool:
-	return owner==GROUND and face!=Face.DOWN and band.y>=top
 
 ## A short key of what the anchor names (previews rebuild on a change).
 func key() -> String:

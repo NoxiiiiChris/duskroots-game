@@ -1,6 +1,6 @@
 extends SceneTree
-## The build band (A4.8 part 8 package 6a, build-rework.md §2.1, §2.2, §2.4,
-## §2.5), headless:
+## The build band (A4.8 part 8 packages 6a and 4b, build-rework.md §2.1,
+## §2.2, §2.4, §2.5), headless:
 ##   * BuildCatalogue: the band's ids in the concept's order, what is valid,
 ##     each entry's form, material, piece, name and disc;
 ##   * FaceAnchor on a BuildSpace: a top, a side face's bands counted up from
@@ -11,9 +11,12 @@ extends SceneTree
 ##   * a row: its plate cells at the start band (a block, a half block, a
 ##     stair step with its direction) and what the authority builds of it on
 ##     uneven ground;
-##   * breaking: the plan per owner (echo, piece, plate band, the ground's top
-##     band, under water, a niche, a ceiling) and what the terrain authority
-##     makes of it (the top lowered, a niche, a thin roof broken through).
+##   * breaking: the plan per owner (echo, piece, plate band, a band of the
+##     ground) and the terrain op "break" (package 4b): the top lowered by a
+##     block, a niche under it, a roof of ROOF holding and a thinner one
+##     falling, the scoop under water, the locks by interval (a chest's band
+##     stays, a band far under it breaks; a cut over a tunnel holding a chest),
+##     one band per column.
 
 const SEED := "1"
 const ACTOR := "solo"
@@ -22,6 +25,8 @@ const SIZE := TerrainEdits.COLUMN_METRES
 ## The flat test ground's top (steps) and the pillar's.
 const GROUND := 8
 const PILLAR := 12
+## The lowest floor of a column filled with TerrainHollows.MAX_SPANS hollows.
+const FULL_FLOOR := -60
 
 var checks := 0
 var failures := 0
@@ -103,22 +108,22 @@ func _anchors() -> void:
 	var space := _space()
 	var top := FaceAnchor.of_hit(space,_at(Vector2i(1,1),Vector2(0.5,0.5),GROUND),Vector3.UP,FaceAnchor.GROUND)
 	check(top!=null and top.face==FaceAnchor.Face.UP and top.column==Vector2i(1,1) and top.band==Vector2i(GROUND-2,GROUND)
-		and top.air_column==Vector2i(1,1) and top.place_bottom(2)==GROUND and top.top_band(),"a top places on it and breaks its top band")
+		and top.air_column==Vector2i(1,1) and top.place_bottom(2)==GROUND,"a top places on it and breaks its top band")
 	# The pillar's west face: its air side is (1, 2) on the ground at GROUND.
 	var high := FaceAnchor.of_hit(space,_at(Vector2i(2,2),Vector2(0.0,0.5),GROUND+2.4),Vector3.LEFT,FaceAnchor.GROUND)
 	check(high!=null and high.face==FaceAnchor.Face.SIDE and high.side==2 and high.column==Vector2i(2,2) and high.air_column==Vector2i(1,2)
-		and high.band==Vector2i(GROUND+2,PILLAR) and high.place_bottom(2)==GROUND+2 and high.top_band(),"a side face's upper band reaches the pillar's top")
+		and high.band==Vector2i(GROUND+2,PILLAR) and high.place_bottom(2)==GROUND+2,"a side face's upper band reaches the pillar's top")
 	var low := FaceAnchor.of_hit(space,_at(Vector2i(2,2),Vector2(0.0,0.5),GROUND+0.4),Vector3.LEFT,FaceAnchor.GROUND)
-	check(low!=null and low.band==Vector2i(GROUND,GROUND+2) and low.place_bottom(2)==GROUND and not low.top_band(),"its lower band counts up from the face's bottom: a niche, a block beside it on the ground")
+	check(low!=null and low.band==Vector2i(GROUND,GROUND+2) and low.place_bottom(2)==GROUND,"its lower band counts up from the face's bottom: a niche, a block beside it on the ground")
 	# One step above its neighbour: the band is that step.
 	var step := FaceAnchor.of_hit(space,_at(Vector2i(3,3),Vector2(0.5,0.0),GROUND+0.5),Vector3.FORWARD,FaceAnchor.GROUND)
-	check(step!=null and step.side==3 and step.air_column==Vector2i(3,2) and step.band==Vector2i(GROUND,GROUND+1) and step.top_band(),"a face one step high is one band of one step")
+	check(step!=null and step.side==3 and step.air_column==Vector2i(3,2) and step.band==Vector2i(GROUND,GROUND+1),"a face one step high is one band of one step")
 	# The hollow under (4, 4): its ceiling and its floor.
 	var ceiling := FaceAnchor.of_hit(space,_at(Vector2i(4,4),Vector2(0.5,0.5),6),Vector3.DOWN,FaceAnchor.GROUND)
-	check(ceiling!=null and ceiling.face==FaceAnchor.Face.DOWN and ceiling.band==Vector2i(6,8) and ceiling.place_bottom(2)==4 and not ceiling.top_band(),
+	check(ceiling!=null and ceiling.face==FaceAnchor.Face.DOWN and ceiling.band==Vector2i(6,8) and ceiling.place_bottom(2)==4,
 		"a ceiling breaks upward from its bottom and a block hangs from it")
 	var floor := FaceAnchor.of_hit(space,_at(Vector2i(4,4),Vector2(0.5,0.5),4),Vector3.UP,FaceAnchor.GROUND)
-	check(floor!=null and floor.band==Vector2i(2,4) and floor.place_bottom(2)==4 and not floor.top_band(),"a hollow's floor is no top band")
+	check(floor!=null and floor.band==Vector2i(2,4) and floor.place_bottom(2)==4,"a hollow's floor breaks downward and places on it")
 	# The block on (5, 1): its west face places beside it on the ground.
 	var block := FaceAnchor.of_hit(space,_at(Vector2i(5,1),Vector2(0.0,0.5),GROUND+1.0),Vector3.LEFT,FaceAnchor.PLATE)
 	check(block!=null and block.owner==FaceAnchor.PLATE and block.plate==Vector3i(5,GROUND,1) and block.band==Vector2i(GROUND,GROUND+2)
@@ -194,29 +199,70 @@ func _terrain(authority: TerrainEditAuthority, fields: Dictionary) -> Dictionary
 func _breaks() -> void:
 	var space := _space()
 	var top := FaceAnchor.of_hit(space,_at(Vector2i(1,1),Vector2(0.5,0.5),GROUND),Vector3.UP,FaceAnchor.GROUND)
-	check(RiftToolBreak.plan(top,"echo:1",false,GROUND)=={RiftToolBreak.STRUCTURE:{"op":"remove","ids":["echo:1"]}},"an echo by the aimed top is taken first")
-	check(RiftToolBreak.plan(top,"",false,GROUND)=={RiftToolBreak.TERRAIN:{"op":"set","fit":"cut","targets":[[1,1,GROUND-2]]}},"the top band lowers the column")
-	check(RiftToolBreak.plan(top,"",true,GROUND)=={RiftToolBreak.TERRAIN:{"op":"set","fit":"cut","targets":[[1,1,GROUND]]}},"under water the click scoops and the bed stays")
+	check(RiftToolBreak.plan(top,"echo:1")=={RiftToolBreak.STRUCTURE:{"op":"remove","ids":["echo:1"]}},"an echo by the aimed top is taken first")
+	check(RiftToolBreak.plan(top,"")=={RiftToolBreak.TERRAIN:{"op":TerrainHollowOps.BREAK,"targets":[[1,1,GROUND-2,GROUND]]}},"a band of the ground goes to the terrain's break")
 	var low := FaceAnchor.of_hit(space,_at(Vector2i(2,2),Vector2(0.0,0.5),GROUND+0.4),Vector3.LEFT,FaceAnchor.GROUND)
-	check(RiftToolBreak.plan(low,"",false,PILLAR)=={RiftToolBreak.TERRAIN:{"op":TerrainHollowOps.OP,"targets":[[2,2,GROUND,GROUND+2]]}},"a band under the top is a niche")
+	check(RiftToolBreak.plan(low,"")=={RiftToolBreak.TERRAIN:{"op":TerrainHollowOps.BREAK,"targets":[[2,2,GROUND,GROUND+2]]}},"so does a band under the top")
 	var ceiling := FaceAnchor.of_hit(space,_at(Vector2i(4,4),Vector2(0.5,0.5),6),Vector3.DOWN,FaceAnchor.GROUND)
-	check(RiftToolBreak.plan(ceiling,"",false,GROUND)=={RiftToolBreak.TERRAIN:{"op":TerrainHollowOps.OP,"targets":[[4,4,6,8]]}},"a ceiling is carved upward")
+	check(RiftToolBreak.plan(ceiling,"")=={RiftToolBreak.TERRAIN:{"op":TerrainHollowOps.BREAK,"targets":[[4,4,6,8]]}},"and a hollow's ceiling")
 	var block := FaceAnchor.of_hit(space,_at(Vector2i(5,1),Vector2(0.0,0.5),GROUND+1.0),Vector3.LEFT,FaceAnchor.PLATE)
-	check(RiftToolBreak.plan(block,"",false,GROUND)=={RiftToolBreak.STRUCTURE:{"op":"cut","cells":[[5,1,GROUND,GROUND+2]]}},"a plate's band is cut")
+	check(RiftToolBreak.plan(block,"")=={RiftToolBreak.STRUCTURE:{"op":"cut","cells":[[5,1,GROUND,GROUND+2]]}},"a plate's band is cut")
 	var chest := FaceAnchor.of_hit(space,_at(Vector2i(0,4),Vector2(0.5,0.5),GROUND+1.6),Vector3.UP,FaceAnchor.PIECE)
-	check(RiftToolBreak.plan(chest,"",false,GROUND)=={RiftToolBreak.STRUCTURE:{"op":"remove","ids":["chest:0:8:4"]}},"a piece is removed")
-	# What the terrain authority makes of the plans.
+	check(RiftToolBreak.plan(chest,"")=={RiftToolBreak.STRUCTURE:{"op":"remove","ids":["chest:0:8:4"]}},"a piece is removed")
+	# The terrain authority's break (package 4b), its locks wired as a world wires them.
 	var generator := TerracedWorldGenerator.create(WorldSeed.create(SEED),WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.PROFILE),ChunkRuntimeCoordinator.WORLD)
 	var authority := TerrainEditAuthority.create(TerrainEdits.new(),TerrainNaturalField.create(generator))
 	authority.actor_position = func(_actor: String) -> Variant: return Vector3.ZERO
 	authority.gate.clock = _tick
+	var builds := StructureAuthority.create(StructureLayer.new(),authority)
+	builds.gate.clock = _tick
+	authority.locked = builds.terrain_locked
+	authority.guarded = builds.terrain_guarded
+	authority.bears = builds.terrain_bears
 	var column := Vector2i(1,1)
-	authority.edits.set_column(column,Vector3i(PILLAR,TerrainEdits.HARD,TerrainEdits.NO_WATER),1)
+	var wet := Vector2i(2,1)
+	var under_chest := Vector2i(3,1)
+	var tunnel := Vector2i(4,1)
+	for entry: Array in [[column,PILLAR,TerrainEdits.NO_WATER],[wet,GROUND,GROUND+2],[under_chest,GROUND,TerrainEdits.NO_WATER],[tunnel,PILLAR,TerrainEdits.NO_WATER]]:
+		authority.edits.set_column(entry[0],Vector3i(int(entry[1]),TerrainEdits.HARD,int(entry[2])),1)
+	authority.hollows.set_spans(tunnel,PackedInt32Array([4,8]),1)
 	authority.edits.revision = maxi(authority.edits.revision,1)
-	var lowered := _terrain(authority,{"op":"set","fit":"cut","targets":[[column.x,column.y,PILLAR-2]]})
-	check(lowered.ok and authority.height(column)==PILLAR-2,"breaking the top band lowers the top by a block: %s" % lowered.reason)
-	var niche := _terrain(authority,{"op":TerrainHollowOps.OP,"targets":[[column.x,column.y,4,6]]})
-	check(niche.ok and authority.hollows.spans(column)==PackedInt32Array([4,6]) and authority.height(column)==PILLAR-2,"a niche opens a span of its band and keeps the top: %s" % niche.reason)
-	# Lowered to less than TerrainHollows.ROOF over the niche, the roof falls.
-	var through := _terrain(authority,{"op":"set","fit":"cut","targets":[[column.x,column.y,6+TerrainHollows.ROOF-1]]})
-	check(through.ok and authority.height(column)==4 and authority.hollows.spans(column).is_empty(),"a top broken down to a thin roof breaks through into the niche: %d %s" % [authority.height(column),str(authority.hollows.spans(column))])
+	builds.layer.put_piece(_chest(under_chest,GROUND),2)
+	builds.layer.put_piece(_chest(tunnel,4),2)
+	var lowered := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[column.x,column.y,PILLAR-2,PILLAR]]})
+	check(lowered.ok and authority.height(column)==PILLAR-2 and authority.hollows.spans(column).is_empty(),"breaking the top band lowers the top by a block: %s" % lowered.reason)
+	var niche := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[column.x,column.y,4,6]]})
+	check(niche.ok and authority.hollows.spans(column)==PackedInt32Array([4,6]) and authority.height(column)==PILLAR-2,"a band under the top opens a niche and keeps the top: %s" % niche.reason)
+	var keeps := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[column.x,column.y,PILLAR-4,PILLAR-2]]})
+	check(keeps.ok and authority.height(column)==PILLAR-4 and authority.hollows.spans(column)==PackedInt32Array([4,6]),"a roof of TerrainHollows.ROOF over the niche holds")
+	var through := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[column.x,column.y,PILLAR-6,PILLAR-4]]})
+	check(through.ok and authority.height(column)==4 and authority.hollows.spans(column).is_empty(),"a top broken onto the niche's roof falls into it: %d %s" % [authority.height(column),str(authority.hollows.spans(column))])
+	var scoop := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[wet.x,wet.y,GROUND-2,GROUND]]})
+	check(scoop.ok and authority.height(wet)==GROUND and int(scoop.matter.water)>0 and int((scoop.matter.dissolved as Dictionary).get("water",0))>0,
+		"under water the band scoops it and the bed stays: %s" % scoop.reason)
+	check(_terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[under_chest.x,under_chest.y,GROUND-2,GROUND]]}).reason=="protected","the band a chest stands on stays")
+	var below := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[under_chest.x,under_chest.y,2,4]]})
+	check(below.ok and authority.hollows.spans(under_chest)==PackedInt32Array([2,4]),"a band far under it may be broken (locks by interval): %s" % below.reason)
+	check(_terrain(authority,{"op":"set","fit":"cut","targets":[[under_chest.x,under_chest.y,GROUND-2]]}).reason=="protected","a cut keeps the top a chest stands on")
+	var over := _terrain(authority,{"op":"set","fit":"cut","targets":[[tunnel.x,tunnel.y,PILLAR-2]]})
+	check(over.ok and authority.height(tunnel)==PILLAR-2,"a cut may lower the ground over a tunnel that holds a chest: %s" % over.reason)
+	# Regressions (Codex 2026-10-26): no cut or break takes the tunnel's floor
+	# the chest stands on; a column with the most hollows still breaks its top.
+	check(_terrain(authority,{"op":"set","fit":"cut","targets":[[tunnel.x,tunnel.y,2]]}).reason=="protected","a cut down through the floor a chest stands on is refused")
+	check(_terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[tunnel.x,tunnel.y,2,4]]}).reason=="protected","so is a break of the band under that floor")
+	var full := Vector2i(6,1)
+	var spans := PackedInt32Array()
+	for i in range(TerrainHollows.MAX_SPANS):
+		spans.append(FULL_FLOOR+4*i)
+		spans.append(FULL_FLOOR+4*i+2)
+	authority.edits.set_column(full,Vector3i(PILLAR,TerrainEdits.HARD,TerrainEdits.NO_WATER),authority.edits.revision+1)
+	authority.hollows.set_spans(full,spans,authority.edits.revision+1)
+	authority.edits.revision += 1
+	var crowded := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[full.x,full.y,PILLAR-2,PILLAR]]})
+	check(crowded.ok and authority.height(full)==PILLAR-2 and authority.hollows.spans(full)==spans,"a column holding the most hollows breaks its top band: %s" % crowded.reason)
+	check(_terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[column.x,column.y,2,4,6]]}).reason=="invalid" and _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[column.x,column.y,2]]}).reason=="invalid",
+		"a break names exactly one band per column")
+	builds.release()
+
+func _chest(column: Vector2i, level: int) -> Dictionary:
+	return {"id":"chest:%d:%d:%d" % [column.x,level,column.y],"kind":"chest","column":column,"level":level,"rot":0,"owner":ACTOR,"data":{"matter":{}}}

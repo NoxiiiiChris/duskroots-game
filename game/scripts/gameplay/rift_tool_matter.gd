@@ -25,17 +25,7 @@ func charge(intent: Dictionary, planned: Dictionary, summary: Dictionary) -> Str
 	var vitals: PlayerVitalsState = authority.player_vitals(actor)
 	if memory==null or vitals==null: return "energy"
 	var id: String = str(intent.get("material",""))
-	var trimmed := false
-	if intent.op=="swap":
-		var left := tool.world.builds.supply.available(actor,id)
-		for column: Vector2i in planned.keys():
-			if left<int(intent.steps):
-				planned.erase(column)
-				trimmed = true
-			else: left -= int(intent.steps)
-		summary = tool.world.authority.matter_of(intent,planned)
-		if planned.is_empty(): return "material"
-	elif not id.is_empty() and int(summary.raised_steps)>0:
+	if not id.is_empty() and int(summary.raised_steps)>0:
 		var left := tool.world.builds.supply.available(actor,id)
 		for column: Vector2i in planned.keys():
 			var now := tool.world.authority.height(column)
@@ -61,7 +51,7 @@ func charge(intent: Dictionary, planned: Dictionary, summary: Dictionary) -> Str
 		if not (info.find as Dictionary).is_empty(): notes.append(_take_find(actor,info.find,gains))
 	var learned: Array = authority.credit_matter(actor,gains).learned
 	# Dissolving is loud: fragment creatures near the site hear it (Glutkaefer,
-	# Eisschnepfe); building and swapping without gains are not.
+	# Eisschnepfe); building without gains is not.
 	if not gains.is_empty() and intent.has("center") and tool.app!=null and tool.app.mobs!=null:
 		var site := (Vector2(float(intent.center[0]),float(intent.center[1]))+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
 		tool.app.mobs.noise(Vector3(site.x,0.0,site.y),gains.keys())
@@ -69,7 +59,7 @@ func charge(intent: Dictionary, planned: Dictionary, summary: Dictionary) -> Str
 	if discovered and tool.app.audio!=null: tool.app.audio.play(&"sfx_note_discovery")
 	for learned_id: String in learned:
 		notes.append(DuskrootLocale.t("TOOL_LEARNED_MATERIAL") % DuskrootLocale.t("MAT_"+learned_id.to_upper()))
-	if trimmed or (int(summary.raised_steps)>0 and planned.size()>0 and _short(intent,planned)):
+	if int(summary.raised_steps)>0 and planned.size()>0 and _short(intent,planned):
 		notes.append(DuskrootLocale.t("TOOL_NO_MATERIAL"))
 	# A discovery (a learned material, a find) keeps the line in the HUD.
 	if not notes.is_empty(): tool.say(" · ".join(notes.filter(func(n: String) -> bool: return not n.is_empty())),not discovered)

@@ -7,14 +7,13 @@ extends RefCounted
 ##   piece's materials come back);
 ## - a plate's band: structure "cut" [low, high) (rift energy per step, the
 ##   material back whole);
-## - the ground's top band, or any band of a column under lake or stream water:
-##   terrain "set" with the fit "cut" down to the band's low step, the props on
-##   the column with it (Dissolve's charge and yield, the cave's yield cap; a
-##   hollow left under too thin a roof breaks through; water is scooped and
-##   the bed stays, A3);
-## - a band under the ground's top (a niche in a wall, a hollow's floor or
-##   ceiling): a hollow target [x, z, low, high] (TerrainHollowOps: the band
-##   joins a hollow closer than its roof, a roof too thin falls).
+## - a band of the ground: the terrain op "break" [x, z, low, high]
+##   (TerrainHollowOps, package 4b): the top band lowers the column, a band
+##   under it is a niche or deepens a hollow, a roof left too thin falls, the
+##   props on a broken top go with it; under lake or stream water the band
+##   scoops the water and the bed stays (A3). The authority charges and
+##   yields the removed volume (the cave's yield cap) and holds the locks by
+##   interval.
 ## The tool opens and closes the undo step around it.
 
 ## The authority a planned break goes to (`plan`).
@@ -25,28 +24,21 @@ var tool: RiftTool
 
 ## Breaks what `anchor` names (one intent).
 func submit(anchor: FaceAnchor) -> void:
-	var authority := tool.world.authority
-	var column := anchor.column
-	var under_water := authority.water(column)!=TerrainEdits.NO_WATER and authority.water(column)>=authority.height(column)
-	var planned := plan(anchor,_echo_near(anchor),under_water,authority.height(column))
+	var planned := plan(anchor,_echo_near(anchor))
 	if planned.has(STRUCTURE): _structure(planned[STRUCTURE])
-	else: _terrain(planned[TERRAIN],column)
+	else: _terrain(planned[TERRAIN],anchor.column)
 
 ## What breaking `anchor` sends, before the intent's id, actor and revision:
 ## {STRUCTURE: {op, ...}} or {TERRAIN: {op, ...}}. `echo`: an echo lying by
-## the aimed top ("" for none); `under_water`: the column lies under lake or
-## stream water; `height`: its ground top.
-static func plan(anchor: FaceAnchor, echo: String, under_water: bool, height: int) -> Dictionary:
+## the aimed top ("" for none).
+static func plan(anchor: FaceAnchor, echo: String) -> Dictionary:
 	if not echo.is_empty(): return {STRUCTURE:{"op":"remove","ids":[echo]}}
 	var column := anchor.column
+	var band := [column.x,column.y,anchor.band.x,anchor.band.y]
 	match anchor.owner:
 		FaceAnchor.PIECE: return {STRUCTURE:{"op":"remove","ids":[anchor.piece]}}
-		FaceAnchor.PLATE: return {STRUCTURE:{"op":"cut","cells":[[column.x,column.y,anchor.band.x,anchor.band.y]]}}
-	if under_water: return {TERRAIN:{"op":"set","fit":"cut","targets":[[column.x,column.y,height]]}}
-	if anchor.top_band(): return {TERRAIN:{"op":"set","fit":"cut","targets":[[column.x,column.y,anchor.band.x]]}}
-	# A niche, a hollow's floor or ceiling: the props stay unless the column
-	# breaks through.
-	return {TERRAIN:{"op":TerrainHollowOps.OP,"targets":[[column.x,column.y,anchor.band.x,anchor.band.y]]}}
+		FaceAnchor.PLATE: return {STRUCTURE:{"op":"cut","cells":[band]}}
+	return {TERRAIN:{"op":TerrainHollowOps.BREAK,"targets":[band]}}
 
 ## An echo (no collider of its own) on or next to the column a top face
 ## belongs to, "" for none.
