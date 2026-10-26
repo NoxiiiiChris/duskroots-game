@@ -178,7 +178,7 @@ commit, pushed. Captures only where the user looks at something.
 | BR8 | Art: earth and flame (parallel session) | Menhirs, stone head, amber clusters; basalt columns, obsidian posts, shards, vents, each through its art gate; placeholders swapped once both sides are in |
 | BR9 | Docs and the audio check | world.md, creatures.md, the roadmap, STATE.md; the room's sounds asked against `Documentation/audio/sfx-backlog.md` |
 
-State 2026-10-26 (branch `claude/musing-villani-aaf4d7`, unmerged): BR1
+State: in `main` since 2026-10-26 (`780ea1afe`, user's word). BR1
 a01b720b5, BR2a 6c47b2f77, BR2b with the room cut of BR3 d5aacfb63, BR4a
 6cddc44c0, BR4b a76aa5062, BR4c 9991e974a, BR5a 673566033, BR5b 3e6aefa63,
 BR6 a2876dbeb; BR7 and BR8 on `claude/boss-room-art-3a4afb` (acb8ccbe3 the
