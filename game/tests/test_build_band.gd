@@ -155,6 +155,12 @@ func _anchors() -> void:
 	var contour := FaceAnchor.of_hit(space,_at(Vector2i(1,1),Vector2(0.5,0.5),GROUND+1.2),Vector3.UP,FaceAnchor.GROUND)
 	check(contour!=null and contour.band==Vector2i(GROUND-2,GROUND),"a ground hit within the contour's slack takes its column's top")
 	check(FaceAnchor.of_hit(space,_at(Vector2i(1,1),Vector2(0.5,0.5),GROUND+6.0),Vector3.UP,FaceAnchor.GROUND)==null,"a hit far off every run has no anchor")
+	# A wall met from behind (its collision wound toward the rock, found in a
+	# cave 2026-10-26) is read from the ray's side.
+	check(RiftToolAim.facing(Vector3.RIGHT,Vector3(1.0,-0.5,0.2))==Vector3.LEFT and RiftToolAim.facing(Vector3.LEFT,Vector3(1.0,-0.5,0.2))==Vector3.LEFT
+		and RiftToolAim.facing(Vector3.UP,Vector3.DOWN)==Vector3.UP,"a face met from behind turns its normal toward the ray")
+	var behind := FaceAnchor.of_hit(space,_at(Vector2i(2,2),Vector2(0.0,0.5),GROUND+2.4),RiftToolAim.facing(Vector3.RIGHT,Vector3(1.0,-0.5,0.0)),FaceAnchor.GROUND)
+	check(behind!=null and behind.column==Vector2i(2,2) and behind.air_column==Vector2i(1,2),"so the pillar's west face hit from behind still places beside it")
 	# A stair step or slope rises away from the figure.
 	check(FaceAnchor.away(Vector3.ZERO,Vector2i(4,0))==0 and FaceAnchor.away(Vector3.ZERO,Vector2i(0,4))==1 and FaceAnchor.away(Vector3.ZERO,Vector2i(-4,0))==2
 		and FaceAnchor.away(Vector3.ZERO,Vector2i(0,-4))==3,"a shape rises away from the figure along the dominant axis")

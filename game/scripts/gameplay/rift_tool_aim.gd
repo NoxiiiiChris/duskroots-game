@@ -56,7 +56,8 @@ func update() -> void:
 		point = under
 		var eye: Vector3 = tool.app.camera.global_position
 		var seen := _ray(eye,point-eye+(point-eye).normalized()*0.1,mask)
-		_aim_hit(seen if not seen.is_empty() else drop)
+		if seen.is_empty(): _aim_hit(drop,Vector3.DOWN)
+		else: _aim_hit(seen,point-eye)
 		return
 	var mouse: Vector2 = held_at if pointer==Pointer.HELD and held_at is Vector2 else tool.get_viewport().get_mouse_position()
 	if not _pointer_aims(mouse):
@@ -69,7 +70,7 @@ func update() -> void:
 		if on_plane!=null:
 			_aim_plane(on_plane)
 			return
-	_aim_hit(_ray(from,along*200.0,mask))
+	_aim_hit(_ray(from,along*200.0,mask),along)
 
 ## True while the pointer at `mouse` (viewport coordinates) aims the tool.
 ## Without a real display (headless runs) there is no pointer to lose.
@@ -129,10 +130,12 @@ func _aim_plane(point: Vector3) -> void:
 	tool.target_point = point
 	tool.target_column = TerrainEdits.column_at(point.x,point.z)
 
-func _aim_hit(hit: Dictionary) -> void:
+## A ray hit along `direction` (its normal read by `facing`).
+func _aim_hit(hit: Dictionary, direction: Vector3) -> void:
 	if hit.is_empty() or not (hit.collider is CollisionObject3D):
 		_aim_none()
 		return
+	var normal := facing(hit.normal,direction)
 	var collider := hit.collider as CollisionObject3D
 	var owner := ""
 	if collider.has_meta("structure_chunk"):
@@ -147,13 +150,13 @@ func _aim_hit(hit: Dictionary) -> void:
 		# Graben aims into the ground: walls, tunnels, open ground (RiftToolDig).
 		if tool.digging():
 			tool.anchor = null
-			tool.digger.aim_hit(hit.position,hit.normal)
+			tool.digger.aim_hit(hit.position,normal)
 			return
 		owner = FaceAnchor.GROUND
 	else:
 		_aim_none()
 		return
-	var face := FaceAnchor.of_hit(tool.world.builds.space,hit.position,hit.normal,owner)
+	var face := FaceAnchor.of_hit(tool.world.builds.space,hit.position,normal,owner)
 	if face==null:
 		_aim_none()
 		return
@@ -163,6 +166,13 @@ func _aim_hit(hit: Dictionary) -> void:
 	# A block's cell starts on the face (under a ceiling it hangs from it);
 	# a piece's level is the air cell's, the authority finds the floor.
 	tool.target_level = face.place_bottom(BuildCatalogue.form(tool.entry).x if BuildCatalogue.is_cell(tool.entry) else 0)
+
+## A hit's normal as seen from a ray along `direction`: a face met from
+## behind (a hollow's or a cave wall's collision wound toward the rock, found
+## 2026-10-26) turns its normal against the ray, so the face is read from the
+## side the ray came from.
+static func facing(normal: Vector3, direction: Vector3) -> Vector3:
+	return -normal if normal.dot(direction)>0.0 else normal
 
 ## True for a chunk's ground body or its cliff walls (a child body).
 static func _ground(collider: Node) -> bool:
