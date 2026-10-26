@@ -5,7 +5,9 @@ extends RefCounted
 ## entries, and every list remembers its chosen entry. The owner (RiftToolWheel)
 ## supplies what the lists hold right now and which layers have no effect; the
 ## wheel itself knows nothing about the world, so it can be saved, sent and
-## tested on its own. Presentation (ModeWheelHud) only reads it.
+## tested on its own. Presentation (ModeWheelHud) only reads it. Bauen holds
+## one list, the band (A4.8 part 8, rift-tool.md §4.3: its entries are
+## BuildCatalogue ids); the other modes keep their layers.
 
 const BUILD := "build"
 const FIGHT := "fight"
@@ -15,31 +17,16 @@ const MODES: Array[String] = [BUILD,FIGHT,MAGIC,BIND]
 ## Modes that dock in later, and the phase that brings them.
 const LOCKED_PHASE := {MAGIC:"A6",BIND:"A7"}
 
-const WORK := "work"
-const TEMPLATE := "template"
-const MATERIAL := "material"
-const BUILDS := "builds"
-const FURNISH := "furnish"
+## Bauen's one list (BuildCatalogue ids).
+const BAND := "band"
 const FORM := "form"
 ## Magie (spells v1, Documentation/plan/spells.md §7): the equipped spells and
 ## the element they carry.
 const SPELLS := "spells"
 const ELEMENT := "element"
-const LAYERS := {BUILD:[WORK,TEMPLATE,MATERIAL,BUILDS,FURNISH],FIGHT:[FORM],MAGIC:[SPELLS,ELEMENT],BIND:[]}
-## Lists whose entry is what the use button builds; the one visited last counts.
-const PIECE_LISTS: Array[String] = [TEMPLATE,BUILDS,FURNISH]
-## Layers only building needs: skipped while dissolving.
-const DISSOLVE_IDLE: Array[String] = [MATERIAL,BUILDS,FURNISH]
-
-## Layers digging leaves without effect: skipped while Graben is chosen
-## (user 2026-10-10; its width and slope are set by the size keys and the
-## mouse wheel, rift-tool.md §4.2 row "Graben").
-const DIG_IDLE: Array[String] = [TEMPLATE,MATERIAL,BUILDS,FURNISH]
-
-const SHAPE := "shape"
-const DISSOLVE := "dissolve"
+const LAYERS := {BUILD:[BAND],FIGHT:[FORM],MAGIC:[SPELLS,ELEMENT],BIND:[]}
+## The action of Bauen while the band's entry is Graben (BuildCatalogue.DIG).
 const DIG := "dig"
-const WORKS: Array[String] = [SHAPE,DISSOLVE,DIG]
 ## Today's attack and the four focus forms A6 brings (shown dimmed until then).
 const STRIKE := "strike"
 const FORMS: Array[String] = [STRIKE,"blade","force","thread","shard"]
@@ -57,7 +44,6 @@ var mode: int = 0
 var layer: Dictionary = {}
 ## List id -> chosen entry id.
 var chosen: Dictionary = {}
-var piece: String = TEMPLATE
 
 ## Facts from the owner: list id -> entry ids, the layers without effect
 ## here (furnishing off the own plot), and per list the entries that are shown
@@ -110,18 +96,16 @@ func selected(id: String) -> String:
 func index_of(id: String) -> int:
 	return maxi(0,entries(id).find(selected(id)))
 
-## What the use button does: "shape", "dissolve" or "dig" in Bauen, else the mode.
+## What the use button does: the mode, or "dig" in Bauen while Graben is
+## the band's entry.
 func action() -> String:
 	if mode_id()!=BUILD: return mode_id()
-	var work := str(chosen.get(WORK,SHAPE))
-	return work if work in WORKS else SHAPE
+	return DIG if selected(BAND)==BuildCatalogue.DIG else BUILD
 
 ## False for a layer that does nothing right now; it stays in place, dimmed,
 ## and the layer switch skips it.
 func usable(id: String) -> bool:
-	if id in idle or entries(id).is_empty(): return false
-	if id in DIG_IDLE and action()==DIG: return false
-	return not (id in DISSOLVE_IDLE and action()==DISSOLVE)
+	return not id in idle and not entries(id).is_empty()
 
 func touch() -> void:
 	rest = 0.0
@@ -162,7 +146,6 @@ func turn(dir: int) -> bool:
 	chosen[id] = all[next]
 	turn_dir = way
 	turn_age = 0.0
-	if id in PIECE_LISTS: piece = id
 	return true
 
 ## Switches to the next usable layer in `dir`. False in a mode with one layer.
@@ -172,7 +155,6 @@ func switch_layer(dir: int) -> bool:
 	if all.size()<2: return false
 	layer[mode_id()] = _usable_from(int(layer.get(mode_id(),0))+dir,dir)
 	_show_hint(HINT_LAYER)
-	if list() in PIECE_LISTS: piece = list()
 	return true
 
 func switch_mode(dir: int) -> void:
@@ -188,13 +170,12 @@ func set_mode(index: int) -> void:
 ## Chooses entry `value` of list `id` directly (pipette, tests, captures).
 func choose(id: String, value: String) -> void:
 	chosen[id] = value
-	if id in PIECE_LISTS: piece = id
 	settle()
 
-## Keeps the selection valid after the facts changed: chosen entries exist,
-## the active layer is usable, the piece list has an effect. True on a change.
+## Keeps the selection valid after the facts changed: chosen entries exist
+## and the active layer is usable. True on a change.
 func settle() -> bool:
-	var before := [chosen.duplicate(),layer.duplicate(),piece]
+	var before := [chosen.duplicate(),layer.duplicate()]
 	for id: String in lists:
 		if entries(id).is_empty(): continue
 		chosen[id] = selected(id)
@@ -205,12 +186,11 @@ func settle() -> bool:
 					chosen[id] = entry
 					break
 	if not layers().is_empty(): layer[mode_id()] = _usable_from(int(layer.get(mode_id(),0)),1)
-	if piece in idle: piece = TEMPLATE
-	return before!=[chosen,layer,piece]
+	return before!=[chosen,layer]
 
 ## Serialisable selection (the timers and facts are not part of it).
 func to_dict() -> Dictionary:
-	return {"mode":mode_id(),"layer":layer.duplicate(),"chosen":chosen.duplicate(),"piece":piece}
+	return {"mode":mode_id(),"layer":layer.duplicate(),"chosen":chosen.duplicate()}
 
 ## Restores a selection; anything unknown is ignored (fails closed).
 func from_dict(data: Dictionary) -> void:
@@ -224,7 +204,6 @@ func from_dict(data: Dictionary) -> void:
 	if stored_chosen is Dictionary:
 		for id: Variant in stored_chosen:
 			if id is String and stored_chosen[id] is String: chosen[id] = stored_chosen[id]
-	if str(data.get("piece","")) in PIECE_LISTS: piece = str(data.piece)
 	settle()
 
 func _show_hint(kind: String) -> void:

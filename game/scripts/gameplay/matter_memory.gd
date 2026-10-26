@@ -78,9 +78,6 @@ func amount(id: String) -> int:
 func knows(id: String) -> bool:
 	return id in known
 
-func has_shape(id: String) -> bool:
-	return id in shapes
-
 func has_recipe(id: String) -> bool:
 	return id in recipes
 

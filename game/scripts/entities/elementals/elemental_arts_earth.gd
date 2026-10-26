@@ -107,3 +107,17 @@ func _next_column() -> void:
 func as_data() -> Dictionary:
 	return {"row_left":row_left,"row_at":[row_at.x,row_at.y,row_at.z],"row_along":[row_along.x,row_along.z],
 		"row_follows":row_follows,"row_wait":row_wait}
+
+func valid_data(saved: Variant) -> bool:
+	if not saved is Dictionary: return false
+	var row: Dictionary = saved
+	if not ElementalState.whole(row.get("row_left"),0,int(COLUMNS[2])) or not row.get("row_follows") is bool or not ElementalState.number(row.get("row_wait")): return false
+	if not ElementalState.is_point(row.get("row_at")): return false
+	return row.get("row_along") is Array and (row.row_along as Array).size()==2 and (row.row_along as Array).all(func(item: Variant) -> bool: return ElementalState.number(item))
+
+func restore(saved: Dictionary) -> void:
+	row_left = int(saved.row_left)
+	row_at = ElementalState.point(saved.row_at)
+	row_along = Vector3(float(saved.row_along[0]),0.0,float(saved.row_along[1]))
+	row_follows = bool(saved.row_follows)
+	row_wait = float(saved.row_wait)

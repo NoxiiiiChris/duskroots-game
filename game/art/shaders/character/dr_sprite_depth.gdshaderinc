@@ -56,8 +56,9 @@ float dr_sprite_depth(vec3 view_pos, vec3 feet, mat4 view, mat4 inv_view, mat4 p
 // the feet line the card reaches under the terrain. Every effect pixel
 // therefore takes the depth of the ground point under the foot of its own
 // opaque column (`drop`: view metres from the pixel down to that foot; see
-// dr_column_rows): an upright spike sorts at its base, a flat ring like the
-// ground there. Never behind the upright plane `radius` in front of the feet.
+// dr_frame_column_rows, dr_frame_texel.gdshaderinc): an upright spike sorts at
+// its base, a flat ring like the ground there. Never behind the upright plane
+// `radius` in front of the feet.
 float dr_sprite_depth_grounded(vec3 view_pos, vec3 feet, mat4 view, mat4 inv_view, mat4 projection, float radius, float bias, float drop) {
 	vec3 ray = dr_view_ray(view_pos, projection);
 	float pull = dr_upright_pull(view_pos, feet, view, inv_view, ray, radius);
@@ -85,16 +86,4 @@ float dr_sprite_depth_flat(vec3 view_pos, vec3 feet, mat4 view, mat4 projection,
 	vec3 on_ground = view_pos + ray * along;
 	on_ground.z += bias;
 	return dr_view_depth(on_ground, projection);
-}
-
-// Opaque texels below `uv` in the same texture column, up to `max_rows`
-// (the foot of an effect part; dr_sprite_depth_grounded).
-float dr_column_rows(sampler2D tex, vec2 uv, vec2 texel, int max_rows) {
-	vec2 at = (floor(uv / texel) + 0.5) * texel;
-	float rows = 0.0;
-	for (int i = 1; i <= max_rows; i++) {
-		if (texture(tex, at + vec2(0.0, float(i) * texel.y)).a < 0.5) break;
-		rows += 1.0;
-	}
-	return rows;
 }

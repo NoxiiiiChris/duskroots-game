@@ -87,6 +87,9 @@ var picture := 0.0
 var settle_m := 0.0
 var _data: Dictionary = {}
 var _skim_state: CreatureLookState
+## A ground flight's lift over its place (m), worked out as it flies: its
+## look shows it, a parry takes it into its place.
+var skim_lift := 0.0
 ## Its light while it flies (its spec's; EffectLights).
 var light: OmniLight3D
 ## What it carries while it flies (its spec's sustain; made at its first flight).
@@ -196,6 +199,7 @@ func skim(shot: ProjectileLaunch, to: Vector3) -> void:
 	if spec.light_from_export>0.0:
 		var runtime: Dictionary = _data.runtime
 		_glow(_band(),float(runtime.light_range_m),float(runtime.light_energy)*spec.light_from_export)
+	_settle_lift()
 	_show_skim()
 
 ## Sets it flying from `from` to `to` (world points; add it to the tree
@@ -217,10 +221,15 @@ func launch(by: Node3D, from: Vector3, to: Vector3, amount: float, status: Array
 	if visual==null:
 		visual = AnimatedSprite3D.new()
 		add_child(visual)
-	# Fails closed: one that cannot be shown neither flies nor strikes.
-	var shown := library.get("frames") is SpriteFrames and _look(library,size)
+	# Fails closed: one that cannot be shown neither flies nor strikes, unless
+	# nothing is drawn here and its pictures alone are missing: then it flies
+	# unseen from its export's whole data (A4.8 boss rooms BR5).
+	var framed := library.get("frames") is SpriteFrames
+	var shown := framed and _look(library,size)
+	var unseen := not framed and not LookContract.draws() and LookContract.pictures_missing(data_root,library) and spec!=null and spec.flies_from(library.data)
+	if unseen: _data = library.data
 	visual.visible = shown
-	set_physics_process(shown)
+	set_physics_process(shown or unseen)
 
 ## Its look part (creature look package 1): bound once, a pooled relaunch
 ## shows the library again on the same sprite in this individual's style.
@@ -351,10 +360,11 @@ func reflect(by: Node3D) -> void:
 	var thrower := source
 	var back := origin
 	# A ground flight flies back from where it is seen: its picture's lift goes into its place.
-	if spec!=null and spec.flight=="level_ground" and visual!=null:
-		global_position.y += visual.position.y
-		if light!=null: light.position.y -= visual.position.y
-		visual.position.y = 0.0
+	if spec!=null and spec.flight=="level_ground":
+		global_position.y += skim_lift
+		if light!=null: light.position.y -= skim_lift
+		if visual!=null: visual.position.y = 0.0
+		skim_lift = 0.0
 	if is_instance_valid(thrower):
 		var lifted: Variant = thrower.get("altitude")
 		back = thrower.global_position+Vector3.UP*(float(lifted) if lifted is float else 0.0)
@@ -548,6 +558,7 @@ func _skim(delta: float) -> void:
 	if trail_in<=0.0:
 		trail_in = trail_every
 		_shed(TRAIL_AMOUNT,TRAIL_STRENGTH)
+	_settle_lift()
 	_show_skim()
 
 ## The player stands in a ground flight's way: within its reach of the
@@ -558,11 +569,15 @@ func _skims_player() -> bool:
 	var to: Vector3 = impacts.player.global_position-global_position
 	return absf(to.y)<=MobFooting.CLIMB and Vector2(to.x,to.z).length()<=hit_reach+PlayerScript.BODY_RADIUS
 
+## A ground flight's lift: its height over its picture's.
+func _settle_lift() -> void:
+	skim_lift = CreatureLook.picture_rise(_data,height-picture)
+
 ## A ground flight's picture: lifted as far as its height stands above its
 ## picture's, its light at its picture's height over that, its glow whole.
 func _show_skim() -> void:
 	if creature_look==null: return
-	var lift := CreatureLook.picture_rise(_data,height-picture)
+	var lift := skim_lift
 	if _skim_state==null:
 		_skim_state = CreatureLookState.new()
 		_skim_state.channel = spec.channel

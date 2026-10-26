@@ -137,8 +137,9 @@ func _ready() -> void:
 	display_adapter = DisplaySettingsAdapter.new(get_window())
 	var hud_sizes := HudScaleSettingsAdapter.new()
 	var spells_adapter := SpellsDevSettingsAdapter.new()
+	var voice_adapter := VoiceSettingsAdapter.new()
 	settings.start(settings_path,[LocaleSettingsAdapter.new(),numbers_adapter,InputSettingsAdapter.new(),AudioSettingsAdapter.new(),display_adapter,quality_adapter,
-		hud_sizes,spells_adapter])
+		hud_sizes,spells_adapter,voice_adapter])
 	if get_tree().get_script()!=null and catalogue_root==WorldCatalogue.DEFAULT_ROOT:
 		catalogue_root = "user://duskroot_test_runs/worlds"
 	catalogue = WorldCatalogue.new(catalogue_root)
@@ -196,6 +197,7 @@ func _ready() -> void:
 	session.configure(self)
 	session.emoted.connect(_on_emoted)
 	spells_adapter.bind(session)
+	voice_adapter.bind(session)
 	spaces = WorldSpaces.create(self)
 	add_child(spaces)
 	get_tree().auto_accept_quit = false
@@ -279,6 +281,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	player.name = "LocalRifthollow"
 	add_child(player)
 	player.actor_id = session.actor_id
+	session.voice_player(player)
 	player_input = LocalPlayerInput.attach(player)
 	# Its physics body follows every placement at once (the world's start just below too).
 	PlacementWatch.follow(player,false)
@@ -629,13 +632,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			show_menu()
 		get_viewport().set_input_as_handled()
 
-## An accepted emote shows over its actor: the local player's figure today
-## (the bodies of other players come with A5).
+## An accepted emote shows over its actor, called in its voice: the local
+## player's figure today (the bodies of other players come with A5).
 func _on_emoted(event: EmoteEvent) -> void:
 	if player==null or event.actor_id!=session.actor_id: return
 	OverheadBubbles.of(player,OverheadBubbles.PLAYER_HEAD).emote(event.emote_id,OverheadBubbles.EMOTE,session.night_now())
-	var voice := EmoteTable.voice(event.emote_id)
-	if audio!=null and not voice.is_empty(): audio.play(voice)
 
 func set_zoom_target(delta_size: float) -> void:
 	zoom_target = clampf(zoom_target+delta_size,CAMERA_MIN_SIZE,CAMERA_MAX_SIZE)

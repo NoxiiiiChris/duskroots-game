@@ -41,8 +41,7 @@ vec3 srgb_to_linear(vec3 c) {
 	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
 }
 
-// The frame is read through dr_frame_texel (frame_reader on: a Slime's frame of its own or sheet cell; off:
-// the sampler, as every other kind reads it).
+// The frame is read through dr_frame_texel (a frame of its own or a sheet's cell).
 float is_crack(vec2 uv) {
 	vec4 c = dr_frame_read(frame_texture, uv);
 	if (halo_source == 1) {
@@ -90,6 +89,6 @@ void fragment() {
 	// Never sinks into what stands behind or beside it (dr_sprite_depth).
 	DEPTH = ground_depth
 		? dr_sprite_depth_grounded(VERTEX, NODE_POSITION_WORLD, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, depth_radius, 0.01 + depth_bias,
-			(frame_reader ? dr_frame_column_rows(frame_texture, UV, column_scan) : dr_column_rows(frame_texture, UV, texel_size, column_scan)) * texel_world)
+			dr_frame_column_rows(frame_texture, UV, column_scan) * texel_world)
 		: dr_sprite_depth(VERTEX, NODE_POSITION_WORLD, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, depth_radius, 0.01);
 }

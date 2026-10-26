@@ -1,74 +1,41 @@
 class_name RiftTool
 extends Node3D
 ## The rift tool (A2, alpha-plan §4.1, revised with the user 2026-09-25): one
-## tool whose mode, work, template, material and piece are chosen on the mode
-## wheel (A4.8 part 6, §4.2: `wheel`, ModeWheel). In Shape and Dissolve the focus crystal floats
-## centred over the selected 0.5 m cell (A4.5, user 2026-09-28: not on the
-## pointer). Holding the use button draws a
-## lasso on that grid; on release the drawn cells (a closed loop also fills its
-## inside) are brought to a flat target level: the ground height where the
-## stroke started plus N steps of 0.25 m (Shape only fills up to it, Dissolve
-## only cuts down to it). Templates from the wheel change what the stroke
-## makes: free, stairs, ramp, level (both directions), wall, pillar, swap
-## (A4.5). Fight
-## swings a stepped element slash that replaces the punch. Magic (A6) and
-## Bind (A7) are locked. Every change is a TerrainEditAuthority intent;
-## Dissolve and Fight cost rift energy; building costs material (A3).
-## Matter memory (A3, alpha-plan §5.1): dissolving credits the materials of
-## the removed steps, props and remnants (click or lasso) to the player's
-## MatterMemory; Shape builds the selected material (the wheel's layer) and
-## builds as much as there is. Wall, Pillar, Stairs and Ramp are discovered
-## by drawing them freehand (or from a rift remnant).
-## Mouse: LMB use, [ ] (and the wheel while drawing) height, H soft/hard,
-## F fusion; the wheel's own keys are listed in RiftToolWheel. Controller:
-## RT use, LB held + d-pad up/down height, right stick aims, Back fusion
-## (held: the A4.5 grid). A started
-## stroke is cancelled with RMB, Esc or pad B (A4).
-## A4 layer "Bauten" (Shape): the rift core, door, window and
-## chest are placed with a click (a ghost at the cursor; R / pad LB rotates),
-## fences are drawn as a line, plates and roofs as a lasso lid on the level
-## where the stroke starts (flat, stepped gable, stepped hip). Dissolve
-## removes a clicked piece, a clicked plate's whole group, or an echo. All
-## of it goes through the StructureAuthority (world.submit_structure).
-## A4.5 higher levels (alpha-plan §7.2): the cursor ray meets terrain and
-## plates (what the housing cutaway hides is passed through); a stroke starts
-## on the surface it hit and every column is routed to what stands there:
-## terrain columns go to the TerrainEditAuthority, plate columns build new
-## plates on top ("plates") or dissolve plate steps ("cut"). Pieces stand on
-## the aimed surface. Q / pad R3 locks the current level (a gold plane): the
-## cursor stays on it, strokes continue over gaps as plates in the air, and
-## ending a stroke keeps the lock. Dissolve takes plate steps like terrain;
-## Shift / pad LB held takes a plate's whole group.
+## tool whose mode and entry are chosen on the mode wheel (A4.8 part 6, §4.2:
+## `wheel`, ModeWheel). Since the build rework (A4.8 part 8, rift-tool.md
+## §4.3, build-rework.md §2) Bauen holds one band (BuildCatalogue): left
+## places the entry on the face aimed at the press (FaceAnchor; a held drag
+## paints a row at that start band), right breaks the aimed face
+## (RiftToolBreak); the focus crystal floats over the aimed cell (A4.5, user
+## 2026-09-28: not on the pointer). Blocks and shapes are plates of the
+## StructureAuthority, pieces and furniture its records; breaking natural
+## ground goes to the TerrainEditAuthority. The entry Graben digs corridors
+## and chambers (RiftToolDig; the size keys set its width, the mouse wheel its
+## slope while dragging). Fight swings a stepped element slash, Magie casts
+## (RiftToolMagic), Bind (A7) is locked. Dissolving and Fight cost rift
+## energy, building costs material (A3); broken matter is credited to the
+## player's MatterMemory (RiftToolMatter).
+## Mouse: LMB use, RMB the second button (RiftToolInput), F fusion; the
+## wheel's own keys are listed in RiftToolWheel. Controller: RT use, right
+## stick aims, Back fusion (held: the A4.5 grid). A started stroke is
+## dropped with Esc or pad B (A4).
 ## A4.5 QOL (alpha-plan §15): every tool action is one undo step (WorldUndo):
 ## Ctrl+Z / Ctrl+Y (macOS also Cmd), pad LB held + d-pad left/right. Pad LB
 ## alone rotates a piece on release, unless it was held for a chord.
 ## Pipette: middle click / pad LB held + Y takes over what the cursor shows.
 ## N / pad Back held shows a 0.5 m grid around the cursor; out of reach the
 ## focus crystal turns grey and a ring shows the reach (RiftToolPreview).
-## A4.8 tunnels: the third work Graben digs corridors and chambers into the
-## ground (RiftToolDig); the size keys set its width, the mouse wheel its
-## slope while dragging.
 
 signal changed
 
-## Stroke templates (the wheel's layer Vorlage).
-## "swap" (A4.5 QOL, Shape only): the stroke turns the top N steps of the
-## columns and plates under it into the chosen material in place.
-const TEMPLATES := ["free","stairs","ramp","level","wall","pillar","swap"]
-## A4 Bauten (the wheel's layer, Shape) and how each one is drawn.
-const BUILDS := ["core","door","window","fence","chest","plate","roof_gable","roof_hip","stairs","ladder"]
+## The band's pieces placed with a click (the fence is drawn as a row).
 const PIECES := ["core","door","window","chest","stairs","ladder"]
 ## Stairs and ladders find their own height (A4.5); the ladder waits for
 ## the Rifthollow climb clip (fails closed until the user approves it).
 const RISING := ["stairs","ladder"]
-## A4.5 furnishing (the wheel's layer Einrichten, own plot only).
+## A4.5 furnishing (the band's furniture, own plot only).
 const FURNISH := StructureLayer.FURNITURE
 const CLIMB_READY := true
-const LIDS := ["plate","roof_gable","roof_hip"]
-## Roof forms: not built underground (user 2026-10-09; a flat plate is).
-const ROOFS := ["roof_gable","roof_hip"]
-const MIN_STEPS := 1
-const MAX_STEPS := 16
 const MAX_CELLS := TerrainEditAuthority.MAX_AREA
 ## Controller reticle radius (metres) around the player.
 const PAD_REACH := 7.0
@@ -78,12 +45,6 @@ const PAD_DEADZONE := 0.2
 const DISSOLVE_STEPS_PER_POOL := MaterialRegistry.DISSOLVE_STEPS_PER_POOL
 ## A dissolved prop or remnant costs the energy of this many column steps.
 const PROP_ENERGY_STEPS := 4
-## Shape discovery rules (user decision 2026-09-26).
-const WALL_MIN_CELLS := 6
-const WALL_MIN_STEPS := 4
-const PILLAR_MIN_STEPS := 8
-const STAIRS_BUILDS := 3
-const RAMP_BUILDS := 4
 const MESSAGE_SECONDS := 1.6
 ## Height (m) the crystal floats above the surface of the selected cell.
 const FOCUS_HOVER := 0.9
@@ -92,23 +53,30 @@ const AIM_INSET := 0.06
 
 var app: Node
 var world: GeneratedWorld
-var template := 0
-var style := "hard"
-## Selected building material.
+## The band's entry (a BuildCatalogue id) and the building material: the
+## last block chosen, which the shapes take (A4.8 part 8).
+var entry := ""
 var material := "earth"
-## Preview: material steps the current stroke needs vs has (A3).
-var need := 0
-var have := 0
 ## Ancient lore card (A3 teaser): {ancient, line, time}; empty = hidden.
 var lore_card := {}
 const LORE_SECONDS := 7.0
-var steps := 2
 var using := false
 var target_point := Vector3.ZERO
 var target_column: Variant = null
-## The stroke: grid cells in drawing order and the ground level it started at.
+## The face aimed at now (FaceAnchor, null for none), the one the press
+## aimed at (a row's start band), and the face a held right click breaks.
+var anchor: FaceAnchor = null
+var start: FaceAnchor = null
+var breaking: FaceAnchor = null
+## The columns a held right click passed: its row, broken at the start
+## face's band (A4.8 part 8 package 6b).
+var break_path: Array[Vector2i] = []
+## The stroke: grid cells in drawing order and the step its cells start on;
+## the direction its stair steps and slopes rise (a StructureLayer.DIRS
+## index, away from the figure at the press).
 var path: Array[Vector2i] = []
 var base_level := 0
+var shape_dir := 0
 var element := ""
 var message := ""
 ## Counts the messages said, so the presentation sends each one once to the
@@ -121,6 +89,7 @@ var _message_time := 0.0
 var _serial := 0
 ## The stroke, aim, matter and fight parts of the tool (split in A4.5).
 var strokes := RiftToolStroke.new()
+var breaker := RiftToolBreak.new()
 var aimer := RiftToolAim.new()
 var ledger := RiftToolMatter.new()
 var fight := RiftToolFight.new()
@@ -130,39 +99,29 @@ var pipette := RiftToolPick.new()
 ## The mode wheel: its input and facts (`dial`) and its selection (`wheel`).
 var dial := RiftToolWheel.new()
 var wheel: ModeWheel = dial.state
+## Its input events (RiftToolInput, split in A4.8 part 8), wired at once
+## (tests read events of a tool that was never configured).
+var keys := RiftToolInput.new(self)
 var pad := false
 var focus: Node3D
 var beam: MeshInstance3D
-## Stroke ghosts, level lock plane, grid and reach ring (RiftToolPreview).
+## Block, row and break ghosts, grid and reach ring (RiftToolPreview).
 var ghosts: RiftToolPreview
-## A4: the chosen Bauten entry ("" = terrain templates), its rotation, the
-## structure under the cursor ({piece: id} / {plate: key, group}), the
-## surface level there, and the cost of what the cursor or stroke would build.
+## A4: the piece or furniture the band's entry places ("" for a block, a
+## shape or Graben), its rotation, the step the aimed cell starts on, and
+## the cost of what the cursor or row would build.
 var build := ""
 var build_rot := 0
-var target_structure := {}
-## The piece or plate under the cursor in any mode ({piece} / {plate, group}; pipette).
-var pointed := {}
 var target_level := 0
 var cost_preview := {}
-var removing := {}
-## A4.5 level lock: on, and the locked surface step.
-var level_lock := false
-var lock_level := 0
-## A4.5 QOL: the 0.5 m grid is shown (N / pad Back held GRID_HOLD s; a
-## short Back opens the fusion panel), the cursor is out of reach.
+## A4.5 QOL: the 0.5 m grid is shown (N / pad Back held
+## RiftToolInput.GRID_HOLD s; a short Back opens the fusion panel), the
+## cursor is out of reach.
 var grid_on := false
-const GRID_HOLD := 0.5
-## Pad Back held this long opens the Rissgeflecht (user 2026-10-15).
-const RIFTWEAVE_HOLD := 1.2
-var _back_time := -1.0
-var _back_fired := false
 var _far := false
 ## The pad reticle drops onto the highest surface below this height (m)
 ## over the player's feet: the floor or roof they stand on, not the one above.
 const PAD_HEAD := 1.9
-## Pad LB was held for a chord (undo/redo, a stroke): no rotation on release.
-var _chorded := false
 ## Game-time clock of the crystal's bob and spin (frame-exact under a fixed
 ## frame rate, e.g. promo captures; wall-clock time would stutter there).
 var _clock := 0.0
@@ -170,6 +129,7 @@ var _clock := 0.0
 func configure(owner_app: Node) -> void:
 	app = owner_app
 	strokes.tool = self
+	breaker.tool = self
 	aimer.tool = self
 	ledger.tool = self
 	fight.tool = self
@@ -213,19 +173,17 @@ func intent_id(kind: String) -> String:
 func actor() -> String:
 	return app.session.actor_id if app!=null and app.session!=null else DuskrootSession.SOLO_ACTOR
 
-## What the use button does: "shape", "dissolve", "fight", or a locked mode.
+## What the use button does: "build", "dig", "fight", "magic" or "bind".
 func current_mode() -> String:
 	return wheel.action()
 
-func current_template() -> String:
-	return TEMPLATES[template]
-
-## True while a Shape stroke swaps materials instead of building.
-func swapping() -> bool:
-	return current_mode()=="shape" and build=="" and current_template()=="swap"
-
+## True in Bauen (placing, breaking or Graben): the tool aims at the world.
 func terrain_mode() -> bool:
-	return current_mode() in [ModeWheel.SHAPE,ModeWheel.DISSOLVE,ModeWheel.DIG]
+	return current_mode() in [ModeWheel.BUILD,ModeWheel.DIG]
+
+## True while Bauen places the band's entry (not Graben).
+func building() -> bool:
+	return current_mode()==ModeWheel.BUILD
 
 ## True while the work Graben is chosen (RiftToolDig).
 func digging() -> bool:
@@ -238,85 +196,10 @@ func _active() -> bool:
 func _input(event: InputEvent) -> void:
 	if _active() and handle(event): get_viewport().set_input_as_handled()
 
-## Reads one input event of the active tool; true when the tool used it.
+## Reads one input event of the active tool; true when the tool used it
+## (RiftToolInput).
 func handle(event: InputEvent) -> bool:
-	if event is InputEventMouseMotion: pad = false
-	elif event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value)>0.3: pad = true
-	var handled := true
-	if using and (_right_click(event) or event.is_action_pressed("menu") or event.is_action_pressed("tool_cancel")):
-		# A started stroke is dropped (user 2026-09-27): RMB, Esc or pad B;
-		# nothing is built, the layer and the pause menu stay as they are.
-		_cancel()
-		say(DuskrootLocale.t("TOOL_CANCELLED"))
-	elif event.is_action_pressed("tool_use"):
-		_chorded = _chorded or Input.is_action_pressed("tool_chord")
-		_begin()
-	elif event.is_action_released("tool_use"):
-		_end()
-	elif event.is_action_pressed("tool_ult") or _ult_chord(event):
-		# The ult key (user 2026-10-18: X, on the pad LB held with RB): the
-		# equipped ult in Kampf and Magie (ults, Documentation/plan/ults.md).
-		if event is InputEventJoypadButton: _chorded = true
-		magic.ult()
-	elif event.is_action_pressed("tool_undo") or (_chord(event) and event.is_action_pressed("wheel_entry_prev")):
-		_chorded = true
-		step_back(true)
-	elif event.is_action_pressed("tool_redo") or (_chord(event) and event.is_action_pressed("wheel_entry_next")):
-		_chorded = true
-		step_back(false)
-	elif event.is_action_pressed("tool_pick") or (event.is_action_pressed("sit") and Input.is_action_pressed("tool_chord")):
-		_chorded = true
-		pick()
-	elif event.is_action_pressed("tool_grid"):
-		toggle_grid()
-	elif event.is_action_pressed("tool_back"):
-		_back_time = 0.0
-		_back_fired = false
-	elif event.is_action_released("tool_back"):
-		# A short press opens the fusion panel (held: the grid, see _process).
-		if _back_time>=0.0 and not _back_fired and app.fusion!=null: app.fusion.toggle()
-		_back_time = -1.0
-	elif event.is_action_pressed("tool_size_up") or (_chord(event) and event.is_action_pressed("wheel_layer_prev")):
-		_chorded = _chorded or _chord(event)
-		_size(1)
-	elif event.is_action_pressed("tool_size_down") or (_chord(event) and event.is_action_pressed("wheel_layer_next")):
-		_chorded = _chorded or _chord(event)
-		_size(-1)
-	elif event.is_action_pressed("tool_style"):
-		toggle_style()
-	elif event.is_action_pressed("tool_level_lock"):
-		toggle_lock()
-	elif event is InputEventJoypadButton and event.is_action_pressed("tool_chord"):
-		_chorded = false
-		handled = false
-	elif event is InputEventJoypadButton and event.is_action_released("tool_rotate"):
-		if not _chorded: rotate_build()
-		_chorded = false
-	elif event.is_action_pressed("tool_rotate") and not event is InputEventJoypadButton:
-		rotate_build()
-	elif using and InputBindings.is_wheel(event) and event.pressed and not InputBindings.is_wheel_zoom(event):
-		# While a stroke is drawn the wheel picks its height (Graben: its
-		# slope) instead of an entry.
-		var dir := 1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1
-		if digging(): digger.adjust_slope(dir)
-		else: adjust_steps(dir)
-	else:
-		handled = dial.handle(event)
-	return handled
-
-## The size keys: the height, or Graben's width before the drag and its
-## slope while it is dragged (the pad's chord sends them too).
-func _size(dir: int) -> void:
-	if not digging(): adjust_steps(dir)
-	elif using: digger.adjust_slope(dir)
-	else: digger.adjust_width(dir)
-
-func _right_click(event: InputEvent) -> bool:
-	return event is InputEventMouseButton and event.is_action_pressed("wheel_layer_next")
-
-## True for a pad button pressed while the chord key (LB) is held.
-func _chord(event: InputEvent) -> bool:
-	return event is InputEventJoypadButton and Input.is_action_pressed("tool_chord")
+	return keys.handle(event)
 
 ## N / pad Back held: shows or hides the 0.5 m grid around the cursor.
 func toggle_grid() -> void:
@@ -334,7 +217,7 @@ func out_of_reach() -> bool:
 
 ## R / pad LB: turns the piece being placed.
 func rotate_build() -> void:
-	if build=="" or current_mode()!="shape": return
+	if build=="" or not building(): return
 	build_rot = (build_rot+1)%4
 	changed.emit()
 
@@ -357,7 +240,7 @@ func step_back(back: bool) -> void:
 	elif reason=="find": say(DuskrootLocale.t("TOOL_UNDO_FIND"))
 	else: say(reason_text(reason))
 
-## Display name of a Bauten or furnishing entry.
+## Display name of a piece or furniture kind.
 static func build_name(id: String) -> String:
 	return DuskrootLocale.t(("FURN_" if id in FURNISH else "BUILD_")+id.to_upper())
 
@@ -365,22 +248,22 @@ static func build_name(id: String) -> String:
 func pick() -> void:
 	pipette.pick()
 
-## Puts the wheel on `action`: "shape", "dissolve" or a mode id (captures, tests).
+## Puts the wheel on `action`: "dig" (Graben), "build" (the band, leaving
+## Graben for the building material's block) or a mode id (captures, tests).
 func set_action(action: String) -> void:
 	_cancel()
-	if action in ModeWheel.WORKS: dial.choose(ModeWheel.WORK,action)
-	elif action in ModeWheel.MODES: wheel.set_mode(ModeWheel.MODES.find(action))
+	if action==ModeWheel.DIG: dial.choose(ModeWheel.BAND,BuildCatalogue.DIG)
+	elif action in ModeWheel.MODES:
+		wheel.set_mode(ModeWheel.MODES.find(action))
+		if action==ModeWheel.BUILD and wheel.selected(ModeWheel.BAND)==BuildCatalogue.DIG:
+			var block := BuildCatalogue.id(BuildCatalogue.BLOCK,material)
+			var entries := wheel.entries(ModeWheel.BAND)
+			dial.choose(ModeWheel.BAND,block if block in entries else str(entries[0]))
 	changed.emit()
 
 ## Drops a started stroke without a word (a mode switch).
 func drop_stroke() -> void:
 	_cancel()
-
-func set_template(index: int) -> void:
-	var memory := matter()
-	var next: String = TEMPLATES[clampi(index,0,TEMPLATES.size()-1)]
-	if memory!=null and not memory.has_shape(next): return
-	dial.choose(ModeWheel.TEMPLATE,next)
 
 ## True while the player stands on a plot they own (furnishing).
 func on_own_plot() -> bool:
@@ -389,56 +272,38 @@ func on_own_plot() -> bool:
 	var core := world.builds.plot_at(TerrainEdits.column_at(feet.x,feet.z))
 	return not core.is_empty() and core.owner==actor()
 
-## A4: picks a Bauten or furnishing entry (Shape).
+## A4: picks the band's entry of a piece or furniture kind.
 func set_build(id: String) -> void:
-	var list := ModeWheel.FURNISH if id in FURNISH else ModeWheel.BUILDS
-	if not id in FURNISH and not id in BUILDS: return
-	var why := dial.blocked(list,id)
+	var picked := BuildCatalogue.of_build(id)
+	if picked.is_empty(): return
+	var why := dial.blocked(ModeWheel.BAND,picked)
 	if not why.is_empty():
 		say(why)
 		return
-	dial.choose(ModeWheel.WORK,ModeWheel.SHAPE)
-	dial.choose(list,id)
+	dial.choose(ModeWheel.BAND,picked)
 
+## Picks the block of material `id` (known and buildable) into the band.
 func set_material(id: String) -> void:
 	var memory := matter()
 	if not MaterialRegistry.buildable(id) or (memory!=null and not memory.knows(id)): return
 	material = id
 	dial.sync()
-	dial.choose(ModeWheel.MATERIAL,id)
+	dial.choose(ModeWheel.BAND,BuildCatalogue.id(BuildCatalogue.BLOCK,id))
+
+## Picks a shape of the band (half, stair, slope) in the building material.
+func set_shape(id: String) -> void:
+	if id in BuildCatalogue.SHAPES: dial.choose(ModeWheel.BAND,BuildCatalogue.id(BuildCatalogue.SHAPE,id))
 
 func matter() -> MatterMemory:
 	return app.session.world.player_matter(actor()) if app!=null and app.session!=null and app.session.world!=null else null
 
-## Q / pad R3: locks the level under the cursor, or frees it again.
-func toggle_lock() -> void:
-	if level_lock:
-		level_lock = false
-		say(DuskrootLocale.t("TOOL_LEVEL_FREE"))
-	elif target_column!=null:
-		level_lock = true
-		lock_level = target_level
-		say(DuskrootLocale.t("TOOL_LEVEL_LOCKED") % DuskrootLocale.decimal(float(lock_level)*TerrainEdits.STEP_METRES,2,true))
-	changed.emit()
-
-func toggle_style() -> void:
-	style = "hard" if style=="soft" else "soft"
-	changed.emit()
-
-func adjust_steps(amount: int) -> void:
-	steps = clampi(steps+amount,MIN_STEPS,MAX_STEPS)
-	changed.emit()
-
 func _cancel() -> void:
 	using = false
 	path.clear()
-	removing = {}
+	start = null
+	breaking = null
+	break_path.clear()
 	if app!=null and app.audio!=null: app.audio.stop_loop(&"rift_lasso")
-
-## Whether `event` is the pad's ult chord: RB (sprint) pressed while LB
-## (the tool's chord key) is held, in a mode an ult is cast in.
-func _ult_chord(event: InputEvent) -> bool:
-	return event is InputEventJoypadButton and event.is_action_pressed("sprint") and Input.is_action_pressed("tool_chord") and ult_mode()
 
 ## Whether the tool is in a mode the ult key casts in (Kampf, Magie): there
 ## the pad's LB with RB is the ult, not a sprint (LocalPlayerInput's veto).
@@ -468,18 +333,19 @@ func _begin() -> void:
 			fight.slash()
 		"magic":
 			magic.press()
-		"shape","dissolve","dig":
-			if target_column==null: return
+		ModeWheel.BUILD,ModeWheel.DIG:
+			if target_column==null or (building() and anchor==null): return
 			using = true
 			# Standing, the body turns to the focus and channels (user 2026-09-30).
 			app.player.face_toward(target_point-app.player.global_position)
 			path.clear()
 			path.append(target_column)
-			# The stroke starts on the aimed surface (terrain, a plate top or
-			# the locked level, A4.5).
+			# The row starts on the aimed face's cell (FaceAnchor); its stair
+			# steps and slopes rise away from the figure.
 			base_level = target_level
+			start = anchor
+			if building(): shape_dir = FaceAnchor.away(app.player.global_position,target_column)
 			if digging(): digger.begin()
-			if current_mode()=="dissolve" and not target_structure.is_empty(): removing = target_structure.duplicate()
 			if app.audio!=null: app.audio.start_loop(&"rift_lasso",&"sfx_rift_lasso_loop")
 
 func _end() -> void:
@@ -495,6 +361,34 @@ func _end() -> void:
 		world.undo.end()
 		_result_sound()
 	_cancel()
+
+## Right click in Bauen pressed: the face aimed now is what its release
+## breaks (A4.8 part 8; not while a row is drawn); held and dragged, every
+## column the aim passes joins its row (`extend_break`).
+func begin_break() -> void:
+	if using or not building() or _body_refused(): return
+	breaking = anchor
+	break_path.clear()
+	if anchor!=null: break_path.append(anchor.column)
+
+## While right click is held: the row grows to `column` along a grid line.
+func extend_break(column: Vector2i) -> void:
+	if breaking!=null: RiftToolStroke.extend_path(break_path,column)
+
+## Right click let go: breaks the face aimed at the press, or the row at its
+## band (RiftToolBreak), one undo step.
+func end_break() -> void:
+	var target := breaking
+	var row := break_path.duplicate()
+	breaking = null
+	break_path.clear()
+	if target==null or using or _body_refused(): return
+	last_result = {}
+	world.undo.begin(actor())
+	if row.size()>1: breaker.submit_row(target,row)
+	else: breaker.submit(target)
+	world.undo.end()
+	_result_sound()
 
 ## True (and said) while the body's hands are taken and the tool rests: in
 ## deep water until the tread-water clips come (user 2026-10-23,
@@ -521,8 +415,9 @@ func _result_sound() -> void:
 ## chosen (WorldSpaces: every space has its own tool).
 func take_over(other: RiftTool) -> void:
 	wheel.from_dict(other.wheel.to_dict())
-	steps = other.steps
-	style = other.style
+	# The shapes take the last block's material, which no band entry names
+	# while a shape is chosen (Codex 2026-10-25).
+	material = other.material
 	build_rot = other.build_rot
 	grid_on = other.grid_on
 	digger.width = other.digger.width
@@ -575,17 +470,10 @@ func _process(delta: float) -> void:
 		_cancel()
 		# A held spell ends, what it showed goes (a menu, a panel, the world closing).
 		magic.drop()
-		_back_time = -1.0
+		keys.back_time = -1.0
+		keys.second_held = false
 		return
-	if _back_time>=0.0:
-		_back_time += delta
-		if _back_time>=GRID_HOLD and not _back_fired:
-			_back_fired = true
-			toggle_grid()
-		var riftweave: Variant = app.get("riftweave")   # the app wires its screen in with the world
-		if _back_time>=RIFTWEAVE_HOLD and _back_fired and riftweave is RiftweaveScreen and not riftweave.is_open():
-			_back_time = -1.0
-			if riftweave.open(): toggle_grid()   # the grid of the first stage goes back
+	keys.hold(delta)
 	fight.tick(delta)
 	_veto_sprint()
 	magic.tick(delta,current_mode())
@@ -603,6 +491,7 @@ func _process(delta: float) -> void:
 		_far = not _far
 		RiftFx.recolor_focus(focus,RiftFx.OUT_OF_REACH if _far else element)
 	if using and target_column!=null: strokes.extend(target_column)
+	if breaking!=null and anchor!=null: extend_break(anchor.column)
 	var feet: Vector3 = app.player.global_position
 	var right: Vector3 = app.camera.global_transform.basis.x
 	right = Vector3(right.x,0.0,right.z).normalized()

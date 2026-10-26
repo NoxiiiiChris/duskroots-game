@@ -12291,48 +12291,6 @@
   "source": "ElevenLabs Sound Effects API",
   "source_sha256": "6a42a2838b32c3299715a44c0fb6dde96c66d790eaeb701aaf027eebb1053b22"
  },
- "res://assets/runtime/audio/sfx/sfx_rift_template/sfx_rift_template_01.ogg": {
-  "duration_seconds": 1.2,
-  "game_file": "res://assets/runtime/audio/sfx/sfx_rift_template/sfx_rift_template_01.ogg",
-  "game_sha256": "dd57cd403573d98cca39d46c433a77d8e498a65fb5e2d1ce346c21f45210c9c4",
-  "generated": "2026-09-30T08:48:48+00:00",
-  "id": "sfx_rift_template",
-  "loop": false,
-  "model_id": "eleven_text_to_sound_v2",
-  "output_format": "mp3_44100_128",
-  "prompt": "A block of earth snapping into shape at once, heavy stone thump with a crystal shimmer burst on top",
-  "prompt_influence": 0.4,
-  "source": "ElevenLabs Sound Effects API",
-  "source_sha256": "759c470a6c86350c04146e315b5c7a6b3e122eea9c213302fd56d1cce9b73ee9"
- },
- "res://assets/runtime/audio/sfx/sfx_rift_template/sfx_rift_template_02.ogg": {
-  "duration_seconds": 1.2,
-  "game_file": "res://assets/runtime/audio/sfx/sfx_rift_template/sfx_rift_template_02.ogg",
-  "game_sha256": "82ff20e37aa83db0b510cbe70ed3ec3ed66efc34cdf1da3d44fc696225a3c79b",
-  "generated": "2026-09-30T08:48:50+00:00",
-  "id": "sfx_rift_template",
-  "loop": false,
-  "model_id": "eleven_text_to_sound_v2",
-  "output_format": "mp3_44100_128",
-  "prompt": "A block of earth snapping into shape at once, heavy stone thump with a crystal shimmer burst on top",
-  "prompt_influence": 0.4,
-  "source": "ElevenLabs Sound Effects API",
-  "source_sha256": "9a724be73f8390e42b37f7a0c11be989e478a756fb3b8c37cd0719bd05fa7dbb"
- },
- "res://assets/runtime/audio/sfx/sfx_rift_template/sfx_rift_template_03.ogg": {
-  "duration_seconds": 1.2,
-  "game_file": "res://assets/runtime/audio/sfx/sfx_rift_template/sfx_rift_template_03.ogg",
-  "game_sha256": "419ba85b0ae635998845d82767ac81004043378bc5be950a9b79696ae4ce5b59",
-  "generated": "2026-09-30T08:48:51+00:00",
-  "id": "sfx_rift_template",
-  "loop": false,
-  "model_id": "eleven_text_to_sound_v2",
-  "output_format": "mp3_44100_128",
-  "prompt": "A block of earth snapping into shape at once, heavy stone thump with a crystal shimmer burst on top",
-  "prompt_influence": 0.4,
-  "source": "ElevenLabs Sound Effects API",
-  "source_sha256": "a59b5e7295d52c46cc575e40eaa5a00f204bdc4d743f0147cc8922cc87779e95"
- },
  "res://assets/runtime/audio/sfx/sfx_rift_water_scoop/sfx_rift_water_scoop_01.ogg": {
   "duration_seconds": 1.0,
   "game_file": "res://assets/runtime/audio/sfx/sfx_rift_water_scoop/sfx_rift_water_scoop_01.ogg",

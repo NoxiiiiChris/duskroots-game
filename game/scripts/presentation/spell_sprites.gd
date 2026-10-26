@@ -334,7 +334,8 @@ func _give_back(sprite: AnimatedSprite3D) -> void:
 	sprite.stop()
 	sprite.visible = false
 	sprite.scale = REST_SCALE
-	# A resting sprite keeps no library alive (CreatureLibraries may let it go).
+	# A resting sprite keeps no library alive (CreatureLibraries may let it go);
+	# with the reader off its passes read an empty frame (dr_frame_texel).
 	sprite.sprite_frames = null
 	for material: ShaderMaterial in _passes_of(sprite):
 		material.set_shader_parameter("frame_texture",null)

@@ -1,0 +1,405 @@
+extends SceneTree
+## The build band (A4.8 part 8 packages 6a, 4b, 6b and 6d, build-rework.md §2.1,
+## §2.2, §2.4, §2.5), headless:
+##   * BuildCatalogue: the band's ids in the concept's order, what is valid,
+##     each entry's form, material, piece, name and disc;
+##   * FaceAnchor on a BuildSpace: a top, a side face's bands counted up from
+##     the face's bottom with the top band whole, a one-step top band, a
+##     ceiling a block hangs from, a hollow's floor, a plate's side, a stair's
+##     riser as its cell's top, a piece, the contour slack and a hit too far
+##     off the column's run; the direction a shape rises away from the figure;
+##   * a row: its plate cells at the start band (a block, a half block, a
+##     stair step with its direction) and what the authority builds of it on
+##     uneven ground;
+##   * breaking: the plan per owner (echo, piece, plate band, a band of the
+##     ground) and the terrain op "break" (package 4b): the top lowered by a
+##     block, a niche under it, a roof of ROOF holding and a thinner one
+##     falling, the scoop under water, the locks by interval (a chest's band
+##     stays, a band far under it breaks; a cut over a tunnel holding a chest),
+##     one band per column;
+##   * a right drag (package 6b): the row grows along the grid, its plan cuts
+##     the plates in the start band and breaks the ground in it, pieces only
+##     by a single click;
+##   * the ghosts (package 6d): every preview layer draws with a ghost shader
+##     that cuts per fragment, the StandardMaterial3D ghost looks are gone, a
+##     stair step's and a slope's ghost has its shape;
+##   * the build sounds (audio check 2026-10-26): a block placed or broken
+##     sounds in its own material, read from the edit's result, and the
+##     copper, iron and silver blocks as metal.
+
+const SEED := "1"
+const ACTOR := "solo"
+const STEP := TerrainEdits.STEP_METRES
+const SIZE := TerrainEdits.COLUMN_METRES
+## The flat test ground's top (steps) and the pillar's.
+const GROUND := 8
+const PILLAR := 12
+## The lowest floor of a column filled with TerrainHollows.MAX_SPANS hollows.
+const FULL_FLOOR := -60
+
+## The sounds' world as test doubles: the app with its tool's chosen material
+## (stone) and the audio that records what it plays.
+class FakeTool extends RefCounted:
+	var material := "stone"
+class FakeAudio extends Node:
+	var played: Array[StringName] = []
+	func play(id: StringName, _at: Variant = null) -> void:
+		played.append(id)
+class FakeApp extends Node:
+	var tool: FakeTool
+	var audio: FakeAudio
+	var player: Node3D = null
+
+## The water model as a test double: counts its solves and the columns of each.
+class CountingWater extends TerrainWater:
+	var solves: Array[Array] = []
+	func update(changed: Array) -> Array[Vector2i]:
+		solves.append(changed.duplicate())
+		var none: Array[Vector2i] = []
+		return none
+
+var checks := 0
+var failures := 0
+var _ids := 0
+var _clock := 0
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error("FAIL: "+message)
+
+func run() -> void:
+	DuskrootLocale.forced = "en"
+	DuskrootLocale.apply("en")
+	_catalogue()
+	_anchors()
+	_rows()
+	_breaks()
+	_broken_rows()
+	_ghosts()
+	_sounds()
+	print("BUILD BAND TESTS: %d checks, %d failures" % [checks,failures])
+	quit(1 if failures>0 else 0)
+
+func _tick() -> int:
+	_clock += 1000
+	return _clock
+
+func _catalogue() -> void:
+	var band := BuildCatalogue.entries(["earth","stone"] as Array[String])
+	var expected: Array[String] = ["block:earth","block:stone","shape:half","shape:stair","shape:slope",
+		"piece:core","piece:door","piece:window","piece:fence","piece:chest","piece:stairs","piece:ladder"]
+	for kind: String in StructureLayer.FURNITURE: expected.append("furn:"+kind)
+	expected.append(BuildCatalogue.DIG)
+	check(band==expected,"the band holds the blocks, the shapes, the pieces, the furniture and Graben, in that order (%s)" % str(band))
+	for id: String in ["block:earth","shape:slope","piece:ladder","furn:bed","tool:dig"]: check(BuildCatalogue.valid(id),"%s is an entry" % id)
+	for id: String in ["block:nonsense","block:water","piece:plate","piece:roof_gable","piece:roof_hip","shape:cube","tool:hammer","dig",":earth","earth:block",""]:
+		check(not BuildCatalogue.valid(id),"%s is no entry" % id)
+	check(BuildCatalogue.form("block:stone")==Vector2i(2,StructureLayer.SHAPE_NONE) and BuildCatalogue.form("shape:half")==Vector2i(1,StructureLayer.SHAPE_NONE)
+		and BuildCatalogue.form("shape:stair")==Vector2i(2,StructureLayer.SHAPE_STAIR) and BuildCatalogue.form("shape:slope")==Vector2i(2,StructureLayer.SHAPE_SLOPE),
+		"a block is two steps, a half block one, the stair step and the slope two with their shape")
+	check(BuildCatalogue.is_cell("block:stone") and BuildCatalogue.is_cell("shape:half") and not BuildCatalogue.is_cell("piece:door") and not BuildCatalogue.is_cell(BuildCatalogue.DIG),
+		"blocks and shapes are placed as cells, pieces and Graben are not")
+	check(BuildCatalogue.material_of("block:stone")=="stone" and BuildCatalogue.material_of("shape:stair").is_empty(),"a block names its material, a shape takes the last block's")
+	check(BuildCatalogue.build_of("piece:door")=="door" and BuildCatalogue.build_of("furn:bed")=="bed" and BuildCatalogue.build_of("block:stone").is_empty(),"pieces and furniture name their kind")
+	check(BuildCatalogue.of_build("door")=="piece:door" and BuildCatalogue.of_build("bed")=="furn:bed" and BuildCatalogue.of_build("plate").is_empty(),"a kind finds its entry; the plate has none")
+	check(BuildCatalogue.cell_cost("block:stone","stone")=={"stone":2} and BuildCatalogue.cell_cost("shape:half","wood")=={"wood":1} and BuildCatalogue.cell_cost("piece:door","wood").is_empty(),
+		"a cell costs a unit of its material per step")
+	for id: String in band:
+		var title := BuildCatalogue.label(id)
+		check(not title.is_empty() and title!=title.to_upper(),"%s has a name (%s)" % [id,title])
+		check(AbilityIcons.has(BuildCatalogue.disc(id)),"%s has a disc (%s)" % [id,BuildCatalogue.disc(id)])
+
+## A test ground: flat at GROUND round the origin, a pillar at (2, 2), a
+## column one step higher at (3, 3), a hollow [4, 6) under (4, 4), a block on
+## (5, 1), a stair step on (5, 5) rising toward +x, a chest on (0, 4).
+func _space() -> BuildSpace:
+	var generator := TerracedWorldGenerator.create(WorldSeed.create(SEED),WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.PROFILE),ChunkRuntimeCoordinator.WORLD)
+	var authority := TerrainEditAuthority.create(TerrainEdits.new(),TerrainNaturalField.create(generator))
+	var space := BuildSpace.of(StructureLayer.new(),authority).prospect()
+	for z in range(-2,9):
+		for x in range(-2,9):
+			space.override_height(Vector2i(x,z),GROUND)
+			space.override_spans(Vector2i(x,z),PackedInt32Array())
+	space.override_height(Vector2i(2,2),PILLAR)
+	space.override_height(Vector2i(3,3),GROUND+1)
+	space.override_spans(Vector2i(4,4),PackedInt32Array([4,6]))
+	space.override_plate(Vector2i(5,1),GROUND,StructureLayer.make_plate(MaterialRegistry.index_of("stone"),2,1))
+	space.override_plate(Vector2i(5,5),GROUND,StructureLayer.make_plate(MaterialRegistry.index_of("stone"),2,2,false,StructureLayer.SHAPE_STAIR,0))
+	space.override_piece("chest:0:8:4",{"id":"chest:0:8:4","kind":"chest","column":Vector2i(0,4),"level":GROUND,"rot":0,"owner":ACTOR,"data":{}})
+	return space
+
+## A point on column `column` (x, z offsets inside it, 0..1) at step height `steps`.
+static func _at(column: Vector2i, along: Vector2, steps: float) -> Vector3:
+	return Vector3((column.x+along.x)*SIZE,steps*STEP,(column.y+along.y)*SIZE)
+
+func _anchors() -> void:
+	var space := _space()
+	var top := FaceAnchor.of_hit(space,_at(Vector2i(1,1),Vector2(0.5,0.5),GROUND),Vector3.UP,FaceAnchor.GROUND)
+	check(top!=null and top.face==FaceAnchor.Face.UP and top.column==Vector2i(1,1) and top.band==Vector2i(GROUND-2,GROUND)
+		and top.air_column==Vector2i(1,1) and top.place_bottom(2)==GROUND,"a top places on it and breaks its top band")
+	# The pillar's west face: its air side is (1, 2) on the ground at GROUND.
+	var high := FaceAnchor.of_hit(space,_at(Vector2i(2,2),Vector2(0.0,0.5),GROUND+2.4),Vector3.LEFT,FaceAnchor.GROUND)
+	check(high!=null and high.face==FaceAnchor.Face.SIDE and high.side==2 and high.column==Vector2i(2,2) and high.air_column==Vector2i(1,2)
+		and high.band==Vector2i(GROUND+2,PILLAR) and high.place_bottom(2)==GROUND+2,"a side face's upper band reaches the pillar's top")
+	var low := FaceAnchor.of_hit(space,_at(Vector2i(2,2),Vector2(0.0,0.5),GROUND+0.4),Vector3.LEFT,FaceAnchor.GROUND)
+	check(low!=null and low.band==Vector2i(GROUND,GROUND+2) and low.place_bottom(2)==GROUND,"its lower band counts up from the face's bottom: a niche, a block beside it on the ground")
+	# One step above its neighbour: the band is that step.
+	var step := FaceAnchor.of_hit(space,_at(Vector2i(3,3),Vector2(0.5,0.0),GROUND+0.5),Vector3.FORWARD,FaceAnchor.GROUND)
+	check(step!=null and step.side==3 and step.air_column==Vector2i(3,2) and step.band==Vector2i(GROUND,GROUND+1),"a face one step high is one band of one step")
+	# The hollow under (4, 4): its ceiling and its floor.
+	var ceiling := FaceAnchor.of_hit(space,_at(Vector2i(4,4),Vector2(0.5,0.5),6),Vector3.DOWN,FaceAnchor.GROUND)
+	check(ceiling!=null and ceiling.face==FaceAnchor.Face.DOWN and ceiling.band==Vector2i(6,8) and ceiling.place_bottom(2)==4,
+		"a ceiling breaks upward from its bottom and a block hangs from it")
+	var floor := FaceAnchor.of_hit(space,_at(Vector2i(4,4),Vector2(0.5,0.5),4),Vector3.UP,FaceAnchor.GROUND)
+	check(floor!=null and floor.band==Vector2i(2,4) and floor.place_bottom(2)==4,"a hollow's floor breaks downward and places on it")
+	# The block on (5, 1): its west face places beside it on the ground.
+	var block := FaceAnchor.of_hit(space,_at(Vector2i(5,1),Vector2(0.0,0.5),GROUND+1.0),Vector3.LEFT,FaceAnchor.PLATE)
+	check(block!=null and block.owner==FaceAnchor.PLATE and block.plate==Vector3i(5,GROUND,1) and block.band==Vector2i(GROUND,GROUND+2)
+		and block.air_column==Vector2i(4,1) and block.place_bottom(2)==GROUND,"a plate's side names the plate and places beside it")
+	# The stair step's riser faces its own lower tread: that cell's top.
+	var riser := FaceAnchor.of_hit(space,_at(Vector2i(5,5),Vector2(0.5,0.5),GROUND+1.6),Vector3.LEFT,FaceAnchor.PLATE)
+	check(riser!=null and riser.face==FaceAnchor.Face.UP and riser.air_column==Vector2i(5,5) and riser.place_bottom(2)==GROUND+2,"a stair's riser is its cell's top")
+	var chest := FaceAnchor.of_hit(space,_at(Vector2i(0,4),Vector2(0.5,0.5),GROUND+1.6),Vector3.UP,FaceAnchor.PIECE)
+	check(chest!=null and chest.owner==FaceAnchor.PIECE and chest.piece=="chest:0:8:4" and chest.place_bottom(2)==GROUND+2,"a piece is found by its span")
+	var nothing := FaceAnchor.of_hit(space,_at(Vector2i(1,0),Vector2(0.5,0.5),GROUND+1.6),Vector3.UP,FaceAnchor.PIECE)
+	check(nothing==null,"a piece hit where no piece stands has no anchor")
+	# The contour: a hit a step above the stored top still finds it, one far off none.
+	var contour := FaceAnchor.of_hit(space,_at(Vector2i(1,1),Vector2(0.5,0.5),GROUND+1.2),Vector3.UP,FaceAnchor.GROUND)
+	check(contour!=null and contour.band==Vector2i(GROUND-2,GROUND),"a ground hit within the contour's slack takes its column's top")
+	check(FaceAnchor.of_hit(space,_at(Vector2i(1,1),Vector2(0.5,0.5),GROUND+6.0),Vector3.UP,FaceAnchor.GROUND)==null,"a hit far off every run has no anchor")
+	# A wall met from behind (its collision wound toward the rock, found in a
+	# cave 2026-10-26) is read from the ray's side.
+	check(RiftToolAim.facing(Vector3.RIGHT,Vector3(1.0,-0.5,0.2))==Vector3.LEFT and RiftToolAim.facing(Vector3.LEFT,Vector3(1.0,-0.5,0.2))==Vector3.LEFT
+		and RiftToolAim.facing(Vector3.UP,Vector3.DOWN)==Vector3.UP,"a face met from behind turns its normal toward the ray")
+	var behind := FaceAnchor.of_hit(space,_at(Vector2i(2,2),Vector2(0.0,0.5),GROUND+2.4),RiftToolAim.facing(Vector3.RIGHT,Vector3(1.0,-0.5,0.0)),FaceAnchor.GROUND)
+	check(behind!=null and behind.column==Vector2i(2,2) and behind.air_column==Vector2i(1,2),"so the pillar's west face hit from behind still places beside it")
+	# A stair step or slope rises away from the figure.
+	check(FaceAnchor.away(Vector3.ZERO,Vector2i(4,0))==0 and FaceAnchor.away(Vector3.ZERO,Vector2i(0,4))==1 and FaceAnchor.away(Vector3.ZERO,Vector2i(-4,0))==2
+		and FaceAnchor.away(Vector3.ZERO,Vector2i(0,-4))==3,"a shape rises away from the figure along the dominant axis")
+
+## A bare tool (no app, no world) holding a row.
+func _tool(entry: String, path: Array[Vector2i], bottom: int, dir: int) -> RiftTool:
+	var tool := RiftTool.new()
+	tool.strokes.tool = tool
+	tool.entry = entry
+	tool.path = path
+	tool.base_level = bottom
+	tool.shape_dir = dir
+	return tool
+
+func _rows() -> void:
+	var path: Array[Vector2i] = [Vector2i(1,6),Vector2i(2,6),Vector2i(2,6),Vector2i(3,6),Vector2i(4,6)]
+	var blocks := _tool("block:stone",path,GROUND,2)
+	check(blocks.strokes.row_cells()==[[1,6,GROUND,2,0,0],[2,6,GROUND,2,0,0],[3,6,GROUND,2,0,0],[4,6,GROUND,2,0,0]],"a row of blocks holds every cell passed once, at the start band")
+	var halves := _tool("shape:half",path,GROUND,2)
+	check(halves.strokes.row_cells()[0]==[1,6,GROUND,1,0,0],"a half block is one step")
+	var stairs := _tool("shape:stair",path,GROUND,2)
+	check(stairs.strokes.row_cells()[0]==[1,6,GROUND,2,StructureLayer.SHAPE_STAIR,2],"a stair step carries its direction")
+	var door := _tool("piece:door",path,GROUND,2)
+	check(door.strokes.row_cells().is_empty(),"a piece is no row of cells")
+	for tool: RiftTool in [blocks,halves,stairs,door]: tool.free()
+	# On uneven ground: a column higher than the band is skipped, a lower one
+	# holds beside it.
+	var generator := TerracedWorldGenerator.create(WorldSeed.create(SEED),WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.PROFILE),ChunkRuntimeCoordinator.WORLD)
+	var authority := TerrainEditAuthority.create(TerrainEdits.new(),TerrainNaturalField.create(generator))
+	authority.actor_position = func(_actor: String) -> Variant: return Vector3.ZERO
+	authority.gate.clock = _tick
+	var builds := StructureAuthority.create(StructureLayer.new(),authority)
+	builds.gate.clock = _tick
+	for entry: Array in [[1,GROUND],[2,PILLAR],[3,GROUND-2],[4,GROUND]]:
+		authority.edits.set_column(Vector2i(int(entry[0]),6),Vector3i(int(entry[1]),TerrainEdits.HARD,TerrainEdits.NO_WATER),1)
+	authority.edits.revision = maxi(authority.edits.revision,1)
+	var row := _tool("block:stone",path,GROUND,0)
+	var result := _structure(builds,"plates",{"cells":row.strokes.row_cells(),"material":"stone"})
+	row.free()
+	check(result.ok and (result.plates as Array).size()==3 and str(result.skipped)=="occupied_structure",
+		"the row builds where it lies in air and skips the higher column: %s %s" % [result.reason,str(result.get("plates",[]))])
+	check(builds.layer.plate(Vector2i(3,6),GROUND).y==2 and builds.layer.plate_levels(Vector2i(2,6)).is_empty(),"the cell over the lower column floats at the band, held beside the pillar")
+	builds.release()
+
+func _structure(builds: StructureAuthority, op: String, fields: Dictionary) -> Dictionary:
+	_ids += 1
+	var intent := {"intent_id":"b%d" % _ids,"actor":ACTOR,"op":op,"base_revision":builds.revision()}
+	intent.merge(fields)
+	return builds.submit(intent)
+
+func _terrain(authority: TerrainEditAuthority, fields: Dictionary) -> Dictionary:
+	_ids += 1
+	var target: Array = fields.targets[0]
+	var intent := {"intent_id":"t%d" % _ids,"actor":ACTOR,"center":[target[0],target[1]],"size":1,"style":"hard","base_revision":authority.revision()}
+	intent.merge(fields)
+	return authority.submit(intent)
+
+func _breaks() -> void:
+	var space := _space()
+	var top := FaceAnchor.of_hit(space,_at(Vector2i(1,1),Vector2(0.5,0.5),GROUND),Vector3.UP,FaceAnchor.GROUND)
+	check(RiftToolBreak.plan(top,"echo:1")=={RiftToolBreak.STRUCTURE:{"op":"remove","ids":["echo:1"]}},"an echo by the aimed top is taken first")
+	check(RiftToolBreak.plan(top,"")=={RiftToolBreak.TERRAIN:{"op":TerrainHollowOps.BREAK,"targets":[[1,1,GROUND-2,GROUND]]}},"a band of the ground goes to the terrain's break")
+	var low := FaceAnchor.of_hit(space,_at(Vector2i(2,2),Vector2(0.0,0.5),GROUND+0.4),Vector3.LEFT,FaceAnchor.GROUND)
+	check(RiftToolBreak.plan(low,"")=={RiftToolBreak.TERRAIN:{"op":TerrainHollowOps.BREAK,"targets":[[2,2,GROUND,GROUND+2]]}},"so does a band under the top")
+	var ceiling := FaceAnchor.of_hit(space,_at(Vector2i(4,4),Vector2(0.5,0.5),6),Vector3.DOWN,FaceAnchor.GROUND)
+	check(RiftToolBreak.plan(ceiling,"")=={RiftToolBreak.TERRAIN:{"op":TerrainHollowOps.BREAK,"targets":[[4,4,6,8]]}},"and a hollow's ceiling")
+	var block := FaceAnchor.of_hit(space,_at(Vector2i(5,1),Vector2(0.0,0.5),GROUND+1.0),Vector3.LEFT,FaceAnchor.PLATE)
+	check(RiftToolBreak.plan(block,"")=={RiftToolBreak.STRUCTURE:{"op":"cut","cells":[[5,1,GROUND,GROUND+2]]}},"a plate's band is cut")
+	var chest := FaceAnchor.of_hit(space,_at(Vector2i(0,4),Vector2(0.5,0.5),GROUND+1.6),Vector3.UP,FaceAnchor.PIECE)
+	check(RiftToolBreak.plan(chest,"")=={RiftToolBreak.STRUCTURE:{"op":"remove","ids":["chest:0:8:4"]}},"a piece is removed")
+	# The terrain authority's break (package 4b), its locks wired as a world wires them.
+	var generator := TerracedWorldGenerator.create(WorldSeed.create(SEED),WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.PROFILE),ChunkRuntimeCoordinator.WORLD)
+	var authority := TerrainEditAuthority.create(TerrainEdits.new(),TerrainNaturalField.create(generator))
+	authority.actor_position = func(_actor: String) -> Variant: return Vector3.ZERO
+	authority.gate.clock = _tick
+	var builds := StructureAuthority.create(StructureLayer.new(),authority)
+	builds.gate.clock = _tick
+	authority.locked = builds.terrain_locked
+	authority.guarded = builds.terrain_guarded
+	authority.bears = builds.terrain_bears
+	var column := Vector2i(1,1)
+	var wet := Vector2i(2,1)
+	var under_chest := Vector2i(3,1)
+	var tunnel := Vector2i(4,1)
+	for entry: Array in [[column,PILLAR,TerrainEdits.NO_WATER],[wet,GROUND,GROUND+2],[under_chest,GROUND,TerrainEdits.NO_WATER],[tunnel,PILLAR,TerrainEdits.NO_WATER]]:
+		authority.edits.set_column(entry[0],Vector3i(int(entry[1]),TerrainEdits.HARD,int(entry[2])),1)
+	authority.hollows.set_spans(tunnel,PackedInt32Array([4,8]),1)
+	authority.edits.revision = maxi(authority.edits.revision,1)
+	builds.layer.put_piece(_chest(under_chest,GROUND),2)
+	builds.layer.put_piece(_chest(tunnel,4),2)
+	var lowered := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[column.x,column.y,PILLAR-2,PILLAR]]})
+	check(lowered.ok and authority.height(column)==PILLAR-2 and authority.hollows.spans(column).is_empty(),"breaking the top band lowers the top by a block: %s" % lowered.reason)
+	var niche := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[column.x,column.y,4,6]]})
+	check(niche.ok and authority.hollows.spans(column)==PackedInt32Array([4,6]) and authority.height(column)==PILLAR-2,"a band under the top opens a niche and keeps the top: %s" % niche.reason)
+	var keeps := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[column.x,column.y,PILLAR-4,PILLAR-2]]})
+	check(keeps.ok and authority.height(column)==PILLAR-4 and authority.hollows.spans(column)==PackedInt32Array([4,6]),"a roof of TerrainHollows.ROOF over the niche holds")
+	var through := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[column.x,column.y,PILLAR-6,PILLAR-4]]})
+	check(through.ok and authority.height(column)==4 and authority.hollows.spans(column).is_empty(),"a top broken onto the niche's roof falls into it: %d %s" % [authority.height(column),str(authority.hollows.spans(column))])
+	var scoop := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[wet.x,wet.y,GROUND-2,GROUND]]})
+	check(scoop.ok and authority.height(wet)==GROUND and int(scoop.matter.water)>0 and int((scoop.matter.dissolved as Dictionary).get("water",0))>0,
+		"under water the band scoops it and the bed stays: %s" % scoop.reason)
+	check(_terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[under_chest.x,under_chest.y,GROUND-2,GROUND]]}).reason=="protected","the band a chest stands on stays")
+	var below := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[under_chest.x,under_chest.y,2,4]]})
+	check(below.ok and authority.hollows.spans(under_chest)==PackedInt32Array([2,4]),"a band far under it may be broken (locks by interval): %s" % below.reason)
+	check(_terrain(authority,{"op":"set","fit":"cut","targets":[[under_chest.x,under_chest.y,GROUND-2]]}).reason=="protected","a cut keeps the top a chest stands on")
+	var over := _terrain(authority,{"op":"set","fit":"cut","targets":[[tunnel.x,tunnel.y,PILLAR-2]]})
+	check(over.ok and authority.height(tunnel)==PILLAR-2,"a cut may lower the ground over a tunnel that holds a chest: %s" % over.reason)
+	# Regressions (Codex 2026-10-26): no cut or break takes the tunnel's floor
+	# the chest stands on; a column with the most hollows still breaks its top.
+	check(_terrain(authority,{"op":"set","fit":"cut","targets":[[tunnel.x,tunnel.y,2]]}).reason=="protected","a cut down through the floor a chest stands on is refused")
+	check(_terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[tunnel.x,tunnel.y,2,4]]}).reason=="protected","so is a break of the band under that floor")
+	var full := Vector2i(6,1)
+	var spans := PackedInt32Array()
+	for i in range(TerrainHollows.MAX_SPANS):
+		spans.append(FULL_FLOOR+4*i)
+		spans.append(FULL_FLOOR+4*i+2)
+	authority.edits.set_column(full,Vector3i(PILLAR,TerrainEdits.HARD,TerrainEdits.NO_WATER),authority.edits.revision+1)
+	authority.hollows.set_spans(full,spans,authority.edits.revision+1)
+	authority.edits.revision += 1
+	var crowded := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[full.x,full.y,PILLAR-2,PILLAR]]})
+	check(crowded.ok and authority.height(full)==PILLAR-2 and authority.hollows.spans(full)==spans,"a column holding the most hollows breaks its top band: %s" % crowded.reason)
+	# A broken row's two parts hold the water back and solve it once (Codex
+	# 2026-10-26: a plate cut out of a barrier lets no water onto the ground
+	# the terrain part decides on).
+	var plate_column := Vector2i(1,3)
+	var dry := Vector2i(2,3)
+	builds.layer.put_plate(plate_column,authority.height(plate_column),StructureLayer.make_plate(MaterialRegistry.index_of("stone"),2,7),builds.revision()+1)
+	var water := CountingWater.new()
+	authority.liquids = water
+	authority.hold_flow()
+	var cut := _structure(builds,"cut",{"cells":[[plate_column.x,plate_column.y,authority.height(plate_column),authority.height(plate_column)+2]]})
+	var dug := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[dry.x,dry.y,authority.height(dry)-2,authority.height(dry)]]})
+	check(cut.ok and dug.ok and water.solves.is_empty(),"while held no part solves the water: %s %s" % [cut.reason,dug.reason])
+	authority.release_flow()
+	check(water.solves.size()==1 and (water.solves[0] as Array).has(plate_column) and (water.solves[0] as Array).has(dry),"the release solves it once over both parts' columns (%s)" % str(water.solves))
+	_terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[dry.x,dry.y,authority.height(dry)-2,authority.height(dry)]]})
+	check(water.solves.size()==2,"and the water moves with every edit again")
+	authority.liquids = null
+	check(_terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[column.x,column.y,2,4,6]]}).reason=="invalid" and _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[column.x,column.y,2]]}).reason=="invalid",
+		"a break names exactly one band per column")
+	builds.release()
+
+func _chest(column: Vector2i, level: int) -> Dictionary:
+	return {"id":"chest:%d:%d:%d" % [column.x,level,column.y],"kind":"chest","column":column,"level":level,"rot":0,"owner":ACTOR,"data":{"matter":{}}}
+
+func _broken_rows() -> void:
+	var space := _space()
+	var row: Array[Vector2i] = [Vector2i(0,1),Vector2i(1,1),Vector2i(2,1)]
+	check(RiftToolBreak.plan_row(space,Vector2i(GROUND-2,GROUND),row)=={RiftToolBreak.TERRAIN:{"op":TerrainHollowOps.BREAK,"targets":[[0,1,GROUND-2,GROUND],[1,1,GROUND-2,GROUND],[2,1,GROUND-2,GROUND]]}},
+		"a row over the ground breaks its top band in every column")
+	var past_block: Array[Vector2i] = [Vector2i(4,1),Vector2i(5,1),Vector2i(6,1)]
+	check(RiftToolBreak.plan_row(space,Vector2i(GROUND,GROUND+2),past_block)=={RiftToolBreak.STRUCTURE:{"op":"cut","cells":[[5,1,GROUND,GROUND+2]]}},
+		"a row at a block's band cuts the block and leaves the air beside it")
+	check(RiftToolBreak.plan_row(space,Vector2i(GROUND-1,GROUND+1),[Vector2i(5,1)] as Array[Vector2i])=={RiftToolBreak.STRUCTURE:{"op":"cut","cells":[[5,1,GROUND-1,GROUND+1]]},
+		RiftToolBreak.TERRAIN:{"op":TerrainHollowOps.BREAK,"targets":[[5,1,GROUND-1,GROUND+1]]}},"a band across a block and its ground goes to both authorities")
+	check(RiftToolBreak.plan_row(space,Vector2i(GROUND,GROUND+2),[Vector2i(0,4)] as Array[Vector2i]).is_empty(),"a row passes a piece by")
+	var tool := RiftTool.new()
+	tool.breaking = FaceAnchor.new()
+	tool.break_path = [Vector2i.ZERO] as Array[Vector2i]
+	tool.extend_break(Vector2i(3,1))
+	check(tool.break_path==[Vector2i(0,0),Vector2i(1,0),Vector2i(2,1),Vector2i(3,1)],"a held right click's row grows along a grid line (%s)" % str(tool.break_path))
+	tool.breaking = null
+	tool.extend_break(Vector2i(6,1))
+	check(tool.break_path.size()==4,"and only while it is held")
+	tool.free()
+
+func _ghosts() -> void:
+	var tool := RiftTool.new()
+	var preview := RiftToolPreview.new()
+	preview.configure(tool)
+	for layer: MeshInstance3D in [preview.body,preview.grid,preview.ring]:
+		var look := layer.material_override as ShaderMaterial
+		check(look!=null and look.shader in [RiftToolPreview.GHOST_SHADER,RiftToolPreview.GHOST_THROUGH_SHADER],"%s draws with a ghost shader" % layer.name)
+	check((preview.body.material_override as ShaderMaterial).shader==RiftToolPreview.GHOST_SHADER and (preview.grid.material_override as ShaderMaterial).shader==RiftToolPreview.GHOST_THROUGH_SHADER,
+		"the block ghost is depth-tested, the grid seen through")
+	var include := FileAccess.get_file_as_string("res://art/shaders/world/dr_world_ghost.gdshaderinc")
+	check(include.contains("cutaway_discards(world_position, FRAGCOORD.xy)") and RiftToolPreview.GHOST_SHADER.code.contains("dr_world_ghost.gdshaderinc")
+		and RiftToolPreview.GHOST_THROUGH_SHADER.code.contains("depth_test_disabled"),"the ghosts are cut per fragment like the structures")
+	check(GeneratedLooks.LOOKS.all(func(look: Dictionary) -> bool: return not str(look.name).begins_with("rift ghost")),"the StandardMaterial3D ghost looks are gone")
+	for shape: int in [StructureLayer.SHAPE_STAIR,StructureLayer.SHAPE_SLOPE]:
+		var mesh := ImmediateMesh.new()
+		mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+		RiftToolPreview._shape(mesh,[Vector2i(2,3),GROUND,2,shape,1],Color.WHITE)
+		mesh.surface_end()
+		check(mesh.get_surface_count()==1 and mesh.get_aabb().size.y>0.4 and mesh.get_aabb().position.y>=float(GROUND)*STEP-0.01,"the %s ghost stands on its cell" % ("stair step" if shape==StructureLayer.SHAPE_STAIR else "slope"))
+	check(RiftToolPreview._shaped([Vector2i.ZERO,0,2,StructureLayer.SHAPE_SLOPE,0]) and not RiftToolPreview._shaped([Vector2i.ZERO,0,2,StructureLayer.SHAPE_NONE,0]) and not RiftToolPreview._shaped([Vector2i.ZERO,0,2]),
+		"only a stair step or a slope is drawn by its shape")
+	preview.free()
+	tool.free()
+
+## The build sounds (audio check 2026-10-26): a block sounds in the material
+## its edit took or gave back, not in the tool's chosen one; the ore blocks
+## of copper, iron and silver as metal.
+func _sounds() -> void:
+	check(WorldSounds.build_material({"planks":2},"stone")=="wood" and WorldSounds.build_material({},"planks")=="wood"
+		and WorldSounds.build_material({"stone":1,"planks":4},"")=="wood" and WorldSounds.build_material({},"")==WorldSounds.DEFAULT_BUILD_MATERIAL,
+		"the largest share of the edit names the sound material, the tool's only without one")
+	check(["copper_block","iron_block","silver_block"].all(func(id: String) -> bool: return WorldSounds.build_material({id:2},"stone")=="metal")
+		and WorldSounds.build_material({"dusk_stone":2},"planks")=="stone","the copper, iron and silver blocks sound as metal, the Dämmerstein as stone")
+	var generator := TerracedWorldGenerator.create(WorldSeed.create(SEED),WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.PROFILE),ChunkRuntimeCoordinator.WORLD)
+	var authority := TerrainEditAuthority.create(TerrainEdits.new(),TerrainNaturalField.create(generator))
+	authority.actor_position = func(_actor: String) -> Variant: return Vector3.ZERO
+	authority.gate.clock = _tick
+	var builds := StructureAuthority.create(StructureLayer.new(),authority)
+	builds.gate.clock = _tick
+	for column: Vector2i in [Vector2i(1,1),Vector2i(2,1)]:
+		authority.edits.set_column(column,Vector3i(GROUND,TerrainEdits.HARD,TerrainEdits.NO_WATER),1)
+	authority.edits.revision = maxi(authority.edits.revision,1)
+	var app := FakeApp.new()
+	app.tool = FakeTool.new()
+	app.audio = FakeAudio.new()
+	app.add_child(app.audio)
+	var sounds := WorldSounds.new()
+	sounds.app = app
+	var placed := _structure(builds,"plates",{"cells":[[1,1,GROUND,2,0,0]],"material":"planks"})
+	sounds._on_structures_changed(placed)
+	var ore := _structure(builds,"plates",{"cells":[[2,1,GROUND,2,0,0]],"material":"iron_block"})
+	sounds._on_structures_changed(ore)
+	var broken := _structure(builds,"cut",{"cells":[[1,1,GROUND,GROUND+2]]})
+	sounds._on_structures_changed(broken)
+	check(placed.ok and ore.ok and broken.ok and app.audio.played==[&"sfx_bld_plate_wood",&"sfx_bld_plate_metal",&"sfx_bld_remove_wood"],
+		"a plank block placed and broken and an iron block placed while stone is chosen sound as wood and metal: %s %s %s %s" % [placed.reason,ore.reason,broken.reason,str(app.audio.played)])
+	builds.release()
+	sounds.free()
+	app.free()

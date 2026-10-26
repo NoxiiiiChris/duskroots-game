@@ -7,7 +7,6 @@ const OP_KEYS := {
 	"place":[["kind","rot"],["column","cells","level","rise"]],
 	"plates":[["cells","material"],["style"]],
 	"cut":[["cells"],[]],
-	"swap":[["cells","material"],[]],
 	"remove":[[],["ids","plates"]],
 	"door":[["id"],[]],
 	"chest":[["id","material","amount"],[]],
@@ -57,8 +56,7 @@ static func check(intent: Variant) -> String:
 					var shape := int(entry[4])
 					if not shape in StructureLayer.SHAPES or int(entry[5])<0 or int(entry[5])>=StructureLayer.DIRS.size(): return "invalid"
 					if shape!=StructureLayer.SHAPE_NONE and (int(entry[3])!=StructureLayer.SHAPE_THICKNESS or str(intent.get("style","hard"))=="soft"): return "invalid"
-		"cut","swap":
-			if intent.op=="swap" and not MaterialRegistry.buildable(intent.material): return "invalid"
+		"cut":
 			if typeof(intent.cells)!=TYPE_ARRAY or (intent.cells as Array).is_empty() or (intent.cells as Array).size()>StructureAuthority.MAX_CELLS: return "invalid"
 			for entry: Variant in intent.cells:
 				if not _ints(entry,4) or int(entry[3])-int(entry[2])>TerrainEdits.MAX_HEIGHT-TerrainEdits.MIN_HEIGHT: return "invalid"

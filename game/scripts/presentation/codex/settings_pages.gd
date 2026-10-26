@@ -32,6 +32,9 @@ const SLOT_GAP := 3
 const TURNER_GAP := 8
 const NO_MARK := Color(0,0,0,0)
 const PERCENT := 100.0
+## The voice pitch bar's step, and the node that speaks its sample.
+const PITCH_STEP := 0.05
+const SAMPLE_SPEAKER := "VoiceSample"
 
 static func _t(key: String) -> String:
 	return DuskrootLocale.t(key)
@@ -204,6 +207,24 @@ static func _audio(page: CodexPage, menu: SettingsMenu) -> void:
 	page.heading(_t(TAB_KEYS["audio"]))
 	for id: String in AudioSettingsAdapter.VOLUME_BUSES: _bar(page,menu,id,0.0,1.0,0.01)
 	_toggle(page,menu,"audio/master_mute").name = "Mute"
+	# the player's voice: a new voice speaks its sample at once, the button
+	# speaks it for a new pitch (a bar would restart it with every step)
+	var voice := _option(page,menu,VoiceSettingsAdapter.VOICE,VoiceChoice.VOICES.map(func(id: StringName) -> String: return _t(VoiceChoice.name_key(id))))
+	voice.name = "PlayerVoice"
+	voice.value_changed.connect(func(_index: int) -> void: voice_sample(menu))
+	_bar(page,menu,VoiceSettingsAdapter.PITCH,VoiceChoice.MIN_PITCH,VoiceChoice.MAX_PITCH,PITCH_STEP)
+	page.button(_t("SET_VOICE_SAMPLE"),voice_sample.bind(menu),true).name = "VoiceSample"
+
+## Speaks the sample line in the draft's voice and pitch (over a sample before).
+static func voice_sample(menu: SettingsMenu) -> void:
+	var speaker := menu.get_node_or_null(NodePath(SAMPLE_SPEAKER)) as VoiceSpeaker
+	if speaker==null:
+		speaker = VoiceSpeaker.new()
+		speaker.name = SAMPLE_SPEAKER
+		menu.add_child(speaker)
+	var choice := VoiceChoice.make(menu.settings.draft_value(VoiceSettingsAdapter.VOICE),menu.settings.draft_value(VoiceSettingsAdapter.PITCH))
+	speaker.configure(choice.voice,choice.pitch)
+	speaker.speak(speaker.line_for(_t("VOICE_SAMPLE_LINE")),float(Time.get_ticks_msec()))
 
 static func _controller(page: CodexPage, menu: SettingsMenu) -> void:
 	page.heading(_t(GROUP_LABELS[GROUP_CONTROLLER]))

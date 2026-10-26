@@ -1,7 +1,7 @@
 extends SceneTree
 ## The rift tool's words over the player (Documentation/plan/speech-bubbles.md
 ## §4, user 2026-10-24/25): a tool message goes once to the speech bubble over
-## the player for RiftTool.MESSAGE_SECONDS and the HUD does not draw it; a
+## the player and the HUD does not draw it; a
 ## discovery (new material, shape, piece, recipe, find) and the mode or layer
 ## hint after a switch stay in the HUD, as does a message no bubble can show
 ## (no art, no player). The matter flashes stay in the HUD.
@@ -28,7 +28,6 @@ func _tool(player: Node3D) -> RiftTool:
 	var app: Node = HUD_TEST.FakeApp.new()
 	root.add_child(app)
 	app.session.world.memory.credit(STOCK)
-	for shape: String in RiftTool.TEMPLATES: app.session.world.memory.learn_shape(shape)
 	app.player = player
 	if player!=null: app.add_child(player)
 	tool.app = app
@@ -60,7 +59,6 @@ func run() -> void:
 	tool.say(DuskrootLocale.t("TOOL_PICK_NONE"))
 	hud.step(0.0)
 	check(hud.message_in_bubble and " ".join(bubbles.bubble.lines)==DuskrootLocale.t("TOOL_PICK_NONE"),"a tool message goes to the player's bubble")
-	check(bubbles.bubble.closes-bubbles.bubble.appeared==ceili(RiftTool.MESSAGE_SECONDS*1000.0/InteractPrompt.BEAT_MS),"for the message's time")
 	var learned := DuskrootLocale.t("TOOL_LEARNED_MATERIAL") % DuskrootLocale.t("MAT_CLAY")
 	tool.say(learned,false)
 	hud.step(0.0)

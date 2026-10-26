@@ -1,7 +1,7 @@
 class_name AudioSettingsAdapter
 extends RefCounted
 ## Audio -> the buses of default_bus_layout.tres (Master, Music, Ambience,
-## SFX, UI; all send to Master). Master carries volume and mute, every other
+## SFX, UI, Voices; all send to Master). Master carries volume and mute, every other
 ## bus its own volume. Linear volume is converted to dB; zero volume or Mute
 ## is a true bus mute. Players reference the bus names below.
 
@@ -10,6 +10,7 @@ const BUS_MUSIC := &"Music"
 const BUS_AMBIENCE := &"Ambience"
 const BUS_SFX := &"SFX"
 const BUS_UI := &"UI"
+const BUS_VOICES := VoiceSpeaker.BUS
 const SILENT_DB := -80.0
 ## Volume setting -> bus it drives.
 const VOLUME_BUSES := {
@@ -18,13 +19,18 @@ const VOLUME_BUSES := {
 	"audio/ambience_volume": BUS_AMBIENCE,
 	"audio/sfx_volume": BUS_SFX,
 	"audio/ui_volume": BUS_UI,
+	"audio/voices_volume": BUS_VOICES,
 }
 
 func label() -> String:
 	return DuskrootLocale.t("SET_TAB_AUDIO")
 
+## The audio settings but the player's voice (VoiceSettingsAdapter).
 func ids() -> PackedStringArray:
-	return SettingsSchema.ids("audio")
+	var out := PackedStringArray()
+	for id: String in SettingsSchema.ids("audio"):
+		if not id in VoiceSettingsAdapter.SETTINGS: out.append(id)
+	return out
 
 func apply(values: Dictionary) -> Error:
 	var mute: Variant = SettingsSchema.validate("audio/master_mute",values.get("audio/master_mute"))

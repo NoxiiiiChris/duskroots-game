@@ -31,6 +31,6 @@ void vertex() {
 // Riss-Sog's raster (frag: FRAGCOORD.xy).
 bool structure_discards(vec3 at, vec2 frag) {
 	vec3 p = at - vec3(0.0, STRUCTURE_CUT_SLACK, 0.0);
-	if (p.y > cave_cut) return true;
+	if (cave_cut_hides(p)) return true;
 	return cutaway_view_discards(p, frag);
 }

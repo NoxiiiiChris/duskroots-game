@@ -402,6 +402,24 @@ static func load_result(data: Dictionary, frames: SpriteFrames, cycle_seconds: D
 static func loaded(result: Dictionary) -> bool:
 	return result.get("frames") is SpriteFrames and (result.get("errors",PackedStringArray()) as PackedStringArray).is_empty()
 
+## Whether this host draws anything: false on a dedicated server and in a
+## headless run. Where nothing is drawn a creature whose frames are not there
+## fights unseen from its export's data (A4.8 boss rooms BR5, user
+## 2026-10-25); where something is drawn one that cannot be shown stays away
+## (no foe that fights unseen).
+static func draws() -> bool:
+	return not OS.has_feature("dedicated_server") and DisplayServer.get_name()!="headless"
+
+## Whether the load result of `root` failed for its pictures alone: its
+## library.json is there and its metadata holds (library_errors), only
+## frames, strips or pages are not (Codex 2026-10-25: a library whose data
+## is broken stays a failure where nothing is drawn too).
+static func pictures_missing(root: String, result: Dictionary) -> bool:
+	var data: Variant = result.get("data")
+	if loaded(result) or not data is Dictionary or (data as Dictionary).is_empty(): return false
+	var channels := channels_of(root,data)
+	return not channels.is_empty() and library_errors(channels,data).is_empty()
+
 ## Everything wrong with a material chain that is to show a sheet's frame:
 ## a pass whose shader does not read through dr_frame_texel (it would draw
 ## nothing, or a square for the twin). Empty: it may be bound.

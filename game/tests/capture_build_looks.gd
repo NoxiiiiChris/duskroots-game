@@ -19,10 +19,21 @@ extends SceneTree
 ##                    over its floor), cave_memory (the figure back in the
 ##                    hall, out of its light's reach: the blocks in the
 ##                    remembered grey)
+##   --stage=tool     the rift tool's ghosts on the surface (package 6d,
+##                    build-rework.md §2.11) with its HUD, aimed by a held
+##                    pointer at a small site: tool_block, tool_stair,
+##                    tool_slope (the ghost on the ground's top), tool_row
+##                    (a drawn row of planks), tool_break (a held right
+##                    click on a wall's top band), tool_break_row (dragged
+##                    along it), tool_dig (Graben's track at the wall)
+##   --stage=cave_tool  the cave stage with Graben's preview in the corridor:
+##                    cave_tool_tool_dig (its frames, cut 1.5 m over the
+##                    floor by the cave cut)
 ## surface_tunnel_lit and cave_blocks_lit: the same under a plain review
 ## lamp (tunnels and caves are near black; never part of the game).
-## The home's cut, a cellar's cut and the lamps at night are the subject of
-## capture_a45_review.gd.
+## The home's cut, a cellar's cut and the lamps at night were the subject of
+## capture_a45_review.gd (it drove the lasso and left with the build rework,
+## A4.8 part 8; git history keeps it).
 ## Usage: Godot --path game --script res://tests/capture_build_looks.gd -- --stage=<stage> [--biome=<biome>]
 ## Writes artifacts/build_rework/<stage>_<shot>.png (1280x800).
 
@@ -87,6 +98,19 @@ const WALL_STEPS := 12
 const LAMP_LIFT := 1.4
 const LAMP_RANGE := 9.0
 const LAMP_ENERGY := 1.6
+## The tool's shots: frames a held pointer waits on a spot, and the drawn
+## row's length (columns).
+const AIM_FRAMES := 6
+const TOOL_ROW := 5
+const TOOL_ZOOM := 6.0
+## The tool stage's layout round the figure: the wall's length (columns) and
+## its distance up the screen (m), the ghosts' spot left of the figure (m).
+const TOOL_WALL := 6
+const TOOL_WALL_AWAY := 1.6
+const TOOL_BESIDE := 2.6
+## The cave's tool shots aim this share of the way from the figure to the
+## blocks.
+const TOOL_CAVE_AHEAD := 0.5
 ## Not found.
 const NOWHERE := Vector2i(2147483647,2147483647)
 
@@ -125,7 +149,8 @@ func run() -> void:
 	var gains := {}
 	for id: String in MaterialRegistry.BUILDABLE: gains[id] = CREDIT
 	app.session.world.credit_matter(ACTOR,gains)
-	if stage=="cave": await _cave()
+	if stage in ["cave","cave_tool"]: await _cave()
+	elif stage=="tool": await _tool_stage()
 	else: await _surface()
 	quit(0)
 
@@ -319,6 +344,16 @@ func _cave() -> void:
 	var lamp := _lamp(_on_floor(blocks-dir,level))
 	await _shoot("blocks_lit")
 	lamp.queue_free()
+	if stage=="cave_tool":
+		_show_tool()
+		app.zoom_target = TOOL_ZOOM
+		# Halfway from the figure to the blocks, on the corridor's floor.
+		var ahead: Vector3 = app.player.position.lerp(_on_floor(blocks,level),TOOL_CAVE_AHEAD)
+		var floor_point := Vector3(ahead.x,float(level)*STEP,ahead.z)
+		app.tool.set_action(ModeWheel.DIG)
+		await _aim(floor_point)
+		await _shoot("tool_dig")
+		return
 	# Back into the hall, beyond the light's reach: the blocks are remembered.
 	var hall := wall-dir
 	for step in range(HALL_BACK):
@@ -328,6 +363,80 @@ func _cave() -> void:
 	await _stand(hall,level)
 	print("hall stand ",hall," from the blocks ",(Vector2(blocks-hall)*COLUMN).length()," m")
 	await _shoot("memory")
+
+# --- The tool's ghosts (package 6d) ---------------------------------------------------
+
+## A small site with a stone brick wall two blocks high, the tool and its HUD
+## shown, aimed by a held pointer.
+func _tool_stage() -> void:
+	_free_edits()
+	var feet: Vector3 = app.player.position
+	var site := _flat_site(TerrainEdits.column_at(feet.x,feet.z))
+	if site==NOWHERE:
+		push_error("No free, even site near the start")
+		return
+	var middle := site+SITE/2
+	await _stand(middle,world.authority.height(middle))
+	_clear((Vector2(middle)+Vector2(0.5,0.5))*COLUMN)
+	# Everything is laid out by the screen's directions round the figure: a
+	# stone brick wall two blocks high above it, the ghosts to its left.
+	var here: Vector3 = app.player.position
+	var left := CardinalFacing.screen_to_world(Vector2.LEFT)
+	var up := CardinalFacing.screen_to_world(Vector2.UP)
+	var wall: Array[Vector2i] = []
+	for index in range(TOOL_WALL):
+		var at := here+up*TOOL_WALL_AWAY+left*(float(index)-float(TOOL_WALL)*0.5)*COLUMN
+		var column := TerrainEdits.column_at(at.x,at.z)
+		if not column in wall: wall.append(column)
+	await _stack(wall,"stone_brick",2)
+	await _settle()
+	_show_tool()
+	app.zoom_target = TOOL_ZOOM
+	var tool: RiftTool = app.tool
+	tool.set_action(ModeWheel.BUILD)
+	tool.set_material("stone")
+	var spot := here+left*TOOL_BESIDE
+	var ground := TerrainEdits.column_at(spot.x,spot.z)
+	var floor := world.authority.height(ground)
+	await _aim(_on_floor(ground,floor))
+	await _shoot("tool_block")
+	tool.set_shape("stair")
+	await _shoot("tool_stair")
+	tool.set_shape("slope")
+	await _shoot("tool_slope")
+	# A row of planks: pressed on the ground, drawn leftward along the screen.
+	tool.set_material("planks")
+	await _aim(_on_floor(ground,floor))
+	tool._begin()
+	for index in range(1,TOOL_ROW):
+		var at := spot+left*float(index)*COLUMN
+		await _aim(Vector3(at.x,float(floor)*STEP,at.z))
+	await _shoot("tool_row")
+	tool.drop_stroke()
+	# The wall's top band held under right click, then dragged along it.
+	var top := world.authority.height(wall[0])+BLOCK*2
+	await _aim(_on_floor(wall[0],top))
+	tool.begin_break()
+	await _shoot("tool_break")
+	for index in range(1,wall.size()): await _aim(_on_floor(wall[index],top))
+	await _shoot("tool_break_row")
+	tool.drop_stroke()
+	tool.set_action(ModeWheel.DIG)
+	await _aim(_on_floor(ground,floor))
+	await _shoot("tool_dig")
+
+## Shows the tool, its panel and the wheel again (the shots hide the HUD).
+func _show_tool() -> void:
+	for node: Variant in [app.tool_hud,app.wheel_hud,app.tool]:
+		if node==null: continue
+		node.show()
+		if node.get_parent() is CanvasLayer: (node.get_parent() as CanvasLayer).show()
+	app.tool.aimer.pointer = RiftToolAim.Pointer.HELD
+
+## Holds the tool's pointer on the screen point of `point` for a few frames.
+func _aim(point: Vector3) -> void:
+	app.tool.aimer.held_at = app.camera.unproject_position(point)
+	for i in range(AIM_FRAMES): await process_frame
 
 func _find(around: Vector3, tier: int) -> Dictionary:
 	var generator: TerracedWorldGenerator = world.runtime.generator

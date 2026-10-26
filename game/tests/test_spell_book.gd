@@ -271,11 +271,11 @@ func _check_wheel() -> void:
 	check(vitals.rift_energy==energy and body.cast.begun==0,"a locked Magie casts nothing")
 	for id: String in tool.dial.spells():
 		check(not RiftToolWheel.entry_name(ModeWheel.SPELLS,id).is_empty(),"%s has a wheel name" % id)
-		check(AbilityIcons.has(ModeWheelHud.entry_disc(ModeWheel.SPELLS,id,"flame")),"%s has a disc (or its stand-in)" % id)
+		check(AbilityIcons.has(ModeWheelDiscs.entry_disc(ModeWheel.SPELLS,id,"flame")),"%s has a disc (or its stand-in)" % id)
 	for id: String in tool.dial.elements():
-		check(not RiftToolWheel.entry_name(ModeWheel.ELEMENT,id).begins_with("ELEMENT_") and AbilityIcons.has(ModeWheelHud.entry_disc(ModeWheel.ELEMENT,id)),
+		check(not RiftToolWheel.entry_name(ModeWheel.ELEMENT,id).begins_with("ELEMENT_") and AbilityIcons.has(ModeWheelDiscs.entry_disc(ModeWheel.ELEMENT,id)),
 			"the element %s has a name and a disc" % id)
-	check(AbilityIcons.has(ModeWheelHud.layer_disc(ModeWheel.SPELLS,"flame")) and AbilityIcons.has(ModeWheelHud.layer_disc(ModeWheel.ELEMENT,"flame")),
+	check(AbilityIcons.has(ModeWheelDiscs.layer_disc(ModeWheel.SPELLS,"flame")) and AbilityIcons.has(ModeWheelDiscs.layer_disc(ModeWheel.ELEMENT,"flame")),
 		"both Magie layers have a disc")
 	# A release the authority refuses ends the cast there too (the ults
 	# session, 2026-10-18: a refused charge stayed busy for good).

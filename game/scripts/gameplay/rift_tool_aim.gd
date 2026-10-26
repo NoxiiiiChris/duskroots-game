@@ -1,9 +1,10 @@
 class_name RiftToolAim
 extends RefCounted
 ## The rift tool's aim (split out of RiftTool in A4.5): the pointer or the
-## pad reticle onto terrain, plates and pieces (through what the housing
-## cutaway hides; on the locked plane while the level lock is on), setting
-## the tool's target column, level, structure and pipette target.
+## pad reticle onto terrain, cliffs, plates and pieces (through what the
+## housing cutaway and the depth view hide), read into the face anchor the
+## tool places on and breaks (FaceAnchor, A4.8 part 8: a hollow's floor,
+## walls and ceiling are faces too) and the tool's target column and level.
 
 ## Where the mouse aim comes from. LIVE: the real pointer while it lies in
 ## the focused game window (user 2026-10-10: a pointer outside the window or
@@ -29,22 +30,19 @@ var held_stick: Variant = null
 ## between two levels): a hit on a wall or edge is pushed a little into the
 ## ground, so it belongs to the column that owns that face; while a stroke is
 ## drawn the pointer is projected onto the horizontal plane of the stroke's
-## start level instead, so the drawn cells never jump. A4.5: rays meet
-## terrain and structures alike (a plate top is a surface like the ground)
-## and pass through what the housing cutaway hides; with the level lock the
-## pointer always lies on the locked plane.
+## start step instead, so the drawn cells never jump. A4.5: rays meet
+## terrain and structures alike and pass through what the housing cutaway
+## hides.
 func update() -> void:
 	var feet: Vector3 = tool.app.player.global_position
-	# Graben digs from the aimed spot's own floor: no locked plane.
-	var locked := tool.level_lock and tool.terrain_mode() and not tool.digging()
 	var drawing := tool.using and tool.terrain_mode()
-	var plane := float(tool.lock_level if locked and not drawing else tool.base_level)*TerrainEdits.STEP_METRES
+	var plane := float(tool.base_level)*TerrainEdits.STEP_METRES
 	var mask := PhysicsLayers.GROUND|PhysicsLayers.STRUCTURES
-	# Graben aims at cliff and cave walls too (their own layer, no rails).
-	if tool.digging(): mask |= PhysicsLayers.CLIFFS
+	# Bauen and Graben aim at cliff and cave walls too (their own layer, no rails).
+	if tool.terrain_mode(): mask |= PhysicsLayers.CLIFFS
 	if tool.pad:
 		var point := pad_spot(feet)
-		if locked or drawing:
+		if drawing:
 			_aim_plane(Vector3(point.x,plane,point.z))
 			return
 		# The reticle drops onto the highest surface below head height (the
@@ -58,7 +56,8 @@ func update() -> void:
 		point = under
 		var eye: Vector3 = tool.app.camera.global_position
 		var seen := _ray(eye,point-eye+(point-eye).normalized()*0.1,mask)
-		_aim_hit(seen if not seen.is_empty() else drop)
+		if seen.is_empty(): _aim_hit(drop,Vector3.DOWN)
+		else: _aim_hit(seen,point-eye)
 		return
 	var mouse: Vector2 = held_at if pointer==Pointer.HELD and held_at is Vector2 else tool.get_viewport().get_mouse_position()
 	if not _pointer_aims(mouse):
@@ -66,12 +65,12 @@ func update() -> void:
 		return
 	var from: Vector3 = tool.app.camera.project_ray_origin(mouse)
 	var along: Vector3 = tool.app.camera.project_ray_normal(mouse)
-	if (locked or drawing) and absf(along.y)>0.01:
+	if drawing and absf(along.y)>0.01:
 		var on_plane: Variant = Plane(Vector3.UP,plane).intersects_ray(from,along)
 		if on_plane!=null:
 			_aim_plane(on_plane)
 			return
-	_aim_hit(_ray(from,along*200.0,mask))
+	_aim_hit(_ray(from,along*200.0,mask),along)
 
 ## True while the pointer at `mouse` (viewport coordinates) aims the tool.
 ## Without a real display (headless runs) there is no pointer to lose.
@@ -124,102 +123,62 @@ func _ray(from: Vector3, motion: Vector3, mask: int) -> Dictionary:
 func _aim_none() -> void:
 	tool.digger.clear()
 	tool.target_column = null
-	tool.target_structure = {}
-	tool.pointed = {}
+	tool.anchor = null
 
-## The pointer on the locked or stroke plane (no structure targets there,
-## except an echo to take).
+## The pointer on the stroke's plane while a row or a corridor is drawn.
 func _aim_plane(point: Vector3) -> void:
 	tool.target_point = point
 	tool.target_column = TerrainEdits.column_at(point.x,point.z)
-	if tool.using: return
-	# The locked plane inside a tunnel is no target of the works on the
-	# land's top either (they would change the ground above it, unseen).
-	if tool.world.ground.roofed(point+Vector3.UP*RiftTool.AIM_INSET):
-		_aim_none()
-		return
-	tool.target_level = tool.lock_level
-	tool.target_structure = _echo_near(tool.target_column) if tool.current_mode()=="dissolve" else {}
-	tool.pointed = {}
 
-func _aim_hit(hit: Dictionary) -> void:
-	if not hit.is_empty() and (hit.collider as Node).has_meta("structure_chunk"):
-		# Graben digs ground only (no building inside a tunnel yet).
-		if tool.digging(): _aim_none()
-		else: _aim_structure(hit)
-		return
-	if hit.is_empty() or not _ground(hit.collider as Node):
+## A ray hit along `direction` (its normal read by `facing`).
+func _aim_hit(hit: Dictionary, direction: Vector3) -> void:
+	if hit.is_empty() or not (hit.collider is CollisionObject3D):
 		_aim_none()
 		return
-	var point: Vector3 = hit.position
-	var inside := point-(hit.normal as Vector3)*RiftTool.AIM_INSET
-	tool.target_structure = {}
-	tool.pointed = {}
-	# Graben aims into the ground: walls, tunnels, open ground (RiftToolDig).
-	if tool.digging():
-		tool.digger.aim_hit(point,hit.normal)
-		return
-	# A tunnel's floor, wall or ceiling is no target of the works on the
-	# land's top (they would change the ground above it, unseen).
-	if tool.world.ground.roofed(point+(hit.normal as Vector3)*RiftTool.AIM_INSET):
+	var normal := facing(hit.normal,direction)
+	var collider := hit.collider as CollisionObject3D
+	var owner := ""
+	if collider.has_meta("structure_chunk"):
+		# Graben digs ground only.
+		if tool.digging():
+			_aim_none()
+			return
+		# Pieces share the chunk's body on the layer PIECES, plates have one
+		# of their own (StructureChunkBuild).
+		owner = FaceAnchor.PIECE if collider.get_collision_layer()&PhysicsLayers.PIECES!=0 else FaceAnchor.PLATE
+	elif _ground(collider):
+		# Graben aims into the ground: walls, tunnels, open ground (RiftToolDig).
+		if tool.digging():
+			tool.anchor = null
+			tool.digger.aim_hit(hit.position,normal)
+			return
+		owner = FaceAnchor.GROUND
+	else:
 		_aim_none()
 		return
-	tool.target_point = point
-	tool.target_column = TerrainEdits.column_at(inside.x,inside.z)
-	tool.target_level = tool.world.authority.height(tool.target_column)
-	tool.target_structure = _echo_near(tool.target_column) if tool.current_mode()=="dissolve" else {}
-	tool.pointed = {}
+	var face := FaceAnchor.of_hit(tool.world.builds.space,hit.position,normal,owner)
+	if face==null:
+		_aim_none()
+		return
+	tool.anchor = face
+	tool.target_point = hit.position
+	tool.target_column = face.air_column
+	# A block's cell starts on the face (under a ceiling it hangs from it);
+	# a piece's level is the air cell's, the authority finds the floor.
+	tool.target_level = face.place_bottom(BuildCatalogue.form(tool.entry).x if BuildCatalogue.is_cell(tool.entry) else 0)
+
+## A hit's normal as seen from a ray along `direction`: a face met from
+## behind (a hollow's or a cave wall's collision wound toward the rock, found
+## 2026-10-26) turns its normal against the ray, so the face is read from the
+## side the ray came from.
+static func facing(normal: Vector3, direction: Vector3) -> Vector3:
+	return -normal if normal.dot(direction)>0.0 else normal
 
 ## True for a chunk's ground body or its cliff walls (a child body).
 static func _ground(collider: Node) -> bool:
 	if collider==null: return false
 	if collider.has_meta("chunk_key"): return true
 	return collider.get_collision_layer()&PhysicsLayers.CLIFFS!=0 and collider.get_parent()!=null and collider.get_parent().has_meta("chunk_key") if collider is CollisionObject3D else false
-
-## True while Shift / pad LB is held: Dissolve takes a plate's whole group.
-func whole() -> bool:
-	return Input.is_action_pressed("tool_whole")
-
-## A ray hit on the structure layer: a top face is the level strokes and
-## pieces start on (a side face: the top of what stands there); a piece is
-## the dissolve target, a plate only while Shift / LB asks for its whole
-## group (else Dissolve takes plate steps like terrain, A4.5).
-func _aim_structure(hit: Dictionary) -> void:
-	var point: Vector3 = hit.position
-	var normal: Vector3 = hit.normal
-	var inside := point-normal*RiftTool.AIM_INSET
-	tool.target_point = point
-	tool.target_column = TerrainEdits.column_at(inside.x,inside.z)
-	var found := _structure_at(point,normal)
-	tool.pointed = found
-	if found.has("plate") and not (tool.current_mode()=="dissolve" and whole()): found = {}
-	tool.target_structure = found if tool.current_mode()=="dissolve" else {}
-	if normal.y>0.7: tool.target_level = roundi(point.y/TerrainEdits.STEP_METRES)
-	else: tool.target_level = int(tool.world.builds.surface(tool.target_column,floori(inside.y/TerrainEdits.STEP_METRES)+1).top)
-
-## The structure a structure-layer ray hit belongs to ({piece}/{plate, group}).
-func _structure_at(point: Vector3, normal: Vector3) -> Dictionary:
-	var inside := point-normal*RiftTool.AIM_INSET
-	var column := TerrainEdits.column_at(inside.x,inside.z)
-	var step := floori(inside.y/TerrainEdits.STEP_METRES)
-	var layer := tool.world.structures
-	for dy in range(-1,2):
-		for dx in range(-1,2):
-			for value: Dictionary in layer.pieces_at(column+Vector2i(dx,dy)):
-				var span := StructureLayer.piece_span(value,column+Vector2i(dx,dy))
-				if (dx==0 and dy==0 or value.kind=="core") and step>=span.x-1 and step<=maxi(span.y,span.x+2): return {"piece":value.id}
-	for bottom: int in layer.plate_levels(column):
-		var slab := layer.plate(column,bottom)
-		if step>=bottom-1 and step<=bottom+slab.y: return {"plate":Vector3i(column.x,bottom,column.y),"group":slab.z}
-	return {}
-
-## An echo lying on or next to the cursor column (no collider of its own).
-func _echo_near(column: Vector2i) -> Dictionary:
-	for dy in range(-1,2):
-		for dx in range(-1,2):
-			for value: Dictionary in tool.world.structures.pieces_at(column+Vector2i(dx,dy)):
-				if value.kind=="echo": return {"piece":value.id}
-	return {}
 
 ## The ray `_ray` for whoever aims through what the player sees (CombatAim:
 ## an attack's target, spells improvement plan 2026-10-21).

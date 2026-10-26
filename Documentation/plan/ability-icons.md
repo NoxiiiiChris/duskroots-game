@@ -254,6 +254,17 @@ icon is the skill `.claude/skills/duskroot-icons`.
   `generate.py` passes the Codex model (`-m gpt-6.1-sol`). The v5 runtime
   folder went on the user's yes; every version's backup lies in
   `~/Desktop/Duskroot_Archive/` (`2026-10-24_ability_icons_v6.zip`).
+- Done 2026-10-26 (build rework package 6d, build-rework.md §2.2): the
+  band's block shapes `shape_half`, `shape_stair` and `shape_slope` in the
+  player's colour replace the stand-ins (`bld_plate`, `tpl_stairs`,
+  `tpl_ramp`). Sheet W7 (picks 1, 3 and 5) was rejected on its proof as below
+  the other icons' quality; W8, its second round with the build discs'
+  surface detail (carved stone, cracks, chipped corners, a glint), gave a
+  stone slab, a stone step and a stone wedge (pictures 1, 3 and 5), approved
+  by the user as discs in all nine ramps beside the door and the stairs.
+  Masters v7 and runtime atlas v7 (139 icons and the padlock; the 136 of v6
+  byte-identical); the v6 runtime folder is removed, its backup and v7's
+  (`2026-10-26_ability_icons_v7.zip`) lie in the archive.
 - The sounds and the figure's feedback of the new effects; effects on
   creatures and their place on the creature bars; other players' bars; a
   boss bar for the Ancients; the wheel's backing. The user leaves the

@@ -26,7 +26,6 @@ uniform float depth_bias = 0.0;
 // World metres per texel row and the column scan (texels) of that layer.
 uniform float texel_world = 0.0;
 uniform int column_scan = 0;
-uniform vec2 texel_size = vec2(0.01);   // 1 / strip size, set per frame
 uniform vec3 crack_colour = vec3(238.0, 182.0, 116.0);   // sRGB 0..255
 uniform float crack_white : hint_range(0.0, 1.0) = 0.35;  // core lightened toward white
 uniform float crack_glow : hint_range(0.0, 4.0) = 1.4;    // emission strength of the core
@@ -57,8 +56,7 @@ void fragment() {
 	// (CutawayPieces: the sprite stands lifted off the ground).
 	if (!IN_SHADOW_PASS && sog_discards(NODE_POSITION_WORLD, FRAGCOORD.xy)) discard;
 	if (dr_creature_cut()) discard;
-	// The frame through the one texel reader (dr_frame_texel: on for a kind whose look is CreatureLook,
-	// a frame of its own or a sheet's cell; off it is the sampler as before).
+	// The frame through the one texel reader (dr_frame_texel): a frame of its own or a sheet's cell.
 	vec4 c = dr_frame_read(frame_texture, UV);
 	vec3 s = vec3(linear_to_srgb(c.r), linear_to_srgb(c.g), linear_to_srgb(c.b)) * 255.0;
 	float crack = max(step(distance(s, crack_colour), 2.5), step(distance(c.rgb * 255.0, crack_colour), 2.5)) * step(0.5, c.a);
@@ -90,6 +88,6 @@ void fragment() {
 	// Never sinks into what stands behind or beside it (dr_sprite_depth).
 	DEPTH = ground_depth
 		? dr_sprite_depth_grounded(VERTEX, NODE_POSITION_WORLD, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, depth_radius, 0.0 + depth_bias,
-			(frame_reader ? dr_frame_column_rows(frame_texture, UV, column_scan) : dr_column_rows(frame_texture, UV, texel_size, column_scan)) * texel_world)
+			dr_frame_column_rows(frame_texture, UV, column_scan) * texel_world)
 		: dr_sprite_depth(VERTEX, NODE_POSITION_WORLD, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, depth_radius, 0.0);
 }

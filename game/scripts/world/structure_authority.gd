@@ -22,10 +22,8 @@ extends RefCounted
 ##           in [low, high) of each column, 0.25 m step by step: a plate is
 ##           trimmed from the top or split, every step returns its material
 ##           exactly; costs rift energy per step like terrain (`energy`)
-##   swap    cells [[x, z, low, high], ...], material (A4.5 QOL, user
-##           2026-09-28): the plate steps in [low, high) become `material`
-##           in place (as much as the actor holds, in stroke order); the
-##           old steps come back 1:1, no energy
+##           (the material swap of A4.5 left with the build rework, A4.8
+##           part 8: breaking and placing again replaces it)
 ##   door    id (open/close; everyone)
 ##   chest   id, material, amount (> 0 stores from the actor, < 0 takes)
 ##   stash   id, keep, nearby (A4.5 QOL quick-store, user 2026-09-28): all
@@ -44,7 +42,7 @@ extends RefCounted
 ## switched them off; cores of "village:<id>" owners trust everyone).
 ## Plots keep PLOT_GAP columns between their boundaries.
 ## A4.5 QOL (alpha-plan §15, user 2026-09-28): building costs (pieces,
-## plates, swaps, lintels, upgrades; terrain strokes through the rift tool)
+## plates, lintels, upgrades; terrain strokes through the rift tool)
 ## are paid by `pay`: the matter memory first, then the chests on the plot
 ## the actor stands on (its own or trusted, not a village) nearest first.
 ## Storing into a chest takes from the memory only.
@@ -240,7 +238,7 @@ func submit(intent: Variant) -> Dictionary:
 		"place": return StructurePieceOps.place(self,intent,feet)
 		"plates": return plate_ops.plates(intent,feet)
 		"remove": return _remove(intent,feet)
-		"cut","swap": return plate_ops.carve(intent,feet)
+		"cut": return plate_ops.carve(intent,feet)
 		"door": return _door(intent,feet)
 		"chest": return supply.chest(intent,feet)
 		"stash": return supply.stash(intent,feet)
