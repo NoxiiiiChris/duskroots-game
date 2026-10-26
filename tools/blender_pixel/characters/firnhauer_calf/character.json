@@ -12,7 +12,7 @@
     "looks": "user pick 2026-10-25 at the model gate: C+ (creature standard and chunky were rendered beside it)",
     "glow": "user 2026-10-25 at the rig gate's questions: crystals and the ice tusks glow as areas, each with a real light, knowingly against the portals' rule of 2026-10-21 (no flat-glowing crystals); a calm stepped flicker (single crystal faces change brightness, 200-300 ms a step), brighter and with a larger light while threatening, charging and in the frost attacks",
     "model_gate": "form and size approved by the user 2026-10-25 (adult 2.6 m and calf 1.1 m at the shoulder, mob density)",
-    "rig_gate": "design questions of the rig gate answered by the user 2026-10-25 together with the adult's; nothing built yet",
+    "rig_gate": "rig gate passed (user 2026-10-26): rig v2 approved, the user's Meshy smart rig of our own GLB export with our head, jaw, ears, 6-bone trunk + scoop and rigid tusks (rig_scheme.py --rig meshy); rig v1 (own guide points) kept as the fallback. Stance B (10 cm lower, legs slightly bent, user 2026-10-25); the skin fold down the trunk's back rides the trunk as it is (user 2026-10-26)",
     "rig": {
       "trunk": "a 6-bone chain bent as a wave from root to tip, plus a bone of its own for the folding scoop (opens and folds: scooping, trumpeting)",
       "tusks_jaw": "both ice tusk pairs rigid on the skull; a jaw bone opens the mouth (trumpeting, grazing, chewing)",
