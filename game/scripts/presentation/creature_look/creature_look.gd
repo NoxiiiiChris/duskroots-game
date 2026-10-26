@@ -24,6 +24,8 @@ extends RefCounted
 const EFFECT_UNIFORM := "effect_origin"
 ## The uniform a pass takes the surface over the body by (dr_creature_water).
 const WATER_LINE := &"water_line"
+## A camera whose view dips less than this (the sine) looks level (from_view).
+const VIEW_LEVEL := 0.0001
 
 var profile: CreatureLookProfile
 var style := CreatureLookStyle.new()
@@ -131,6 +133,17 @@ func _show_water() -> void:
 	if line==_water_line: return
 	_water_line = line
 	for pass_material: ShaderMaterial in passes: pass_material.set_shader_parameter(WATER_LINE,line)
+
+## How far `at` lies on the ground from the point `camera` looks at, at its
+## height (m): a creature's light shows within a sight of that point, not of
+## the camera itself, which stands far off its picture (App.CAMERA_OFFSET,
+## about 38 m; a glowing slime's light never showed, user 2026-10-26). A
+## camera looking level falls back to its own distance.
+static func from_view(camera: Camera3D, at: Vector3) -> float:
+	var ahead := -camera.global_transform.basis.z
+	if absf(ahead.y)<VIEW_LEVEL: return camera.global_position.distance_to(at)
+	var look := camera.global_position+ahead*(at.y-camera.global_position.y)/ahead.y
+	return Vector2(look.x-at.x,look.z-at.z).length()
 
 ## World metres a figure's picture stands higher for `up` metres more in its
 ## picture (its sprites are rendered at a flatter angle than the game looks
