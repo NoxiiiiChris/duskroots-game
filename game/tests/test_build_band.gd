@@ -22,7 +22,8 @@ extends SceneTree
 ##     by a single click;
 ##   * the ghosts (package 6d): every preview layer draws with a ghost shader
 ##     that cuts per fragment, the StandardMaterial3D ghost looks are gone, a
-##     stair step's and a slope's ghost has its shape;
+##     stair step's and a slope's ghost has its shape, a fence's ghost takes
+##     the aimed column while idle and the row while drawn;
 ##   * the build sounds (audio check 2026-10-26): a block placed or broken
 ##     sounds in its own material, read from the edit's result, and the
 ##     copper, iron and silver blocks as metal.
@@ -365,6 +366,14 @@ func _ghosts() -> void:
 		check(mesh.get_surface_count()==1 and mesh.get_aabb().size.y>0.4 and mesh.get_aabb().position.y>=float(GROUND)*STEP-0.01,"the %s ghost stands on its cell" % ("stair step" if shape==StructureLayer.SHAPE_STAIR else "slope"))
 	check(RiftToolPreview._shaped([Vector2i.ZERO,0,2,StructureLayer.SHAPE_SLOPE,0]) and not RiftToolPreview._shaped([Vector2i.ZERO,0,2,StructureLayer.SHAPE_NONE,0]) and not RiftToolPreview._shaped([Vector2i.ZERO,0,2]),
 		"only a stair step or a slope is drawn by its shape")
+	# A fence's ghost (found in play 2026-10-26): the aimed column while the
+	# tool is idle, the drawn row while it is used, both typed.
+	tool.strokes.tool = tool
+	tool.target_column = Vector2i(3,4)
+	check(preview._fence_cells()==([Vector2i(3,4)] as Array[Vector2i]),"an idle fence ghost stands on the aimed column")
+	tool.using = true
+	tool.path = [Vector2i(1,1),Vector2i(2,1)] as Array[Vector2i]
+	check(preview._fence_cells()==tool.strokes.row() and preview._fence_cells().size()==2,"a drawn fence ghost follows the row")
 	preview.free()
 	tool.free()
 
