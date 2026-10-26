@@ -19,15 +19,20 @@ extends RefCounted
 ## Just under the surface it takes this share of the water's colour.
 const SURFACE_MIX := 0.1
 ## Its light at its middle, dark beyond LIGHT_SIGHT on the ground from the
-## point the camera looks at (the game's camera stands far off its picture,
-## App.CAMERA_OFFSET), a school's light reaching this much further per
-## member past the first.
+## point the camera looks at (CreatureLook.from_view), a school's light
+## reaching this much further per member past the first.
 const LIGHT_ATTENUATION := 1.6
 const LIGHT_SIGHT := 24.0
 const SCHOOL_REACH := 0.15
 ## A splash's weight is its length times this, a ripple's scale the other.
 const SPLASH_WEIGHT := 1.0
 const RIPPLE_SCALE := 0.5
+## Its light is looked at this often (s; as a glowing slime's, SlimeForm), and
+## a shader parameter is set only when it changed by more than PARAM_STEP
+## (fish performance, user 2026-10-26: a material set every frame is updated
+## every frame).
+const LIGHT_LOOK_S := 0.25
+const PARAM_STEP := 0.001
 ## Shader parameters it sets.
 const WATER_LINE := &"water_line"
 const WATER_MIX := &"water_mix"
@@ -43,6 +48,11 @@ const LIGHT_RANGE_M := 3.0
 
 var fish: Fish
 var light: OmniLight3D
+## The passes last given their parameters, what they were given (line, share,
+## cut) and the light's next look.
+var _passes: Array = []
+var _shown := Vector3(INF,INF,INF)
+var _light_in := 0.0
 
 func _init(body: Fish) -> void:
 	fish = body
@@ -66,10 +76,20 @@ func present() -> void:
 	var under := not is_nan(surface) and fish.swim.jump==FishSwim.Jump.NONE
 	var depth := surface-fish.global_position.y if under else 0.0
 	var share := lerpf(SURFACE_MIX,LIMIT_MIX,clampf(depth/LIMIT_M,0.0,1.0)) if under else 0.0
-	for pass_material: ShaderMaterial in fish.creature_look.passes:
-		pass_material.set_shader_parameter(WATER_LINE,surface if under else ActorWater.DRY_LINE)
-		pass_material.set_shader_parameter(WATER_MIX,share)
-		pass_material.set_shader_parameter(DEPTH_CUT,surface-LIMIT_M if under else FAR_BELOW)
+	var now := Vector3(surface if under else ActorWater.DRY_LINE,share,surface-LIMIT_M if under else FAR_BELOW)
+	# New passes (its look bound anew) take everything at once.
+	if fish.creature_look.passes!=_passes:
+		_passes = fish.creature_look.passes.duplicate()
+		_shown = Vector3(INF,INF,INF)
+	if absf(now.x-_shown.x)>PARAM_STEP or absf(now.y-_shown.y)>PARAM_STEP or absf(now.z-_shown.z)>PARAM_STEP:
+		_shown = now
+		for pass_material: ShaderMaterial in fish.creature_look.passes:
+			pass_material.set_shader_parameter(WATER_LINE,now.x)
+			pass_material.set_shader_parameter(WATER_MIX,now.y)
+			pass_material.set_shader_parameter(DEPTH_CUT,now.z)
+	_light_in -= fish.get_process_delta_time()
+	if _light_in>0.0: return
+	_light_in = LIGHT_LOOK_S
 	_light(depth<=LIMIT_M,share)
 
 ## Its light wants its energy from the one budget of every creature's effect
@@ -80,19 +100,12 @@ func _light(seen: bool, share: float) -> void:
 	var school: FishSchool = fish.mind.school if fish.mind!=null else null
 	var leads: bool = school==null or (not school.members.is_empty() and school.members[0]==fish)
 	var camera := fish.get_viewport().get_camera_3d() if fish.is_inside_tree() else null
-	if not (seen and leads and camera!=null and _from_view(camera)<=LIGHT_SIGHT):
+	if not (seen and leads and camera!=null and CreatureLook.from_view(camera,fish.global_position)<=LIGHT_SIGHT):
 		EffectLights.want(light,0.0)
 		return
 	var members := school.members.size() if school!=null else 1
 	light.omni_range = LIGHT_RANGE_M*fish.size*(1.0+SCHOOL_REACH*float(members-1))
 	EffectLights.want(light,LIGHT_ENERGY*(1.0-share))
-
-## Its distance on the ground from where `camera` looks at its height.
-func _from_view(camera: Camera3D) -> float:
-	var ahead := -camera.global_transform.basis.z
-	if absf(ahead.y)<0.0001: return camera.global_position.distance_to(fish.global_position)
-	var look := camera.global_position+ahead*(fish.global_position.y-camera.global_position.y)/ahead.y
-	return Vector2(look.x-fish.global_position.x,look.z-fish.global_position.z).length()
 
 func _splash(at: Vector3) -> void:
 	var feet := Footfalls.of(fish)

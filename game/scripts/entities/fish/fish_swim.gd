@@ -70,6 +70,20 @@ const DIVE_SLACK := 0.01
 const BED_DEPTH := 50.0
 const BED_MASK := PhysicsLayers.GROUND|PhysicsLayers.STRUCTURES
 const WALL_MASK := PhysicsLayers.CLIFFS|PhysicsLayers.SOLID_PROPS|PhysicsLayers.PIECES
+## Below this speed (m/s) and this step (m) it holds its place: no look
+## ahead, no new bed under it (fish performance, user 2026-10-26: most fish
+## hover most of the time).
+const STILL_SPEED := 0.01
+const STILL_STEP := 0.001
+## The water's surface over a 0.5 m terrain column it swims over or looks at
+## is read again after COLUMN_TICKS (the water model moves slowly), at most
+## COLUMN_MEMORY of them kept; the bed is always read by a ray at the point
+## itself (an edge under water can lie inside a terrain column, Codex
+## 2026-10-26), under it where it stands kept as long while it has not moved
+## (a dug or filled bed shows within COLUMN_TICKS). Fish performance, user 2026-10-26: four column reads
+## a tick were most of a fish's cost.
+const COLUMN_TICKS := 6
+const COLUMN_MEMORY := 8
 ## Its jump's top: the belly this many body lengths over the surface.
 const JUMP_LENGTHS := 1.0
 ## A leap's phases each end on the first tick past their time: its reach
@@ -81,6 +95,13 @@ enum Jump {NONE,TAKEOFF,AIR,ENTRY}
 
 var fish: Fish
 var loops: BeatLoops
+## Its world (WorldRoot.of, found once while it is in the tree), the
+## surfaces it read lately (terrain column -> [surface, physics frame]) and
+## the bed it read under it last (x, z, bed) with the frame it was read in.
+var _world: WorldRoot
+var _columns := {}
+var _bed_here := Vector3(NAN,NAN,NAN)
+var _bed_frame := -1
 ## Its export's swim table (library.json runtime.swim) and its kind's body
 ## (fish.json: band, back_m, belly_m).
 var table: Dictionary
@@ -138,22 +159,66 @@ func pace_of(clip: String) -> float:
 ## The water column at `at` (x, z): Vector2(surface, bed), NAN for no water
 ## a fish swims in (dry, lava, or no bed found: its ground not built yet).
 func column(at: Vector3) -> Vector2:
-	var world := WorldRoot.of(fish)
-	if world==null: return Vector2(NAN,NAN)
-	# The water model's and the courses' surface (ponds join with F3's habitat).
-	var surface := world.water_level_at(at)
-	if is_nan(surface) or world.lava_at(at): return Vector2(NAN,NAN)
-	var ray := PhysicsRayQueryParameters3D.create(Vector3(at.x,surface,at.z),Vector3(at.x,surface-BED_DEPTH,at.z),BED_MASK,[fish.get_rid()])
+	return _under(at,_surface(at))
+
+## The surface at `at`: the water model's and the courses' (ponds stay out,
+## F3's habitat), NAN on dry ground and in lava.
+func _surface(at: Vector3) -> float:
+	if not is_instance_valid(_world): _world = WorldRoot.of(fish)
+	if _world==null: return NAN
+	var level := _world.water_level_at(at)
+	return NAN if is_nan(level) or _world.lava_at(at) else level
+
+## The column at `at` under `level`: Vector2(level, bed), NAN without water
+## or without a bed.
+func _under(at: Vector3, level: float) -> Vector2:
+	var bed := _bed_at(at,level)
+	return Vector2(NAN,NAN) if is_nan(bed) else Vector2(level,bed)
+
+## The bed at `at` read by a ray from `level` down (NAN without water or
+## without a bed: a bed is never made up, the fish keeps out; Codex
+## 2026-10-26).
+func _bed_at(at: Vector3, level: float) -> float:
+	if is_nan(level): return NAN
+	var ray := PhysicsRayQueryParameters3D.create(Vector3(at.x,level,at.z),Vector3(at.x,level-BED_DEPTH,at.z),BED_MASK,[fish.get_rid()])
 	var hit := fish.get_world_3d().direct_space_state.intersect_ray(ray)
-	# A bed is never made up: without one the fish keeps out (Codex 2026-10-26).
-	if hit.is_empty(): return Vector2(NAN,NAN)
-	return Vector2(surface,float(hit.position.y))
+	return NAN if hit.is_empty() else float(hit.position.y)
 
 ## Whether water at `at` takes the fish: its belly clears the bed there with
 ## its axis at the surface at the most.
 func takes(at: Vector3) -> bool:
-	var water := column(at)
+	return _deep_enough(column(at))
+
+func _deep_enough(water: Vector2) -> bool:
 	return not is_nan(water.x) and water.x-water.y>=belly()+BELLY_CLEARANCE
+
+## column() at `at` with the surface of its terrain column as read within
+## COLUMN_TICKS, the bed read at `at` itself.
+func _water_at(at: Vector3) -> Vector2:
+	return _under(at,_kept_surface(at))
+
+## The column under it at `at`: the bed read there last while it has not
+## moved since and it was read within COLUMN_TICKS, else read anew.
+func _here(at: Vector3) -> Vector2:
+	var level := _kept_surface(at)
+	if is_nan(level): return Vector2(NAN,NAN)
+	if Engine.get_physics_frames()-_bed_frame>=COLUMN_TICKS or Vector2(at.x-_bed_here.x,at.z-_bed_here.y).length()>STILL_STEP: _keep_bed(at,_bed_at(at,level))
+	return Vector2(NAN,NAN) if is_nan(_bed_here.z) else Vector2(level,_bed_here.z)
+
+func _keep_bed(at: Vector3, bed: float) -> void:
+	_bed_here = Vector3(at.x,at.z,bed)
+	_bed_frame = Engine.get_physics_frames()
+
+## _surface() of the terrain column `at` lies in, as read within COLUMN_TICKS.
+func _kept_surface(at: Vector3) -> float:
+	var key := TerrainEdits.column_at(at.x,at.z)
+	var frame := Engine.get_physics_frames()
+	var held: Variant = _columns.get(key)
+	if held!=null and frame-int(held[1])<COLUMN_TICKS: return float(held[0])
+	if _columns.size()>=COLUMN_MEMORY: _columns.clear()
+	var level := _surface(at)
+	_columns[key] = [level,frame]
+	return level
 
 ## Its axis height in its band at `water` for a depth wish `share` (0 the
 ## band's top, 1 its bottom): under the surface where the water allows, its
@@ -179,7 +244,7 @@ func settle() -> bool:
 func step(delta: float) -> void:
 	if delta<=0.0: return
 	var at := fish.global_position
-	var water := column(at)
+	var water := _here(at)
 	surface = water.x
 	if jump!=Jump.NONE:
 		_jump(delta,water)
@@ -203,8 +268,10 @@ func step(delta: float) -> void:
 	var heading := forward()
 	var glide := Vector2(fish.velocity.x,fish.velocity.z)
 	var speed := glide.length()
-	blocked = not takes(at+heading*(length()*0.5+AHEAD_M+speed*speed/(2.0*ACCELERATION)+speed*delta))
-	var target := heading*(0.0 if blocked or _faces_into(heading,fronts) else pace_of(loops.clip))
+	var pace := pace_of(loops.clip)
+	# Holding its place it looks ahead no further (nothing to stop for).
+	blocked = (pace>0.0 or speed>STILL_SPEED) and not _deep_enough(_water_at(at+heading*(length()*0.5+AHEAD_M+speed*speed/(2.0*ACCELERATION)+speed*delta)))
+	var target := heading*(0.0 if blocked or _faces_into(heading,fronts) else pace)
 	glide = glide.move_toward(Vector2(target.x,target.z),ACCELERATION*delta)
 	glide = _keep_in(at,_hold_off(glide,fronts),delta)
 	var y := (water.y+belly()+BELLY_CLEARANCE) if mode==REST else minf(_aim_y(water),float(evade.ceiling))
@@ -213,7 +280,12 @@ func step(delta: float) -> void:
 	var rise := clampf((y-at.y)/delta,-rate,rate)
 	fish.velocity = Vector3(glide.x,rise,glide.y)
 	fish.move_and_slide()
-	_clear_bed()
+	# On the same spot the bed under it is the one just read; where it moved
+	# it is read there and kept for its next step (_here).
+	var now_at := fish.global_position
+	if Vector2(now_at.x-at.x,now_at.z-at.z).length()>STILL_STEP: _keep_bed(now_at,_bed_at(now_at,water.x))
+	var bed := _bed_here.z
+	if not is_nan(bed): fish.global_position.y = maxf(now_at.y,bed+belly()+BELLY_CLEARANCE)
 	_show_surface(water)
 
 ## Its belly never touches the bed: where the bed rises faster than it
@@ -222,11 +294,16 @@ func _clear_bed() -> void:
 	var water := column(fish.global_position)
 	if not is_nan(water.y): fish.global_position.y = maxf(fish.global_position.y,water.y+belly()+BELLY_CLEARANCE)
 
-## Its heading on the ground plane: where it faces.
+## Its heading on the ground plane: where it faces (each facing's worked out once).
+static var _headings := {}
+
 func forward() -> Vector3:
+	var held: Variant = _headings.get(fish.facing)
+	if held!=null: return held
 	var ahead := CardinalFacing.screen_to_world(OctantFacing.screen_vector(fish.facing))
 	ahead.y = 0.0
-	return ahead.normalized()
+	_headings[fish.facing] = ahead.normalized()
+	return _headings[fish.facing]
 
 ## Its axis height wished for in `water`: its mind's height (a hunt's, its
 ## belly clear of the bed and its back under the surface) or its band's.
@@ -361,9 +438,9 @@ func _evade(at: Vector3, water: Vector2) -> Dictionary:
 	var ceiling := INF
 	var fronts: Array[Dictionary] = []
 	var floor_y := water.y+belly()+BELLY_CLEARANCE
-	var bodies: Array = fish.get_tree().get_nodes_in_group(ActorContact.GROUP) if fish.is_inside_tree() else []
-	if is_instance_valid(fish.player): bodies.append(fish.player)
-	for other: Node in bodies:
+	var bodies: Array = _actors(fish.get_tree()) if fish.is_inside_tree() else []
+	for other: Variant in bodies+[fish.player]:
+		if not is_instance_valid(other): continue
 		var near := other as Node3D
 		# A hidden body is not there (ActorContact.occupants).
 		if near==null or near==fish or not near.is_visible_in_tree(): continue
@@ -382,6 +459,18 @@ func _evade(at: Vector3, water: Vector2) -> Dictionary:
 			if at.y>under+DIVE_SLACK: fronts.append(front)
 		else: fronts.append(front)
 	return {"ceiling":ceiling,"fronts":fronts}
+
+## The bodies of ActorContact's group, gathered once a physics frame for
+## every fish (fish performance, user 2026-10-26).
+static var _bodies: Array = []
+static var _bodies_frame := -1
+
+static func _actors(tree: SceneTree) -> Array:
+	var frame := Engine.get_physics_frames()
+	if frame!=_bodies_frame:
+		_bodies_frame = frame
+		_bodies = tree.get_nodes_in_group(ActorContact.GROUP)
+	return _bodies
 
 ## The way it turns to: its mind's, but an escape goes first: nothing of it
 ## toward a body it cannot dive under, and away from each such body.
@@ -418,7 +507,7 @@ func _hold_off(glide: Vector2, fronts: Array) -> Vector2:
 func _keep_in(at: Vector3, glide: Vector2, delta: float) -> Vector2:
 	if glide.is_zero_approx(): return glide
 	var way := Vector3(glide.x,0.0,glide.y)
-	if takes(at+way*delta+way.normalized()*length()*0.5): return glide
+	if _deep_enough(_water_at(at+way*delta+way.normalized()*length()*0.5)): return glide
 	blocked = true
 	return Vector2.ZERO
 

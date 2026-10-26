@@ -28,6 +28,9 @@ var chunk_spawns: Dictionary = {} # chunk key -> Array[spawn_id]
 ## A school lives while any member does (its members may roam into other
 ## chunks), and a group spawned again joins its school.
 var schools: Dictionary = {}      # group id -> FishSchool
+## Its predators (few): every other fish asks them, not each other, whether
+## one hunts near (fish performance, user 2026-10-26).
+var predators: Array = []
 ## The game's minute of the day (-1: none) and whether it rains: the
 ## director's (configure); a stage sets its own.
 var clock: Callable = func() -> int: return -1
@@ -87,6 +90,7 @@ func spawn_group(key: String, group: Dictionary) -> Array[Fish]:
 			continue
 		fish.mind = FishBrain.new(fish,self,school,id)
 		if school!=null: school.members.append(fish)
+		if fish.mind.predator(): predators.append(fish)
 		fish.swim.stranded.connect(_on_stranded.bind(id))
 		fishes[id] = fish
 		chunk_spawns[key] = chunk_spawns.get(key,[])+[id]
@@ -135,7 +139,7 @@ func prey_near(hunter: Fish, sight: float, share: float) -> Fish:
 
 ## Where a hunting predator is within `radius` of `fish` (not finite: none).
 func hunter_near(fish: Fish, radius: float) -> Vector3:
-	for other: Variant in fishes.values():
+	for other: Variant in predators:
 		if not is_instance_valid(other) or other==fish: continue
 		var hunter := other as Fish
 		if hunter.mind!=null and hunter.mind.state==FishBrain.Mind.HUNT and hunter.global_position.distance_to(fish.global_position)<=radius: return hunter.global_position
@@ -192,6 +196,7 @@ func on_evicted(key: String) -> void:
 		fishes.erase(id)
 		_stranded.erase(id)
 	chunk_spawns.erase(key)
+	predators = predators.filter(func(fish: Variant) -> bool: return alive(fish))
 	for id: String in schools.keys():
 		if not (schools[id] as FishSchool).members.any(func(member: Variant) -> bool: return alive(member)): schools.erase(id)
 
@@ -201,4 +206,5 @@ func clear() -> void:
 	fishes.clear()
 	chunk_spawns.clear()
 	schools.clear()
+	predators.clear()
 	_stranded.clear()

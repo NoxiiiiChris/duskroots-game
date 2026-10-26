@@ -20,6 +20,9 @@ extends SceneTree
 ##     kind does not leap; at a flat bank closer than its whole leap it does
 ##     not leap, just beyond its leap ends with its snout in the water;
 ##   * on dry ground it is stranded and still;
+##   * two points of one 0.5 m terrain column on either side of an edge under
+##     water: its kept surface does not carry the deep side's bed over to the
+##     shallow side (regression, Codex 2026-10-26);
 ##   * its look (F5): the water's colour by its depth and its pixels below
 ##     FishLook.LIMIT_M cut (the shader parameters of every pass), a glowing
 ##     form's light dimmed by the share and dark below the limit, of a school
@@ -84,6 +87,12 @@ const LOOK_TICKS := 30
 ## Glowing fish past the effect lights' budget.
 const BUDGET_EXTRA := 4
 const LOOK_TOLERANCE := 0.02
+## The edge under water: a block this high under the surface (m), its edge
+## through the middle of a terrain column, the two points this far to either
+## side of it (m).
+const EDGE_UNDER_M := 0.05
+const EDGE_BLOCK := Vector3(1.0,1.0,1.0)
+const EDGE_SIDE := 0.1
 ## The sprinter starts this far east of the lake's west edge (m).
 const SPRINT_FROM := 0.8
 ## The head-on fish starts this far north of the shelf, the bare mob stands
@@ -120,6 +129,7 @@ func run() -> void:
 		await _check_leap()
 		await _check_leap_bank()
 		await _check_stranded()
+		await _check_column_edge()
 		await _check_look()
 	await _end()
 
@@ -454,6 +464,34 @@ func _held(kind: String, at: Vector3, depth: float) -> Fish:
 	fish.wanted_height = SURFACE-depth
 	fish.position.y = SURFACE-depth
 	return fish
+
+## An edge under water inside one terrain column: the deep side takes the
+## fish, the shallow side read right after it (the column's surface kept)
+## does not.
+func _check_column_edge() -> void:
+	var lake := SwimStage.lake_rect()
+	var c := lake.get_center()
+	var column := TerrainEdits.column_at(c.x,c.y)
+	var middle := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
+	var block := StaticBody3D.new()
+	block.collision_layer = PhysicsLayers.GROUND
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = EDGE_BLOCK
+	block.add_child(shape)
+	block.position = Vector3(middle.x+EDGE_BLOCK.x*0.5,SURFACE-EDGE_UNDER_M-EDGE_BLOCK.y*0.5,middle.y)
+	app.world_root.add_child(block)
+	var fish := _fish(MIDDLE_KIND,"",Vector3(c.x-3.0,-1.0,c.y))
+	await _ticks(2)
+	var deep := Vector3(middle.x-EDGE_SIDE,SURFACE,middle.y)
+	var shallow := Vector3(middle.x+EDGE_SIDE,SURFACE,middle.y)
+	var same := TerrainEdits.column_at(deep.x,deep.z)==TerrainEdits.column_at(shallow.x,shallow.z)
+	var takes_deep := fish.swim._deep_enough(fish.swim._water_at(deep))
+	var takes_shallow := fish.swim._deep_enough(fish.swim._water_at(shallow))
+	check(same and takes_deep and not takes_shallow,"an edge under water inside one terrain column: the deep side takes it (%s), the shallow side does not (%s)" % [takes_deep,takes_shallow])
+	fish.queue_free()
+	block.queue_free()
+	await _ticks(2)
 
 # --- helpers --------------------------------------------------------------------
 

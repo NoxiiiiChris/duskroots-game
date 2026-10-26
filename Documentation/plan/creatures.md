@@ -219,6 +219,17 @@ Decided for the game (user 2026-10-24):
   effect under water is tuned with the visual finish (A8.5, user 2026-10-26). **Surface:** a leap leaving and
   entering the water splashes with a wave (`Footfalls.splash`), a fish wading with its back out ripples
   (`Footfalls.ripple`). Checked by `test_fish_swim.gd` (41 checks, the look and the light budget among them).
+- **Fish performance (user 2026-10-26: the frame rate dropped visibly near fish):** measured with
+  `game/tests/bench_fish.gd` (the real game, seed 1, by the nearest river: 120 fish in 13 chunks; windowed, in a
+  measuring window, the two runs back to back): before 30.5 fps with the fish and 50.3 without, their bodies 9.7 ms a
+  physics tick, their minds 1.1 ms, their looks 0.4 ms; after 38.6 and 50.0 fps, 3.9, 0.4 and 0.3 ms (a pair earlier
+  that day on a quieter machine: 25.6 -> 56.8 fps with the fish, 60.3 and 57.8 without). What changed, the picture unchanged: a fish
+  reads the water's surface over a 0.5 m terrain column again only after 6 ticks (`FishSwim.COLUMN_TICKS`), the bed
+  always by a ray at the point itself (an edge under water can lie inside a terrain column, Codex 2026-10-26; the
+  bodies 4.0 ms then; regression in `test_fish_swim.gd`), under a fish holding its place every 6 ticks; holding its
+  place it does not look ahead, the actors are
+  gathered once a physics frame for every fish, its headings are worked out once per facing; the alarm asks only the
+  predators; its look sets a shader parameter only when it changed and its light every 0.25 s.
 
 Pulled ahead (user 2026-10-24), independent of package 7: **W0 "reactive water"**: rings round standing figures,
 a waterline foam rim, a wave field on the one water surface, drift plants bobbing on it and a pile-up wave and
