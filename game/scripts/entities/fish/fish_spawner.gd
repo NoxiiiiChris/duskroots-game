@@ -3,10 +3,21 @@ extends Node3D
 ## Brings the fish FishHabitat plans into a resident chunk for MobDirector
 ## (fish F3): each group once its form's library is loaded (the director's
 ## chunk plan, so the ring ahead loads it too, KindsAhead), each fish placed
-## at its spot and settled into its band before its first tick; a fish
-## whose spot the water no longer takes (dug out, drained, too shallow)
-## stays away. An evicted chunk's fish are freed and come back from the
-## seed on the next visit (wild fish are not saved).
+## at its spot and settled into its band before its first tick, with its
+## mind (FishBrain) and a school's its FishSchool (F4); a fish whose spot the
+## water no longer takes (dug out, drained, too shallow) stays away. It is
+## its fish's senses of the world: the clock and the rain, a blow into the
+## water and digging near (they flee), the prey and the hunters round a
+## fish; it takes a fish a predator ate and one left stranded (a water
+## drained under it vanishes after STRANDED_S). An evicted chunk's fish are
+## freed and come back from the seed on the next visit, the eaten ones too
+## (wild fish are not saved).
+
+## Someone was eaten at `at` (what is seen and heard follows it).
+signal ate(at: Vector3)
+
+## A stranded fish is gone after this long (s).
+const STRANDED_S := 1.0
 
 ## The director whose world's generator the plan reads, and the player its
 ## fish keep clear of.
@@ -14,10 +25,26 @@ var director: MobDirector
 var player: Node3D
 var fishes: Dictionary = {}       # spawn_id -> Fish
 var chunk_spawns: Dictionary = {} # chunk key -> Array[spawn_id]
+## A school lives while any member does (its members may roam into other
+## chunks), and a group spawned again joins its school.
+var schools: Dictionary = {}      # group id -> FishSchool
+## The game's minute of the day (-1: none) and whether it rains: the
+## director's (configure); a stage sets its own.
+var clock: Callable = func() -> int: return -1
+var rain: Callable = func() -> bool: return false
+var _stranded: Dictionary = {}    # spawn_id -> seconds on dry ground
 
 func configure(owner_director: MobDirector) -> void:
 	director = owner_director
 	player = director.player
+	clock = director.minute_of_day
+	rain = func() -> bool: return director.authority!=null and str(director.authority.state.get("weather",""))=="rain"
+
+func minute() -> int:
+	return int(clock.call())
+
+func raining() -> bool:
+	return bool(rain.call())
 
 ## The chunk's entries of MobDirector.chunk_plan: a group each, the library
 ## of its form and its spawn.
@@ -44,6 +71,8 @@ func spawn_group(key: String, group: Dictionary) -> Array[Fish]:
 	var came: Array[Fish] = []
 	var world := WorldRoot.of(self)
 	if world==null: return came
+	_listen()
+	var school := _school_of(group)
 	for member: Dictionary in group.members:
 		var id := str(member.spawn_id)
 		if fishes.has(id) and is_instance_valid(fishes[id]): continue
@@ -56,21 +85,120 @@ func spawn_group(key: String, group: Dictionary) -> Array[Fish]:
 		if fish.swim==null or not fish.swim.settle():
 			fish.queue_free()
 			continue
+		fish.mind = FishBrain.new(fish,self,school,id)
+		if school!=null: school.members.append(fish)
+		fish.swim.stranded.connect(_on_stranded.bind(id))
 		fishes[id] = fish
 		chunk_spawns[key] = chunk_spawns.get(key,[])+[id]
 		came.append(fish)
 	return came
 
+## A school group's school (made once, its id's, while a member lives),
+## null for any other group.
+func _school_of(group: Dictionary) -> FishSchool:
+	if not bool(Fish.traits_of(str(group.kind)).get("school",false)): return null
+	var id := str(group.id)
+	if not schools.has(id): schools[id] = FishSchool.new(id)
+	return schools[id]
+
+# --- its fish's senses -------------------------------------------------------------
+
+## Digging or a blow at `at`: the fish within FishBrain.HEAR_M hear it.
+func noise(at: Vector3) -> void:
+	for fish: Variant in fishes.values():
+		if is_instance_valid(fish) and (fish as Fish).mind!=null and (fish as Fish).global_position.distance_to(at)<=FishBrain.HEAR_M: (fish as Fish).mind.hear(at)
+
+func _listen() -> void:
+	var impacts := WorldImpacts.of(self)
+	if impacts!=null and not impacts.landed.is_connected(_on_blow_landed): impacts.landed.connect(_on_blow_landed)
+
+## A blow into the water is heard (one on dry ground is not).
+func _on_blow_landed(blow: Dictionary, _report: Dictionary) -> void:
+	var at: Vector3 = blow.get("at",Vector3.ZERO)
+	var world := WorldRoot.of(self)
+	if world!=null and not is_nan(world.water_level_at(at)): noise(at)
+
+## The nearest fish `hunter` may hunt: no predator, at most `share` of its
+## length, within `sight` (null for none).
+func prey_near(hunter: Fish, sight: float, share: float) -> Fish:
+	var best: Fish = null
+	var nearest := sight
+	for other: Variant in fishes.values():
+		if not alive(other) or other==hunter: continue
+		var fish := other as Fish
+		if bool(fish.traits.get("predator",false)) or fish.swim.length()>hunter.swim.length()*share: continue
+		var far := fish.global_position.distance_to(hunter.global_position)
+		if far<=nearest:
+			nearest = far
+			best = fish
+	return best
+
+## Where a hunting predator is within `radius` of `fish` (not finite: none).
+func hunter_near(fish: Fish, radius: float) -> Vector3:
+	for other: Variant in fishes.values():
+		if not is_instance_valid(other) or other==fish: continue
+		var hunter := other as Fish
+		if hunter.mind!=null and hunter.mind.state==FishBrain.Mind.HUNT and hunter.global_position.distance_to(fish.global_position)<=radius: return hunter.global_position
+	return Vector3(NAN,NAN,NAN)
+
+## A predator eats `prey`: it is gone until its chunk is planned again.
+## False when it is no longer there to eat (another's bite took it first).
+func eat(prey: Fish) -> bool:
+	if not alive(prey) or not fishes.values().has(prey): return false
+	var at := prey.global_position
+	_drop(prey)
+	prey.queue_free()
+	ate.emit(at)
+	return true
+
+## Whether `fish` is a fish still in the water (not freed, not going).
+static func alive(fish: Variant) -> bool:
+	return is_instance_valid(fish) and not (fish as Node).is_queued_for_deletion()
+
+## A fish left on dry ground (its water drained) is gone after STRANDED_S
+## there; one that finds water again stays.
+func _on_stranded(_at: Vector3, id: String) -> void:
+	_stranded[id] = 0.0
+
+func _physics_process(delta: float) -> void:
+	for id: String in _stranded.keys():
+		var fish: Variant = fishes.get(id)
+		if not is_instance_valid(fish) or not (fish as Fish).swim.aground:
+			_stranded.erase(id)
+			continue
+		_stranded[id] = float(_stranded[id])+delta
+		if float(_stranded[id])>=STRANDED_S:
+			_stranded.erase(id)
+			_drop(fish as Fish)
+			(fish as Fish).queue_free()
+
+## Takes `fish` out of the books (its id, its chunk's list).
+func _drop(fish: Fish) -> void:
+	for id: String in fishes.keys():
+		if fishes[id]!=fish: continue
+		fishes.erase(id)
+		for key: String in chunk_spawns: (chunk_spawns[key] as Array).erase(id)
+		return
+
+## Chunk `key` leaves: the fish swimming in it now go (they roam freely, so
+## not by the chunk they came in; one that swam on into a resident chunk
+## stays, and its own chunk's next visit does not bring it twice).
 func on_evicted(key: String) -> void:
-	for id: String in chunk_spawns.get(key,[]):
+	for id: String in fishes.keys():
 		# Untyped: a fish freed meanwhile is no Fish to assign.
 		var fish: Variant = fishes.get(id)
+		if is_instance_valid(fish) and ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position((fish as Fish).global_position))!=key: continue
 		if is_instance_valid(fish): (fish as Node).queue_free()
 		fishes.erase(id)
+		_stranded.erase(id)
 	chunk_spawns.erase(key)
+	for id: String in schools.keys():
+		if not (schools[id] as FishSchool).members.any(func(member: Variant) -> bool: return alive(member)): schools.erase(id)
 
 func clear() -> void:
 	for fish: Variant in fishes.values():
 		if is_instance_valid(fish): (fish as Node).queue_free()
 	fishes.clear()
 	chunk_spawns.clear()
+	schools.clear()
+	_stranded.clear()

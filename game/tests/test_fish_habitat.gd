@@ -48,7 +48,6 @@ const HEIGHT_TOLERANCE := 0.03
 const SETTLE_TICKS := 30
 ## The stage group: its kind, the members in the lake and the spots that stay empty.
 const STAGE_KIND := "fish_rudd"
-const STAGE_KEY := "overworld/test"
 
 ## A cave world without its tree: its generator set to the cave.
 class CaveWorld extends GeneratedWorld:
@@ -264,6 +263,8 @@ func _check_spawner() -> void:
 	spawner.player = app.player
 	app.world_root.add_child(spawner)
 	var lake := SwimStage.lake_rect().get_center()
+	# Eviction goes by the chunk a fish swims in (they roam freely): the lake's.
+	var lake_key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(Vector3(lake.x,0.0,lake.y)))
 	var forms: Array = Fish.traits_of(STAGE_KIND).forms
 	var group := {"id":"fish@test:0","kind":STAGE_KIND,"form":str(forms[1]),"members":[
 		{"spawn_id":"fish@test:0:0","x":lake.x-0.5,"z":lake.y,"size":1.0},
@@ -276,10 +277,10 @@ func _check_spawner() -> void:
 	floor_body.collision_layer = 0
 	await physics_frame
 	var unbuilt := {"id":"fish@test:1","kind":STAGE_KIND,"form":str(forms[0]),"members":[{"spawn_id":"fish@test:1:0","x":lake.x,"z":lake.y,"size":1.0}]}
-	check(spawner.spawn_group(STAGE_KEY,unbuilt).is_empty(),"over ground with no collision yet no fish comes (no bed is made up)")
+	check(spawner.spawn_group(lake_key,unbuilt).is_empty(),"over ground with no collision yet no fish comes (no bed is made up)")
 	floor_body.collision_layer = layer
 	await physics_frame
-	var came := spawner.spawn_group(STAGE_KEY,group)
+	var came := spawner.spawn_group(lake_key,group)
 	check(came.size()==3,"the lake's fish come, the dry spot stays empty (%d came)" % came.size())
 	var settled := true
 	var sized := true
@@ -293,8 +294,8 @@ func _check_spawner() -> void:
 	for tick in range(SETTLE_TICKS): await physics_frame
 	var swimming := came.all(func(fish: Variant) -> bool: return is_instance_valid(fish) and not (fish as Fish).swim.aground and (fish as Fish).swim.takes((fish as Fish).global_position))
 	check(swimming,"they swim on in the lake")
-	check(spawner.spawn_group(STAGE_KEY,group).is_empty() and spawner.fishes.size()==3,"a second spawn of the group adds none")
-	spawner.on_evicted(STAGE_KEY)
+	check(spawner.spawn_group(lake_key,group).is_empty() and spawner.fishes.size()==3,"a second spawn of the group adds none")
+	spawner.on_evicted(lake_key)
 	await process_frame
-	check(came.all(func(fish: Variant) -> bool: return not is_instance_valid(fish)) and spawner.fishes.is_empty() and spawner.chunk_spawns.is_empty(),"eviction frees the chunk's fish")
+	check(came.all(func(fish: Variant) -> bool: return not is_instance_valid(fish)) and spawner.fishes.is_empty() and spawner.chunk_spawns.is_empty(),"eviction frees the fish swimming in the chunk")
 	spawner.queue_free()

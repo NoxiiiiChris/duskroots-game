@@ -44,6 +44,10 @@ var swim: FishSwim
 var wanted_way := Vector3.ZERO
 var wanted_mode := FishSwim.HOVER
 var wanted_depth := FishSwim.BAND_MIDDLE
+## A height its mind wants its axis at outside its band (a hunt; NAN: its band).
+var wanted_height := NAN
+## Its mind (F4; null: its wishes are set from outside, as on a test stage).
+var mind: FishBrain
 var _clip := ""
 var _look_state := CreatureLookState.new()
 ## fish.json, read once.
@@ -122,7 +126,9 @@ func _inert() -> void:
 	set_process(false)
 
 func _physics_process(delta: float) -> void:
-	if swim!=null: swim.step(delta)
+	if swim==null: return
+	if mind!=null: mind.think(delta)
+	swim.step(delta)
 
 func _process(_delta: float) -> void:
 	if creature_look==null or visual.sprite_frames==null or not visual.sprite_frames.has_animation(visual.animation): return

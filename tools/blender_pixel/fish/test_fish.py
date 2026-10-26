@@ -238,6 +238,7 @@ class FishTableTests(unittest.TestCase):
             self.assertEqual(row["waters"] == [fish_table.CAVE], only_cave, name)
             self.assertEqual(fish_table.CAVE in row["waters"], only_cave, name)
             self.assertEqual(fish_table.SPECIAL in row["waters"], name in ("fish_lantern", "fish_veil"), name)
+            self.assertEqual(row["predator"], name in ("fish_pike", "fish_wels"), name)
 
     def test_written_table_is_current(self) -> None:
         import fish_table

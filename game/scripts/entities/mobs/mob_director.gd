@@ -589,6 +589,7 @@ func _on_slime_marker(label: String, brain: SlimeBrain) -> void:
 ## Mining noise (the rift tool dissolved `materials` at `at`).
 func noise(at: Vector3, materials: Array) -> void:
 	fragments.noise(at,materials)
+	fishes.noise(at)
 	for brain: SlimeBrain in brains.values():
 		if is_instance_valid(brain): brain.hear(at)
 

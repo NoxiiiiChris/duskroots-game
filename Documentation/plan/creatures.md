@@ -180,6 +180,32 @@ Decided for the game (user 2026-10-24):
   rivers, brooks and special waters, the first form 0.49; a cave's lake holds only the cave kinds and its libraries
   hold the readiness of a loader on threads; the spawner on the swim stage, no fish over unbuilt ground) and
   `test_fish.py`.
+- **F4 minds and schools (built 2026-10-26 on `claude/fish-f2`; user answers 2026-10-26):** `FishBrain` (a
+  RefCounted mind per fish, ticked before its body, its rolls from a generator seeded by its spawn id, looking round
+  every 0.1 s) only sets the fish's wishes, its leaps and snaps. **Free roaming** (no home): a heading kept 3-8 s or
+  turned up to 90 degrees, at once away from what blocks it; it hovers a quarter of its turns, a glowing kind by day
+  more than half. **Shy, coming back:** it flees at a sprint for 2.5 s from the player in the water within 3 m, the
+  player running (faster than 3 m/s) on the bank within 5 m, a blow into the water or digging within 6 m and a
+  hunting predator within 3 m; then it keeps still 3-6 s and swims back to where it fled from (12 s at most) and
+  roams on. **Rest:** the four bottom fish that rest lie on the bed by day (the creatures' day parts,
+  `SlimeHabitat.part_of_day`). **Leaps:** a jumper's chance is about one a minute by day, six times that at dusk,
+  three times in rain (`DuskrootWorld.state.weather`); a leap wished for rises out of the band toward the surface.
+  **Schools** (`FishSchool`): one heading for the school, its members steered by separation (1.5 body lengths),
+  alignment and cohesion; a member that flees leaves it (the school bursts) and is drawn back once calm.
+  **Predators** (Frosthecht, Nebelwels; `predator` in fish.json): hungry every 40-90 s, they hunt the nearest fish
+  of at most half their length within 6 m at a sprint and at its height, snap near it (the body's snap clip, its bite
+  at the second pose) and **eat** what the bite reaches (gone until its chunk is planned again); they never attack the
+  player. A fish left on dry ground (its water drained) vanishes after 1 s. Fish roam out of their spawn chunk, so
+  `FishSpawner` frees a fish with the chunk it swims in (one that swam on into a resident chunk stays, and its own
+  chunk's next visit does not bring it twice). `MobDirector.noise` (digging) and `WorldImpacts.landed` reach the
+  fish through their spawner. A school lives while any member does (members roam into other chunks) and its
+  members spawned again join it; a prey is eaten once however many bites reach it in a frame; a snap's lunge keeps
+  clear of every body as swimming does, and a flight stops a snap. No shove, sharpened: a fish closes on a body it
+  can dive under no further than the body's edge until it is under it (a sprint or a snap outruns its dive).
+  Checked by `game/tests/test_fish_mind.gd` (43 checks: roaming, the same spawn id roaming alike, fleeing and coming back, the bank, rest by day, leaps, a
+  school's shape, burst and gathering, a school kept across an eviction, a Frosthecht eating one of a school, two
+  bites on one prey, a snap toward a body on the shelf and one floating over deep water, a stranded fish
+  vanishing).
 
 Pulled ahead (user 2026-10-24), independent of package 7: **W0 "reactive water"**: rings round standing figures,
 a waterline foam rim, a wave field on the one water surface, drift plants bobbing on it and a pile-up wave and

@@ -18,7 +18,8 @@ extends RefCounted
 ## edge. A jumper (its export's jump
 ## phases) leaps a ballistic arc under the world's gravity, its belly one
 ## body length over the surface at the top, on at its jump clip's pace; when
-## it leaps is its mind's (F4).
+## it leaps is its mind's (F4, FishBrain), as when it snaps: the snap clip on
+## its timing, lunging on as it slows, its bite at the snap's bite pose.
 ## Pure rules on the body's place and the world's queries (WorldRoot), the
 ## same on a host; what is seen and heard follows its signals.
 
@@ -28,6 +29,8 @@ signal left_water(at: Vector3)
 signal entered_water(at: Vector3)
 signal broke_surface(at: Vector3)
 signal stranded(at: Vector3)
+## Its snap's bite at `at` (its snout).
+signal bit(at: Vector3)
 
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
 
@@ -41,6 +44,9 @@ const STOP_CLIP := "swim_stop"
 const LEFT_CLIP := "turn_left"
 const RIGHT_CLIP := "turn_right"
 const JUMP_CLIP := "jump"
+const SNAP_CLIP := "snap"
+## The snap clip's pose its bite lands on.
+const SNAP_BITE_POSE := 1
 ## The middle of its band (its mind's depth wish: 0 the band's top, 1 its
 ## bottom).
 const BAND_MIDDLE := 0.5
@@ -55,8 +61,10 @@ const AHEAD_M := 0.2
 ## most at this share of its swim pace.
 const ACCELERATION := 4.0
 const RISE_SHARE := 0.5
-## Under a body it keeps this far below its feet (m).
+## Under a body it keeps this far below its feet (m); it counts as under it
+## within DIVE_SLACK of that height.
 const EVADE_GAP := 0.1
+const DIVE_SLACK := 0.01
 ## The bed is looked for this far under the surface (m; GeneratedWorld's
 ## terrain_ray range) on these layers; walls, rocks and pieces stop it.
 const BED_DEPTH := 50.0
@@ -87,6 +95,10 @@ var jump := Jump.NONE
 var _jump_ms := 0.0
 var _vy := 0.0
 var _beat_shown := false
+## It is snapping (the snap clip shown), its time in it and whether it bit.
+var snapping := false
+var _snap_ms := 0.0
+var _bitten := false
 
 func _init(owner: Fish) -> void:
 	fish = owner
@@ -176,6 +188,9 @@ func step(delta: float) -> void:
 		loops.play(delta,HOVER)
 		return
 	aground = false
+	if snapping:
+		_snap(delta)
+		return
 	var mode := fish.wanted_mode if loops.table.modes.has(fish.wanted_mode) else HOVER
 	var evade := _evade(at,water)
 	var fronts: Array = evade.fronts
@@ -189,7 +204,7 @@ func step(delta: float) -> void:
 	var target := heading*(0.0 if blocked or _faces_into(heading,fronts) else pace_of(loops.clip))
 	glide = glide.move_toward(Vector2(target.x,target.z),ACCELERATION*delta)
 	glide = _keep_in(at,_hold_off(glide,fronts),delta)
-	var y := (water.y+belly()+BELLY_CLEARANCE) if mode==REST else minf(band_y(water,fish.wanted_depth),float(evade.ceiling))
+	var y := (water.y+belly()+BELLY_CLEARANCE) if mode==REST else minf(_aim_y(water),float(evade.ceiling))
 	y = maxf(y,water.y+belly()+BELLY_CLEARANCE)
 	var rate := pace_of(SWIM)*RISE_SHARE
 	var rise := clampf((y-at.y)/delta,-rate,rate)
@@ -209,6 +224,54 @@ func forward() -> Vector3:
 	var ahead := CardinalFacing.screen_to_world(OctantFacing.screen_vector(fish.facing))
 	ahead.y = 0.0
 	return ahead.normalized()
+
+## Its axis height wished for in `water`: its mind's height (a hunt's, its
+## belly clear of the bed and its back under the surface) or its band's.
+func _aim_y(water: Vector2) -> float:
+	if is_nan(fish.wanted_height): return band_y(water,fish.wanted_depth)
+	var low := water.y+belly()+BELLY_CLEARANCE
+	return clampf(fish.wanted_height,low,maxf(water.x-back()-SURFACE_MARGIN,low))
+
+## Snaps (false when it may not: leaping, snapping, aground, no snap clip):
+## the snap clip's poses on their timing, its bite (`bit`) at SNAP_BITE_POSE.
+func snap() -> bool:
+	if snapping or jump!=Jump.NONE or aground or not (fish.data.timing_ms as Dictionary).has(SNAP_CLIP): return false
+	loops.halt()
+	snapping = true
+	_snap_ms = 0.0
+	_bitten = false
+	fish.show_pose(SNAP_CLIP,0)
+	return true
+
+## Its snap stops (its mind flees); the loops take over.
+func stop_snap() -> void:
+	snapping = false
+
+## A step of its snap: it lunges on as it slows, its snout kept in the
+## water and clear of every body it cannot dive under (as when it swims);
+## the loops take over once the clip is through.
+func _snap(delta: float) -> void:
+	var timing: Array = fish.data.timing_ms[SNAP_CLIP]
+	_snap_ms += delta*1000.0
+	var pose := 0
+	var left := _snap_ms
+	while pose<timing.size() and left>=float(timing[pose]):
+		left -= float(timing[pose])
+		pose += 1
+	if pose>=timing.size():
+		snapping = false
+		return
+	fish.show_pose(SNAP_CLIP,pose)
+	if pose>=SNAP_BITE_POSE and not _bitten:
+		_bitten = true
+		bit.emit(fish.global_position+forward()*length()*0.5)
+	var at := fish.global_position
+	var fronts: Array = _evade(at,column(at)).fronts
+	var glide := Vector2(fish.velocity.x,fish.velocity.z).move_toward(Vector2.ZERO,ACCELERATION*delta)
+	glide = _keep_in(at,_hold_off(glide,fronts),delta)
+	fish.velocity = Vector3(glide.x,0.0,glide.y)
+	fish.move_and_slide()
+	_clear_bed()
 
 ## Whether it may leap now: a jumper, swimming near the surface, with water
 ## that takes it where it comes down and its snout where its leap ends.
@@ -287,7 +350,7 @@ func _jump(delta: float, water: Vector2) -> void:
 
 ## The bodies it keeps clear of (the player and the mobs, ActorContact's group): the
 ## highest it may swim under them (its axis; INF: none over it) and the fronts
-## of those it cannot dive under ({normal: the flat way from the body to it,
+## of those it cannot dive under or is not under yet ({normal: the flat way from the body to it,
 ## gap: how far its snout is from the body's edge}). Whether it can dive under
 ## one is read in the water under that body: one standing on the bed or in
 ## water too shallow is never dived under, even from deeper water beside it.
@@ -309,8 +372,12 @@ func _evade(at: Vector3, water: Vector2) -> Dictionary:
 		if at.y-belly()>span.y: continue
 		var under := span.x-EVADE_GAP-back()
 		var bed_there := column(near.global_position).y
-		if not is_nan(bed_there) and under>=maxf(floor_y,bed_there+belly()+BELLY_CLEARANCE): ceiling = minf(ceiling,under)
-		else: fronts.append({"normal":flat.normalized() if flat.length_squared()>0.0001 else -forward(),"gap":flat.length()-radius-length()*0.5})
+		var front := {"normal":flat.normalized() if flat.length_squared()>0.0001 else -forward(),"gap":flat.length()-radius-length()*0.5}
+		if not is_nan(bed_there) and under>=maxf(floor_y,bed_there+belly()+BELLY_CLEARANCE):
+			ceiling = minf(ceiling,under)
+			# Not under it yet: no closer than its edge until it is (a snap or a sprint outruns its dive).
+			if at.y>under+DIVE_SLACK: fronts.append(front)
+		else: fronts.append(front)
 	return {"ceiling":ceiling,"fronts":fronts}
 
 ## The way it turns to: its mind's, but an escape goes first: nothing of it

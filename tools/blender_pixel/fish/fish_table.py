@@ -43,7 +43,8 @@ BAND_OF = {
 STREAM, RIVER, LAKE, SPECIAL, CAVE = "stream", "river", "lake", "special", "cave"
 CLIMATES = ["grass", "grove", "forest", "stone", "snow", "desert", "swamp", "ash"]
 # The waters table (user 2026-10-25): waters, climates round them (none: any), group size [least, most], deep
-# water only, rare (the large predators and the sturgeon, alone), a school (6 to 12, F4 keeps it together).
+# water only, rare (the large predators and the sturgeon, alone), a school (6 to 12, F4 keeps it together), a
+# predator (it hunts and eats smaller fish with its snap, never the player; user 2026-10-24/26).
 HABITAT = {
     "trout": {"waters": [STREAM, RIVER], "climates": ["stone", "grove", "ash"], "group": [2, 3]},
     "grayling": {"waters": [STREAM, RIVER], "climates": ["grass", "grove", "desert"], "group": [2, 4]},
@@ -51,8 +52,10 @@ HABITAT = {
     "rudd": {"waters": [LAKE, RIVER], "climates": ["grass", "grove", "swamp"], "group": [6, 12], "school": True},
     "perch": {"waters": [LAKE, RIVER], "climates": ["stone", "grass", "grove"], "group": [3, 5]},
     "carp": {"waters": [LAKE, RIVER], "climates": ["grass", "forest", "swamp"], "group": [2, 3]},
-    "pike": {"waters": [LAKE], "climates": ["stone", "snow", "forest"], "group": [1, 1], "deep": True, "rare": True},
-    "wels": {"waters": [LAKE], "climates": ["swamp", "forest", "grass"], "group": [1, 1], "deep": True, "rare": True},
+    "pike": {"waters": [LAKE], "climates": ["stone", "snow", "forest"], "group": [1, 1], "deep": True, "rare": True,
+             "predator": True},
+    "wels": {"waters": [LAKE], "climates": ["swamp", "forest", "grass"], "group": [1, 1], "deep": True, "rare": True,
+             "predator": True},
     "sturgeon": {"waters": [LAKE], "climates": [c for c in CLIMATES if c != "desert"], "group": [1, 1], "deep": True,
                  "rare": True},
     "cave_tetra": {"waters": [CAVE], "climates": [], "group": [6, 12], "school": True},
@@ -86,7 +89,8 @@ def table() -> dict:
         kinds[f"fish_{name}"] = {"band": BAND_OF[name], "back_m": round(back, DIGITS), "belly_m": round(belly, DIGITS),
                                  "forms": forms(name), "waters": habitat["waters"], "climates": habitat["climates"],
                                  "group": habitat["group"], "deep": habitat.get("deep", False),
-                                 "rare": habitat.get("rare", False), "school": habitat.get("school", False)}
+                                 "rare": habitat.get("rare", False), "school": habitat.get("school", False),
+                                 "predator": habitat.get("predator", False)}
     return {"schema": SCHEMA, "source": "tools/blender_pixel/fish/fish_table.py", "bands": BANDS, "kinds": kinds}
 
 
