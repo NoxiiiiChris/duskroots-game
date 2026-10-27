@@ -19,7 +19,10 @@ extends SceneTree
 ##     after CLOSE_BEATS; a glide taken up while it tears opens it again;
 ##   * let go between two beats after the figure moved on, it tears where it
 ##     is drawn, and it and its light stay there while the figure falls on
-##     (Codex 2026-10-27).
+##     (Codex 2026-10-27);
+##   * its sounds (user 2026-10-27): the three are in the catalogue with their
+##     takes; it plays the opening and starts its loop at the figure when it
+##     opens, stops the loop and plays the tearing when it tears.
 
 const AssetCatalog := preload("res://scripts/assets/asset_loader.gd")
 const CHARACTER := "rifthollow"
@@ -40,6 +43,20 @@ const HOLD_S := 2.0
 const EPS := 0.001
 ## How far the figure moves between two beats, and on while the look tears (m).
 const MOVE := Vector3(0.8,-0.3,0.4)
+const CATALOGUE := "res://data/audio/sfx_catalogue.json"
+
+## An audio director that only notes what it is asked to play.
+class StubAudio extends AudioDirector:
+	var played: Array[StringName] = []
+	var running := {}
+	func _ready() -> void:
+		add_to_group(GROUP)
+	func play(id: StringName, _position: Variant = null, _volume_db: float = 0.0, _pitch: float = 1.0, _bus: StringName = &"") -> void:
+		played.append(id)
+	func start_loop(key: StringName, id: StringName, _anchor: Node3D = null, _volume_db: float = 0.0, _fade_in_s: float = AudioDirector.LOOP_FADE_IN_S, _from_s: float = 0.0) -> void:
+		running[key] = id
+	func stop_loop(key: StringName) -> void:
+		running.erase(key)
 
 ## A figure with what GlideLightning reads of the player.
 class StandIn extends CharacterBody3D:
@@ -74,6 +91,7 @@ func run() -> void:
 	_check_life(figure,"wings",GlideWings.TIPS.size()*2)
 	_check_reopen(figure)
 	_check_tear_moving(figure)
+	_check_sounds(figure)
 	figure.queue_free()
 	await process_frame
 	print("GLIDE LIGHTNING TESTS: %d checks, %d failures" % [checks,failures])
@@ -292,6 +310,32 @@ func _check_tear_moving(figure: StandIn) -> void:
 	check(shown.light.global_position.is_equal_approx(lit_at),"and its light stays with it")
 	shown.free()
 	figure.position = Vector3.ZERO
+
+func _check_sounds(figure: StandIn) -> void:
+	var catalogue: Variant = JSON.parse_string(FileAccess.get_file_as_string(CATALOGUE))
+	for id: StringName in [GlideLightning.OPEN_SOUND,GlideLightning.LOOP_SOUND,GlideLightning.CLOSE_SOUND]:
+		var entry: Variant = (catalogue as Dictionary).get(str(id)) if catalogue is Dictionary else null
+		var files: Array = (entry as Dictionary).get("files",[]) if entry is Dictionary else []
+		var whole := not files.is_empty()
+		for file: Variant in files: whole = whole and ResourceLoader.exists(str(file)) and load(str(file)) is AudioStream
+		check(whole,"%s is in the catalogue with its takes" % id)
+	var audio := StubAudio.new()
+	root.add_child(audio)
+	var shown := GlideLightning.attach(figure)
+	shown.set_process(false)
+	figure.glide.look = "threads"
+	figure.glide.active = true
+	figure.glide.elapsed = 0.0
+	_tick(shown,figure,TICK)
+	check(audio.played==[GlideLightning.OPEN_SOUND],"opening, it sounds (%s)" % [audio.played])
+	check(audio.running.size()==1 and audio.running.values()[0]==GlideLightning.LOOP_SOUND,"and its loop runs while it glides")
+	_tick(shown,figure,1.0)
+	check(audio.played.size()==1 and audio.running.size()==1,"holding, nothing more starts")
+	figure.glide.active = false
+	_tick(shown,figure,TICK)
+	check(audio.running.is_empty() and audio.played.back()==GlideLightning.CLOSE_SOUND,"tearing, the loop stops and the tearing sounds")
+	shown.free()
+	audio.free()
 
 ## The lightning ticked for `seconds`, the glide's clock with it.
 func _tick(shown: GlideLightning, figure: StandIn, seconds: float) -> void:

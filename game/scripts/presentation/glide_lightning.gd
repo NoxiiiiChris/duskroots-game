@@ -21,7 +21,9 @@ extends SpellLightning
 ## the depth views and the Riss-Sog by the figure's feet. It stands where the
 ## figure is drawn (its interpolated place between physics ticks), so it
 ## places itself and is never interpolated on its own; tearing, it stays
-## where it tore, its light with it (Codex 2026-10-27).
+## where it tore, its light with it (Codex 2026-10-27). It is heard at the
+## figure (user 2026-10-27: rift electric and air): opening, a loop while it
+## lasts, tearing.
 ## Presentation only: it reads the glide, never steers it.
 
 enum Phase {IDLE, OPENING, HOLDING, CLOSING}
@@ -47,6 +49,12 @@ const DRIP := "glide_drip"
 const DRIP_CHANCE := 0.5
 const TEAR := "glide_tear"
 const TEAR_BURSTS := 5
+## Its sounds (user 2026-10-27: positional at the figure) and the loop's
+## key's start (the player's id follows: one loop each gliding figure).
+const OPEN_SOUND := &"sfx_ply_glide_open"
+const LOOP_SOUND := &"sfx_ply_glide_loop"
+const CLOSE_SOUND := &"sfx_ply_glide_close"
+const LOOP_KEY := "glide:"
 ## The after-image of its edges, one beat where they were (user 2026-10-27).
 const TRAIL_BRIGHT := 0.4
 ## The closing: its lines cut into pieces (m) with gaps between (m), each
@@ -81,11 +89,13 @@ var _torn: Array[Dictionary] = []
 var _torn_middle := Vector3.ZERO
 ## The after-image and the torn pieces: a second mesh, in the world.
 var _world := MeshInstance3D.new()
+var _loop_key := &""
 
 ## The glide's lightning under `owner` (the player), dark until it glides.
 static func attach(owner: Node3D) -> GlideLightning:
 	var shown := GlideLightning.new()
 	shown.player = owner
+	shown._loop_key = StringName(LOOP_KEY+str(owner.get_instance_id()))
 	shown._setup("",true)
 	owner.add_child(shown)
 	EffectLights.want(shown.light,0.0)
@@ -144,10 +154,28 @@ func _jump() -> void:
 ## light stay there while it tears.
 func _begin(next: Phase) -> void:
 	if next==Phase.CLOSING: _tear_open()
+	_sound(next)
 	phase = next
 	_phase_beats = 0
 	_coming.planned = false
 	_beat_left = FigureLightning.PHASE_LEAD_S
+
+## The sounds of phase `next` at the figure: the opening and the loop
+## following the figure as it opens, the tearing where it tears.
+func _sound(next: Phase) -> void:
+	var audio := AudioDirector.of(self)
+	if audio==null: return
+	if next==Phase.OPENING:
+		audio.play(OPEN_SOUND,_anchor())
+		audio.start_loop(_loop_key,LOOP_SOUND,player)
+	elif next==Phase.CLOSING:
+		audio.stop_loop(_loop_key)
+		audio.play(CLOSE_SOUND,_torn_middle)
+
+## A figure that goes while it glides takes its loop along.
+func _exit_tree() -> void:
+	var audio := AudioDirector.of(self)
+	if audio!=null: audio.stop_loop(_loop_key)
 
 ## The figure's anchor: its sprite's pivot, the feet, where it is drawn
 ## (world).
