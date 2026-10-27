@@ -50,6 +50,17 @@
       "ground": "what is torn out wears the ground (fx_ground); terrain changes only temporary: crack star, trampled snow, ice crust and paths heal, nothing is saved, no real dent through WorldImpacts"
     },
     "growing": "three stages rendered clean: calf 1.1 m (the calf model), juvenile about 1.8 m (the adult master built smaller and rendered on its own, like the fox juvenile), adult 2.6 m; the mount role is a later package",
+    "riding": {
+      "note": "riding readiness of the grown Firnhauer (user 2026-10-27, two question rounds); the riding system itself is the post-alpha mount package (Documentation/plan/after-alpha.md), these clips only carry what it needs so nothing is rendered again",
+      "join": "depth image + seat anchor: every adult frame exports a depth image (from the data pass in the post, no extra render) and a seat anchor per clip, direction and pose (position, depth, pitch, roll; measured on the master without a render, like the hand anchors); the game lays saddle and rider at the anchor and draws the Firnhauer's pixels that lie in front of them (head, trunk, rump) over them. A tilt picks a rider or saddle pose, a sprite is never rotated. Chosen over a fixed front mask per frame, riders rendered per mount with the mount as holdout, and an anchor alone",
+      "saddle": "its own sprite at the seat anchor: a rigid saddle (for instance a fur pad lashed over the crest) rendered per direction and tilt step, covered by the depth image; designed in the mount package, the Firnhauer's frames stay as approved. Chosen over a saddle layer in the master and riding without a saddle",
+      "saddle_gives": "the unlock (no riding without the saddle imprint) and acting in the saddle: the rider turns, aims and casts independent of the mount's facing (rider directions per mount direction)",
+      "density": "the rider's riding poses are rendered at the mount's density (0.0079 m per game pixel): rider and mount are one picture of equal pixels and the rider follows the anchor pixel-exactly; the rider's pixel size changes visibly at mounting. Chosen over the rider at its own density and the Firnhauer at the player's density",
+      "seat": "on the neck right behind the head, like a mahout: the head and trunk in front, the crest behind as a backdrop; the default for the proof and the mount package, movable later without a render",
+      "mount_up": "the trunk lifts the rider onto the seat and sets them down at dismounting: a clip of its own with a second anchor at the trunk scoop, built with the herd clips' trunk greeting",
+      "proof": "before the anchor and the depth image go into the export: a stand-in rider (the Rifthollow's sit pose at the Firnhauer's density) at the anchor over walk, amble, charge and the turns in eight directions, a review page in Safari",
+      "order": "riding readiness and its proof first, then the keyed clips in the decisions' order, the calf's clips at the end"
+    },
     "sounds": "for the audio backlog only, nothing generated: footfalls by surface (heavy), trumpet, alarm call, calf squeak call, graze and chew, snow shower blow, scoop shove, stomp thud, shockwave crack, ice spikes breaking out, frost breath hiss, charge rumble, tusk impact, hurt, death, exhausted groan, lying-down thump, a quiet crystal shimmer, trunk helicopter whoosh"
   },
   "source_model": {

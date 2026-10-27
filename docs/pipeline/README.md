@@ -1059,6 +1059,19 @@ Where each hand is in every exported frame, so the game can set the hand glow an
 | Check | `hand_anchor_data.check` (run by `godot_export.py`, which refuses on a fault, and by `python3 tools/blender_pixel/hand_anchor_data.py <id> [--blend <mock>] [--exports <dir>]`): the anchored clips, directions and pose counts match the exported frames, every anchor lies inside its frame, and a hand the camera sees lies on the figure (an opaque pixel within `REACH_PX` 1.5) |
 | Review | the review sheets of round 1 drew the anchors over the frames (cyan left, magenta right, a ring where hidden); 520 poses of 28 clips, no fault |
 
+## Mount readiness (decided 2026-10-27, pilot: the Firnhauer)
+
+Binding for every rideable kind (user 2026-10-27, `Documentation/plan/after-alpha.md` §1): a mount's clips are rendered once and the riding system (post-alpha) joins rider and saddle to them without a new render of the mount.
+
+| Part | Decision |
+|---|---|
+| Seat anchor | per clip, direction and pose the seat's position, depth, pitch and roll, measured on the master without a render (the hand anchors' way: projected through the sprite camera, the origin check first) |
+| Depth image | every exported frame of the mount carries a depth image of its own pixels, written by the post from the data pass (no extra render); the game draws the mount's pixels that lie in front of the rider over the rider |
+| Rider and saddle | sprites of their own laid at the anchor, rendered once per mount kind at the **mount's density**, per direction and tilt step; a tilt picks a pose, a sprite is never rotated; the rider faces independent of the mount (acting in the saddle) |
+| Mount-up | per kind; the Firnhauer lifts the rider with its trunk (a second anchor at the trunk scoop) |
+
+The build state follows in this section once the pilot's proof is approved.
+
 ## Spell effects (spells v1, package 3, 2026-10-17)
 
 The element effects of the spells (`Documentation/plan/spells.md` §1, §5): an own core per element after the
