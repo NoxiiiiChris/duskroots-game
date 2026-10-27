@@ -1068,9 +1068,19 @@ Binding for every rideable kind (user 2026-10-27, `Documentation/plan/after-alph
 | Seat anchor | per clip, direction and pose the seat's position, depth, pitch and roll, measured on the master without a render (the hand anchors' way: projected through the sprite camera, the origin check first) |
 | Depth image | every exported frame of the mount carries a depth image of its own pixels, written by the post from the data pass (no extra render); the game draws the mount's pixels that lie in front of the rider over the rider |
 | Rider and saddle | sprites of their own laid at the anchor, rendered once per mount kind at the **mount's density**, per direction and tilt step; a tilt picks a pose, a sprite is never rotated; the rider faces independent of the mount (acting in the saddle) |
+| Rider motion | **pose classes from the seat's data** (user 2026-10-27, on the proof): per mount frame one of 5 lean x 5 sway x 3 bob riding poses, leaned with the seat's pitch, swayed with its roll (both turned into the rider's facing), stretched or sunk in as the seat falls or rises; a step per 2.5 deg pitch, 0.75 deg roll, 0.3 cm rise. Chosen over rider clips per gait |
 | Mount-up | per kind; the Firnhauer lifts the rider with its trunk (a second anchor at the trunk scoop) |
 
-The build state follows in this section once the pilot's proof is approved.
+Built on `feature/firnhauer-pilot` (2026-10-27), the proof approved by the user:
+
+| Part | How |
+|---|---|
+| Switch | character.json `mount`: `mesh` (the skinned body), `seat` (`at_m` the rest point in master metres facing south, `radius_m` the skin patch that carries it, `note`), `rest_clip`, `depth_step_px`, `clips` (fnmatch) and `except` (review clips never exported) |
+| Seat anchor | `seat_anchors.py` inside Blender on the master, no render: the body's vertices within `radius_m` of the seat are fitted rigidly (Kabsch) from the rest pose to each posed frame; the fit carries the point and turns its axes. Per clip, direction and pose `[x, y, depth]` (the hand anchors' units: output px from the top-left, px toward the camera from the pivot's plane) and per pose `[pitch, roll]` in degrees (front up, right side up; relative to the rest pose, the same in every direction) and the worst fit. Firnhauer: 61 clips, 953 poses in a few seconds, worst fit 4.6 cm (the charge's curves) |
+| Check and file | `seat_anchor_data.py <id>` measures and checks against the posted frames: every mounted clip measured, the skin bending at most `FIT_RMS_M` 5 cm round its fit, each seat inside its frame and within `REACH_PX` 6 of an opaque pixel, a depth image beside every frame; `document()` is the export's `<version>/seat.json` (schema 1: per clip `tilt` and per direction name `[x, y, depth]`, `rest_tilt`, `depth_step_px`); the export wires it in with the Firnhauer's export package |
+| Depth image | `mount_depth.py`, written by `creature_layers.post_character` for a character with `mount` into `pixel/depth/<clip>/<dir>/` beside each frame: 8-bit, `ZERO` 128 + depth px / `depth_step_px` (Firnhauer 4: +-508 px), `EMPTY` 0 where the frame is transparent; outline pixels take the nearest depth within `FILL_REACH_PX` 4; a depth out of range fails the post. The re-rendered proof clips (584 frames) stayed pixel-identical to the approved ones |
+| Rider density | profile `duskroot_pixel_rider_0079`: the Rifthollow's camera and framing at 0.0079 game m per pixel (432 px, anchor 216/324) |
+| Proof | `characters/firnhauer/rider_proof.py render|page` (stand-in rider `rider_standin.py`: the chair sit as a straddle gripping the crest, 75 pose classes, never saved into the Rifthollow's master): composites each pose per pixel by the two depth images, the rider facing with the mount or turned, a mask of the mount's pixels in front of the rider; `build/rider_proof/firnhauer/index.html` (Safari). Tests: `test_mount_readiness.py`, `characters/firnhauer/test_rider_proof.py` |
 
 ## Spell effects (spells v1, package 3, 2026-10-17)
 

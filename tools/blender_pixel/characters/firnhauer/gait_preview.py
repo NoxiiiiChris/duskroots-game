@@ -33,6 +33,7 @@ import creature_export  # noqa: E402
 import creature_gait  # noqa: E402
 import creature_layers  # noqa: E402
 import gait_review  # noqa: E402
+import mount_depth  # noqa: E402
 
 OUT = REPO / "build" / "gait_review"
 REST_CLIP = "stance"
@@ -70,9 +71,16 @@ def forget(creature: str, clips: list[str]) -> None:
         save_stamps(creature, {clip: stamp for clip, stamp in stamps.items() if clip not in clips})
 
 
-def fresh(stamps: dict[str, str], clip: str, stamp: str, pixel: Path, poses: int) -> bool:
-    """Whether this tool rendered the clip from the master as it is now and its frames are all still there."""
-    return stamps.get(clip) == stamp and all(len(list((pixel / clip / d).glob("*.png"))) == poses for d in DIR_NAMES)
+def fresh(stamps: dict[str, str], clip: str, stamp: str, pixel: Path, poses: int, depth: Path | None = None) -> bool:
+    """Whether this tool rendered the clip from the master as it is now and its frames are all still there (and,
+    for a mount, the depth images in `depth`)."""
+    return stamps.get(clip) == stamp and all(len(list((folder / clip / d).glob("*.png"))) == poses
+                                             for folder in (pixel, depth) if folder for d in DIR_NAMES)
+
+
+def depth_dir(creature: str, char: dict) -> Path | None:
+    """A mount's depth images (creature_layers posts them beside the frames), None for any other creature."""
+    return creature_layers.SPRITES / creature / "pixel" / mount_depth.DEPTH_DIR if char.get("mount") else None
 
 
 def render(creature: str, clips: list[str]) -> None:
@@ -81,8 +89,9 @@ def render(creature: str, clips: list[str]) -> None:
     stamps = load_stamps(creature)
     raw_root = creature_layers.SPRITES / creature / "renders" / "raw"
     pixel = creature_layers.SPRITES / creature / "pixel" / "main"
+    depth = depth_dir(creature, char)
     todo = [c for c in (clips or planned(char))
-            if not fresh(stamps, c, stamp, pixel, len(char["animations"][c]["frame_durations_ms"]))]
+            if not fresh(stamps, c, stamp, pixel, len(char["animations"][c]["frame_durations_ms"]), depth)]
     print("RENDER", creature, len(todo), "clips to render", flush=True)
     for k in range(0, len(todo), POST_BATCH):
         batch = todo[k:k + POST_BATCH]
@@ -118,7 +127,9 @@ def page(creature: str) -> Path:
     clips = planned(char)
     stamps, stamp = load_stamps(creature), master_stamp(char)
     pixel = creature_layers.SPRITES / creature / "pixel" / "main"
-    stale = [c for c in clips if not fresh(stamps, c, stamp, pixel, len(char["animations"][c]["frame_durations_ms"]))]
+    depth = depth_dir(creature, char)
+    stale = [c for c in clips
+             if not fresh(stamps, c, stamp, pixel, len(char["animations"][c]["frame_durations_ms"]), depth)]
     if stale:
         raise SystemExit(f"not rendered from the master as it is now: {stale[:6]}: run render first")
     library = _library(creature, char, prof, clips)

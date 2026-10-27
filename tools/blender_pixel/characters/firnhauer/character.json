@@ -58,10 +58,24 @@
       "density": "the rider's riding poses are rendered at the mount's density (0.0079 m per game pixel): rider and mount are one picture of equal pixels and the rider follows the anchor pixel-exactly; the rider's pixel size changes visibly at mounting. Chosen over the rider at its own density and the Firnhauer at the player's density",
       "seat": "on the neck right behind the head, like a mahout: the head and trunk in front, the crest behind as a backdrop; the default for the proof and the mount package, movable later without a render",
       "mount_up": "the trunk lifts the rider onto the seat and sets them down at dismounting: a clip of its own with a second anchor at the trunk scoop, built with the herd clips' trunk greeting",
-      "proof": "before the anchor and the depth image go into the export: a stand-in rider (the Rifthollow's sit pose at the Firnhauer's density) at the anchor over walk, amble, charge and the turns in eight directions, a review page in Safari",
+      "proof": "before the anchor and the depth image go into the export: a stand-in rider (the Rifthollow's sit pose at the Firnhauer's density) at the anchor over walk, amble, charge and the turns in eight directions, a review page in Safari (characters/firnhauer/rider_proof.py); approved by the user 2026-10-27 after two rounds (the first rider was too stiff, the second too coarse in its steps); the 584 re-rendered frames of the proof clips are pixel-identical to the approved gait frames",
+      "rider_motion": "pose classes from the seat data (user 2026-10-27, chosen over rider clips per gait and both): per mount frame the game picks one of a few riding poses rendered once per mount kind: 5 lean steps with the seat's pitch, 5 sway steps with its roll (both turned into the rider's own facing when it turns in the saddle) and 3 bob steps (stretched as the seat falls away, upright, sunk in as it rises); a step per 2.5 deg pitch, 0.75 deg roll and 0.3 cm rise (the finer steps were the user's call: 'genauso fein wie das Reittier'), the outermost steps 8 deg lean (+6 deg torso), 5 deg sway and a rounded back; the stand-in grips the crest ahead and leans over it",
       "order": "riding readiness and its proof first, then the keyed clips in the decisions' order, the calf's clips at the end"
     },
     "sounds": "for the audio backlog only, nothing generated: footfalls by surface (heavy), trumpet, alarm call, calf squeak call, graze and chew, snow shower blow, scoop shove, stomp thud, shockwave crack, ice spikes breaking out, frost breath hiss, charge rumble, tusk impact, hurt, death, exhausted groan, lying-down thump, a quiet crystal shimmer, trunk helicopter whoosh"
+  },
+  "mount": {
+    "note": "mount readiness (user 2026-10-27, decisions.riding): every exported clip carries the seat anchor (seat_anchors.py, measured on the master) and every posted frame its depth image (mount_depth.py, from the data pass in creature_layers)",
+    "mesh": "FIRNHAUER_GEO_body",
+    "seat": {
+      "at_m": [0.05, -1.85, 4.9],
+      "radius_m": 0.45,
+      "note": "on the neck right behind the head, on top of the crest's crystals there (the top of the body 4.83-4.99 m at y -1.9 to -1.8, probe 2026-10-27), on the body's middle; it moves with the skin within radius_m (neck, head and front spine weights)"
+    },
+    "rest_clip": "stance",
+    "depth_step_px": 4,
+    "clips": ["*"],
+    "except": ["rig_stress", "style_idle"]
   },
   "source_model": {
     "file": "art/blender/creatures/firnhauer/source/firnhauer_adult_smartrig_source.glb",

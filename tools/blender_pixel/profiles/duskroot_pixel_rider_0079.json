@@ -1,0 +1,63 @@
+{
+  "profile": "duskroot_pixel_rider_0079",
+  "schema_version": 1,
+  "notes": "The Rifthollow at the mob density (0.0079 game m per pixel, the Firnhauer's): riding poses on mob-density mounts are rendered here (user 2026-10-27, mount readiness: the rider at the mount's density). The 192 frame's camera, framing (anchor at half width, three quarters height) and look; output 432 px over ortho_scale = 432 x 0.0079 / (3.4 / 2.56) master m. Used by the Firnhauer's stand-in proof (characters/firnhauer/rider_proof.py) until the mount package renders the riding poses.",
+  "logical_width": 432,
+  "logical_height": 432,
+  "integer_scale": 1,
+  "output_width": 432,
+  "output_height": 432,
+  "camera_name": "DUSKROOT_SPRITE_CAMERA",
+  "camera_elevation_deg": 25.0,
+  "camera_distance": 20.0,
+  "ortho_scale": 2.569638,
+  "frame_anchor": [
+    216,
+    324
+  ],
+  "direction_order": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW"
+  ],
+  "direction_angles_deg": {
+    "S": 0,
+    "SE": 45,
+    "E": 90,
+    "NE": 135,
+    "N": 180,
+    "NW": 225,
+    "W": 270,
+    "SW": 315
+  },
+  "direction_file_tokens": {
+    "N": "n",
+    "NE": "ne",
+    "E": "e",
+    "SE": "se",
+    "S": "s",
+    "SW": "sw",
+    "W": "w",
+    "NW": "nw"
+  },
+  "render_engine": "BLENDER_EEVEE",
+  "samples": 1,
+  "film_filter_size": 0.0,
+  "view_transform": "Standard",
+  "motion_blur": false,
+  "film_transparent": true,
+  "supersample": 2,
+  "line_mode": "thin_1px",
+  "alpha_threshold": 128,
+  "palette_limit": 24,
+  "dither": false,
+  "outline": "inner_dark",
+  "output_format": "PNG_RGBA",
+  "sheet_layout": "directions_as_rows",
+  "outline_width": 2
+}
