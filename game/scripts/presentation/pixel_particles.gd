@@ -67,6 +67,9 @@ const PRESETS := {
 	# 2026-10-25): a few puffs left where it flew, rising slowly and drifting
 	# back, stepping through their ramp on the beat.
 	"wisp":{"count":1,"speed":[0.05,0.15],"up":[0.15,0.35],"gravity":-0.5,"drag":2.5,"life":[0.45,0.8],"size":[3,5],"shade":0.0,"jitter":0.04,"steps":true,"ramp":true},
+	# Bubbles breaking at the surface over a defeated fish (fish F6, user
+	# 2026-10-27): a few small ones bobbing up and gone, on the beat.
+	"bubbles":{"count":6,"speed":[0.05,0.2],"up":[0.3,0.6],"gravity":1.5,"drag":2.0,"life":[0.35,0.6],"size":[1,2],"shade":0.3,"jitter":0.1,"steps":true},
 }
 ## Random offset (m) round a burst's spawn point.
 const JITTER := 0.12

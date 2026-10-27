@@ -139,6 +139,12 @@ func ripple(at: Vector3, scale: float) -> void:
 	particles.emit("ripple",surface,RIPPLE_COLOURS,scale)
 	if not is_nan(level): _wave(surface,scale)
 
+## Bubbles rising to the water's surface over `at` and breaking there (a
+## defeated fish, FishLook.vanish), at `at` itself without water.
+func bubbles(at: Vector3, scale: float) -> void:
+	var level := _surface(at)
+	particles.emit("bubbles",Vector3(at.x,(at.y if is_nan(level) else level)+LIFT_M,at.z),RIPPLE_COLOURS,scale)
+
 ## A body of `weight` steps from dry ground into water at `at`: a splash and
 ## a wave SPLASH_WAVE times its weight.
 func splash(at: Vector3, weight: float) -> void:

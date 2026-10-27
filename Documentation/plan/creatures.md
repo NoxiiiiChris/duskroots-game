@@ -228,6 +228,26 @@ Decided for the game (user 2026-10-24):
   effect under water is tuned with the visual finish (A8.5, user 2026-10-26). **Surface:** a leap leaving and
   entering the water splashes with a wave (`Footfalls.splash`), a fish wading with its back out ripples
   (`Footfalls.ripple`). Checked by `test_fish_swim.gd` (41 checks, the look and the light budget among them).
+- **F6 status and drops (built 2026-10-27 on `claude/fish-f2`; user answers 2026-10-26/27):** `FishVitals` (a
+  RefCounted part of `Fish`, its `Entity` record) gives a fish health by its kind's size class, by the kind's body
+  length: small under 0.5 m 12 (Kieselgroppe, Tropfsteinschmerle, Kristallsalmler, Sonnensegel, Sternlaterne,
+  Schieferbarsch, Mohnfeder, Glutforelle, Mondschleier), middle under 1 m 25 (Moosrücken), large 50 (Frosthecht,
+  Mondsteinstör, Nebelwels), times its own size. Blows find it through `WorldImpacts.QUARRY_GROUP`: `strike` hits it
+  like a creature (its edge half its length round it, the same level), and the aim, a projectile's flight and the
+  lightning beast find it like another animal (`WorldImpacts.targets`; user 2026-10-27), but it is no world actor,
+  so it never holds a creature's blow (`BlowHold`), draws a probe or changes how fish keep clear of bodies. Hit, it flees as from a
+  fright, whoever dealt the blow, and its health shows from then on (`MobBars`, its kind named: Ember Trout /
+  Glutforelle, Slate Perch, Frost Pike, Mossback, Mist Catfish, Sunsail, Poppyfin, Moonstone Sturgeon, Pebble
+  Sculpin, Crystal Tetra, Dripstone Loach, Moonveil, Star Lantern; registered at its first hit, not at its spawn);
+  defeated, it vanishes at once in a water ring and bubbles (`FishLook.vanish`,
+  `Footfalls.bubbles`, the particle preset `bubbles`) and is gone until its chunk is planned again, as an eaten one.
+  Its fall leaves one Gräte (a large fish one or two) and, with 30 %, the scale of its kind's element, credited to
+  the player's matter memory like a fragment mob's drops (`MobDirector.credited_actor`; the scale with the
+  ingredient drop's sound); the roll is seeded by its spawn id and its count of falls. The materials are appended to
+  `MaterialRegistry.IDS` (`fish_bone`, `scale_<element>` in `Entity`'s order; ingredients whose use is decided
+  later), named Gräten, Moos-, Erd-, Nebel-, Glut-, Frost-, Sonnen-, Mond- and Sternschuppe (Fish Bones; Moss, Earth,
+  Mist, Ember, Frost, Sun, Moon, Star Scale). Their icons go through the icon pipeline with the user's review (eight
+  individually painted scales, user 2026-10-27). Checked by `game/tests/test_fish_vitals.gd`.
 - **Fish performance (user 2026-10-26: the frame rate dropped visibly near fish):** measured with
   `game/tests/bench_fish.gd` (the real game, seed 1, by the nearest river: 120 fish in 13 chunks; windowed, in a
   measuring window, the two runs back to back): before 30.5 fps with the fish and 50.3 without, their bodies 9.7 ms a

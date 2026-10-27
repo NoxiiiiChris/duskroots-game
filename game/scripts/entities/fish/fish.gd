@@ -10,7 +10,13 @@ extends Creature
 ## `wanted_depth`, and asks it to leap (FishSwim.leap). It is placed before
 ## it comes into the world (its first tick reads where it is). Wild fish are
 ## not saved: FishHabitat plans them from the seed, FishSpawner brings them
-## into a resident chunk (F3).
+## into a resident chunk (F3). Its health and what its fall leaves (F6) are
+## FishVitals: a blow finds it (WorldImpacts.QUARRY_GROUP, never a world
+## actor: it keeps clear of bodies by its own rule) and it takes the hit by
+## its own rule (take_hit).
+
+## It was defeated (its spawner takes it out of the water).
+signal defeated(fish: Fish)
 
 ## Its export (a kind and a morph folder) and its kind's body table.
 const RUNTIME := "res://assets/runtime/creatures/%s/%s/"
@@ -46,10 +52,14 @@ var wanted_mode := FishSwim.HOVER
 var wanted_depth := FishSwim.BAND_MIDDLE
 ## A height its mind wants its axis at outside its band (a hunt; NAN: its band).
 var wanted_height := NAN
-## Its mind (F4; null: its wishes are set from outside, as on a test stage)
-## and how it is seen under water (F5).
+## Its mind (F4; null: its wishes are set from outside, as on a test stage),
+## how it is seen under water (F5) and its health (F6; null: unhurt, no
+## blow finds it).
 var mind: FishBrain
 var look: FishLook
+var vitals: FishVitals
+## Whether its health is shown (MobBars, from its first hit on).
+var _on_bars := false
 var _clip := ""
 var _look_state := CreatureLookState.new()
 ## fish.json, read once.
@@ -122,6 +132,34 @@ func _ready() -> void:
 		return
 	creature_look.pivot(facing)
 	look = FishLook.new(self)
+
+## Gives it its health (F6), its spawn's id `fish_id`'s: from then on blows
+## find it, measured to its body's half length. Without its export's element
+## it stays unhurt.
+func give_vitals(fish_id: String) -> void:
+	if swim==null: return
+	vitals = FishVitals.create(fish_id,kind,str(data.get("element","")),float(data.runtime.swim.length_m),size)
+	if vitals==null: return
+	entity = vitals.entity
+	set_meta(ActorContact.RADIUS_META,swim.length()*0.5)
+	add_to_group(WorldImpacts.QUARRY_GROUP)
+
+## A blow's hit (WorldImpacts): it loses `amount` and flees from `from` as
+## from a fright, whoever dealt it; no push moves it (it swims off). Its
+## health shows from its first hit on (MobBars, its bar over its back and
+## the damage numbers; a fish never fights, so no bar before). Returns what
+## it lost.
+func take_hit(amount: float, from: Vector3, element: String = "", _push: float = 0.0, _attacker: Node = null) -> float:
+	if vitals==null or not vitals.alive() or amount<=0.0 or is_queued_for_deletion(): return 0.0
+	if not _on_bars:
+		_on_bars = true
+		MobBars.show_creature(entity,self,swim.back(),Callable())
+	if vitals.take(amount,element):
+		remove_from_group(WorldImpacts.QUARRY_GROUP)
+		defeated.emit(self)
+		return amount
+	if mind!=null: mind.hear(from)
+	return amount
 
 func _inert() -> void:
 	swim = null

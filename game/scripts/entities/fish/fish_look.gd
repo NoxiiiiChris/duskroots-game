@@ -11,7 +11,8 @@ extends RefCounted
 ## dozen on the same ground), through the one budget of every creature's
 ## effect lights (EffectLights). A jumper breaks the surface with a splash and
 ## a wave leaving and entering, a fish wading with its back out a ripple on
-## each beat it moves (Footfalls). Presentation only: nothing simulated
+## each beat it moves (Footfalls), and a defeated one vanishes in a water ring
+## and bubbles (F6, user 2026-10-27). Presentation only: nothing simulated
 ## reads it. Picked on capture_fish_depth.gd's pictures (user 2026-10-26:
 ## B, the cut line, the light 1.2 / 3 m, its effect under water tuned with
 ## the visual finish, A8.5).
@@ -110,6 +111,15 @@ func _light(seen: bool, share: float) -> void:
 func _splash(at: Vector3) -> void:
 	var feet := Footfalls.of(fish)
 	if feet!=null: feet.splash(at,fish.swim.length()*SPLASH_WEIGHT)
+
+## A defeated fish's last sight: a water ring and bubbles at the surface over
+## it (it is freed at once, as an eaten one).
+func vanish() -> void:
+	var feet := Footfalls.of(fish)
+	if feet==null: return
+	var scale := fish.swim.length()*RIPPLE_SCALE
+	feet.ripple(fish.global_position,scale)
+	feet.bubbles(fish.global_position,scale)
 
 func _ripple(at: Vector3) -> void:
 	var feet := Footfalls.of(fish)

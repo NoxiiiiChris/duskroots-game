@@ -8,16 +8,21 @@ extends Node3D
 ## water no longer takes (dug out, drained, too shallow) stays away. It is
 ## its fish's senses of the world: the clock and the rain, a blow into the
 ## water and digging near (they flee), the prey and the hunters round a
-## fish; it takes a fish a predator ate and one left stranded (a water
-## drained under it vanishes after STRANDED_S). An evicted chunk's fish are
-## freed and come back from the seed on the next visit, the eaten ones too
+## fish; it takes a fish a predator ate, one a blow defeated (F6: its fall's
+## drops credited, FishVitals) and one left stranded (a water drained under
+## it vanishes after STRANDED_S). An evicted chunk's fish are freed and come
+## back from the seed on the next visit, the eaten and defeated ones too
 ## (wild fish are not saved).
 
 ## Someone was eaten at `at` (what is seen and heard follows it).
 signal ate(at: Vector3)
+## A fish was defeated at `at`; `gains` its fall left (material -> amount).
+signal fell(at: Vector3, gains: Dictionary)
 
 ## A stranded fish is gone after this long (s).
 const STRANDED_S := 1.0
+## The sound of a fall that left a scale (a fragment mob's ingredient drop's).
+const SCALE_SOUND := &"sfx_cr_drop_ingredient"
 
 ## The director whose world's generator the plan reads, and the player its
 ## fish keep clear of.
@@ -36,6 +41,9 @@ var predators: Array = []
 var clock: Callable = func() -> int: return -1
 var rain: Callable = func() -> bool: return false
 var _stranded: Dictionary = {}    # spawn_id -> seconds on dry ground
+## Falls of each individual so far (its next fall rolls anew; not saved,
+## like the fish).
+var _falls: Dictionary = {}       # spawn_id -> count
 
 func configure(owner_director: MobDirector) -> void:
 	director = owner_director
@@ -89,6 +97,8 @@ func spawn_group(key: String, group: Dictionary) -> Array[Fish]:
 			fish.queue_free()
 			continue
 		fish.mind = FishBrain.new(fish,self,school,id)
+		fish.give_vitals(id)
+		fish.defeated.connect(_on_defeated.bind(id))
 		if school!=null: school.members.append(fish)
 		if fish.mind.predator(): predators.append(fish)
 		fish.swim.stranded.connect(_on_stranded.bind(id))
@@ -155,6 +165,27 @@ func eat(prey: Fish) -> bool:
 	ate.emit(at)
 	return true
 
+## A blow defeated `fish` (F6): it is gone until its chunk is planned again,
+## as an eaten one, a water ring and bubbles where it was; its fall leaves
+## fish bones and, by chance, its element's scale in the matter memory of
+## the player the world credits (MobDirector.credited_actor, as a fragment
+## mob's drops). The individual's id and its count of falls set the roll.
+func _on_defeated(fish: Fish, id: String) -> void:
+	if not alive(fish) or fishes.get(id)!=fish: return
+	_falls[id] = int(_falls.get(id,0))+1
+	var at := fish.global_position
+	var element := str(fish.data.get("element",""))
+	var gains := FishVitals.drops(element,fish.vitals.size_class,hash([id,_falls[id]]))
+	_drop(fish)
+	if fish.look!=null: fish.look.vanish()
+	fish.queue_free()
+	var authority: DuskrootWorld = director.authority if director!=null else null
+	if authority!=null:
+		authority.credit_matter(director.credited_actor(),gains)
+		var audio := AudioDirector.of(self)
+		if audio!=null and gains.has(FishVitals.SCALE_PREFIX+element): audio.play(SCALE_SOUND,at)
+	fell.emit(at,gains)
+
 ## Whether `fish` is a fish still in the water (not freed, not going).
 static func alive(fish: Variant) -> bool:
 	return is_instance_valid(fish) and not (fish as Node).is_queued_for_deletion()
@@ -208,3 +239,4 @@ func clear() -> void:
 	schools.clear()
 	predators.clear()
 	_stranded.clear()
+	_falls.clear()

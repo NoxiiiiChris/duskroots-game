@@ -284,11 +284,12 @@ func _nearest(at: Vector3, reach: float, skip: Array[Node3D]) -> Node3D:
 			best_far = far
 	return best
 
-## The creatures it may strike: in the world, shown, not spared by its caster.
+## The creatures it may strike: in the world (the quarry too: fish, as other
+## animals), shown, not spared by its caster.
 func _creatures() -> Array[Node3D]:
 	var result: Array[Node3D] = []
 	if not is_inside_tree(): return result
-	for node: Node in get_tree().get_nodes_in_group(ActorContact.GROUP):
+	for node: Node in WorldImpacts.targets(get_tree()):
 		var body := node as Node3D
 		if body==null or body==caster or body.is_queued_for_deletion() or not body.is_visible_in_tree(): continue
 		if body.has_method("spared_by") and body.spared_by(caster): continue

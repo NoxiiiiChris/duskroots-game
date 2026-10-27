@@ -448,7 +448,7 @@ static func creatures_in(tree: SceneTree, by: Node3D, from: Vector3, to: Vector3
 	var way := Vector2(to.x-from.x,to.z-from.z)
 	var length_sq := way.length_squared()
 	var shares := {}
-	for node: Node in tree.get_nodes_in_group(ActorContact.GROUP):
+	for node: Node in WorldImpacts.targets(tree):
 		var body := node as Node3D
 		if body==null or body==by or body.is_queued_for_deletion() or not body.is_visible_in_tree(): continue
 		if body.has_method("spared_by") and body.spared_by(by): continue
