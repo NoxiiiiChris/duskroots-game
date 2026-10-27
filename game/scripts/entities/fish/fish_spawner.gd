@@ -12,7 +12,12 @@ extends Node3D
 ## drops credited, FishVitals) and one left stranded (a water drained under
 ## it vanishes after STRANDED_S). An evicted chunk's fish are freed and come
 ## back from the seed on the next visit, the eaten and defeated ones too
-## (wild fish are not saved).
+## (wild fish are not saved). At most `cap` fish swim at once (user
+## 2026-10-27, after a world of many lakes held 486 round the player): a
+## group comes only whole and only while it fits, else it waits; every
+## BALANCE_S the nearest waiting group takes the place of the farthest group
+## swimming when it lies SWAP_MARGIN_M nearer the player (the nearest groups
+## first, as Minecraft's mob cap).
 
 ## Someone was eaten at `at` (what is seen and heard follows it).
 signal ate(at: Vector3)
@@ -21,6 +26,16 @@ signal fell(at: Vector3, gains: Dictionary)
 
 ## A stranded fish is gone after this long (s).
 const STRANDED_S := 1.0
+## At most this many fish swim at once (user 2026-10-27: 120).
+const MAX_FISH := 120
+## How often the waiting groups are weighed against the swimming ones (s),
+## and how much nearer the player a waiting group must lie to take a
+## swimming group's place (m; no back and forth at the edge).
+const BALANCE_S := 1.0
+const SWAP_MARGIN_M := 16.0
+## The developer switch that leaves the cap out (a reading's comparison).
+const OFF_SWITCH := "--no-fish-cap"
+
 ## The sound of a fall that left a scale (a fragment mob's ingredient drop's;
 ## user 2026-10-27: kept), and of a predator's snap that eats.
 const SCALE_SOUND := &"sfx_cr_drop_ingredient"
@@ -46,6 +61,22 @@ var _stranded: Dictionary = {}    # spawn_id -> seconds on dry ground
 ## Falls of each individual so far (its next fall rolls anew; not saved,
 ## like the fish).
 var _falls: Dictionary = {}       # spawn_id -> count
+## The cap and the swap's margin (MAX_FISH, SWAP_MARGIN_M; a stage or a test
+## sets its own).
+var cap := MAX_FISH
+var swap_margin_m := SWAP_MARGIN_M
+## Groups of resident chunks that did not fit under the cap, and the fish
+## eaten, defeated or stranded since their chunk was planned (they stay
+## gone when their group comes back under the cap).
+var waiting: Dictionary = {}      # group id -> [chunk key, group]
+var _gone: Dictionary = {}        # spawn_id -> chunk key
+## The plan of every group that came (FishHabitat's) with its chunk, so one
+## released for room waits with it (both go when the chunk leaves).
+var _planned: Dictionary = {}     # group id -> [chunk key, group]
+var _balance := 0.0
+
+## Whether the cap holds at all (the developer switch).
+static var capped := not (OFF_SWITCH in OS.get_cmdline_user_args())
 
 func configure(owner_director: MobDirector) -> void:
 	director = owner_director
@@ -85,10 +116,20 @@ func spawn_group(key: String, group: Dictionary) -> Array[Fish]:
 	var world := WorldRoot.of(self)
 	if world==null: return came
 	_listen()
+	# Only whole and only while it fits; else it waits for room (_rebalance).
+	var missing := _missing(group)
+	if missing.is_empty():
+		waiting.erase(str(group.id))
+		return came
+	if capped and fishes.size()+missing.size()>cap:
+		waiting[str(group.id)] = [key,group]
+		return came
+	waiting.erase(str(group.id))
+	_planned[str(group.id)] = [key,group]
 	var school := _school_of(group)
 	for member: Dictionary in group.members:
 		var id := str(member.spawn_id)
-		if fishes.has(id) and is_instance_valid(fishes[id]): continue
+		if not missing.has(id): continue
 		var surface := world.water_level_at(Vector3(float(member.x),0.0,float(member.z)))
 		if is_nan(surface) or world.lava_at(Vector3(float(member.x),surface,float(member.z))): continue
 		var fish := Fish.new()
@@ -108,6 +149,15 @@ func spawn_group(key: String, group: Dictionary) -> Array[Fish]:
 		chunk_spawns[key] = chunk_spawns.get(key,[])+[id]
 		came.append(fish)
 	return came
+
+## The ids of a group's members that are not swimming and not gone.
+func _missing(group: Dictionary) -> Dictionary:
+	var missing := {}
+	for member: Dictionary in group.members:
+		var id := str(member.spawn_id)
+		if (fishes.has(id) and is_instance_valid(fishes[id])) or _gone.has(id): continue
+		missing[id] = true
+	return missing
 
 ## A school group's school (made once, its id's, while a member lives),
 ## null for any other group.
@@ -200,6 +250,10 @@ func _on_stranded(_at: Vector3, id: String) -> void:
 	_stranded[id] = 0.0
 
 func _physics_process(delta: float) -> void:
+	_balance -= delta
+	if _balance<=0.0:
+		_balance = BALANCE_S
+		_rebalance()
 	for id: String in _stranded.keys():
 		var fish: Variant = fishes.get(id)
 		if not is_instance_valid(fish) or not (fish as Fish).swim.aground:
@@ -211,12 +265,80 @@ func _physics_process(delta: float) -> void:
 			_drop(fish as Fish)
 			(fish as Fish).queue_free()
 
-## Takes `fish` out of the books (its id, its chunk's list).
+## The cap's turn: the nearest waiting group comes when it fits; else it
+## takes the place of the farthest swimming group when it lies
+## swap_margin_m nearer the player (one group a turn).
+func _rebalance() -> void:
+	if waiting.is_empty() or not is_instance_valid(player): return
+	var at := Vector2(player.global_position.x,player.global_position.z)
+	var nearest := ""
+	var nearest_far := INF
+	for id: String in waiting:
+		var far := _middle(((waiting[id] as Array)[1] as Dictionary).members).distance_to(at)
+		if far<nearest_far:
+			nearest_far = far
+			nearest = id
+	var entry: Array = waiting[nearest]
+	if fishes.size()+_missing(entry[1]).size()>cap:
+		var swimming := _groups_swimming()
+		var farthest := ""
+		var farthest_far := -INF
+		for group_id: String in swimming:
+			var far := _middle(swimming[group_id]).distance_to(at)
+			if far>farthest_far:
+				farthest_far = far
+				farthest = group_id
+		if farthest.is_empty() or farthest_far-nearest_far<swap_margin_m: return
+		_release(farthest)
+	spawn_group(str(entry[0]),entry[1])
+
+## The groups with a fish swimming: group id -> its fish.
+func _groups_swimming() -> Dictionary:
+	var groups := {}
+	for id: String in fishes:
+		if not alive(fishes[id]): continue
+		if not groups.has(group_of(id)): groups[group_of(id)] = []
+		(groups[group_of(id)] as Array).append(fishes[id])
+	return groups
+
+## The group of a fish's spawn id (FishHabitat's and FishStage's ids end in
+## ":<member>").
+static func group_of(spawn_id: String) -> String:
+	return spawn_id.substr(0,spawn_id.rfind(":"))
+
+## The middle of a group on the ground plane: where its fish swim, or its
+## planned members' spots (FishHabitat's dictionaries).
+static func _middle(members: Array) -> Vector2:
+	var sum := Vector2.ZERO
+	for member: Variant in members:
+		sum += Vector2((member as Node3D).global_position.x,(member as Node3D).global_position.z) if member is Node3D else Vector2(float(member.x),float(member.z))
+	return sum/float(maxi(members.size(),1))
+
+## A swimming group leaves for room under the cap: its fish are freed (not
+## gone: it waits to come back at its planned spots, its school anew).
+func _release(group_id: String) -> void:
+	for id: String in fishes.keys():
+		if group_of(id)!=group_id: continue
+		var fish: Variant = fishes[id]
+		for chunk: String in chunk_spawns: (chunk_spawns[chunk] as Array).erase(id)
+		fishes.erase(id)
+		_stranded.erase(id)
+		if is_instance_valid(fish): (fish as Node).queue_free()
+	predators = predators.filter(func(fish: Variant) -> bool: return alive(fish))
+	schools.erase(group_id)
+	if _planned.has(group_id): waiting[group_id] = _planned[group_id]
+
+## Takes `fish` out of the books (its id, its chunk's list); it stays gone
+## until its chunk is planned again (a group coming back under the cap
+## leaves it out).
 func _drop(fish: Fish) -> void:
 	for id: String in fishes.keys():
 		if fishes[id]!=fish: continue
 		fishes.erase(id)
-		for key: String in chunk_spawns: (chunk_spawns[key] as Array).erase(id)
+		for key: String in chunk_spawns:
+			if (chunk_spawns[key] as Array).has(id):
+				(chunk_spawns[key] as Array).erase(id)
+				_gone[id] = key
 		return
 
 ## Chunk `key` leaves: the fish swimming in it now go (they roam freely, so
@@ -231,6 +353,13 @@ func on_evicted(key: String) -> void:
 		fishes.erase(id)
 		_stranded.erase(id)
 	chunk_spawns.erase(key)
+	# Its groups' plans and its gone fish go with it (its next plan brings them anew).
+	for id: String in _planned.keys():
+		if str((_planned[id] as Array)[0])==key: _planned.erase(id)
+	for id: String in waiting.keys():
+		if str((waiting[id] as Array)[0])==key: waiting.erase(id)
+	for id: String in _gone.keys():
+		if str(_gone[id])==key: _gone.erase(id)
 	predators = predators.filter(func(fish: Variant) -> bool: return alive(fish))
 	for id: String in schools.keys():
 		if not (schools[id] as FishSchool).members.any(func(member: Variant) -> bool: return alive(member)): schools.erase(id)
@@ -244,3 +373,6 @@ func clear() -> void:
 	predators.clear()
 	_stranded.clear()
 	_falls.clear()
+	waiting.clear()
+	_gone.clear()
+	_planned.clear()

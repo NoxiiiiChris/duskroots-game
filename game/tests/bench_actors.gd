@@ -20,7 +20,8 @@ extends SceneTree
 ## Usage: Godot --path game --script res://tests/bench_actors.gd -- [--seed=<digits>] [--at=<x>,<z>] [--wake-parts] [--quick]
 ## Prints the counts (also by their distance from the player) and the times
 ## (ms per frame, summed over a kind). `--no-sim-tiers` (SimTiers.OFF_SWITCH)
-## reads it with every creature at full rate.
+## reads it with every creature at full rate, `--no-fish-cap`
+## (FishSpawner.OFF_SWITCH) with every planned fish swimming.
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
 

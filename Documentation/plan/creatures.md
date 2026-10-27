@@ -211,10 +211,10 @@ Decided for the game (user 2026-10-24):
   members spawned again join it; a prey is eaten once however many bites reach it in a frame; a snap's lunge keeps
   clear of every body as swimming does, and a flight stops a snap. No shove, sharpened: a fish closes on a body it
   can dive under no further than the body's edge until it is under it (a sprint or a snap outruns its dive).
-  Checked by `game/tests/test_fish_mind.gd` (43 checks: roaming, the same spawn id roaming alike, fleeing and coming back, the bank, rest by day, leaps, a
+  Checked by `game/tests/test_fish_mind.gd` (49 checks: roaming, the same spawn id roaming alike, fleeing and coming back, the bank, rest by day, leaps, a
   school's shape, burst and gathering, a school kept across an eviction, a Frosthecht eating one of a school, two
   bites on one prey, a snap toward a body on the shelf and one floating over deep water, a stranded fish
-  vanishing).
+  vanishing, the fish cap).
 - **F5 the look under water (built 2026-10-26 on `claude/fish-f2`; user picks 2026-10-26 on the pictures of
   `game/tests/capture_fish_depth.gd`):** `FishLook` (presentation only) tints a fish toward the water's colour by
   its depth, a tenth of it just under the surface and 60 % at 1.2 m, and draws none of its pixels below 1.2 m: a
@@ -269,6 +269,16 @@ Decided for the game (user 2026-10-24):
   place it does not look ahead, the actors are
   gathered once a physics frame for every fish, its headings are worked out once per facing; the alarm asks only the
   predators; its look sets a shader parameter only when it changed and its light every 0.25 s.
+- **Fish cap (user 2026-10-27, after 3 fps in a world of many lakes: 486 fish loaded round the player):** at most
+  `FishSpawner.MAX_FISH` (120) fish swim at once, the nearest groups first, as Minecraft's mob cap. A planned group
+  comes only whole and only while it fits under the cap, else it waits with its chunk (`FishSpawner.waiting`); every
+  `BALANCE_S` (1 s) the nearest waiting group comes when it fits, else takes the place of the farthest swimming group
+  when it lies `SWAP_MARGIN_M` (16 m) nearer the player (one group a turn; the margin keeps a group at the edge from
+  coming and going). A group released for room waits at its planned spots, its school made anew when it comes back;
+  a fish eaten, defeated or stranded stays gone until its chunk is planned again, also across a swap. A chunk
+  leaving takes its waiting groups with it. `--no-fish-cap` (`FishSpawner.OFF_SWITCH`) leaves the cap out for a
+  reading's comparison. Checked by `test_fish_mind.gd` (a cap of 6 and two groups of 4: the second waits whole,
+  the nearer takes the farther's place both ways, an eaten fish stays gone). Readings in `performance.md` §10.
 
 Pulled ahead (user 2026-10-24), independent of package 7: **W0 "reactive water"**: rings round standing figures,
 a waterline foam rim, a wave field on the one water surface, drift plants bobbing on it and a pile-up wave and

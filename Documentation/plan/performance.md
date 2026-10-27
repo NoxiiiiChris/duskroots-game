@@ -1596,7 +1596,7 @@ minds, bodies and looks timed by hand, the rate with and without them);
 `game/tests/bench_actors.gd` (every creature counted by kind and by its
 distance, every script tick timed by kind and class, the rate read uncapped
 with the creatures, the cover, the props and the wake each switched off;
-`--at=x,z`, `--wake-parts`, `--quick`, and `--no-sim-tiers` for the A/B).
+`--at=x,z`, `--wake-parts`, `--quick`, and `--no-sim-tiers` / `--no-fish-cap` for the A/B).
 
 | Cause | What was built | Effect (measured) |
 |---|---|---|
@@ -1697,6 +1697,24 @@ alternating: their growth on the main thread 17.7 / 20.4 ms a quadrant
 (max 18.9 / 22.0) -> on the worker; their plan job 0.46 / 0.56 -> 0.52 /
 0.67 ms with the snapshot. `test_cover_fingerprint.gd` checks the snapshot
 against the live layer and that no tuft roots on the floor.
+
+**The fish cap (2026-10-27).** The user saw 3 fps near fish in a world of
+many lakes (seed 7545589205182893680): `bench_actors` at (-56, 72) read 486
+fish on 36 chunks, fish physics 12.2 ms per tick, 145 fps with the
+creatures hidden; a frame that runs long makes Godot run up to 8 physics
+ticks to catch up, each as dear: the spiral. User decision: at most 120
+fish round the player, the nearest groups first (Minecraft's mob cap;
+`FishSpawner.MAX_FISH`, `creatures.md` §8.1c). `bench_actors --quick` at
+the same spot, the cap on and off (`--no-fish-cap`) alternating back to
+back under the `measuring` lock, load 3 to 6: off 381 fish (129 / 130
+near), 36.8 / 38.0 and 36.8 / 37.1 fps (first / second reading), fish
+physics 9.6 ms per tick, SimTiers 0.94 ms; on 119 / 120 fish (88 / 103
+near), 42.1 / 41.7 and 46.5 / 47.8 fps, fish physics 7.2 / 7.3 ms per tick,
+SimTiers 0.46 / 0.49 ms, the cap's own turn 0.012 ms. The worst frame (35
+to 47 ms) is the same either way. The near fish stay (the nearest groups
+are kept), so the cost a near fish has per tick (about 0.06 ms) remains:
+the global 30 Hz physics with interpolation (user 2026-10-27, its own
+package) halves the ticks it is paid in.
 
 **Open.** The absolute frame times of the last readings (24 ms without the
 tiers) lie above an earlier reading the same day on the same code (10.0 ms

@@ -212,6 +212,8 @@ func _check_hits() -> void:
 	var gains: Dictionary = fell[0] if not fell.is_empty() else {}
 	check(memory!=null and int(gains.get(FishVitals.BONE,0))==1 and memory.amount(FishVitals.BONE)==bones+1,"its fish bones are credited to the player (%d -> %d)" % [bones,memory.amount(FishVitals.BONE) if memory!=null else -1])
 	check(spawner._falls.get("fish@vitals:0:0",0)==1,"its fall is counted (its next fall rolls anew)")
+	# Its chunk is planned again only after it left (the fish cap keeps it gone until then).
+	spawner.on_evicted("test")
 	var again := spawner.spawn_group("test",{"id":"fish@vitals:0","kind":KIND,"form":str((Fish.traits_of(KIND).forms as Array)[0]),
 		"members":[{"spawn_id":"fish@vitals:0:0","x":at.x,"z":at.z,"size":1.0}]})
 	check(again.size()==1,"its chunk planned again brings it back")

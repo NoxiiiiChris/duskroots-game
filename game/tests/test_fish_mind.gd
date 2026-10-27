@@ -19,7 +19,11 @@ extends SceneTree
 ##     one prey in one frame eat it once (regression, Codex 2026-10-26); a
 ##     snap's lunge keeps clear of a body it cannot dive under, and of one
 ##     floating over deep water until it is under it (regressions);
-##   * a fish left on dry ground vanishes.
+##   * a fish left on dry ground vanishes;
+##   * the fish cap (user 2026-10-27): a group comes only whole and only
+##     while it fits, else it waits; the nearer group takes the farther's
+##     place when the player comes near it, and a fish eaten stays gone when
+##     its group comes back (regression, 3 fps in a world of many lakes).
 ## Run with `--fixed-fps 60` (one physics tick per frame).
 
 const STAGE_APP := "res://tests/fixtures/swim_stage_app.gd"
@@ -58,6 +62,12 @@ const SNAP_FROM := 1.6
 const MOB_RADIUS := 0.3
 const MOB_HEIGHT := 1.2
 const STRANDED_TICKS := 120
+## The cap's test: a cap of two groups' worth less two, groups of four, a
+## margin within the basin's and the lake's distance (about 17 m).
+const CAP_TEST := 6
+const CAP_GROUP := 4
+const CAP_MARGIN_M := 4.0
+const CAP_TICKS := int(FishSpawner.BALANCE_S*FPS)+5
 ## A school keeps within this of its middle (m) and this aligned (the mean
 ## facing's length); it has burst when its spread grew by BURST_GROWTH.
 const SCHOOL_KEEP_M := 2.5
@@ -105,6 +115,7 @@ func run() -> void:
 		await _check_snap_clear()
 		await _check_snap_under()
 		await _check_stranded()
+		await _check_cap()
 	await _end()
 
 func _start() -> void:
@@ -368,7 +379,56 @@ func _check_stranded() -> void:
 	check(not is_instance_valid(fish) and spawner.fishes.is_empty(),"a fish left on dry ground vanishes")
 	_clear(spawner)
 
+## The fish cap: group A (the basin) comes, group B (the lake) waits whole;
+## next to the lake B takes A's place, back at the basin A takes B's, and a
+## B fish eaten stays gone when B comes again.
+func _check_cap() -> void:
+	spawner.cap = CAP_TEST
+	spawner.swap_margin_m = CAP_MARGIN_M
+	var lake := SwimStage.lake_rect().get_center()
+	var basin_spots := []
+	var lake_spots := []
+	for index in range(CAP_GROUP):
+		basin_spots.append(_deep()+Vector3(0.4*float(index)-0.6,0.0,0.0))
+		lake_spots.append(Vector3(lake.x+0.4*float(index)-0.6,-1.0,lake.y))
+	var group_a := _group(LONE_KIND,basin_spots,"capa")
+	var group_b := _group(LONE_KIND,lake_spots,"capb")
+	var came_a := spawner.spawn_group("test",group_a)
+	var came_b := spawner.spawn_group("test",group_b)
+	check(came_a.size()==CAP_GROUP and came_b.is_empty() and spawner.fishes.size()==CAP_GROUP and spawner.waiting.has(str(group_b.id)),"under the cap the first group comes whole, the next waits whole (%d, %d)" % [came_a.size(),came_b.size()])
+	await _stand(Vector3(lake.x,0.0,lake.y-3.0))
+	var swimming := _swimming_groups()
+	check(swimming==[str(group_b.id)] and spawner.waiting.has(str(group_a.id)) and spawner.fishes.size()==CAP_GROUP,"next to the lake its group takes the basin group's place (%s)" % [swimming])
+	var eaten_id := str((group_b.members[0] as Dictionary).spawn_id)
+	check(spawner.eat(spawner.fishes[eaten_id]),"a lake fish is eaten")
+	await _stand(_deep()+Vector3(0.0,1.0,-3.0))
+	swimming = _swimming_groups()
+	check(swimming==[str(group_a.id)] and spawner.waiting.has(str(group_b.id)),"back at the basin its group comes back for the lake's (%s)" % [swimming])
+	await _stand(Vector3(lake.x,0.0,lake.y-3.0))
+	check(_swimming_groups()==[str(group_b.id)] and spawner.fishes.size()==CAP_GROUP-1 and not spawner.fishes.has(eaten_id),"the lake group comes again without its fish eaten (%d)" % spawner.fishes.size())
+	spawner.on_evicted("test")
+	check(spawner.waiting.is_empty(),"its chunk leaving takes the waiting group with it")
+	spawner.cap = FishSpawner.MAX_FISH
+	spawner.swap_margin_m = FishSpawner.SWAP_MARGIN_M
+	_clear(spawner)
+
 # --- helpers --------------------------------------------------------------------
+
+## The player stands at `at` for the cap's turn (held there each tick).
+func _stand(at: Vector3) -> void:
+	for tick in range(CAP_TICKS):
+		app.player.global_position = at
+		app.player.velocity = Vector3.ZERO
+		await physics_frame
+
+## The groups with a fish swimming, sorted.
+func _swimming_groups() -> Array:
+	var groups := []
+	for id: String in spawner.fishes:
+		if FishSpawner.alive(spawner.fishes[id]) and not groups.has(FishSpawner.group_of(id)): groups.append(FishSpawner.group_of(id))
+	groups.sort()
+	return groups
+
 
 func _spawner() -> FishSpawner:
 	var made := FishSpawner.new()
