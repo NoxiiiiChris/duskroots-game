@@ -48,16 +48,31 @@ var ghost_through: ShaderMaterial
 var projection := BuildProjection.new()
 ## The tool's verdict on what the aimed face would take: "" when it goes,
 ## else the refusal (RiftTool.reason_text); asked again at once when what it
-## reads changes (`_verdict_key`), and every VERDICT_REFRESH_MSEC for what
+## reads changes (`_verdict_seen`), and every VERDICT_REFRESH_MSEC for what
 ## moves on its own (the figure within a column against the reach, a body
 ## stepping into the cell; Codex 2026-10-27).
 const VERDICT_REFRESH_MSEC := 100
 var verdict := ""
-var _verdict_key: Array = []
 var _verdict_at := -VERDICT_REFRESH_MSEC
-var _preview_key := ""
-var _grid_key := ""
-var _ring_key := ""
+## What the ghost and the verdict last read of the tool (package 8 H6:
+## compared field by field each frame, nothing is built to find nothing
+## changed), and the stock and energy the verdict read.
+var _body_seen := Seen.new()
+var _verdict_seen := Seen.new()
+var _judged_stock := 0
+var _judged_energy := 0.0
+## The ghost's boxes for what was last seen, and the state they were drawn
+## in (-1: not drawn).
+var _boxes: Array = []
+var _shown_state := -1
+## Graben's track as drawn: its targets' hash and the terrain's revision.
+var _dig_hash := 0
+var _dig_revision := -1
+## The grid's and the ring's centre column, level and structures' revision
+## as drawn (UNSEEN: not drawn).
+const UNSEEN := Vector4i(0,0,0,-1)
+var _grid_key := UNSEEN
+var _ring_key := UNSEEN
 
 func configure(owner_tool: RiftTool) -> void:
 	tool = owner_tool
@@ -89,39 +104,52 @@ func update() -> void:
 func clear() -> void:
 	for node: MeshInstance3D in [body,grid,ring]: node.hide()
 	projection.clear()
-	_preview_key = ""
-	_grid_key = ""
-	_ring_key = ""
+	_forget()
+	_grid_key = UNSEEN
+	_ring_key = UNSEEN
+
+## The ghost is drawn anew from the next frame on.
+func _forget() -> void:
+	_body_seen.forget()
+	_shown_state = -1
+	_dig_revision = -1
 
 ## The ghost of the band's entry on the aimed face (one box per cell, the
 ## row while a drag is drawn, a piece's footprint) in the rift's teal, red
 ## when the tool refuses (`verdict`); while right click is held the band it
-## breaks in amber, its cell projected. Graben draws its own. One
-## ImmediateMesh, rebuilt only when what it shows changes.
+## breaks in amber, its cell projected. Graben draws its own. The boxes, the
+## cost and the plot are read anew only when what they read changed (`Seen`),
+## the ImmediateMesh and the projection only when that or the state changed.
 func _update_body() -> void:
 	var view: StructurePresenter = tool.world.structure_view
 	if view!=null: view.show_lines = tool.terrain_mode()
-	tool.cost_preview = {}
-	if view!=null: view.preview_plot = {}
 	if tool.digging():
+		if _shown_state!=-1 or not tool.cost_preview.is_empty():
+			tool.cost_preview = {}
+			if view!=null: view.preview_plot = {}
+		_body_seen.forget()
+		_shown_state = -1
 		projection.hide()
 		_dig_body()
 		return
-	var boxes := _break_boxes() if tool.breaking!=null else _place_boxes(view)
+	_dig_revision = -1
+	var fresh := _body_seen.changed(tool)
+	if fresh:
+		tool.cost_preview = {}
+		if view!=null: view.preview_plot = {}
+		_boxes = _break_boxes() if tool.breaking!=null else _place_boxes(view)
 	_judge()
 	var state := _state()
-	var tint: Color = BuildProjection.looks(state)[0]
+	if not fresh and state==_shown_state: return
+	_shown_state = state
+	var boxes := _boxes
 	# A cell a held right click breaks is marked by its projection alone (a
 	# box inside the rock hid it, 2026-10-27); a piece keeps its box.
 	if _project(state) and tool.breaking!=null and tool.breaking.owner!=FaceAnchor.PIECE: boxes = []
 	if boxes.is_empty():
 		body.hide()
-		_preview_key = ""
 		return
-	var key := "%s|%s|%d|%d|%s" % [tool.entry,tool.build,tool.build_rot,boxes.hash(),str(tint)]
-	if key==_preview_key and body.visible: return
-	_preview_key = key
-	_draw_boxes(boxes,tint,tool.breaking==null and tool.build in ["door","window"])
+	_draw_boxes(boxes,BuildProjection.looks(state)[0],tool.breaking==null and tool.build in ["door","window"])
 
 ## The aimed face's cell projected on what is drawn there (BuildProjection,
 ## user 2026-10-27): the cell a held right click breaks, else the face a
@@ -139,23 +167,21 @@ func _state() -> int:
 	if not verdict.is_empty(): return BuildProjection.State.REFUSED
 	return BuildProjection.State.BREAK if tool.breaking!=null else BuildProjection.State.PLACE
 
-## Asks the verdict again when what it reads has changed (the aimed face, the
-## entry, its material and the row, the worlds' revisions: a chest's stock
-## moves with the structures', the material held, the rift energy) or when
-## VERDICT_REFRESH_MSEC passed (`now`, ms). Nothing here searches the chests
-## each frame.
+## Asks the verdict again when what it reads has changed (`Seen`: the aimed
+## face, the entry, its material and the row, the worlds' revisions: a
+## chest's stock moves with the structures'; the material held, the rift
+## energy) or when VERDICT_REFRESH_MSEC passed (`now`, ms). Nothing here
+## searches the chests each frame.
 func _judge(now: int = Time.get_ticks_msec()) -> void:
-	var face := tool.breaking if tool.breaking!=null else tool.anchor
 	var energy := 0.0
 	var stock := 0
 	var vitals := _vitals()
 	if vitals!=null: energy = vitals.rift_energy
 	if tool.world!=null and tool.world.builds!=null: stock = int(tool.world.builds.amount_of.call(tool.actor(),tool.material))
-	var key := [face.key() if face!=null else "",tool.entry,tool.material,tool.build,tool.build_rot,tool.breaking!=null,tool.using,tool.path.size(),
-		tool.world.builds.revision() if tool.world!=null and tool.world.builds!=null else 0,tool.world.authority.revision() if tool.world!=null and tool.world.authority!=null else 0,
-		stock,energy,tool.cost_preview]
-	if key==_verdict_key and now-_verdict_at<VERDICT_REFRESH_MSEC: return
-	_verdict_key = key
+	var fresh := _verdict_seen.changed(tool)
+	if not fresh and stock==_judged_stock and energy==_judged_energy and now-_verdict_at<VERDICT_REFRESH_MSEC: return
+	_judged_stock = stock
+	_judged_energy = energy
 	_verdict_at = now
 	verdict = _verdict()
 
@@ -359,11 +385,13 @@ func _dig_body() -> void:
 	var targets := tool.digger.plan()
 	if targets.is_empty():
 		body.hide()
-		_preview_key = ""
+		_dig_revision = -1
 		return
-	var key := "dig|%d|%s|%s|%d|%d" % [targets.size(),str(targets[0]),str(targets[-1]),targets.hash(),tool.world.authority.revision()]
-	if key==_preview_key and body.visible: return
-	_preview_key = key
+	var drawn := targets.hash()
+	var revision := tool.world.authority.revision()
+	if drawn==_dig_hash and revision==_dig_revision and body.visible: return
+	_dig_hash = drawn
+	_dig_revision = revision
 	var floors := {}
 	for entry: Array in targets: floors[Vector2i(entry[0],entry[1])] = int(entry[2])
 	var gold := Color(0.88,0.78,0.51,0.95)
@@ -412,10 +440,10 @@ static func _bar(mesh: ImmediateMesh, a: Vector3, b: Vector3, thickness: Vector3
 func _update_grid() -> void:
 	if not tool.grid_on or not tool.terrain_mode() or tool.target_column==null:
 		grid.hide()
-		_grid_key = ""
+		_grid_key = UNSEEN
 		return
 	var centre: Vector2i = tool.target_column
-	var key := "%s|%d|%d" % [centre,tool.target_level,tool.world.builds.revision()]
+	var key := Vector4i(centre.x,centre.y,tool.target_level,tool.world.builds.revision())
 	if key==_grid_key and grid.visible: return
 	_grid_key = key
 	var mesh := ImmediateMesh.new()
@@ -444,12 +472,12 @@ func _update_grid() -> void:
 func _update_ring() -> void:
 	if not tool.out_of_reach():
 		ring.hide()
-		_ring_key = ""
+		_ring_key = UNSEEN
 		return
 	var feet: Vector3 = tool.app.player.global_position
 	var home := TerrainEdits.column_at(feet.x,feet.z)
 	var head := roundi((feet.y+RiftTool.PAD_HEAD)/TerrainEdits.STEP_METRES)
-	var key := "%s|%d|%d" % [home,head,tool.world.builds.revision()]
+	var key := Vector4i(home.x,home.y,head,tool.world.builds.revision())
 	if key==_ring_key and ring.visible: return
 	_ring_key = key
 	var size := TerrainEdits.COLUMN_METRES
@@ -503,3 +531,58 @@ static func quad(mesh: ImmediateMesh, a: Vector2, b: Vector2, y: float, colour: 
 	for point: Vector2 in [a,Vector2(b.x,a.y),b,a,b,Vector2(a.x,b.y)]:
 		mesh.surface_set_color(colour)
 		mesh.surface_add_vertex(Vector3(point.x,y,point.y))
+
+## What the ghost or the verdict reads of the tool, as last seen (package 8
+## H6): the aimed face (the held right click's, else the aim's), whether it
+## breaks and builds, the target cell, the band's entry, material and turn,
+## the drawn row, the side the figure stands on (a shape rises away from
+## it) and the worlds' revisions (structures, terrain).
+class Seen:
+	const UNSEEN_REVISIONS := Vector2i(-1,-1)
+
+	var face: FaceAnchor = null
+	var breaking := false
+	var building := false
+	var aimed := false
+	var column := Vector2i.ZERO
+	var level := 0
+	var entry := ""
+	var material := ""
+	var build := ""
+	var rot := 0
+	var using := false
+	var path := 0
+	var away := -1
+	var revisions := UNSEEN_REVISIONS
+
+	## True when the tool differs from what was seen last (or nothing was);
+	## what it shows now is seen.
+	func changed(tool: RiftTool) -> bool:
+		var now_face := tool.breaking if tool.breaking!=null else tool.anchor
+		var now_aimed := tool.target_column is Vector2i
+		var now_column: Vector2i = tool.target_column if now_aimed else Vector2i.ZERO
+		var now_away := FaceAnchor.away(tool.app.player.global_position,now_column) if now_aimed and tool.app!=null and tool.app.player!=null else -1
+		var now_revisions := Vector2i(tool.world.builds.revision() if tool.world!=null and tool.world.builds!=null else 0,
+			tool.world.authority.revision() if tool.world!=null and tool.world.authority!=null else 0)
+		if revisions==now_revisions and FaceAnchor.alike(face,now_face) and breaking==(tool.breaking!=null) and building==tool.building() and aimed==now_aimed \
+			and column==now_column and level==tool.target_level and entry==tool.entry and material==tool.material and build==tool.build and rot==tool.build_rot \
+			and using==tool.using and path==tool.path.size() and away==now_away: return false
+		face = now_face
+		breaking = tool.breaking!=null
+		building = tool.building()
+		aimed = now_aimed
+		column = now_column
+		level = tool.target_level
+		entry = tool.entry
+		material = tool.material
+		build = tool.build
+		rot = tool.build_rot
+		using = tool.using
+		path = tool.path.size()
+		away = now_away
+		revisions = now_revisions
+		return true
+
+	## The next `changed` says true.
+	func forget() -> void:
+		revisions = UNSEEN_REVISIONS

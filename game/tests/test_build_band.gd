@@ -619,6 +619,33 @@ func _verdicts() -> void:
 	authority.edits.revision += 1
 	preview._judge(now)
 	check(preview.verdict=="protected" and preview._state()==BuildProjection.State.REFUSED,"on a protected column it is refused (%s)" % preview.verdict)
+	# The frame's own checks (package 8 H6): nothing is read anew for a still
+	# aim on an unchanged world, a revision reads it anew.
+	tool.breaking = null
+	tool.anchor = _top(Vector2i(3,3))
+	tool.target_column = Vector2i(3,3)
+	preview._update_body()
+	var drawn := preview.body.mesh
+	preview._update_body()
+	tool.anchor = _top(Vector2i(3,3))
+	preview._update_body()
+	check(drawn!=null and preview.body.mesh==drawn,"a still frame and a fresh anchor naming the same face keep the ghost's mesh")
+	check(tool.anchor.same(_top(Vector2i(3,3))) and not tool.anchor.same(_top(Vector2i(2,3))) and FaceAnchor.alike(null,null) and not FaceAnchor.alike(tool.anchor,null),
+		"anchors compare by the face they name")
+	authority.edits.revision += 1
+	preview._update_body()
+	check(preview.body.mesh!=drawn,"a revision draws the ghost anew")
+	var aim := RiftToolAim.new()
+	aim.tool = tool
+	var hit := _at(Vector2i(1,2),Vector2(0.5,0.5),GROUND)
+	var first := aim._face_of(hit,Vector3.UP,FaceAnchor.GROUND)
+	check(first!=null and aim._face_of(hit,Vector3.UP,FaceAnchor.GROUND)==first and aim._face_of(hit+Vector3(0.1,0.0,0.0),Vector3.UP,FaceAnchor.GROUND)!=first,
+		"the same hit on an unchanged world reads the same anchor, another hit its own")
+	var cached := aim._face_of(hit,Vector3.UP,FaceAnchor.GROUND)
+	var still := aim._face_of(hit,Vector3.UP,FaceAnchor.GROUND)
+	authority.edits.revision += 1
+	var again := aim._face_of(hit,Vector3.UP,FaceAnchor.GROUND)
+	check(still==cached and again!=null and again!=cached and again.same(cached),"a revision reads the hit anew")
 	preview.free()
 	tool.free()
 	world.free()

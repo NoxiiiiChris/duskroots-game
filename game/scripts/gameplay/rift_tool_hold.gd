@@ -30,8 +30,8 @@ var breaks := Callable()
 var settling := Callable()
 ## Seconds until the next break may go.
 var _wait := 0.0
-## The aimed cell last refused (its anchor's key) and the reason last said.
-var _refused := ""
+## The aimed cell last refused (its anchor) and the reason last said.
+var _refused: FaceAnchor = null
 var _said := ""
 
 func active() -> bool:
@@ -43,7 +43,7 @@ func begin() -> void:
 	gesture = tool.intent_id("hold")
 	WorldEditing.hold_water(tool.world,gesture)
 	_wait = 0.0
-	_refused = ""
+	_refused = null
 	_said = ""
 	tick(0.0)
 
@@ -55,17 +55,16 @@ func tick(delta: float) -> void:
 	var face := tool.anchor
 	if face==null or _wait>0.0: return
 	if _settling(face.column): return
-	var key := face.key()
-	if key==_refused: return
+	if face.same(_refused): return
 	var result: Dictionary = breaks.call(face) if breaks.is_valid() else _break(face)
 	_wait = BREAK_INTERVAL_S
 	if bool(result.get("ok",false)):
-		_refused = ""
+		_refused = null
 		_said = ""
 		return
 	var reason := str(result.get("reason",""))
 	if reason=="rate": return
-	_refused = key
+	_refused = face
 	if reason!=_said:
 		_said = reason
 		tool.last_result = result

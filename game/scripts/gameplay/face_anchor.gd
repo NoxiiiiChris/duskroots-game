@@ -118,9 +118,21 @@ static func away(feet: Vector3, cell: Vector2i) -> int:
 func place_bottom(thickness: int) -> int:
 	return air_bottom-thickness if face==Face.DOWN else air_bottom
 
-## A short key of what the anchor names (previews rebuild on a change).
+## A short key of what the anchor names (tests and their messages; the
+## frame's own checks compare `same`).
 func key() -> String:
 	return "%s|%d|%d|%s|%s|%s|%d" % [column,face,side,band,owner,air_column,air_bottom]
+
+## True when `other` names the same face as this one (field by field, no key
+## built: the preview and the hold ask it every frame).
+func same(other: FaceAnchor) -> bool:
+	if other==self: return true
+	return other!=null and column==other.column and face==other.face and side==other.side and band==other.band and owner==other.owner \
+		and piece==other.piece and plate==other.plate and air_column==other.air_column and air_bottom==other.air_bottom
+
+## True when `a` and `b` name the same face or are both none.
+static func alike(a: FaceAnchor, b: FaceAnchor) -> bool:
+	return b==null if a==null else a.same(b)
 
 ## A natural wall's rock and open side (2026-10-27): the wall lies anywhere
 ## inside its columns and the contour's smoothing may draw it up to a column
