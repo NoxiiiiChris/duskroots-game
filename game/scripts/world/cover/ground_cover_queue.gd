@@ -205,9 +205,9 @@ func _read_layer() -> void:
 	_reading.layer_row = 0
 
 ## The plan of the quadrant read: its tufts grow on a worker (_finish takes
-## them); with structures or paving in reach it is built at once. A prop it
-## read that left meanwhile (its chunk evicted, the prop freed; Codex
-## 2026-10-27) sends the quadrant back to the queue to be read anew.
+## them). A prop it read that left meanwhile (its chunk evicted, the prop
+## freed; Codex 2026-10-27) sends the quadrant back to the queue to be read
+## anew.
 func _plan_read() -> void:
 	var job := _reading
 	_reading = {}
@@ -218,9 +218,6 @@ func _plan_read() -> void:
 	var body: StaticBody3D = job.body
 	var quadrant: int = job.quadrant
 	var plan := GroundCoverBuild.plan(world,body,job.origin,QUADRANT_METRES,job.read,job.columns)
-	if not plan.threaded:
-		_place(body,quadrant,job.signature,GroundCoverBuild.finish(plan,GroundCoverBuild.grow(plan)))
-		return
 	var out := {}
 	_growing.append({"id":job.id,"task":WorkerThreadPool.add_task(_grow.bind(plan,out)),"plan":plan,"out":out,"body":body,"quadrant":quadrant,
 		"signature":job.signature,"centre":job.centre})

@@ -235,12 +235,8 @@ contour mesher 271 ms. Up to four run at once; the world's start of 9 to
 - **The ground cover's builds** (user 2026-10-12): "cover" is the slowest job
   of the streaming step in more frames than any other (in about 2,000 of
   11,400 frames of a 180 s walk, up to 13 ms against the step's budget of
-  3 ms). Read apart and split 2026-10-27, §10.
-  Still open: a quadrant with structures or paving in reach grows on the
-  main thread (`GroundCoverBuild` `threaded` false: its lookups read the
-  live structure layer); its growth took 4 to 29 ms a quadrant in
-  `bench_cover.gd` (timed on the main thread for every quadrant), so a
-  built base meets jobs that long.
+  3 ms). Read apart and split 2026-10-27, §10, with the quadrants round
+  structures grown on a worker too.
 - **The work of a physics tick goes with the creatures alive** (read on
   2026-10-13): 0.12 to 0.13 ms a creature and tick, 10 creatures standing
   and up to 29 in a walk. A creature's tick is many small world queries
@@ -1691,7 +1687,16 @@ frames whose slowest job was a cover job over 2 ms 547 / 550 -> 0 / 0;
 the step's overrun past its budget median 0.92 / 1.01 -> 0.41 / 0.45 ms;
 frames with a step over 4 ms 265 / 320 -> 110 / 125, over 5 ms 61 / 61 ->
 16 / 16; the frame rate unchanged within the runs' spread (105 to 112 fps
-on both sides).
+on both sides). A quadrant with structures or paving in reach grew on the
+main thread (its lookups read the live structure layer): the plan now
+carries a snapshot of the structure columns' ground spans
+(`StructureLayer.ground_spans`, which `covers_ground` reads too), so every
+quadrant grows on a worker. `bench_cover.gd --structures` (a core, a floor,
+a fence and a rug by the start; four quadrants in their reach), two pairs
+alternating: their growth on the main thread 17.7 / 20.4 ms a quadrant
+(max 18.9 / 22.0) -> on the worker; their plan job 0.46 / 0.56 -> 0.52 /
+0.67 ms with the snapshot. `test_cover_fingerprint.gd` checks the snapshot
+against the live layer and that no tuft roots on the floor.
 
 **Open.** The absolute frame times of the last readings (24 ms without the
 tiers) lie above an earlier reading the same day on the same code (10.0 ms

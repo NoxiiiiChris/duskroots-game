@@ -499,17 +499,27 @@ static func _noise(x: float, z: float, metres: float, salt: int, corners: Dictio
 ## at world (x, z), or its top is flush with the ground there: no cover
 ## grows through it.
 static func built_over(structures: StructureLayer, x: float, z: float, y: float, reach: float) -> bool:
-	var low := floori(y/TerrainEdits.STEP_METRES)-STRUCTURE_FLUSH_STEPS
-	return structures.covers_ground(TerrainEdits.column_at(x,z),low,ceili((y+reach)/TerrainEdits.STEP_METRES))
+	var steps := _cover_steps(y,reach)
+	return structures.covers_ground(TerrainEdits.column_at(x,z),steps.x,steps.y)
 
-## built_over, asked only on `columns` (_structure_columns): elsewhere
-## nothing stands, so almost every root costs one lookup.
-static func _blocks(structures: StructureLayer, columns: Dictionary, x: float, z: float, y: float, reach: float) -> bool:
-	return columns.has(TerrainEdits.column_at(x,z)) and built_over(structures,x,z,y,reach)
+## The steps [low, high) built_over asks for cover of `reach` m on ground at
+## height `y`.
+static func _cover_steps(y: float, reach: float) -> Vector2i:
+	return Vector2i(floori(y/TerrainEdits.STEP_METRES)-STRUCTURE_FLUSH_STEPS,ceili((y+reach)/TerrainEdits.STEP_METRES))
+
+## built_over on the snapshot `columns` (_structure_columns), so any thread
+## may ask: elsewhere nothing stands, so almost every root costs one lookup.
+static func _blocks(columns: Dictionary, x: float, z: float, y: float, reach: float) -> bool:
+	var spans: Variant = columns.get(TerrainEdits.column_at(x,z))
+	if spans==null: return false
+	var steps := _cover_steps(y,reach)
+	return StructureLayer.spans_overlap(spans,steps.x,steps.y)
 
 ## The columns of the square area from `from` of `span` m that carry a
 ## structure (plates, natural ledges included, and piece footprints; pieces
-## anchored up to one chunk away reach in), as a set.
+## anchored up to one chunk away reach in), each with its ground spans
+## (StructureLayer.ground_spans): a snapshot the cover's growth reads on a
+## worker instead of the live structure layer (2026-10-27).
 static func _structure_columns(structures: StructureLayer, from: Vector2, span: float) -> Dictionary:
 	var first := TerrainEdits.column_at(from.x,from.y)
 	var last := TerrainEdits.column_at(from.x+span,from.y+span)
@@ -527,4 +537,5 @@ static func _structure_columns(structures: StructureLayer, from: Vector2, span: 
 			for key: Vector3i in structures.plates_in(chunk):
 				var column := Vector2i(key.x,key.z)
 				if area.has_point(column): result[column] = true
+	for column: Vector2i in result: result[column] = structures.ground_spans(column)
 	return result

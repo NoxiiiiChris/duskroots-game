@@ -1,14 +1,26 @@
 extends RefCounted
 ## Shared by the ground cover review tools (capture_cover_looks.gd,
 ## capture_cover_props.gd): starts the world right in a biome, finds a pond
-## of it and hops the player there, and shows one covered set as another
-## (review stage).
+## of it and hops the player there, shows one covered set as another
+## (review stage), and builds structures by the player (bench_cover.gd,
+## test_cover_fingerprint.gd).
 
 ## Hops toward a spot: length, lift above the ground (m), physics frames each.
 const HOP_METRES := 10.0
 const HOP_LIFT := 2.0
 const HOP_FRAMES := 30
 const SETTLE_FRAMES := 270
+## Structures by the player (build_by, as capture_cover_structures.gd
+## builds them): matter credited per material, the core's column and the
+## tries along x past a blocked one, the floor's corner and size, the fence
+## row and the rug, in columns from the player's.
+const STRUCTURE_MATTER := 2000
+const CORE := Vector2i(-6,0)
+const CORE_TRIES := 6
+const FLOOR_FROM := Vector2i(1,1)
+const FLOOR_SIZE := Vector2i(6,4)
+const FENCE_ROW := 7
+const RUG := Vector2i(-3,4)
 ## Longest wait for the world to get ready (s).
 const READY_SECONDS := 90
 ## Pond search reach (chunk rings) and the stand-off in pond radii.
@@ -82,3 +94,35 @@ static func show_as(root: Node, own_set: String, texture_set: String) -> void:
 					tints[i] = Vector3.ONE
 			material.set_shader_parameter("set_of",sets)
 			material.set_shader_parameter("tint_of",tints)
+
+## Builds a core, a floor of plates, a fence row and a rug by the player
+## (matter credited first); returns the floor's columns as a set, empty
+## when the floor was refused. `tag` names the intents.
+static func build_by(app: Node, tag: String) -> Dictionary:
+	var world: GeneratedWorld = app.world_root
+	var gains := {}
+	for id: String in MaterialRegistry.IDS.slice(1): gains[id] = STRUCTURE_MATTER
+	(app.session.world as DuskrootWorld).credit_matter("local",gains)
+	var home := TerrainEdits.column_at(app.player.position.x,app.player.position.z)
+	var serial := [0]
+	var submit := func(op: String, fields: Dictionary) -> Dictionary:
+		serial[0] += 1
+		var intent := {"intent_id":"%s:%d" % [tag,serial[0]],"actor":"local","op":op,"base_revision":world.builds.revision()}
+		intent.merge(fields)
+		return world.submit_structure(intent)
+	for step in range(CORE_TRIES):
+		if bool((submit.call("place",{"kind":"core","column":[home.x+CORE.x-step,home.y+CORE.y],"rot":0}) as Dictionary).get("ok",false)): break
+	var cells := []
+	var floor_columns := {}
+	for z in range(FLOOR_SIZE.y):
+		for x in range(FLOOR_SIZE.x):
+			var column := home+FLOOR_FROM+Vector2i(x,z)
+			cells.append([column.x,column.y,world.authority.height(column),1])
+			floor_columns[column] = true
+	if not bool((submit.call("plates",{"cells":cells,"material":"planks"}) as Dictionary).get("ok",false)): return {}
+	for x in range(FLOOR_SIZE.x):
+		var column := home+Vector2i(FLOOR_FROM.x+x,FENCE_ROW)
+		submit.call("place",{"kind":"fence","column":[column.x,column.y],"rot":0,"level":world.authority.height(column)})
+	var rug := home+RUG
+	submit.call("place",{"kind":"rug","column":[rug.x,rug.y],"rot":0,"level":world.authority.height(rug)})
+	return floor_columns

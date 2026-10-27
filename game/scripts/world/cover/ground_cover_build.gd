@@ -13,8 +13,10 @@ extends RefCounted
 ## few props reaching its bucket, and the height grid's nodes on untouched
 ## columns (tufts root by them, never by a dug floor or a raised top).
 ##
-## A quadrant with structures or paving in reach is grown on the main thread
-## (`threaded` false): their lookups read the live structure layer.
+## Structures in reach are looked up on a snapshot of their columns
+## (GroundCover._structure_columns), paving on its footprints: every
+## quadrant grows on a worker (2026-10-27; by a floor it grew on the main
+## thread before, 17.7 to 22.0 ms a quadrant in bench_cover.gd --structures).
 
 ## Floats of one tuft in a MultiMesh buffer: transform, colour, custom data.
 const TRANSFORM_FLOATS := 12
@@ -67,11 +69,10 @@ static func plan(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, siz
 		"support":GroundCover.node_support(ground,func(column: Vector2i) -> bool: return not world.edits.has_column(column)),
 		"buckets":GroundCoverProps.buckets(origin-Vector2(offset.x,offset.z),size,solid_list,stands,GroundCoverProps.contacts(near,body)),
 		"cells":cells,"edited":((world.edits.chunks.get(chunk,{}) as Dictionary).get("columns",{}) as Dictionary).duplicate(),
-		"edited_base":chunk*TerrainEdits.CHUNK_COLUMNS,"structures":world.structures,"built":built,"present":present,
+		"edited_base":chunk*TerrainEdits.CHUNK_COLUMNS,"built":built,"present":present,
 		"pools":read.pools,"bare_cells":read.bare_cells,
 		"natural":GroundCoverClear.natural_of(world),"covered":covered,"masks":masks,"liquid":liquid,
-		"rifts":body.get_meta(TerrainRifts.CLEARINGS_META,[]),
-		"threaded":built.is_empty() and paving.is_empty()}
+		"rifts":body.get_meta(TerrainRifts.CLEARINGS_META,[])}
 
 ## Grows the plan's cover: {"layers": set -> its layer's mesh arrays
 ## (GroundCoverLayer.mesh_arrays), "tufts": set -> MultiMesh buffer}. Reads
@@ -88,7 +89,6 @@ static func grow(plan: Dictionary) -> Dictionary:
 	var cells: Array = plan.cells
 	var edited: Dictionary = plan.edited
 	var edited_base: Vector2i = plan.edited_base
-	var structures: StructureLayer = plan.structures
 	var built: Dictionary = plan.built
 	var pools: Array = plan.pools
 	var bare_cells: Array = plan.bare_cells
@@ -103,7 +103,7 @@ static func grow(plan: Dictionary) -> Dictionary:
 		var reach := GroundCover.cover_height(texture_set)
 		if GroundCover.has_layer(texture_set):
 			# A continuous layer (snow, sand) under or instead of the tufts.
-			var blocked := Callable() if built.is_empty() and paving.is_empty() else func(x: float, z: float, y: float) -> bool: return GroundCover._blocks(structures,built,x,z,y,reach) or GroundCoverProps.inside_solid(paving,Vector3(x-offset.x,0.0,z-offset.z),GroundCoverLayer.STEP)
+			var blocked := Callable() if built.is_empty() and paving.is_empty() else func(x: float, z: float, y: float) -> bool: return GroundCover._blocks(built,x,z,y,reach) or GroundCoverProps.inside_solid(paving,Vector3(x-offset.x,0.0,z-offset.z),GroundCoverLayer.STEP)
 			var surface: Variant = GroundCoverLayer.surface(style,origin,size,ground,plan.covered[texture_set],blocked)
 			if surface!=null: layers[texture_set] = surface
 		if not GroundCover.has_tufts(texture_set): continue
@@ -150,7 +150,7 @@ static func grow(plan: Dictionary) -> Dictionary:
 				if not edited.is_empty() and edited.has(column-edited_base): continue
 				var y := GroundCover.height_in(ground,origin,size,x,z,support)
 				if is_nan(y): continue
-				if GroundCover._blocks(structures,built,x,z,y,reach): continue
+				if GroundCover._blocks(built,x,z,y,reach): continue
 				if TerrainRifts.clears(rifts,x,z): continue
 				# Rooted on a layer's surface (sand), not under it (the prop
 				# tests below use x and z only).
@@ -228,7 +228,7 @@ static func grow(plan: Dictionary) -> Dictionary:
 			if not edited.is_empty() and edited.has(column-edited_base): continue
 			var y := GroundCover.height_in(ground,origin,size,world_at.x,world_at.z,support)
 			if is_nan(y): continue
-			if GroundCover._blocks(structures,built,world_at.x,world_at.z,y,GroundCover.cover_height(cell[0])) or GroundCoverProps.inside_solid(paving,local): continue
+			if GroundCover._blocks(built,world_at.x,world_at.z,y,GroundCover.cover_height(cell[0])) or GroundCoverProps.inside_solid(paving,local): continue
 			if layers.has(cell[0]): y = GroundCoverLayer.top_at(layers[cell[0]],world_at.x,world_at.z,y)
 			local.y = y-offset.y
 			var pick := GroundCover._hash(index,roundi(world_at.x*8.0),roundi(world_at.z*8.0))
