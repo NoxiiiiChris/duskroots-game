@@ -250,6 +250,9 @@ commands = [
     # A4.8: the water model of edited terrain (determinism, undo, no damming,
     # lake gates, joins, save/load).
     ('water-model-tests', ['--headless', '--script', 'res://tests/test_water_model.gd']),
+    # A4.8: the gait reads the water model on open ground (a dug pit wades,
+    # a diverted stream's dried bed is plain ground, a lava pit is a pond).
+    ('water-gait-tests', ['--headless', '--script', 'res://tests/test_water_gait.gd']),
     # A4.8: no liquid standing past its ground (every surface edge and every
     # falling sheet of the generated chunk meshes, three seeds).
     ('water-fit-tests', ['--headless', '--script', 'res://tests/test_water_fit.gd']),
