@@ -8,8 +8,10 @@ extends Node
 ## part of the lake nearest the start, the deep kinds in the deep part. Its predators are
 ## fed: they never hunt here, so every form stays to be seen. A group comes
 ## once its anchor's chunk is resident and comes back when it is again.
-## Never part of a saved world. Opened by `--stage=fish`, or by a script that
-## sets `app.developer_stage = FishStage.ID` before `app.open_world(null)`.
+## Never part of a saved world. Opened by `--stage=fish --play` (the stage
+## alone only names it; `--play` opens the unsaved developer world), or by a
+## script that sets `app.developer_stage = FishStage.ID` before
+## `app.open_world(null)`.
 
 const ID := "fish"
 const SEED := "1"
