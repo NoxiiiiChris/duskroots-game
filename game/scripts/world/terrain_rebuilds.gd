@@ -26,6 +26,11 @@ var swapping := {}
 ## The water the edits moved, waiting for the rebuilds that show it.
 var water_moves := WaterFillQueue.new()
 
+## True while the chunk `key` has a re-mesh waiting, running or waiting to
+## swap in.
+func pending(key: String) -> bool:
+	return dirty.has(key) or running.has(key) or swapping.has(key)
+
 ## Marks every cell an edit of `changed` columns and the water it moved
 ## (`flowed`: the authorities' results, TerrainWater.update) can reach for a
 ## re-mesh; `hollowed`: columns whose hollows changed under intact ground.

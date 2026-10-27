@@ -14,14 +14,9 @@ extends RefCounted
 ##   scoops the water and the bed stays (A3). The authority charges and
 ##   yields the removed volume (the cave's yield cap) and holds the locks by
 ##   interval.
-## A held right click dragged over several columns breaks the row at the
-## start face's band (package 6b, §2.5 "a drag breaks every anchor it passes
-## at the start band"): the plates in that band go through one structure
-## "cut", the ground in it through one terrain "break" (pieces and echoes
-## only by a single click); the water is held back while both parts are
-## submitted and solved once over both afterwards (WorldEditing.hold_water),
-## so a plate cut out of a stream's barrier lets no water onto the ground
-## the terrain part breaks. The tool opens and closes the undo step around it.
+## A held right click breaks on and on (RiftToolHold, A4.8 part 8 package
+## 8, user 2026-10-27; it replaced the row a drag broke): each cell is one
+## intent here, inside the hold's undo step and its held water.
 
 ## The authority a planned break goes to (`plan`).
 const STRUCTURE := "structure"
@@ -29,55 +24,11 @@ const TERRAIN := "terrain"
 
 var tool: RiftTool
 
-## Breaks what `anchor` names (one intent).
-func submit(anchor: FaceAnchor) -> void:
+## Breaks what `anchor` names (one intent); `speak` says a refusal.
+func submit(anchor: FaceAnchor, speak: bool = true) -> void:
 	var planned := plan(anchor,echo_near(anchor))
-	if planned.has(STRUCTURE): _structure(planned[STRUCTURE])
-	else: _terrain(planned[TERRAIN],[anchor.column])
-
-## Breaks the row `columns` at `start`'s band: at most one structure and one
-## terrain intent; `last_result` is the first accepted part, else the last
-## refusal.
-func submit_row(start: FaceAnchor, columns: Array[Vector2i]) -> void:
-	var planned := plan_row(tool.world.builds.space,start.band,columns)
-	var results: Array[Dictionary] = []
-	WorldEditing.hold_water(tool.world)
-	if planned.has(STRUCTURE):
-		_structure(planned[STRUCTURE],false)
-		results.append(tool.last_result)
-	if planned.has(TERRAIN):
-		var cells: Array[Vector2i] = []
-		for target: Array in planned[TERRAIN].targets: cells.append(Vector2i(int(target[0]),int(target[1])))
-		_terrain(planned[TERRAIN],cells,false)
-		results.append(tool.last_result)
-	WorldEditing.release_water(tool.world)
-	if results.is_empty():
-		tool.say(DuskrootLocale.t("TOOL_DIG_NOTHING"))
-		return
-	tool.last_result = results[-1]
-	for result: Dictionary in results:
-		if result.ok:
-			tool.last_result = result
-			return
-	tool.say(tool.reason_text(str(tool.last_result.reason)))
-
-## What breaking the row `columns` at `band` [low, high) sends: {STRUCTURE:
-## a "cut" of every column with a plate in the band, TERRAIN: a "break" of
-## every column with ground in it}, each only when it has cells.
-static func plan_row(space: BuildSpace, band: Vector2i, columns: Array[Vector2i]) -> Dictionary:
-	var cuts := []
-	var breaks := []
-	for column: Vector2i in columns.slice(0,TerrainEditAuthority.MAX_AREA):
-		var cell := [column.x,column.y,band.x,band.y]
-		for bottom: int in space.plate_levels(column):
-			if bottom<band.y and bottom+space.plate(column,bottom).y>band.x:
-				cuts.append(cell)
-				break
-		if space.in_ground(column,band.x,band.y): breaks.append(cell.duplicate())
-	var result := {}
-	if not cuts.is_empty(): result[STRUCTURE] = {"op":"cut","cells":cuts.slice(0,StructureAuthority.MAX_CELLS)}
-	if not breaks.is_empty(): result[TERRAIN] = {"op":TerrainHollowOps.BREAK,"targets":breaks}
-	return result
+	if planned.has(STRUCTURE): _structure(planned[STRUCTURE],speak)
+	else: _terrain(planned[TERRAIN],[anchor.column],speak)
 
 ## What breaking `anchor` sends, before the intent's id, actor and revision:
 ## {STRUCTURE: {op, ...}} or {TERRAIN: {op, ...}}. `echo`: an echo lying by
@@ -101,7 +52,7 @@ func echo_near(anchor: FaceAnchor) -> String:
 				if value.kind=="echo": return str(value.id)
 	return ""
 
-## Submits a structure part; `speak` says its refusal (a row speaks once).
+## Submits a structure part; `speak` says its refusal (a hold says a reason once).
 func _structure(fields: Dictionary, speak: bool = true) -> void:
 	tool.last_result = tool.world.submit_structure(tool.strokes.structure_intent(str(fields.op),fields))
 	if not tool.last_result.ok:

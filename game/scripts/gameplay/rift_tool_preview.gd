@@ -112,9 +112,8 @@ func _update_body() -> void:
 	var state := _state()
 	var tint: Color = BuildProjection.looks(state)[0]
 	# A cell a held right click breaks is marked by its projection alone (a
-	# box inside the rock hid it, 2026-10-27); a piece and a dragged row keep
-	# their boxes.
-	if _project(state) and tool.breaking!=null and tool.breaking.owner!=FaceAnchor.PIECE and tool.break_path.size()<=1: boxes = []
+	# box inside the rock hid it, 2026-10-27); a piece keeps its box.
+	if _project(state) and tool.breaking!=null and tool.breaking.owner!=FaceAnchor.PIECE: boxes = []
 	if boxes.is_empty():
 		body.hide()
 		_preview_key = ""
@@ -152,7 +151,7 @@ func _judge(now: int = Time.get_ticks_msec()) -> void:
 	var vitals := _vitals()
 	if vitals!=null: energy = vitals.rift_energy
 	if tool.world!=null and tool.world.builds!=null: stock = int(tool.world.builds.amount_of.call(tool.actor(),tool.material))
-	var key := [face.key() if face!=null else "",tool.entry,tool.material,tool.build,tool.build_rot,tool.breaking!=null,tool.break_path.size(),tool.using,tool.path.size(),
+	var key := [face.key() if face!=null else "",tool.entry,tool.material,tool.build,tool.build_rot,tool.breaking!=null,tool.using,tool.path.size(),
 		tool.world.builds.revision() if tool.world!=null and tool.world.builds!=null else 0,tool.world.authority.revision() if tool.world!=null and tool.world.authority!=null else 0,
 		stock,energy,tool.cost_preview]
 	if key==_verdict_key and now-_verdict_at<VERDICT_REFRESH_MSEC: return
@@ -190,9 +189,8 @@ func _cell_here() -> Array:
 
 ## The verdict on the cell a held right click breaks: the authority's check
 ## of what it sends, then the rift energy that costs (RiftToolMatter, the
-## cost hook's own count). A dragged row is judged on release.
+## cost hook's own count).
 func _break_verdict() -> String:
-	if tool.break_path.size()>1: return ""
 	var face := tool.breaking
 	var parts := RiftToolBreak.plan(face,tool.breaker.echo_near(face))
 	var steps := 0
@@ -264,21 +262,10 @@ func _fence_cells() -> Array[Vector2i]:
 	return cells
 
 ## The band a held right click breaks: a piece's footprint and span, else the
-## aimed face's band in its column, and while it is dragged the band in every
-## column of its row that holds a plate or ground there.
+## aimed face's band in its column.
 func _break_boxes() -> Array:
 	var boxes: Array = []
 	var face := tool.breaking
-	if tool.break_path.size()>1:
-		var planned := RiftToolBreak.plan_row(tool.world.builds.space,face.band,tool.break_path)
-		var seen := {}
-		for part: Dictionary in planned.values():
-			for cell: Array in part.get("cells",part.get("targets",[])):
-				var column := Vector2i(int(cell[0]),int(cell[1]))
-				if seen.has(column): continue
-				seen[column] = true
-				boxes.append([column,face.band.x,maxi(face.band.y-face.band.x,1)])
-		return boxes
 	if face.owner==FaceAnchor.PIECE:
 		var value := tool.world.structures.piece(face.piece)
 		if value.is_empty(): return boxes

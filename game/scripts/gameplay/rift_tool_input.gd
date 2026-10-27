@@ -40,6 +40,9 @@ func handle(event: InputEvent) -> bool:
 		# longer drops it, build-rework.md §2.10).
 		tool._cancel()
 		tool.say(DuskrootLocale.t("TOOL_CANCELLED"))
+	elif tool.hold.active() and (event.is_action_pressed("menu") or event.is_action_pressed("tool_cancel")):
+		# A hold breaking cell after cell ends; what broke stays broken.
+		tool.end_break()
 	elif event.is_action_released("tool_second") and second_held:
 		second_held = false
 		if tool.terrain_mode(): tool.end_break()
@@ -106,8 +109,7 @@ func handle(event: InputEvent) -> bool:
 func hold(delta: float) -> void:
 	if second_held and not Input.is_action_pressed("tool_second"):
 		second_held = false
-		tool.breaking = null
-		tool.break_path.clear()
+		tool.end_break()
 	if back_time<0.0: return
 	back_time += delta
 	if back_time>=GRID_HOLD and not back_fired:

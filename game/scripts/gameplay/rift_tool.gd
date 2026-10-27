@@ -64,13 +64,11 @@ var using := false
 var target_point := Vector3.ZERO
 var target_column: Variant = null
 ## The face aimed at now (FaceAnchor, null for none), the one the press
-## aimed at (a row's start band), and the face a held right click breaks.
+## aimed at (a row's start band), and the face a held right click breaks
+## now (RiftToolHold).
 var anchor: FaceAnchor = null
 var start: FaceAnchor = null
 var breaking: FaceAnchor = null
-## The columns a held right click passed: its row, broken at the start
-## face's band (A4.8 part 8 package 6b).
-var break_path: Array[Vector2i] = []
 ## The stroke: grid cells in drawing order and the step its cells start on;
 ## the direction its stair steps and slopes rise (a StructureLayer.DIRS
 ## index, away from the figure at the press).
@@ -90,6 +88,7 @@ var _serial := 0
 ## The stroke, aim, matter and fight parts of the tool (split in A4.5).
 var strokes := RiftToolStroke.new()
 var breaker := RiftToolBreak.new()
+var hold := RiftToolHold.new()
 var aimer := RiftToolAim.new()
 var ledger := RiftToolMatter.new()
 var fight := RiftToolFight.new()
@@ -130,6 +129,7 @@ func configure(owner_app: Node) -> void:
 	app = owner_app
 	strokes.tool = self
 	breaker.tool = self
+	hold.tool = self
 	aimer.tool = self
 	ledger.tool = self
 	fight.tool = self
@@ -227,6 +227,8 @@ func rotate_build() -> void:
 ## player's newest tool step (WorldUndo intent).
 func step_back(back: bool) -> void:
 	if using or world.undo==null: return
+	# A hold breaking cell after cell ends first, so its step is whole.
+	end_break()
 	if _body_refused(): return
 	var result := world.submit_undo({"intent_id":intent_id("undo"),"actor":actor(),
 		"op":"undo" if back else "redo"})
@@ -303,8 +305,7 @@ func _cancel() -> void:
 	using = false
 	path.clear()
 	start = null
-	breaking = null
-	break_path.clear()
+	end_break()
 	if app!=null and app.audio!=null: app.audio.stop_loop(&"rift_lasso")
 
 ## Whether the tool is in a mode the ult key casts in (Kampf, Magie): there
@@ -336,6 +337,8 @@ func _begin() -> void:
 		"magic":
 			magic.press()
 		ModeWheel.BUILD,ModeWheel.DIG:
+			# No row is drawn while a hold breaks.
+			if hold.active(): return
 			if target_column==null or (building() and anchor==null):
 				# Nothing aimed at in reach is said, not swallowed (2026-10-27).
 				if building(): say(reason_text("no_target"))
@@ -364,57 +367,48 @@ func _end() -> void:
 		world.undo.begin(actor())
 		strokes.finish()
 		world.undo.end()
-		_result_sound()
+		result_sound()
 	_cancel()
 
-## Right click in Bauen pressed: the face aimed now is what its release
-## breaks (A4.8 part 8; not while a row is drawn); held and dragged, every
-## column the aim passes joins its row (`extend_break`).
+## Right click in Bauen pressed: the hold begins and breaks the aimed cell
+## at once, then on and on while held (RiftToolHold; A4.8 part 8 package 8,
+## user 2026-10-27: it replaces the row a drag broke). Not while a row is
+## drawn; nothing aimed at is said.
 func begin_break() -> void:
 	if using or not building() or _body_refused(): return
 	if anchor==null:
 		say(reason_text("no_target"))
 		return
 	breaking = anchor
-	break_path.clear()
-	if anchor!=null: break_path.append(anchor.column)
+	hold.begin()
 
-## While right click is held: the row grows to `column` along a grid line.
-func extend_break(column: Vector2i) -> void:
-	if breaking!=null: RiftToolStroke.extend_path(break_path,column)
-
-## Right click let go: breaks the face aimed at the press, or the row at its
-## band (RiftToolBreak), one undo step.
+## Right click let go, or any other way out of the hold: what broke stays
+## broken, the water held back is solved once.
 func end_break() -> void:
-	var target := breaking
-	var row := break_path.duplicate()
 	breaking = null
-	break_path.clear()
-	if target==null or using or _body_refused(): return
-	last_result = {}
-	world.undo.begin(actor())
-	if row.size()>1: breaker.submit_row(target,row)
-	else: breaker.submit(target)
-	world.undo.end()
-	_result_sound()
+	hold.finish()
 
 ## True (and said) while the body's hands are taken and the tool rests: in
 ## deep water until the tread-water clips come (user 2026-10-23,
 ## PlayerSwim.TOOL_IN_WATER), and while it climbs a ledge (user 2026-10-24;
 ## a glide keeps the tool as a jump does).
 func _body_refused() -> bool:
-	if app==null or app.player==null: return false
-	if app.player.ledge.active():
-		say(DuskrootLocale.t("TOOL_CLIMBING"))
-		return true
-	if PlayerSwim.TOOL_IN_WATER or not app.player.swim.active: return false
-	say(DuskrootLocale.t("TOOL_SWIMMING"))
+	var busy := _body_busy()
+	if busy.is_empty(): return false
+	say(DuskrootLocale.t(busy))
 	return true
+
+## Why the body's hands are taken (its text key), "" when they are free.
+func _body_busy() -> String:
+	if app==null or app.player==null: return ""
+	if app.player.ledge.active(): return "TOOL_CLIMBING"
+	if PlayerSwim.TOOL_IN_WATER or not app.player.swim.active: return ""
+	return "TOOL_SWIMMING"
 
 ## Confirm chime for an accepted stroke, a refusal knock otherwise (the
 ## edit itself sounds through WorldSounds).
-func _result_sound() -> void:
-	if app.audio==null or last_result.is_empty(): return
+func result_sound() -> void:
+	if app==null or app.audio==null or last_result.is_empty(): return
 	if last_result.get("ok",false): app.audio.play(&"sfx_rift_lasso_close")
 	elif str(last_result.get("reason",""))=="energy": app.audio.play(&"sfx_rift_energy_empty")
 	else: app.audio.play(&"sfx_bld_invalid")
@@ -500,7 +494,12 @@ func _process(delta: float) -> void:
 		_far = not _far
 		RiftFx.recolor_focus(focus,RiftFx.OUT_OF_REACH if _far else element)
 	if using and target_column!=null: strokes.extend(target_column)
-	if breaking!=null and anchor!=null: extend_break(anchor.column)
+	if hold.active():
+		# The hold ends where breaking ends: another mode, the hands taken.
+		if not building() or not _body_busy().is_empty(): end_break()
+		else:
+			if anchor!=null: breaking = anchor
+			hold.tick(delta)
 	var feet: Vector3 = app.player.global_position
 	var right: Vector3 = app.camera.global_transform.basis.x
 	right = Vector3(right.x,0.0,right.z).normalized()

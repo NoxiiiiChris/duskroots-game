@@ -17,9 +17,11 @@ extends SceneTree
 ##     falling, the scoop under water, the locks by interval (a chest's band
 ##     stays, a band far under it breaks; a cut over a tunnel holding a chest),
 ##     one band per column;
-##   * a right drag (package 6b): the row grows along the grid, its plan cuts
-##     the plates in the start band and breaks the ground in it, pieces only
-##     by a single click;
+##   * a held right click (package 8, RiftToolHold): the aimed cell at once,
+##     then one each beat as the aim moves (up a column too), waiting while
+##     the cell's chunk is rebuilt, a refusal said once and not sent again,
+##     the gate's rate tried again, the water held and let go once; one
+##     gesture is one undo step;
 ##   * the ghosts (package 6d): every preview layer draws with a ghost shader
 ##     that cuts per fragment, the StandardMaterial3D ghost looks are gone, a
 ##     stair step's and a slope's ghost has its shape, a fence's ghost takes
@@ -36,6 +38,8 @@ extends SceneTree
 
 const SEED := "1"
 const ACTOR := "solo"
+## A second player, for what happens between two steps of a gesture.
+const OTHER := "other"
 const STEP := TerrainEdits.STEP_METRES
 const SIZE := TerrainEdits.COLUMN_METRES
 ## The flat test ground's top (steps) and the pillar's.
@@ -86,7 +90,7 @@ func run() -> void:
 	_anchors()
 	_rows()
 	_breaks()
-	_broken_rows()
+	_holds()
 	_ghosts()
 	_verdicts()
 	_sounds()
@@ -236,10 +240,10 @@ func _structure(builds: StructureAuthority, op: String, fields: Dictionary) -> D
 	intent.merge(fields)
 	return builds.submit(intent)
 
-func _terrain(authority: TerrainEditAuthority, fields: Dictionary) -> Dictionary:
+func _terrain(authority: TerrainEditAuthority, fields: Dictionary, actor: String = ACTOR) -> Dictionary:
 	_ids += 1
 	var target: Array = fields.targets[0]
-	var intent := {"intent_id":"t%d" % _ids,"actor":ACTOR,"center":[target[0],target[1]],"size":1,"style":"hard","base_revision":authority.revision()}
+	var intent := {"intent_id":"t%d" % _ids,"actor":actor,"center":[target[0],target[1]],"size":1,"style":"hard","base_revision":authority.revision()}
 	intent.merge(fields)
 	return authority.submit(intent)
 
@@ -307,20 +311,24 @@ func _breaks() -> void:
 	authority.edits.revision += 1
 	var crowded := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[full.x,full.y,PILLAR-2,PILLAR]]})
 	check(crowded.ok and authority.height(full)==PILLAR-2 and authority.hollows.spans(full)==spans,"a column holding the most hollows breaks its top band: %s" % crowded.reason)
-	# A broken row's two parts hold the water back and solve it once (Codex
+	# A gesture's parts hold the water back and solve it once (Codex
 	# 2026-10-26: a plate cut out of a barrier lets no water onto the ground
-	# the terrain part decides on).
+	# the terrain part decides on); holds of two owners stack, and only an
+	# owner ends its own (Codex 2026-10-27).
 	var plate_column := Vector2i(1,3)
 	var dry := Vector2i(2,3)
 	builds.layer.put_plate(plate_column,authority.height(plate_column),StructureLayer.make_plate(MaterialRegistry.index_of("stone"),2,7),builds.revision()+1)
 	var water := CountingWater.new()
 	authority.liquids = water
-	authority.hold_flow()
+	authority.hold_flow("gesture")
+	authority.hold_flow("other")
 	var cut := _structure(builds,"cut",{"cells":[[plate_column.x,plate_column.y,authority.height(plate_column),authority.height(plate_column)+2]]})
 	var dug := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[dry.x,dry.y,authority.height(dry)-2,authority.height(dry)]]})
 	check(cut.ok and dug.ok and water.solves.is_empty(),"while held no part solves the water: %s %s" % [cut.reason,dug.reason])
-	authority.release_flow()
-	check(water.solves.size()==1 and (water.solves[0] as Array).has(plate_column) and (water.solves[0] as Array).has(dry),"the release solves it once over both parts' columns (%s)" % str(water.solves))
+	check(authority.release_flow("stranger").is_empty() and authority.release_flow("gesture").is_empty() and water.solves.is_empty() and authority.flow_held(),
+		"a release by one who holds nothing, or while another still holds, solves nothing")
+	authority.release_flow("other")
+	check(not authority.flow_held() and water.solves.size()==1 and (water.solves[0] as Array).has(plate_column) and (water.solves[0] as Array).has(dry),"the release solves it once over both parts' columns (%s)" % str(water.solves))
 	_terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[dry.x,dry.y,authority.height(dry)-2,authority.height(dry)]]})
 	check(water.solves.size()==2,"and the water moves with every edit again")
 	authority.liquids = null
@@ -331,26 +339,100 @@ func _breaks() -> void:
 func _chest(column: Vector2i, level: int) -> Dictionary:
 	return {"id":"chest:%d:%d:%d" % [column.x,level,column.y],"kind":"chest","column":column,"level":level,"rot":0,"owner":ACTOR,"data":{"matter":{}}}
 
-func _broken_rows() -> void:
-	var space := _space()
-	var row: Array[Vector2i] = [Vector2i(0,1),Vector2i(1,1),Vector2i(2,1)]
-	check(RiftToolBreak.plan_row(space,Vector2i(GROUND-2,GROUND),row)=={RiftToolBreak.TERRAIN:{"op":TerrainHollowOps.BREAK,"targets":[[0,1,GROUND-2,GROUND],[1,1,GROUND-2,GROUND],[2,1,GROUND-2,GROUND]]}},
-		"a row over the ground breaks its top band in every column")
-	var past_block: Array[Vector2i] = [Vector2i(4,1),Vector2i(5,1),Vector2i(6,1)]
-	check(RiftToolBreak.plan_row(space,Vector2i(GROUND,GROUND+2),past_block)=={RiftToolBreak.STRUCTURE:{"op":"cut","cells":[[5,1,GROUND,GROUND+2]]}},
-		"a row at a block's band cuts the block and leaves the air beside it")
-	check(RiftToolBreak.plan_row(space,Vector2i(GROUND-1,GROUND+1),[Vector2i(5,1)] as Array[Vector2i])=={RiftToolBreak.STRUCTURE:{"op":"cut","cells":[[5,1,GROUND-1,GROUND+1]]},
-		RiftToolBreak.TERRAIN:{"op":TerrainHollowOps.BREAK,"targets":[[5,1,GROUND-1,GROUND+1]]}},"a band across a block and its ground goes to both authorities")
-	check(RiftToolBreak.plan_row(space,Vector2i(GROUND,GROUND+2),[Vector2i(0,4)] as Array[Vector2i]).is_empty(),"a row passes a piece by")
+## A held right click (package 8, user 2026-10-27, RiftToolHold): the aimed
+## cell at once, then a cell each BREAK_INTERVAL_S as the aim moves, up the
+## same column too; held still it waits while the cell's chunk is rebuilt; a
+## refused cell is said once and not sent again, the gate's "rate" is tried
+## again; its end lets the water go. Its steps join into one undo step
+## (WorldUndo's gesture).
+func _holds() -> void:
+	var generator := TerracedWorldGenerator.create(WorldSeed.create(SEED),WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.PROFILE),ChunkRuntimeCoordinator.WORLD)
+	var authority := TerrainEditAuthority.create(TerrainEdits.new(),TerrainNaturalField.create(generator))
+	var world := GeneratedWorld.new()
+	world.authority = authority
 	var tool := RiftTool.new()
-	tool.breaking = FaceAnchor.new()
-	tool.break_path = [Vector2i.ZERO] as Array[Vector2i]
-	tool.extend_break(Vector2i(3,1))
-	check(tool.break_path==[Vector2i(0,0),Vector2i(1,0),Vector2i(2,1),Vector2i(3,1)],"a held right click's row grows along a grid line (%s)" % str(tool.break_path))
-	tool.breaking = null
-	tool.extend_break(Vector2i(6,1))
-	check(tool.break_path.size()==4,"and only while it is held")
+	tool.world = world
+	var hold := tool.hold
+	hold.tool = tool
+	var sent: Array[String] = []
+	var answers := {}
+	var rebuilt := {}
+	hold.breaks = func(face: FaceAnchor) -> Dictionary:
+		sent.append(face.key())
+		return answers.get(face.key(),{"ok":true})
+	hold.settling = func(column: Vector2i) -> bool: return rebuilt.has(column)
+	var low := _top(Vector2i(1,1))
+	var up := _top(Vector2i(1,1))
+	up.band = Vector2i(GROUND,GROUND+2)
+	tool.anchor = low
+	hold.begin()
+	check(hold.active() and sent==[low.key()] and authority.flow_held(),"the press breaks the aimed cell at once and holds the water")
+	tool.anchor = up
+	hold.tick(RiftToolHold.BREAK_INTERVAL_S*0.5)
+	check(sent.size()==1,"the next cell waits for the pace")
+	hold.tick(RiftToolHold.BREAK_INTERVAL_S)
+	check(sent==[low.key(),up.key()],"then breaks, up the same column too")
+	rebuilt[Vector2i(1,1)] = true
+	tool.anchor = _top(Vector2i(1,1))
+	hold.tick(RiftToolHold.BREAK_INTERVAL_S*2.0)
+	check(sent.size()==2,"held still, it waits while the cell's chunk is rebuilt")
+	rebuilt.clear()
+	var refused := _top(Vector2i(2,2))
+	answers[refused.key()] = {"ok":false,"reason":"protected"}
+	tool.anchor = refused
+	hold.tick(RiftToolHold.BREAK_INTERVAL_S)
+	hold.tick(RiftToolHold.BREAK_INTERVAL_S)
+	hold.tick(RiftToolHold.BREAK_INTERVAL_S)
+	check(sent.count(refused.key())==1 and tool.message==tool.reason_text("protected"),"a refused cell is said once and not sent again")
+	var busy := _top(Vector2i(3,3))
+	answers[busy.key()] = {"ok":false,"reason":"rate"}
+	tool.anchor = busy
+	hold.tick(RiftToolHold.BREAK_INTERVAL_S)
+	hold.tick(RiftToolHold.BREAK_INTERVAL_S)
+	check(sent.count(busy.key())==2,"the gate's rate is tried again a beat later")
+	hold.finish()
+	var count := sent.size()
+	tool.anchor = _top(Vector2i(0,0))
+	hold.tick(RiftToolHold.BREAK_INTERVAL_S)
+	check(not hold.active() and not authority.flow_held() and sent.size()==count,"its end lets the water go and breaks no more")
 	tool.free()
+	world.free()
+	# The steps of one gesture join into one undo step; another gesture's do not.
+	var builds := StructureAuthority.create(StructureLayer.new(),authority)
+	builds.gate.clock = _tick
+	authority.actor_position = func(_actor: String) -> Variant: return Vector3.ZERO
+	authority.gate.clock = _tick
+	var undo := WorldUndo.create(builds)
+	undo.gate.clock = _tick
+	for x in range(3): authority.edits.set_column(Vector2i(x,5),Vector3i(GROUND,TerrainEdits.HARD,TerrainEdits.NO_WATER),authority.edits.revision+1)
+	authority.edits.revision += 1
+	for x in range(2):
+		undo.begin(ACTOR,"g1")
+		_terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[x,5,GROUND-2,GROUND]]})
+		undo.end()
+	undo.begin(ACTOR,"g2")
+	_terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[2,5,GROUND-2,GROUND]]})
+	undo.end()
+	check((undo._undo[ACTOR] as Array).size()==2,"one gesture is one undo step, the next its own (%d steps)" % (undo._undo[ACTOR] as Array).size())
+	for i in range(2): undo.submit({"intent_id":"u%d" % i,"actor":ACTOR,"op":"undo"})
+	check(authority.height(Vector2i(0,5))==GROUND and authority.height(Vector2i(1,5))==GROUND and authority.height(Vector2i(2,5))==GROUND,"undone, every cell of both gestures is back")
+	# Another actor's change between two steps of a gesture on the same
+	# column keeps the later step apart (Codex 2026-10-27): undoing it takes
+	# back only the gesture's own break.
+	var shared := Vector2i(0,5)
+	undo.begin(ACTOR,"g3")
+	_terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[shared.x,shared.y,GROUND-2,GROUND]]})
+	undo.end()
+	undo.begin(OTHER,"")
+	_terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[shared.x,shared.y,GROUND-4,GROUND-2]]},OTHER)
+	undo.end()
+	undo.begin(ACTOR,"g3")
+	_terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[shared.x,shared.y,GROUND-6,GROUND-4]]})
+	undo.end()
+	var steps := (undo._undo[ACTOR] as Array).size()
+	undo.submit({"intent_id":"u-shared","actor":ACTOR,"op":"undo"})
+	check(steps==2 and authority.height(shared)==GROUND-4,"a gesture's step after another actor's change on its column stays apart, and its undo keeps that change (%d steps, top %d)" % [steps,authority.height(shared)])
+	builds.release()
 
 func _ghosts() -> void:
 	var tool := RiftTool.new()

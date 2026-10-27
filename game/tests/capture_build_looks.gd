@@ -23,14 +23,16 @@ extends SceneTree
 ##                    build-rework.md §2.11) with its HUD, aimed by a held
 ##                    pointer at a small site: tool_block, tool_stair,
 ##                    tool_slope (the ghost on the ground's top), tool_row
-##                    (a drawn row of planks), tool_break (a held right
-##                    click on a wall's top band), tool_break_row (dragged
-##                    along it), tool_dig (Graben's track at the wall)
+##                    (a drawn row of planks), tool_break (a right click
+##                    held on a wall's top band: it breaks on, a cell each
+##                    beat, through the shot's wait), tool_dig (Graben's
+##                    track at the wall)
 ##   --stage=wall     a natural cliff wall facing the camera (package 8): the
 ##                    crystal on the aimed face and the cell projected on the
-##                    drawn rock, wall_place, wall_break (a held right
-##                    click), wall_top (its crown), wall_floor (the ground
-##                    before it); --biome=stone or snow finds walls
+##                    drawn rock, wall_place, wall_break (a right click held
+##                    through the shot's wait: it breaks on into the wall),
+##                    wall_top (its crown), wall_floor (the ground before
+##                    it); --biome=stone or snow finds walls
 ##   --stage=cave_tool  the cave stage with Graben's preview in the corridor:
 ##                    cave_tool_tool_dig (its frames, cut 1.5 m over the
 ##                    floor by the cave cut)
@@ -430,14 +432,12 @@ func _tool_stage() -> void:
 		await _aim(Vector3(at.x,float(floor)*STEP,at.z))
 	await _shoot("tool_row")
 	tool.drop_stroke()
-	# The wall's top band held under right click, then dragged along it.
+	# The wall's top band under a held right click (RiftToolHold).
 	var top := world.authority.height(wall[0])+BLOCK*2
 	await _aim(_on_floor(wall[0],top))
 	tool.begin_break()
 	await _shoot("tool_break")
-	for index in range(1,wall.size()): await _aim(_on_floor(wall[index],top))
-	await _shoot("tool_break_row")
-	tool.drop_stroke()
+	tool.end_break()
 	tool.set_action(ModeWheel.DIG)
 	await _aim(_on_floor(ground,floor))
 	await _shoot("tool_dig")
@@ -484,7 +484,7 @@ func _wall_stage() -> void:
 	await _shoot("wall_place")
 	tool.begin_break()
 	await _shoot("wall_break")
-	tool.drop_stroke()
+	tool.end_break()
 	await _aim(_on_floor(foot+up,crown))
 	await _shoot("wall_top")
 	await _aim(_on_floor(foot,floor))

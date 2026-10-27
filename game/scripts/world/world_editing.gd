@@ -33,17 +33,26 @@ static func undo(world: GeneratedWorld, intent: Dictionary) -> Dictionary:
 	if not (result.chunks as Array).is_empty(): world.structures_changed.emit({"chunks":result.chunks})
 	return result
 
-## Holds the water back while the parts of one gesture are submitted (a row
-## broken across plates and ground: a structure and a terrain intent).
-static func hold_water(world: GeneratedWorld) -> void:
-	if world.authority!=null: world.authority.hold_flow()
+## Holds the water back while the parts of `owner`'s gesture are submitted
+## (a held right click breaking cell after cell, TerrainEditAuthority.hold_flow).
+static func hold_water(world: GeneratedWorld, owner: String) -> void:
+	if world.authority!=null: world.authority.hold_flow(owner)
 
-## Solves the held water once over what the parts touched and re-meshes the
-## water it moved.
-static func release_water(world: GeneratedWorld) -> void:
+## Ends `owner`'s hold: once none is left the held water is solved once over
+## what the parts touched and the water it moved is re-meshed.
+static func release_water(world: GeneratedWorld, owner: String) -> void:
 	if world.authority==null: return
-	var flowed := world.authority.release_flow()
+	var flowed := world.authority.release_flow(owner)
 	if not flowed.is_empty(): world.rebuilds.schedule([],flowed)
+
+## True while the chunk holding `column` is being rebuilt after an edit: its
+## terrain re-mesh waits, runs or waits to swap in, or its structures' build
+## is on its way. What is drawn and collides there is the old state until then.
+static func settling(world: GeneratedWorld, column: Vector2i) -> bool:
+	var at := Vector3((float(column.x)+0.5)*TerrainEdits.COLUMN_METRES,0.0,(float(column.y)+0.5)*TerrainEdits.COLUMN_METRES)
+	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(at))
+	if world.rebuilds!=null and world.rebuilds.pending(key): return true
+	return world.structure_view!=null and world.structure_view.building(key)
 
 ## Validates and applies one structure intent (StructureAuthority).
 static func structure(world: GeneratedWorld, intent: Dictionary) -> Dictionary:
