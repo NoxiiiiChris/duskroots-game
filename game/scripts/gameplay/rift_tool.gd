@@ -207,12 +207,14 @@ func toggle_grid() -> void:
 	say(DuskrootLocale.t("TOOL_GRID_ON" if grid_on else "TOOL_GRID_OFF"))
 	changed.emit()
 
-## True while the cursor column lies beyond the tool's reach (the
-## authorities refuse it with "range").
+## True while the column acted on lies beyond the tool's reach (the
+## authorities refuse it with "range"): the aimed solid column while
+## breaking, else the cursor column (a placement's air cell).
 func out_of_reach() -> bool:
 	if target_column==null or not terrain_mode(): return false
+	var acted: Vector2i = anchor.column if breaking!=null and anchor!=null else target_column
 	var feet: Vector3 = app.player.global_position
-	var middle := (Vector2(target_column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
+	var middle := (Vector2(acted)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
 	return Vector2(feet.x,feet.z).distance_to(middle)>TerrainEditAuthority.REACH_METRES
 
 ## R / pad LB: turns the piece being placed.

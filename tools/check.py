@@ -463,6 +463,9 @@ commands = [
     # frames, every old entry reachable, nothing left of the old selection UI).
     ('mode-wheel-tests', ['--headless', '--script', 'res://tests/test_mode_wheel.gd']),
     ('build-band-tests', ['--headless', '--script', 'res://tests/test_build_band.gd']),
+    # A4.8 part 8 package 8: faces on a seed's real walls (a natural wall
+    # drawn inside its columns is a side face of its rock, not the crown).
+    ('face-anchor-tests', ['--headless', '--script', 'res://tests/test_face_anchor.gd']),
     # Locomotion rework (complete 2026-10-09): each mob led through its gaits
     # outside a world (paces against its gait table, only planned clips, turns,
     # changes, its fight); the Slime's also guards its forms and both shaders.
