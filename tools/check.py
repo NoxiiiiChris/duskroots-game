@@ -510,6 +510,13 @@ commands = [
     # A fish's mind and its school (F4): roaming, fleeing and coming back,
     # rest by day, leaps, a school's shape, a predator's meal.
     ('fish-mind-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_fish_mind.gd']),
+    # A fish's health, hits and drops (F6): classes by length, the fall's
+    # bones and scale, the nine materials and their icons, blows, the aim and
+    # flights finding a fish, its flight, defeat and credit; its sounds.
+    ('fish-vitals-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_fish_vitals.gd']),
+    # The fish stage (F7): the nearest lake with a deep part, its shore, every
+    # form in groups within reach, no mob or wild fish, predators fed.
+    ('fish-stage-tests', ['--headless', '--script', 'res://tests/test_fish_stage.gd']),
     # The simulation tiers (world actors' performance, 2026-10-26): near every
     # tick, the middle every third in even slots going as far, frozen beyond
     # and woken, the picture eased with no jump, the exemptions, groups in
