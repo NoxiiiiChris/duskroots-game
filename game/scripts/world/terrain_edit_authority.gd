@@ -236,6 +236,7 @@ func check(intent: Variant) -> Dictionary:
 	var feet: Variant = _feet(intent)
 	if feet is String: return {"reason":feet}
 	if intent.op in [TerrainHollowOps.OP,TerrainHollowOps.BREAK]: return TerrainHollowOps.plan(self,intent,feet as Vector3)
+	if intent.op==TerrainScoop.OP: return TerrainScoop.plan(self,intent,feet as Vector3)
 	return {"reason":""}
 
 ## The feet an intent is judged from (the world's at its centre), or the
@@ -266,6 +267,7 @@ func _submit(intent: Variant, by_world: bool) -> Dictionary:
 	var center := Vector2i(int(intent.center[0]),int(intent.center[1]))
 	if intent.op=="set": return _submit_targets(intent,feet as Vector3)
 	if intent.op in [TerrainHollowOps.OP,TerrainHollowOps.BREAK]: return TerrainHollowOps.submit(self,intent,feet as Vector3)
+	if intent.op==TerrainScoop.OP: return TerrainScoop.submit(self,intent,feet as Vector3)
 	var shape: String = intent.get("shape","disc")
 	var footprint := brush(center,int(intent.size))
 	if shape!="disc":
@@ -464,11 +466,13 @@ func _schema(intent: Variant) -> String:
 	if intent.has("steps") and (typeof(intent.steps)!=TYPE_INT or int(intent.steps)<1 or int(intent.steps)>MAX_STEPS): return "invalid"
 	if typeof(intent.intent_id)!=TYPE_STRING or (intent.intent_id as String).is_empty() or (intent.intent_id as String).length()>96: return "invalid"
 	if typeof(intent.actor)!=TYPE_STRING or (intent.actor as String).is_empty() or (intent.actor as String).length()>64: return "invalid"
-	if intent.op not in ["raise","lower","set",TerrainHollowOps.OP,TerrainHollowOps.BREAK] or not STYLES.has(intent.style): return "invalid"
-	if intent.op in [TerrainHollowOps.OP,TerrainHollowOps.BREAK]:
+	if intent.op not in ["raise","lower","set",TerrainHollowOps.OP,TerrainHollowOps.BREAK,TerrainScoop.OP] or not STYLES.has(intent.style): return "invalid"
+	if intent.op in [TerrainHollowOps.OP,TerrainHollowOps.BREAK,TerrainScoop.OP]:
 		for key: String in OPTIONAL:
 			if key not in ["targets","props"] and intent.has(key): return "invalid"
-	if intent.op in ["set",TerrainHollowOps.OP,TerrainHollowOps.BREAK]:
+	# A scoop names one column and the step the aim met: [[x, z, level]].
+	if intent.op==TerrainScoop.OP and (typeof(intent.get("targets"))!=TYPE_ARRAY or (intent.targets as Array).size()!=1): return "invalid"
+	if intent.op in ["set",TerrainHollowOps.OP,TerrainHollowOps.BREAK,TerrainScoop.OP]:
 		if (intent.op=="set" and intent.get("fit","") not in FITS) or typeof(intent.get("targets"))!=TYPE_ARRAY: return "invalid"
 		var targets: Array = intent.targets
 		if targets.is_empty() or targets.size()>MAX_AREA: return "invalid"

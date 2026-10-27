@@ -51,7 +51,11 @@ func handle(event: InputEvent) -> bool:
 		# button; Graben has nothing to break), Magie switches the layer.
 		if event.is_action_pressed("tool_second") and not second_held:
 			second_held = true
-			if tool.terrain_mode(): tool.begin_break()
+			if tool.terrain_mode() and _scooping(event):
+				# LB held on the pad makes this a chord: no rotation on its release.
+				if event is InputEventJoypadMotion or event is InputEventJoypadButton: chorded = true
+				tool.scoop()
+			elif tool.terrain_mode(): tool.begin_break()
 			else: tool.dial.next_layer()
 	elif event.is_action_pressed("tool_use"):
 		chorded = chorded or Input.is_action_pressed("tool_chord")
@@ -126,6 +130,13 @@ func _size(dir: int) -> void:
 	if not tool.digging(): return
 	if tool.using: tool.digger.adjust_slope(dir)
 	else: tool.digger.adjust_width(dir)
+
+## Whether the second button's press scoops water instead of breaking (user
+## 2026-10-27): with the sprint key (Shift) held on the keyboard, with the
+## chord key (LB) held on the pad, whose LT moves as an axis.
+func _scooping(event: InputEvent) -> bool:
+	if event is InputEventJoypadMotion or event is InputEventJoypadButton: return Input.is_action_pressed("tool_chord")
+	return Input.is_action_pressed("sprint")
 
 ## True for a pad button pressed while the chord key (LB) is held.
 func _chord(event: InputEvent) -> bool:

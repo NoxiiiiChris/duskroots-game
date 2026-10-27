@@ -31,9 +31,10 @@ extends RefCounted
 ## click on the ground) takes one band [x, z, low, high] per column by the
 ## same rule: a band under the top is a niche or deepens a hollow, a band
 ## reaching the top takes it (its ceiling is the top, so the top falls to the
-## band's low step and a roof left thinner than ROOF breaks through), and a
-## column under lake or stream water keeps its bed: the band scoops the water
-## instead (A3, as a cut does), a few steps of it as matter. Locks hold by
+## band's low step and a roof left thinner than ROOF breaks through), also
+## under lake or stream water: the bed breaks and the water fills the hole
+## (user 2026-10-27; the A3 rule, the band scooping the water and the bed
+## staying, went to the op of its own, TerrainScoop). Locks hold by
 ## interval: plot protection, and the floor a solid piece stands on.
 
 const OP := "hollow"
@@ -82,8 +83,6 @@ static func plan(authority: TerrainEditAuthority, intent: Dictionary, feet: Vect
 	var breaking := str(intent.op)==BREAK
 	var planned := {}
 	var dug := {}
-	var scooped := {}
-	var water_scooped := 0
 	var skipped := "bounds"
 	var free: Variant = authority.free_props(intent.get("props",[]),str(intent.actor),feet,int(intent.base_revision))
 	if free is String: return {"reason":free}
@@ -94,20 +93,16 @@ static func plan(authority: TerrainEditAuthority, intent: Dictionary, feet: Vect
 		var middle := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
 		if Vector2(feet.x,feet.z).distance_to(middle)>TerrainEditAuthority.REACH_METRES: return {"reason":"range"}
 		if authority.chunk_revision(TerrainEdits.chunk_of(column))>int(intent.base_revision): return {"reason":"stale"}
-		if dug.has(column) or scooped.has(column): continue
+		if dug.has(column): continue
 		if authority.guards(intent.actor,column):
 			skipped = "protected"
 			continue
 		var floor := int(entry[2])
 		var ceiling := int(entry[3]) if entry.size()>3 else floor+TerrainHollows.HEIGHT
 		var now := authority.height(column)
-		if breaking:
-			var surface := authority.water(column)
-			if surface!=TerrainEdits.NO_WATER and surface>=now:
-				scooped[column] = true
-				water_scooped += clampi(surface-now,TerrainEditAuthority.SCOOP_MIN,TerrainEditAuthority.SCOOP_LIMIT)
-				continue
-			ceiling = mini(ceiling,now)
+		# Under water the bed breaks like any ground and the water fills the
+		# hole (user 2026-10-27); water is gathered by its own op (TerrainScoop).
+		if breaking: ceiling = mini(ceiling,now)
 		if floor<TerrainEdits.MIN_HEIGHT: continue
 		if floor>=now:
 			# A floor in the air: nothing to dig (told apart from the bounds).
@@ -129,11 +124,11 @@ static func plan(authority: TerrainEditAuthority, intent: Dictionary, feet: Vect
 			planned[column] = int(after[0])
 		elif after[1]==before: continue
 		dug[column] = after[1]
-	if dug.is_empty() and water_scooped==0: return {"reason":skipped}
+	if dug.is_empty(): return {"reason":skipped}
 	# Only a prop over a break-through goes; the rest stand on intact ground.
 	var props := (free as Array).filter(func(info: Dictionary) -> bool:
 		return (info.columns as Array).any(func(column: Vector2i) -> bool: return planned.has(column)))
-	return {"reason":"","planned":planned,"dug":dug,"props":props,"matter":matter_of(authority,planned,dug,props,water_scooped)}
+	return {"reason":"","planned":planned,"dug":dug,"props":props,"matter":matter_of(authority,planned,dug,props)}
 
 ## True when the hollow takes a ground top a solid piece stands on: a top of
 ## the ground before (a span's floor, the land's top) that is gone after (A4.8
@@ -215,7 +210,7 @@ static func air(held: PackedInt32Array, low: int, high: int) -> int:
 ## Matter summary of a hollow intent (TerrainEditAuthority.cost_check): the
 ## ground the new hollows and the break-throughs remove, air left out (each
 ## column cut to the authority's yield cap), the dissolved props' yield and
-## the water a break scoops.
+## the water a scoop gathers (TerrainScoop).
 static func matter_of(authority: TerrainEditAuthority, planned: Dictionary, dug: Dictionary, props: Array = [], water_scooped: int = 0) -> Dictionary:
 	var dissolved := {}
 	var removed := 0

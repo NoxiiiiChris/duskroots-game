@@ -10,8 +10,9 @@ extends RefCounted
 ## - a band of the ground: the terrain op "break" [x, z, low, high]
 ##   (TerrainHollowOps, package 4b): the top band lowers the column, a band
 ##   under it is a niche or deepens a hollow, a roof left too thin falls, the
-##   props on a broken top go with it; under lake or stream water the band
-##   scoops the water and the bed stays (A3). The authority charges and
+##   props on a broken top go with it; under water the bed breaks too and the
+##   water fills the hole (user 2026-10-27: Shift + right click scoops the
+##   water instead, RiftTool.scoop, TerrainScoop). The authority charges and
 ##   yields the removed volume (the cave's yield cap) and holds the locks by
 ##   interval.
 ## A held right click breaks on and on (RiftToolHold, A4.8 part 8 package
@@ -41,6 +42,12 @@ static func plan(anchor: FaceAnchor, echo: String) -> Dictionary:
 		FaceAnchor.PIECE: return {STRUCTURE:{"op":"remove","ids":[anchor.piece]}}
 		FaceAnchor.PLATE: return {STRUCTURE:{"op":"cut","cells":[band]}}
 	return {TERRAIN:{"op":TerrainHollowOps.BREAK,"targets":[band]}}
+
+## What scooping at `anchor` sends (RiftTool.scoop): the air cell the face
+## opens onto, the step under a ceiling (a hollow's upper bound is rock, its
+## water lies below it), else the air cell's bottom.
+static func scoop_plan(anchor: FaceAnchor) -> Dictionary:
+	return {"op":TerrainScoop.OP,"targets":[[anchor.air_column.x,anchor.air_column.y,anchor.place_bottom(1)]]}
 
 ## An echo (no collider of its own) on or next to the column a top face
 ## belongs to, "" for none (the preview asks it too).

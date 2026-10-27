@@ -2110,5 +2110,9 @@
  "TOOL_RATE": {
   "en": "Too fast",
   "de": "Zu schnell"
+ },
+ "TOOL_NO_WATER": {
+  "en": "No water here",
+  "de": "Hier ist kein Wasser"
  }
 }

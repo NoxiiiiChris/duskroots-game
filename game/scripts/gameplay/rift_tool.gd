@@ -382,6 +382,23 @@ func begin_break() -> void:
 	breaking = anchor
 	hold.begin()
 
+## Shift + right click in Bauen (pad: LB held + LT; user 2026-10-27): the
+## water standing at the aimed cell is gathered (TerrainScoop: the open water
+## over a top or before a wall, a tunnel's liquid); nothing is edited and no
+## undo step is kept.
+func scoop() -> void:
+	if using or hold.active() or not building() or _body_refused(): return
+	if anchor==null:
+		say(reason_text("no_target"))
+		return
+	var at := anchor.air_column
+	var intent := {"intent_id":intent_id("tool"),"actor":actor(),"center":[at.x,at.y],"size":1,"style":"hard","base_revision":world.authority.revision()}
+	intent.merge(RiftToolBreak.scoop_plan(anchor))
+	last_result = world.submit_edit(intent)
+	if last_result.ok: ledger.effects(last_result,"cut")
+	else: say(reason_text(str(last_result.reason)))
+	result_sound()
+
 ## Right click let go, or any other way out of the hold: what broke stays
 ## broken, the water held back is solved once.
 func end_break() -> void:
@@ -433,7 +450,7 @@ static func reason_text(reason: String) -> String:
 		"plot_overlap":"TOOL_PLOT_OVERLAP","uneven":"TOOL_UNEVEN","level":"TOOL_LEVEL","tree":"TOOL_TREE","max_stage":"TOOL_MAX_STAGE",
 		"stale":"TOOL_STALE","no_landing":"TOOL_NO_LANDING",
 		"own_plot":"TOOL_OWN_PLOT","unknown_piece":"TOOL_UNKNOWN_PIECE","no_wall":"TOOL_NO_WALL",TerrainHollowOps.NOTHING:"TOOL_DIG_NOTHING",
-		"no_target":"TOOL_NO_TARGET","rate":"TOOL_RATE"}.get(reason,"")
+		"no_target":"TOOL_NO_TARGET","rate":"TOOL_RATE",TerrainScoop.NO_WATER:"TOOL_NO_WATER"}.get(reason,"")
 	return DuskrootLocale.t(key) if not key.is_empty() else ""
 
 ## E at an Ancient trace (user 2026-09-26): the next tier-1 line of its

@@ -14,7 +14,8 @@ extends SceneTree
 ##   * breaking: the plan per owner (echo, piece, plate band, a band of the
 ##     ground) and the terrain op "break" (package 4b): the top lowered by a
 ##     block, a niche under it, a roof of ROOF holding and a thinner one
-##     falling, the scoop under water, the locks by interval (a chest's band
+##     falling, the bed under water broken and its water scooped by the op
+##     "scoop" (package 8), the locks by interval (a chest's band
 ##     stays, a band far under it breaks; a cut over a tunnel holding a chest),
 ##     one band per column;
 ##   * a held right click (package 8, RiftToolHold): the aimed cell at once,
@@ -288,9 +289,60 @@ func _breaks() -> void:
 	check(keeps.ok and authority.height(column)==PILLAR-4 and authority.hollows.spans(column)==PackedInt32Array([4,6]),"a roof of TerrainHollows.ROOF over the niche holds")
 	var through := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[column.x,column.y,PILLAR-6,PILLAR-4]]})
 	check(through.ok and authority.height(column)==4 and authority.hollows.spans(column).is_empty(),"a top broken onto the niche's roof falls into it: %d %s" % [authority.height(column),str(authority.hollows.spans(column))])
-	var scoop := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[wet.x,wet.y,GROUND-2,GROUND]]})
-	check(scoop.ok and authority.height(wet)==GROUND and int(scoop.matter.water)>0 and int((scoop.matter.dissolved as Dictionary).get("water",0))>0,
-		"under water the band scoops it and the bed stays: %s" % scoop.reason)
+	# Water (package 8, user 2026-10-27): a scoop gathers it and edits
+	# nothing; a break under it takes the bed like any ground.
+	var revision := authority.revision()
+	var scoop := _terrain(authority,{"op":TerrainScoop.OP,"targets":[[wet.x,wet.y,GROUND]]})
+	check(scoop.ok and authority.height(wet)==GROUND and authority.revision()==revision and int(scoop.matter.water)>0 and int((scoop.matter.dissolved as Dictionary).get("water",0))>0,
+		"a scoop gathers the water standing over the bed and edits nothing: %s" % scoop.reason)
+	check(_terrain(authority,{"op":TerrainScoop.OP,"targets":[[column.x,column.y,authority.height(column)]]}).reason==TerrainScoop.NO_WATER,"on dry ground there is nothing to scoop")
+	check(_terrain(authority,{"op":TerrainScoop.OP,"targets":[[wet.x,wet.y,GROUND],[wet.x,wet.y,GROUND]]}).reason=="invalid","a scoop names one column")
+	var dug_bed := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[wet.x,wet.y,GROUND-2,GROUND]]})
+	check(dug_bed.ok and authority.height(wet)==GROUND-2 and int(dug_bed.matter.water)==0,"under water the bed breaks like any ground: %s" % dug_bed.reason)
+	# The water model's water and a tunnel's liquid are scooped too; lava is no water.
+	var model := TerrainWater.new()
+	authority.liquids = model
+	var pond := Vector2i(5,3)
+	model.columns[pond] = Vector4i(authority.height(pond)+2,authority.height(pond),TerrainWater.FLAG_POOL,0)
+	model.below[Vector3i(tunnel.x,tunnel.y,4)] = Vector4i(6,4,TerrainWater.FLAG_POOL,0)
+	var hot := Vector2i(6,3)
+	model.columns[hot] = Vector4i(authority.height(hot)+2,authority.height(hot),TerrainWater.FLAG_POOL|TerrainWater.FLAG_LAVA,0)
+	check(TerrainScoop.depth_at(authority,pond,authority.height(pond))==2 and TerrainScoop.depth_at(authority,tunnel,4)==2 and TerrainScoop.depth_at(authority,hot,authority.height(hot))<0,
+		"the water model's pool and a tunnel's water are scooped, lava is not")
+	# A tunnel's ceiling (Codex, H5): its anchor's air bottom is the hollow's
+	# upper bound, rock; the scoop reads the step under it, so a lake over the
+	# roof is not scooped through it and the cave's own water is.
+	var roofed := Vector2i(6,1)
+	authority.edits.set_column(roofed,Vector3i(PILLAR,TerrainEdits.HARD,PILLAR+2),1)
+	authority.hollows.set_spans(roofed,PackedInt32Array([4,8]),1)
+	var roof := FaceAnchor.of_hit(BuildSpace.of(builds.layer,authority),_at(roofed,Vector2(0.5,0.5),8),Vector3.DOWN,FaceAnchor.GROUND)
+	check(roof!=null and roof.face==FaceAnchor.Face.DOWN and roof.air_bottom==8,"the tunnel's ceiling is a DOWN face over the hollow")
+	var scoop_roof := RiftToolBreak.scoop_plan(roof) if roof!=null else {"targets":[[roofed.x,roofed.y,8]]}
+	check(_terrain(authority,scoop_roof).reason==TerrainScoop.NO_WATER,"under a lake over the roof a dry cave's ceiling has nothing to scoop")
+	model.below[Vector3i(roofed.x,roofed.y,4)] = Vector4i(8,4,TerrainWater.FLAG_POOL,0)
+	var flooded := _terrain(authority,scoop_roof)
+	check(flooded.ok and int(flooded.matter.water)>0,"a flooded cave's ceiling scoops the cave's water: %s" % flooded.reason)
+	model.below[Vector3i(roofed.x,roofed.y,4)] = Vector4i(6,4,TerrainWater.FLAG_POOL,0)
+	check(_terrain(authority,scoop_roof).reason==TerrainScoop.NO_WATER and TerrainScoop.depth_at(authority,roofed,4)==2,"over a low pool the ceiling is dry, the pool's floor is not")
+	check(TerrainScoop.depth_at(authority,roofed,PILLAR)==2 and TerrainScoop.depth_at(authority,roofed,PILLAR+3)<0,"the lake over the roof stands at its top, not over its waterline")
+	authority.liquids = null
+	# The scoop's keys: the sprint key (Shift) with the right click, LB with
+	# the pad's LT; the chord marks LB taken, so its release turns no piece.
+	InputBindings.install()
+	var keys := RiftToolInput.new(RiftTool.new())
+	var trigger := InputEventJoypadMotion.new()
+	trigger.axis = JOY_AXIS_TRIGGER_LEFT
+	trigger.axis_value = 1.0
+	var right := InputEventMouseButton.new()
+	right.button_index = MOUSE_BUTTON_RIGHT
+	right.pressed = true
+	check(not keys._scooping(trigger) and not keys._scooping(right),"without the modifier the second button breaks")
+	Input.action_press("tool_chord")
+	Input.action_press("sprint")
+	check(keys._scooping(trigger) and keys._scooping(right),"LB with LT and Shift with the right click scoop")
+	Input.action_release("tool_chord")
+	Input.action_release("sprint")
+	keys.tool.free()
 	check(_terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[under_chest.x,under_chest.y,GROUND-2,GROUND]]}).reason=="protected","the band a chest stands on stays")
 	var below := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[under_chest.x,under_chest.y,2,4]]})
 	check(below.ok and authority.hollows.spans(under_chest)==PackedInt32Array([2,4]),"a band far under it may be broken (locks by interval): %s" % below.reason)
