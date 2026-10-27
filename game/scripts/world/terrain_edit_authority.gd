@@ -218,6 +218,29 @@ static func area(a: Vector2i, b: Vector2i, ellipse: bool) -> Array[Vector2i]:
 func submit(intent: Variant) -> Dictionary:
 	return _submit(intent,false)
 
+## What `intent` would do, read only (the rift tool's preview, A4.8 part 8
+## package 8): the refusals of `submit` up to its cost hook, without the
+## intent gate (its rate and replay state belong to the submissions): {reason}
+## and, for a hollow or break intent, its plan (TerrainHollowOps.plan).
+func check(intent: Variant) -> Dictionary:
+	var reason := _schema(intent)
+	if not reason.is_empty(): return {"reason":reason}
+	if str(intent.actor)==WORLD_ACTOR: return {"reason":"unknown_actor"}
+	var feet: Variant = _feet(intent)
+	if feet is String: return {"reason":feet}
+	if intent.op in [TerrainHollowOps.OP,TerrainHollowOps.BREAK]: return TerrainHollowOps.plan(self,intent,feet as Vector3)
+	return {"reason":""}
+
+## The feet an intent is judged from (the world's at its centre), or the
+## refusal: an unknown actor, a centre out of reach.
+func _feet(intent: Dictionary) -> Variant:
+	var center := Vector2i(int(intent.center[0]),int(intent.center[1]))
+	var middle := (Vector2(center)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
+	var feet: Variant = Vector3(middle.x,0.0,middle.y) if intent.actor==WORLD_ACTOR else actor_position.call(intent.actor)
+	if not feet is Vector3: return "unknown_actor"
+	if Vector2((feet as Vector3).x,(feet as Vector3).z).distance_to(middle)>REACH_METRES: return "range"
+	return feet
+
 ## An edit by the world itself (see the class notes): explicit cuts only.
 func submit_as_world(intent: Dictionary) -> Dictionary:
 	if intent.get("actor")!=WORLD_ACTOR or intent.get("op")!="set" or intent.get("fit")!="cut" or intent.has("props"): return _reject("invalid")
@@ -231,11 +254,9 @@ func _submit(intent: Variant, by_world: bool) -> Dictionary:
 	if (actor==WORLD_ACTOR)!=by_world: return _reject("unknown_actor")
 	var passed := gate.check(str(intent.intent_id),actor)
 	if not passed.is_empty(): return _reject(passed)
+	var feet: Variant = _feet(intent)
+	if feet is String: return _reject(feet)
 	var center := Vector2i(int(intent.center[0]),int(intent.center[1]))
-	var middle := (Vector2(center)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
-	var feet: Variant = Vector3(middle.x,0.0,middle.y) if actor==WORLD_ACTOR else actor_position.call(actor)
-	if not feet is Vector3: return _reject("unknown_actor")
-	if Vector2((feet as Vector3).x,(feet as Vector3).z).distance_to(middle)>REACH_METRES: return _reject("range")
 	if intent.op=="set": return _submit_targets(intent,feet as Vector3)
 	if intent.op in [TerrainHollowOps.OP,TerrainHollowOps.BREAK]: return TerrainHollowOps.submit(self,intent,feet as Vector3)
 	var shape: String = intent.get("shape","disc")

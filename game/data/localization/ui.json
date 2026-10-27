@@ -2102,5 +2102,13 @@
  "VOICE_RASPY": {
   "en": "Raspy",
   "de": "Rau"
+ },
+ "TOOL_NO_TARGET": {
+  "en": "Nothing to aim at",
+  "de": "Kein Ziel"
+ },
+ "TOOL_RATE": {
+  "en": "Too fast",
+  "de": "Zu schnell"
  }
 }

@@ -22,15 +22,15 @@ const GRID_INSET := 0.012
 const RING_COLOUR := Color(0.82,0.86,0.92,0.7)
 const RING_LIFT := 0.04
 ## Graben's track colour, its lift over the floor (m), the frames' alpha and
-## their bars' thickness (m). A break's red.
+## their bars' thickness (m).
 const DIG_TINT := Color(0.55,0.85,0.95)
 const DIG_LIFT := 0.03
 const DIG_FRAME_ALPHA := 0.7
 const DIG_BAR := 0.05
 const GOLD := Color(0.88,0.78,0.51,0.95)
-const BREAK_TINT := Color(0.94,0.42,0.36)
+## A refusal's red, the only red (user 2026-10-27); placing and breaking take
+## the rift's teal and the sun's amber (BuildProjection.looks).
 const SHORT_TINT := Color(0.94,0.42,0.36)
-const PIECE_TINT := Color(0.55,0.85,0.95)
 
 var tool: RiftTool
 ## The block / row / piece / break ghost, the grid and the reach ring.
@@ -46,6 +46,15 @@ var ghost: ShaderMaterial
 var ghost_through: ShaderMaterial
 ## The aimed face's cell, projected on what is drawn there (Bauen).
 var projection := BuildProjection.new()
+## The tool's verdict on what the aimed face would take: "" when it goes,
+## else the refusal (RiftTool.reason_text); asked again at once when what it
+## reads changes (`_verdict_key`), and every VERDICT_REFRESH_MSEC for what
+## moves on its own (the figure within a column against the reach, a body
+## stepping into the cell; Codex 2026-10-27).
+const VERDICT_REFRESH_MSEC := 100
+var verdict := ""
+var _verdict_key: Array = []
+var _verdict_at := -VERDICT_REFRESH_MSEC
 var _preview_key := ""
 var _grid_key := ""
 var _ring_key := ""
@@ -85,9 +94,10 @@ func clear() -> void:
 	_ring_key = ""
 
 ## The ghost of the band's entry on the aimed face (one box per cell, the
-## row while a drag is drawn, a piece's footprint), red when the material
-## is short; while right click is held the band it breaks, red. Graben draws
-## its own. One ImmediateMesh, rebuilt only when what it shows changes.
+## row while a drag is drawn, a piece's footprint) in the rift's teal, red
+## when the tool refuses (`verdict`); while right click is held the band it
+## breaks in amber, its cell projected. Graben draws its own. One
+## ImmediateMesh, rebuilt only when what it shows changes.
 func _update_body() -> void:
 	var view: StructurePresenter = tool.world.structure_view
 	if view!=null: view.show_lines = tool.terrain_mode()
@@ -98,11 +108,13 @@ func _update_body() -> void:
 		_dig_body()
 		return
 	var boxes := _break_boxes() if tool.breaking!=null else _place_boxes(view)
-	var tint: Color = BREAK_TINT if tool.breaking!=null else _place_tint()
+	_judge()
+	var state := _state()
+	var tint: Color = BuildProjection.looks(state)[0]
 	# A cell a held right click breaks is marked by its projection alone (a
 	# box inside the rock hid it, 2026-10-27); a piece and a dragged row keep
 	# their boxes.
-	if _project(tint==SHORT_TINT and tool.breaking==null) and tool.breaking!=null and tool.breaking.owner!=FaceAnchor.PIECE and tool.break_path.size()<=1: boxes = []
+	if _project(state) and tool.breaking!=null and tool.breaking.owner!=FaceAnchor.PIECE and tool.break_path.size()<=1: boxes = []
 	if boxes.is_empty():
 		body.hide()
 		_preview_key = ""
@@ -114,16 +126,91 @@ func _update_body() -> void:
 
 ## The aimed face's cell projected on what is drawn there (BuildProjection,
 ## user 2026-10-27): the cell a held right click breaks, else the face a
-## block is placed on; red when the tool refuses (`refused`). True while it
-## shows.
-func _project(refused: bool) -> bool:
+## block is placed on, in `state`. True while it shows.
+func _project(state: int) -> bool:
 	var face := tool.breaking if tool.breaking!=null else tool.anchor
 	if not tool.building() or face==null or face.owner==FaceAnchor.PIECE:
 		projection.hide()
 		return false
-	var state := BuildProjection.State.BREAK if tool.breaking!=null else (BuildProjection.State.REFUSED if refused else BuildProjection.State.PLACE)
 	projection.show_anchor(self,face,state)
 	return true
+
+## Placing, breaking or refused (BuildProjection.State).
+func _state() -> int:
+	if not verdict.is_empty(): return BuildProjection.State.REFUSED
+	return BuildProjection.State.BREAK if tool.breaking!=null else BuildProjection.State.PLACE
+
+## Asks the verdict again when what it reads has changed (the aimed face, the
+## entry, its material and the row, the worlds' revisions: a chest's stock
+## moves with the structures', the material held, the rift energy) or when
+## VERDICT_REFRESH_MSEC passed (`now`, ms). Nothing here searches the chests
+## each frame.
+func _judge(now: int = Time.get_ticks_msec()) -> void:
+	var face := tool.breaking if tool.breaking!=null else tool.anchor
+	var energy := 0.0
+	var stock := 0
+	var vitals := _vitals()
+	if vitals!=null: energy = vitals.rift_energy
+	if tool.world!=null and tool.world.builds!=null: stock = int(tool.world.builds.amount_of.call(tool.actor(),tool.material))
+	var key := [face.key() if face!=null else "",tool.entry,tool.material,tool.build,tool.build_rot,tool.breaking!=null,tool.break_path.size(),tool.using,tool.path.size(),
+		tool.world.builds.revision() if tool.world!=null and tool.world.builds!=null else 0,tool.world.authority.revision() if tool.world!=null and tool.world.authority!=null else 0,
+		stock,energy,tool.cost_preview]
+	if key==_verdict_key and now-_verdict_at<VERDICT_REFRESH_MSEC: return
+	_verdict_key = key
+	_verdict_at = now
+	verdict = _verdict()
+
+## What the authorities' own checks say of the aimed face (StructureAuthority.
+## check, TerrainEditAuthority.check: never their submission, cost hook or
+## intent gate): a block or shape placed (the row while drawn), a piece's or
+## furniture's stock, the cell a held right click breaks with the rift energy
+## it costs.
+func _verdict() -> String:
+	if not tool.building() or tool.world==null: return ""
+	if tool.breaking!=null: return _break_verdict()
+	if tool.anchor==null and not tool.using: return ""
+	if BuildCatalogue.is_cell(tool.entry):
+		var cells := tool.strokes.row_cells() if tool.using else _cell_here()
+		if cells.is_empty(): return ""
+		return str(tool.world.builds.check(tool.strokes.structure_intent("plates",{"cells":cells,"material":tool.material})).reason)
+	# A piece or furniture: its stock and, for stairs and a ladder, something
+	# to reach (the authority's place checks the rest on the click).
+	for id: String in tool.cost_preview:
+		if tool.world.builds.supply.available(tool.actor(),id)<int(tool.cost_preview[id]): return "material"
+	if tool.build in RiftTool.RISING and tool.cost_preview.is_empty(): return "no_landing"
+	return ""
+
+## The cell a block or shape would take on the aimed face, rising away from
+## the figure.
+func _cell_here() -> Array:
+	if tool.target_column==null: return []
+	var form := BuildCatalogue.form(tool.entry)
+	var dir := FaceAnchor.away(tool.app.player.global_position,tool.target_column) if form.y!=StructureLayer.SHAPE_NONE and tool.app!=null and tool.app.player!=null else 0
+	return [[(tool.target_column as Vector2i).x,(tool.target_column as Vector2i).y,tool.target_level,form.x,form.y,dir]]
+
+## The verdict on the cell a held right click breaks: the authority's check
+## of what it sends, then the rift energy that costs (RiftToolMatter, the
+## cost hook's own count). A dragged row is judged on release.
+func _break_verdict() -> String:
+	if tool.break_path.size()>1: return ""
+	var face := tool.breaking
+	var parts := RiftToolBreak.plan(face,tool.breaker.echo_near(face))
+	var steps := 0
+	if parts.has(RiftToolBreak.TERRAIN):
+		var found := tool.world.authority.check(tool.breaker.terrain_intent(parts[RiftToolBreak.TERRAIN],[face.column]))
+		if not str(found.reason).is_empty(): return str(found.reason)
+		steps = RiftToolMatter.steps_of(found.matter)
+	elif str((parts[RiftToolBreak.STRUCTURE] as Dictionary).op)=="cut":
+		var found := tool.world.builds.check(tool.strokes.structure_intent("cut",parts[RiftToolBreak.STRUCTURE]))
+		if not str(found.reason).is_empty(): return str(found.reason)
+		steps = int(found.steps)
+	var vitals := _vitals()
+	if vitals!=null and RiftToolMatter.energy_for(steps,vitals.rift_energy_max)>vitals.rift_energy: return "energy"
+	return ""
+
+func _vitals() -> PlayerVitalsState:
+	if tool.app==null or tool.app.session==null: return null
+	return tool.app.session.world.player_vitals(tool.actor())
 
 ## The boxes [column, bottom, height] the band's entry would place: the
 ## aimed face's cell, or the row while it is drawn (a stair step or slope
@@ -175,15 +262,6 @@ func _fence_cells() -> Array[Vector2i]:
 	if tool.using: return tool.strokes.row()
 	var cells: Array[Vector2i] = [tool.target_column]
 	return cells
-
-## The material's colour for a block or shape, the piece tint else; red when
-## the stock does not hold what it costs.
-func _place_tint() -> Color:
-	for id: String in tool.cost_preview:
-		if tool.world.builds.supply.available(tool.actor(),id)<int(tool.cost_preview[id]): return SHORT_TINT
-	if tool.build in RiftTool.RISING and tool.cost_preview.is_empty(): return SHORT_TINT
-	if BuildCatalogue.is_cell(tool.entry): return MaterialRegistry.COLOURS.get(tool.material,PIECE_TINT)
-	return PIECE_TINT
 
 ## The band a held right click breaks: a piece's footprint and span, else the
 ## aimed face's band in its column, and while it is dragged the band in every

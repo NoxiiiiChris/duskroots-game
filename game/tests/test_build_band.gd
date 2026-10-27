@@ -26,6 +26,10 @@ extends SceneTree
 ##     the aimed column while idle and the row while drawn; the aimed cell's
 ##     projection (package 8) draws on the rebuilt surface with the cuts, has
 ##     a colour per state and goes with the tool's visibility;
+##   * the preview's verdict (package 8): the authorities' read-only checks
+##     (a block without stock, out of reach, on an occupied cell, a protected
+##     ground band), asked again when the stock, the figure or a revision
+##     changes, changing nothing;
 ##   * the build sounds (audio check 2026-10-26): a block placed or broken
 ##     sounds in its own material, read from the edit's result, and the
 ##     copper, iron and silver blocks as metal.
@@ -84,6 +88,7 @@ func run() -> void:
 	_breaks()
 	_broken_rows()
 	_ghosts()
+	_verdicts()
 	_sounds()
 	print("BUILD BAND TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
@@ -392,12 +397,110 @@ func _ghosts() -> void:
 	face.column = Vector2i(2,3)
 	face.band = Vector2i(GROUND-2,GROUND)
 	tool.anchor = face
-	check(tool.building() and preview._project(false) and preview.projection.box.get_parent()==preview and preview.projection.box.is_visible_in_tree(),
+	check(tool.building() and preview._project(BuildProjection.State.PLACE) and preview.projection.box.get_parent()==preview and preview.projection.box.is_visible_in_tree(),
 		"the aimed cell's projection shows under the tool's preview")
 	stand.visible = false
 	check(not preview.projection.box.is_visible_in_tree(),"hiding the tool hides its projection")
 	stand.free()
 	tool.free()
+
+## The preview's verdict (package 8, user 2026-10-27: red only for a
+## refusal): the authorities' own checks, read only, asked again when what
+## they read changes: the material held, the figure's column, a revision; a
+## held right click's cell judged by the terrain's check, a protected one
+## refused.
+func _verdicts() -> void:
+	var generator := TerracedWorldGenerator.create(WorldSeed.create(SEED),WorldGenerationConfig.from_data(ChunkRuntimeCoordinator.PROFILE),ChunkRuntimeCoordinator.WORLD)
+	var authority := TerrainEditAuthority.create(TerrainEdits.new(),TerrainNaturalField.create(generator))
+	var feet: Array[Vector3] = [Vector3.ZERO]
+	authority.actor_position = func(_actor: String) -> Variant: return feet[0]
+	authority.gate.clock = _tick
+	var builds := StructureAuthority.create(StructureLayer.new(),authority)
+	builds.gate.clock = _tick
+	var held := {"stone":0}
+	builds.amount_of = func(_actor: String, id: String) -> int: return int(held.get(id,0))
+	var guarded := {}
+	authority.guarded = func(_actor: String, column: Vector2i) -> bool: return guarded.has(column)
+	var bodies: Array = []
+	authority.occupants = func() -> Array: return bodies
+	for z in range(4):
+		for x in range(4): authority.edits.set_column(Vector2i(x,z),Vector3i(GROUND,TerrainEdits.HARD,TerrainEdits.NO_WATER),1)
+	authority.edits.set_column(EDGE_CELL,Vector3i(GROUND,TerrainEdits.HARD,TerrainEdits.NO_WATER),1)
+	authority.edits.revision = maxi(authority.edits.revision,1)
+	var world := GeneratedWorld.new()
+	world.authority = authority
+	world.builds = builds
+	var tool := RiftTool.new()
+	tool.world = world
+	tool.strokes.tool = tool
+	tool.breaker.tool = tool
+	tool.entry = "block:stone"
+	tool.material = "stone"
+	var preview := RiftToolPreview.new()
+	preview.configure(tool)
+	tool.anchor = _top(Vector2i(1,1))
+	tool.target_column = Vector2i(1,1)
+	tool.target_level = GROUND
+	var now := 0
+	preview._judge(now)
+	check(preview.verdict=="material" and preview._state()==BuildProjection.State.REFUSED,"with no stone held the block is refused (%s)" % preview.verdict)
+	held.stone = 10
+	preview._judge(now)
+	check(preview.verdict.is_empty() and preview._state()==BuildProjection.State.PLACE,"with stone held it goes, asked again at once (%s)" % preview.verdict)
+	# A body steps into the cell: nothing the key reads changes, the next
+	# refresh sees it (Codex 2026-10-27).
+	bodies.append({"position":Vector3(0.75,float(GROUND)*STEP,0.75),"radius":0.3})
+	preview._judge(now+1)
+	check(preview.verdict.is_empty(),"within the refresh the verdict stands (%s)" % preview.verdict)
+	now += RiftToolPreview.VERDICT_REFRESH_MSEC
+	preview._judge(now)
+	check(preview.verdict=="occupied","after it a body in the cell refuses it (%s)" % preview.verdict)
+	bodies.clear()
+	# The figure moving within one column across the reach (Codex 2026-10-27):
+	# the cell at EDGE_CELL lies 10.05 m off at x 0.2 and 9.95 m at x 0.3.
+	tool.anchor = _top(EDGE_CELL)
+	tool.target_column = EDGE_CELL
+	feet[0] = Vector3(0.2,0.0,0.25)
+	now += RiftToolPreview.VERDICT_REFRESH_MSEC
+	preview._judge(now)
+	check(preview.verdict=="range","beyond the reach (%s)" % preview.verdict)
+	feet[0] = Vector3(0.3,0.0,0.25)
+	now += RiftToolPreview.VERDICT_REFRESH_MSEC
+	preview._judge(now)
+	check(preview.verdict.is_empty(),"a step within the same column brings it into reach (%s)" % preview.verdict)
+	feet[0] = Vector3.ZERO
+	tool.anchor = _top(Vector2i(1,1))
+	tool.target_column = Vector2i(1,1)
+	var placed := _structure(builds,"plates",{"cells":[[1,1,GROUND,2,0,0]],"material":"stone"})
+	preview._judge(now)
+	check(placed.ok and preview.verdict=="occupied_structure","a block placed there since: asked again on the revision (%s)" % preview.verdict)
+	tool.breaking = _top(Vector2i(2,2))
+	var before := [authority.revision(),builds.revision(),authority.edits.column(Vector2i(2,2))]
+	preview._judge(now)
+	check(preview.verdict.is_empty() and preview._state()==BuildProjection.State.BREAK,"a held right click on the ground's top goes (%s)" % preview.verdict)
+	check([authority.revision(),builds.revision(),authority.edits.column(Vector2i(2,2))]==before,"the checks change nothing")
+	# A plot's protection comes with a structures' revision (its core placed):
+	# the guard set here moves the revision with it.
+	guarded[Vector2i(2,2)] = true
+	authority.edits.revision += 1
+	preview._judge(now)
+	check(preview.verdict=="protected" and preview._state()==BuildProjection.State.REFUSED,"on a protected column it is refused (%s)" % preview.verdict)
+	preview.free()
+	tool.free()
+	world.free()
+	builds.release()
+
+## A cell of the verdict's reach check: its middle 10.25 m along x.
+const EDGE_CELL := Vector2i(20,0)
+
+## A ground top's anchor on `column` of the flat test ground.
+static func _top(column: Vector2i) -> FaceAnchor:
+	var face := FaceAnchor.new()
+	face.column = column
+	face.band = Vector2i(GROUND-2,GROUND)
+	face.air_column = column
+	face.air_bottom = GROUND
+	return face
 
 ## The build sounds (audio check 2026-10-26): a block sounds in the material
 ## its edit took or gave back, not in the tool's chosen one; the ore blocks

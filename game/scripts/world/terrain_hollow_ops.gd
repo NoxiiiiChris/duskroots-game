@@ -45,6 +45,39 @@ const NEIGHBOURS := TerrainEditAuthority.NEIGHBOURS
 ## Validates and applies a hollow or break intent whose schema, actor, gate
 ## and centre passed (TerrainEditAuthority._submit).
 static func submit(authority: TerrainEditAuthority, intent: Dictionary, feet: Vector3) -> Dictionary:
+	var found := plan(authority,intent,feet)
+	if not str(found.reason).is_empty(): return TerrainEditAuthority._reject(found.reason)
+	var planned: Dictionary = found.planned
+	var dug: Dictionary = found.dug
+	var props: Array = found.props
+	var matter: Dictionary = found.matter
+	var reason: String = authority.cost_check.call(intent,planned,matter)
+	if not reason.is_empty(): return TerrainEditAuthority._reject(reason)
+	var next := authority.edits.revision+1
+	var changed: Array[Vector2i] = []
+	var hollowed: Array[Vector2i] = []
+	for column: Vector2i in dug:
+		if planned.has(column):
+			var top: int = planned[column]
+			var runs := TerrainMatter.next_layers(authority,column,authority.height(column),top,"")
+			authority.edits.set_column(column,Vector3i(top,TerrainEdits.HARD,authority.water(column)),next)
+			authority.edits.set_layers(column,runs,next)
+			changed.append(column)
+		authority.hollows.set_spans(column,dug[column],next)
+		hollowed.append(column)
+	var removed_props := authority.drop_props(props,planned,next,changed)
+	authority.edits.revision = maxi(authority.edits.revision,next)
+	square(authority,str(intent.actor),changed,hollowed,next)
+	# The water walks the hollows too: a new tunnel may open to it.
+	return {"ok":true,"reason":"","revision":next,"changed":changed,"hollowed":hollowed,"flowed":authority.flow(changed+hollowed),
+		"matter":matter,"removed_props":removed_props,"actor":intent.actor}
+
+## What a hollow or break intent would do, read only (shared by `submit` and
+## the tool's preview, A4.8 part 8 package 8; TerrainEditAuthority.check):
+## {reason: a refusal, else "" with planned (column: the top it falls to
+## where it breaks through), dug (column: its spans after), props (those that
+## go) and matter (matter_of)}. The cost hook is the submit's.
+static func plan(authority: TerrainEditAuthority, intent: Dictionary, feet: Vector3) -> Dictionary:
 	var hollows := authority.hollows
 	var breaking := str(intent.op)==BREAK
 	var planned := {}
@@ -53,14 +86,14 @@ static func submit(authority: TerrainEditAuthority, intent: Dictionary, feet: Ve
 	var water_scooped := 0
 	var skipped := "bounds"
 	var free: Variant = authority.free_props(intent.get("props",[]),str(intent.actor),feet,int(intent.base_revision))
-	if free is String: return TerrainEditAuthority._reject(free)
+	if free is String: return {"reason":free}
 	var freeing := {}
 	for info: Dictionary in free: freeing[info.key] = true
 	for entry: Array in intent.targets:
 		var column := Vector2i(int(entry[0]),int(entry[1]))
 		var middle := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
-		if Vector2(feet.x,feet.z).distance_to(middle)>TerrainEditAuthority.REACH_METRES: return TerrainEditAuthority._reject("range")
-		if authority.chunk_revision(TerrainEdits.chunk_of(column))>int(intent.base_revision): return TerrainEditAuthority._reject("stale")
+		if Vector2(feet.x,feet.z).distance_to(middle)>TerrainEditAuthority.REACH_METRES: return {"reason":"range"}
+		if authority.chunk_revision(TerrainEdits.chunk_of(column))>int(intent.base_revision): return {"reason":"stale"}
 		if dug.has(column) or scooped.has(column): continue
 		if authority.guards(intent.actor,column):
 			skipped = "protected"
@@ -96,31 +129,11 @@ static func submit(authority: TerrainEditAuthority, intent: Dictionary, feet: Ve
 			planned[column] = int(after[0])
 		elif after[1]==before: continue
 		dug[column] = after[1]
-	if dug.is_empty() and water_scooped==0: return TerrainEditAuthority._reject(skipped)
+	if dug.is_empty() and water_scooped==0: return {"reason":skipped}
 	# Only a prop over a break-through goes; the rest stand on intact ground.
 	var props := (free as Array).filter(func(info: Dictionary) -> bool:
 		return (info.columns as Array).any(func(column: Vector2i) -> bool: return planned.has(column)))
-	var matter := matter_of(authority,planned,dug,props,water_scooped)
-	var reason: String = authority.cost_check.call(intent,planned,matter)
-	if not reason.is_empty(): return TerrainEditAuthority._reject(reason)
-	var next := authority.edits.revision+1
-	var changed: Array[Vector2i] = []
-	var hollowed: Array[Vector2i] = []
-	for column: Vector2i in dug:
-		if planned.has(column):
-			var top: int = planned[column]
-			var runs := TerrainMatter.next_layers(authority,column,authority.height(column),top,"")
-			authority.edits.set_column(column,Vector3i(top,TerrainEdits.HARD,authority.water(column)),next)
-			authority.edits.set_layers(column,runs,next)
-			changed.append(column)
-		hollows.set_spans(column,dug[column],next)
-		hollowed.append(column)
-	var removed_props := authority.drop_props(props,planned,next,changed)
-	authority.edits.revision = maxi(authority.edits.revision,next)
-	square(authority,str(intent.actor),changed,hollowed,next)
-	# The water walks the hollows too: a new tunnel may open to it.
-	return {"ok":true,"reason":"","revision":next,"changed":changed,"hollowed":hollowed,"flowed":authority.flow(changed+hollowed),
-		"matter":matter,"removed_props":removed_props,"actor":intent.actor}
+	return {"reason":"","planned":planned,"dug":dug,"props":props,"matter":matter_of(authority,planned,dug,props,water_scooped)}
 
 ## True when the hollow takes a ground top a solid piece stands on: a top of
 ## the ground before (a span's floor, the land's top) that is gone after (A4.8

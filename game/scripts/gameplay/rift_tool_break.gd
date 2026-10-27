@@ -31,7 +31,7 @@ var tool: RiftTool
 
 ## Breaks what `anchor` names (one intent).
 func submit(anchor: FaceAnchor) -> void:
-	var planned := plan(anchor,_echo_near(anchor))
+	var planned := plan(anchor,echo_near(anchor))
 	if planned.has(STRUCTURE): _structure(planned[STRUCTURE])
 	else: _terrain(planned[TERRAIN],[anchor.column])
 
@@ -92,8 +92,8 @@ static func plan(anchor: FaceAnchor, echo: String) -> Dictionary:
 	return {TERRAIN:{"op":TerrainHollowOps.BREAK,"targets":[band]}}
 
 ## An echo (no collider of its own) on or next to the column a top face
-## belongs to, "" for none.
-func _echo_near(anchor: FaceAnchor) -> String:
+## belongs to, "" for none (the preview asks it too).
+func echo_near(anchor: FaceAnchor) -> String:
 	if anchor.face!=FaceAnchor.Face.UP: return ""
 	for dy in range(-1,2):
 		for dx in range(-1,2):
@@ -113,14 +113,20 @@ func _structure(fields: Dictionary, speak: bool = true) -> void:
 	if not notes.is_empty(): tool.say(" · ".join(notes.slice(0,3)))
 	tool.ledger.build_effects(tool.last_result)
 
-## Submits a terrain part on `columns` (the props on them may go with a
-## broken top); `speak` says its refusal.
-func _terrain(fields: Dictionary, columns: Array[Vector2i], speak: bool = true) -> void:
+## The terrain intent of a planned part on `columns`, naming the props on
+## them (they may go with a broken top); the preview checks the same.
+func terrain_intent(fields: Dictionary, columns: Array[Vector2i]) -> Dictionary:
 	var intent := {"intent_id":tool.intent_id("tool"),"actor":tool.actor(),"center":[columns[0].x,columns[0].y],"size":1,"style":"hard",
 		"base_revision":tool.world.authority.revision()}
 	intent.merge(fields)
 	var keys := tool.world.prop_field.props_on(columns)
 	if not keys.is_empty(): intent["props"] = keys.slice(0,TerrainEditAuthority.MAX_PROPS)
+	return intent
+
+## Submits a terrain part on `columns` (the props on them may go with a
+## broken top); `speak` says its refusal.
+func _terrain(fields: Dictionary, columns: Array[Vector2i], speak: bool = true) -> void:
+	var intent := terrain_intent(fields,columns)
 	tool.ledger.fx_props = []
 	tool.last_result = tool.world.submit_edit(intent)
 	if not tool.last_result.ok:

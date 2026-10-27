@@ -336,7 +336,10 @@ func _begin() -> void:
 		"magic":
 			magic.press()
 		ModeWheel.BUILD,ModeWheel.DIG:
-			if target_column==null or (building() and anchor==null): return
+			if target_column==null or (building() and anchor==null):
+				# Nothing aimed at in reach is said, not swallowed (2026-10-27).
+				if building(): say(reason_text("no_target"))
+				return
 			using = true
 			# Standing, the body turns to the focus and channels (user 2026-09-30).
 			app.player.face_toward(target_point-app.player.global_position)
@@ -369,6 +372,9 @@ func _end() -> void:
 ## column the aim passes joins its row (`extend_break`).
 func begin_break() -> void:
 	if using or not building() or _body_refused(): return
+	if anchor==null:
+		say(reason_text("no_target"))
+		return
 	breaking = anchor
 	break_path.clear()
 	if anchor!=null: break_path.append(anchor.column)
@@ -432,7 +438,8 @@ static func reason_text(reason: String) -> String:
 		"occupied_structure":"TOOL_OCCUPIED_STRUCTURE","unsupported":"TOOL_UNSUPPORTED","one_core":"TOOL_ONE_CORE","underground":"TOOL_UNDERGROUND",
 		"plot_overlap":"TOOL_PLOT_OVERLAP","uneven":"TOOL_UNEVEN","level":"TOOL_LEVEL","tree":"TOOL_TREE","max_stage":"TOOL_MAX_STAGE",
 		"stale":"TOOL_STALE","no_landing":"TOOL_NO_LANDING",
-		"own_plot":"TOOL_OWN_PLOT","unknown_piece":"TOOL_UNKNOWN_PIECE","no_wall":"TOOL_NO_WALL",TerrainHollowOps.NOTHING:"TOOL_DIG_NOTHING"}.get(reason,"")
+		"own_plot":"TOOL_OWN_PLOT","unknown_piece":"TOOL_UNKNOWN_PIECE","no_wall":"TOOL_NO_WALL",TerrainHollowOps.NOTHING:"TOOL_DIG_NOTHING",
+		"no_target":"TOOL_NO_TARGET","rate":"TOOL_RATE"}.get(reason,"")
 	return DuskrootLocale.t(key) if not key.is_empty() else ""
 
 ## E at an Ancient trace (user 2026-09-26): the next tier-1 line of its
