@@ -93,7 +93,8 @@
     },
     "clips": [
       "cast_*",
-      "walk_to_cast_hold_walk_*"
+      "walk_to_cast_hold_walk_*",
+      "glide_*"
     ],
     "hidden_margin_m": 0.11
   },

@@ -242,11 +242,16 @@ func hand_point() -> Vector3:
 	var pixel := hand_pixel()
 	var camera: Camera3D = player.get_viewport().get_camera_3d() if player.is_inside_tree() else null
 	if pixel.is_empty() or camera==null or player.visual==null: return fallback
-	var data := hands()
+	return on_billboard(hands(),player.visual,camera,pixel)
+
+## The anchor `pixel` ([x, y, depth, ...] in `data`'s frames) as a world
+## point on the billboard `sprite` as `camera` sees it (the glide's effects
+## hang from the hands as well, GlideLightning).
+static func on_billboard(data: Dictionary, sprite: SpriteBase3D, camera: Camera3D, pixel: Array) -> Vector3:
 	var pivot: Vector2 = Vector2(float(data.pivot[0]),float(data.pivot[1]))
-	var size: float = player.visual.pixel_size
+	var size: float = sprite.pixel_size
 	var basis := camera.global_basis
-	return player.visual.global_position+basis.x*(float(pixel[0])-pivot.x)*size+basis.y*(pivot.y-float(pixel[1]))*size+basis.z*float(pixel[2])*size
+	return sprite.global_position+basis.x*(float(pixel[0])-pivot.x)*size+basis.y*(pivot.y-float(pixel[1]))*size+basis.z*float(pixel[2])*size
 
 ## Where what the casting hand holds is drawn (a charge gathering at it): its
 ## point, moved along the view toward the camera to just in front of the
@@ -270,15 +275,9 @@ func held_point() -> Vector3:
 ## both are seen): the clip and direction are read from the animation's name
 ## (`<clip>_<direction>`), so the hold walk's anchors count.
 func hand_pixel() -> Array:
-	var data := hands()
-	if not active or data.is_empty() or player.visual==null: return []
-	var parts: PackedStringArray = str(player.visual.animation).rsplit("_",true,1)
-	if parts.size()!=2: return []
-	var by_direction: Variant = data.clips.get(parts[0])
-	var frames: Variant = by_direction.get(parts[1],[]) if by_direction is Dictionary else []
-	var frame := int(player.visual.frame)
-	if not frames is Array or frame<0 or frame>=(frames as Array).size() or not frames[frame] is Dictionary: return []
-	var both: Dictionary = frames[frame]
+	if not active or player.visual==null: return []
+	var both := frame_hands(hands(),str(player.visual.animation),int(player.visual.frame))
+	if both.is_empty(): return []
 	var picks: Array = [both.get(hand)] if not hand.is_empty() else [both.get("left"),both.get("right")]
 	var sum := Vector3.ZERO
 	var seen := 1.0
@@ -291,10 +290,27 @@ func hand_pixel() -> Array:
 
 ## The hands.json of the character's export ({} when missing or invalid).
 func hands() -> Dictionary:
+	return character_hands(_character)
+
+## The hands.json of `character`'s export, read once ({} when missing or
+## invalid; the player's figure is the only one with hands).
+static func character_hands(character: String) -> Dictionary:
 	if not _hands_read:
 		_hands_read = true
-		_hands = parse_hands(str(AssetCatalog.entry("characters",_character).get(HANDS_KEY,"")))
+		_hands = parse_hands(str(AssetCatalog.entry("characters",character).get(HANDS_KEY,"")))
 	return _hands
+
+## Both hands' anchors {hand: [x, y, depth, seen]} in frame `frame` of the
+## animation `animation` (`<clip>_<direction>`) of `data` ({} when that clip
+## or frame has none).
+static func frame_hands(data: Dictionary, animation: String, frame: int) -> Dictionary:
+	if data.is_empty(): return {}
+	var parts: PackedStringArray = animation.rsplit("_",true,1)
+	if parts.size()!=2: return {}
+	var by_direction: Variant = data.clips.get(parts[0])
+	var frames: Variant = by_direction.get(parts[1],[]) if by_direction is Dictionary else []
+	if not frames is Array or frame<0 or frame>=(frames as Array).size() or not frames[frame] is Dictionary: return {}
+	return frames[frame]
 
 ## The anchors at `path`, checked: schema, pivot and a clip table ({} else).
 static func parse_hands(path: String) -> Dictionary:

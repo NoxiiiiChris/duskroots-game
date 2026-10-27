@@ -9,14 +9,20 @@ extends SceneTree
 ##   world axis the figure runs along (+x, -x, +z, -z: the four wall
 ##   diagonals on the screen).
 ## Then the block grows to a tower and the figure glides off it with each
-## pose set (glide_threads, glide_wings), the jump key held.
-## Usage: Godot --path game --script res://tests/capture_pullup_glide.gd
+## look (pose set and its lightning, GlideLightning: glide_threads,
+## glide_wings) along three headings (se, nw, sw on the screen: the figure
+## from its side, its back and its front), at noon and at night, the jump
+## key held for HOLD_FRAMES and then let go (the look tears in the air):
+##   glide_<look>_<time>_<heading>
+## `--glide-only` (after `--`) skips the climbs.
+## Usage: Godot --path game --fixed-fps 60 --script res://tests/capture_pullup_glide.gd [-- --glide-only]
 ## Writes artifacts/pullup-glide/<run>_<nn>.png (1280x800).
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
 const BIOME := "grass"
 const ZOOM := 12.0
 const NOON := 720
+const NIGHT := 1380
 ## The block: half its side (columns), searched this many columns round
 ## the player with this many free columns round it; an edit raises it by
 ## at most RAISE steps.
@@ -29,9 +35,14 @@ const MATERIAL := "stone_brick"
 ## The climbs: [tier, height (steps)] and the sides run along.
 const CLIMBS := [["low",6],["high",10]]
 const SIDES := {"px":Vector3.RIGHT,"nx":Vector3.LEFT,"pz":Vector3.BACK,"nz":Vector3.FORWARD}
-## The tower glided from (steps) and the looks.
+## The tower glided from (steps), the looks, the times and the headings
+## glided along (world; on the screen south-east, north-west, south-west),
+## the zoom the glides are shot at.
 const TOWER := 40
 const LOOKS := ["threads","wings"]
+const TIMES := {"noon":NOON,"night":NIGHT}
+const HEADINGS := {"se":Vector3.RIGHT,"nw":Vector3.LEFT,"sw":Vector3.BACK}
+const GLIDE_ZOOM := 8.0
 ## The figure starts this far before a face (m) and runs RUN_UP frames
 ## before it jumps.
 const APPROACH := 0.9
@@ -39,6 +50,10 @@ const RUN_UP := 4
 const SHOT_EVERY := 3
 const CLIMB_FRAMES := 120
 const GLIDE_FRAMES := 330
+## The jump key is let go after this many frames of a glide (the look tears
+## in the air), and a glide is shot every GLIDE_SHOT_EVERY frames.
+const HOLD_FRAMES := 200
+const GLIDE_SHOT_EVERY := 3
 const SETTLE_FRAMES := 40
 
 var app: Node
@@ -85,18 +100,24 @@ func run() -> void:
 		if _whole(centre,ground+int(CLIMBS[0][1])): break
 		print("site ",centre," not whole, the next")
 	print("block at ",centre,", ground ",ground)
-	for climb: Array in CLIMBS:
-		_place(spot)
-		for i in range(SETTLE_FRAMES): await physics_frame
-		await _raise_to(centre,ground+int(climb[1]))
-		for side: String in SIDES:
-			await _climb("climb_%s_%s" % [climb[0],side],centre,ground,SIDES[side])
+	if not "--glide-only" in OS.get_cmdline_user_args():
+		for climb: Array in CLIMBS:
+			_place(spot)
+			for i in range(SETTLE_FRAMES): await physics_frame
+			await _raise_to(centre,ground+int(climb[1]))
+			for side: String in SIDES:
+				await _climb("climb_%s_%s" % [climb[0],side],centre,ground,SIDES[side])
 	_place(spot)
 	for i in range(SETTLE_FRAMES): await physics_frame
 	await _raise_to(centre,ground+TOWER)
-	for look: String in LOOKS:
-		app.player.glide.look = look
-		await _glide("glide_%s" % look,centre,ground+TOWER)
+	app.zoom_target = GLIDE_ZOOM
+	app.camera.size = GLIDE_ZOOM
+	for time: String in TIMES:
+		app.session.world.state.minute = TIMES[time]
+		for look: String in LOOKS:
+			app.player.glide.look = look
+			for heading: String in HEADINGS:
+				await _glide("glide_%s_%s_%s" % [look,time,heading],centre,ground+TOWER,HEADINGS[heading])
 	quit(0)
 
 ## The nearest block site round `home` not in `tried`: level, unblocked
@@ -166,13 +187,15 @@ func _climb(run: String, centre: Vector2i, ground: int, heading: Vector3) -> voi
 	print("%s: %d climbs, at %s" % [run,app.player.ledge.climbs,app.player.position])
 	app.player.ledge.climbs = 0
 
-## The figure runs off the tower's top along +x, the jump key held.
-func _glide(run: String, centre: Vector2i, level: int) -> void:
+## The figure runs off the tower's top along `heading`, the jump key held
+## for HOLD_FRAMES.
+func _glide(run: String, centre: Vector2i, level: int, heading: Vector3) -> void:
 	(app.session.world as DuskrootWorld).rest("local")
-	var top := Vector3(float(centre.x+HALF)*TerrainEdits.COLUMN_METRES-APPROACH,float(level)*TerrainEdits.STEP_METRES,float(centre.y)*TerrainEdits.COLUMN_METRES)
+	var middle := Vector3(float(centre.x)*TerrainEdits.COLUMN_METRES,float(level)*TerrainEdits.STEP_METRES,float(centre.y)*TerrainEdits.COLUMN_METRES)
+	var top := middle+heading*(float(HALF)*TerrainEdits.COLUMN_METRES-APPROACH)
 	_place(top)
 	for i in range(SETTLE_FRAMES): await physics_frame
-	_press(Vector3.RIGHT)
+	_press(heading)
 	for i in range(RUN_UP): await physics_frame
 	var event := InputEventAction.new()
 	event.action = "jump"
@@ -181,12 +204,24 @@ func _glide(run: String, centre: Vector2i, level: int) -> void:
 	Input.action_press("jump")
 	var began := Engine.get_physics_frames()
 	var shots := 0
+	# The shots the glide opened and was let go at (the review page's stills).
+	var marks := {"open":-1,"release":-1,"figure":[]}
 	while Engine.get_physics_frames()-began<GLIDE_FRAMES:
 		await physics_frame
-		if int(Engine.get_physics_frames()-began)>=shots*SHOT_EVERY*2:
-			await _shoot("%s_%02d" % [run,shots])
+		if Engine.get_physics_frames()-began==HOLD_FRAMES:
+			Input.action_release("jump")
+			marks.release = shots
+		if app.player.glide.active and int(marks.open)<0: marks.open = shots
+		if int(Engine.get_physics_frames()-began)>=shots*GLIDE_SHOT_EVERY:
+			# Where the figure's middle is on the shot (its share of the picture).
+			var seen: Vector2 = app.camera.unproject_position(app.player.global_position+Vector3.UP)/root.get_visible_rect().size
+			(marks.figure as Array).append([seen.x,seen.y])
+			await _shoot("%s_%03d" % [run,shots])
 			shots += 1
 	_release()
+	print("%s: %d shots, view %s, picture %s" % [run,shots,root.get_visible_rect().size,root.get_texture().get_size()])
+	var file := FileAccess.open("%s/%s.json" % [directory,run],FileAccess.WRITE)
+	if file!=null: file.store_string(JSON.stringify(marks))
 	print("%s: glided %d, at %s" % [run,app.player.glide.opened,app.player.position])
 
 func _place(at: Vector3) -> void:

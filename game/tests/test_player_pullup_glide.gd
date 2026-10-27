@@ -17,6 +17,8 @@ extends SceneTree
 ##     without fall damage; let go high up it falls and is hurt from there;
 ##     a glide that turned and is let go of goes on along its turn, not along
 ##     the jump's take-off (Codex 2026-10-24);
+##   * the glide hangs its look's rift lightning under the player
+##     (GlideLightning); landed, it tears and rests dark;
 ##   * it does not glide close to the ground nor with an empty pool.
 ##
 ## Run with `--fixed-fps 60` (one physics tick per frame).
@@ -50,6 +52,8 @@ const SPEED_SLACK := 0.03
 const DRAIN_TOLERANCE := 0.15
 ## Ticks a body falls or glides from the tower to the ground.
 const DOWN_TICKS := 600
+## Ticks the glide's lightning is given to tear and rest after a landing.
+const LOOK_REST_TICKS := 40
 ## The glide is let go of this high over the ground (m).
 const RELEASE_HEIGHT := 7.0
 const HEALTH_TOLERANCE := 0.5
@@ -289,6 +293,11 @@ func _check_glide() -> void:
 	var health := await _from_tower(true)
 	var player = app.player
 	check(player.glide.opened==1,"the held jump key glides from the tower (%d)" % player.glide.opened)
+	var look := player.get_node_or_null(GlideLightning.NODE_NAME) as GlideLightning
+	check(look!=null,"the glide hangs its rift lightning under the player")
+	if look!=null:
+		await _ticks(LOOK_REST_TICKS)
+		check(look.phase==GlideLightning.Phase.IDLE and look.mesh==null,"landed, its lightning tears and rests dark")
 	check(absf(health)<HEALTH_TOLERANCE,"a glide to the ground costs no health (lost %.2f)" % health)
 	# Unhurt without the glide? The same fall costs health.
 	_unlock(0,false)

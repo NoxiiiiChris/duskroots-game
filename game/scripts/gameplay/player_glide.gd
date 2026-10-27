@@ -41,8 +41,10 @@ var player
 ## The glide's clip must exist (a missing clip fails closed); a test of the
 ## mechanics alone clears it.
 var needs_clips := true
-## Which effect variant's poses the figure shows ("threads" or "wings"; the
-## user picks one on the effects, the other goes).
+## Which look the figure shows: its pose set and its rift lightning
+## (GlideLightning). "threads", the umbrella of rift threads, is the glide's
+## (user 2026-10-27, on the effects of both); "wings" stays for a later
+## flight (user 2026-10-27; reviews show it with `look`).
 var look := "threads"
 var active := false
 ## Seconds glided in the running glide (the clip reads it).

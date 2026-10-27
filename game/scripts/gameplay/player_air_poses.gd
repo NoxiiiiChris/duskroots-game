@@ -25,6 +25,8 @@ var _character := ""
 var _ledge_pose := -1
 var _ledge_from := Vector3.ZERO
 var _ledge_phase := ""
+# The glide's rift lightning, hung under the player at its first glide.
+var _glide_look: GlideLightning
 
 func _init(owner: CharacterBody3D, character: String) -> void:
 	player = owner
@@ -98,8 +100,10 @@ func end_ledge() -> void:
 	_ledge_phase = ""
 	ledge_offset = Vector3.ZERO
 
-## The glide (PlayerGlide): its opening by the time glided, then its loop.
+## The glide (PlayerGlide): its opening by the time glided, then its loop;
+## its look's lightning (GlideLightning) follows the glide by itself.
 func glide() -> void:
+	if not is_instance_valid(_glide_look): _glide_look = GlideLightning.attach(player)
 	var glider: PlayerGlide = player.glide
 	var opening: String = glider.opening()+"_"+player.facing
 	if player.visual.sprite_frames.has_animation(opening):

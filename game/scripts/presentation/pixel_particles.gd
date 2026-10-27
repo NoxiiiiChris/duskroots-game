@@ -70,6 +70,11 @@ const PRESETS := {
 	# Bubbles breaking at the surface over a defeated fish (fish F6, user
 	# 2026-10-27): a few small ones bobbing up and gone, on the beat.
 	"bubbles":{"count":6,"speed":[0.05,0.2],"up":[0.3,0.6],"gravity":1.5,"drag":2.0,"life":[0.35,0.6],"size":[1,2],"shade":0.3,"jitter":0.1,"steps":true},
+	# The glide's rift lightning (GlideLightning, user 2026-10-27): a spark
+	# trickling down from its rim or its wings' trailing edge, and the sparks
+	# it tears into when it closes; each steps through its ramp on the beat.
+	"glide_drip":{"count":1,"speed":[0.05,0.2],"up":[0.0,0.1],"gravity":2.5,"drag":1.5,"life":[0.4,0.7],"size":[1,1],"shade":0.3,"jitter":0.03,"steps":true,"ramp":true},
+	"glide_tear":{"count":7,"speed":[0.3,1.0],"up":[0.1,0.5],"gravity":3.0,"drag":1.6,"life":[0.3,0.55],"size":[1,1],"shade":0.2,"jitter":0.05,"steps":true,"ramp":true},
 }
 ## Random offset (m) round a burst's spawn point.
 const JITTER := 0.12
