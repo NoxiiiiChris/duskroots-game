@@ -10,6 +10,11 @@ extends SceneTree
 ##     read as the column's top before 2026-10-27 (FaceAnchor's same-column
 ##     rule), so placing and breaking jumped onto the wall's crown;
 ##   * a hollow's side wall hit from inside the hollow;
+##   * a top hit on its column's edge, beside a lower column: the top's
+##     column (it named nothing, found by the look sweep 2026-10-27);
+##   * a slanted wall's corner with one side open: the open side is the face,
+##     not the diagonal cell (it touched the rock only at an edge and was
+##     refused as unsupported, found by the look sweep 2026-10-27);
 ##   * the break such a wall anchor sends carves its band inside the wall and
 ##     leaves the wall's top where it was.
 ## Edge-aligned faces, plates, pieces and the stair's riser are
@@ -69,6 +74,8 @@ func run() -> void:
 	check(walls.size()>0,"Seed %s: walls round the spawn (%d)" % [SEED,walls.size()])
 	var sample: Variant = _natural_walls(space,walls)
 	_hollow_wall()
+	_slanted_corner()
+	_edge_top()
 	if sample!=null: _carve(natural,sample)
 	print("FACE ANCHOR TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
@@ -191,6 +198,37 @@ func _hollow_wall() -> void:
 	var anchor := FaceAnchor.of_hit(space,point,Vector3.LEFT,FaceAnchor.GROUND)
 	check(anchor!=null and anchor.face==FaceAnchor.Face.SIDE and anchor.column==Vector2i(5,4) and anchor.air_column==Vector2i(4,4)
 		and anchor.band==Vector2i(4,6) and anchor.place_bottom(2)==4,"A hollow's side wall belongs to the rock beside it and places into the hollow (%s)" % ("none" if anchor==null else anchor.key()))
+
+## A rock pair (4, 4) and (4, 5) on low ground, hit at (4, 4)'s corner
+## toward +x +z by a slanted face: (5, 4) is open, so the face looks along
+## +x into it and the block placed there is held by the rock it touches.
+func _slanted_corner() -> void:
+	var generator := _generator()
+	var space := BuildSpace.of(StructureLayer.new(),TerrainEditAuthority.create(TerrainEdits.new(),TerrainNaturalField.create(generator))).prospect()
+	for z in range(1,9):
+		for x in range(1,9):
+			space.override_height(Vector2i(x,z),4)
+			space.override_spans(Vector2i(x,z),PackedInt32Array())
+	space.override_height(Vector2i(4,4),12)
+	space.override_height(Vector2i(4,5),12)
+	var point := Vector3(4.95*SIZE,8.4*STEP,4.9*SIZE)
+	var anchor := FaceAnchor.of_hit(space,point,Vector3(1.0,0.0,1.0).normalized(),FaceAnchor.GROUND)
+	check(anchor!=null and anchor.face==FaceAnchor.Face.SIDE and anchor.column==Vector2i(4,4) and anchor.air_column==Vector2i(5,4)
+		and anchor.side==FaceAnchor.dir_of(Vector2(1,0)),"A slanted corner with an open side faces into that side, not the diagonal cell (%s)" % ("none" if anchor==null else anchor.key()))
+
+## A column (4, 4) raised over low ground, its top hit right on its +x edge:
+## the anchor is that top, not the low column (5, 4) the edge reads as.
+func _edge_top() -> void:
+	var generator := _generator()
+	var space := BuildSpace.of(StructureLayer.new(),TerrainEditAuthority.create(TerrainEdits.new(),TerrainNaturalField.create(generator))).prospect()
+	for z in range(1,9):
+		for x in range(1,9):
+			space.override_height(Vector2i(x,z),4)
+			space.override_spans(Vector2i(x,z),PackedInt32Array())
+	space.override_height(Vector2i(4,4),12)
+	var anchor := FaceAnchor.of_hit(space,Vector3(5.0*SIZE,12.0*STEP,4.5*SIZE),Vector3.UP,FaceAnchor.GROUND)
+	check(anchor!=null and anchor.face==FaceAnchor.Face.UP and anchor.column==Vector2i(4,4) and anchor.band==Vector2i(10,12),
+		"A top hit on its column's edge names that top (%s)" % ("none" if anchor==null else anchor.key()))
 
 ## The break a wall anchor sends carves its band inside the wall: a niche,
 ## the wall's top stays.

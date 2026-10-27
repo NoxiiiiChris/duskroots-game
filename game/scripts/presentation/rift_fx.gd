@@ -42,6 +42,14 @@ static func _apply(material: ShaderMaterial, element: String) -> void:
 ## The focus: an octahedron crystal with three orbiting chips.
 ## Focus size (user 2026-09-26: "a little smaller", about 20 %).
 const FOCUS_SCALE := 0.8
+## The crystal draws after the transparent projections round it (the cell's
+## outline, a spell's ring): over them, never painted by them.
+const FOCUS_PRIORITY := 1
+## The chips' orbit and size (m, before FOCUS_SCALE), and how far the focus
+## reaches round its middle (m): what keeps it clear of a ghost.
+const ORBIT_RADIUS := 0.4
+const CHIP_RADIUS := 0.06
+const FOCUS_EXTENT := (ORBIT_RADIUS+CHIP_RADIUS)*FOCUS_SCALE
 
 static func make_focus(element: String) -> Node3D:
 	var root := Node3D.new()
@@ -49,6 +57,7 @@ static func make_focus(element: String) -> Node3D:
 	root.scale = Vector3.ONE*FOCUS_SCALE
 	var material := ShaderMaterial.new()
 	material.shader = FOCUS_SHADER
+	material.render_priority = FOCUS_PRIORITY
 	var look := style(element)
 	for key: String in ["core","mid","edge"]: material.set_shader_parameter(key,look[key])
 	var core := MeshInstance3D.new()
@@ -62,31 +71,27 @@ static func make_focus(element: String) -> Node3D:
 	root.add_child(orbit)
 	for i in range(3):
 		var chip := MeshInstance3D.new()
-		chip.mesh = octahedron(0.06,0.1)
+		chip.mesh = octahedron(CHIP_RADIUS,0.1)
 		chip.material_override = material
 		chip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var angle := TAU*i/3.0
-		chip.position = Vector3(cos(angle)*0.4,0.06*sin(angle*2.0),sin(angle)*0.4)
+		chip.position = Vector3(cos(angle)*ORBIT_RADIUS,0.06*sin(angle*2.0),sin(angle)*ORBIT_RADIUS)
 		orbit.add_child(chip)
 	root.set_meta("material",material)
 	return root
 
 ## The focus on the face it aims at (Graben's since 2026-10-10; Bauen's
-## since A4.8 part 8 package 8, user 2026-10-27: projected to the pointer and
-## turned to the face): over a floor at `point` it floats `hover` up, under a
-## ceiling it hangs `hover` down, on a wall it stands `off` out of it (past
-## the drawn rock) with its tip turned into the face. `lift` is the frame's bob.
+## since A4.8 part 8 package 8, user 2026-10-27: projected to the pointer):
+## over a floor at `point` it floats `hover` up, under a ceiling it hangs
+## `hover` down, on a wall it floats `off` out of it (past the drawn rock).
+## It stands upright everywhere (user 2026-10-27: turned into a wall it read
+## as a flat square seen from the front). `lift` is the frame's bob.
 static func place_focus(focus: Node3D, point: Vector3, normal: Vector3, hover: float, off: float, lift: float) -> void:
+	focus.basis = Basis.from_scale(Vector3.ONE*FOCUS_SCALE)
 	if absf(normal.y)>FaceAnchor.WALL_NORMAL_Y:
-		focus.basis = Basis.from_scale(Vector3.ONE*FOCUS_SCALE)
 		focus.global_position = point+Vector3.UP*signf(normal.y)*(hover+lift)
 		return
-	var face := Vector3(normal.x,0.0,normal.z).normalized()
-	# The crystal's own up (its tip) points into the face.
-	var up := -face
-	var side := up.cross(Vector3.UP).normalized()
-	focus.basis = Basis(side,up,side.cross(up)).scaled(Vector3.ONE*FOCUS_SCALE)
-	focus.global_position = point+face*(off+lift)
+	focus.global_position = point+Vector3(normal.x,0.0,normal.z).normalized()*off+Vector3.UP*lift
 
 static func recolor_focus(focus: Node3D, element: String) -> void:
 	var material: ShaderMaterial = focus.get_meta("material")

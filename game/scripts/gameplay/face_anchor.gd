@@ -89,6 +89,7 @@ static func of_hit(space: BuildSpace, hit_point: Vector3, hit_normal: Vector3, h
 		anchor.side = -1
 		anchor._nearest_top(space,step_in,hit_step,StructureLayer.DIRS[dir_of(across)])
 	var run := anchor._run(space,step_in,hit_step)
+	if run==NO_RUN and anchor.owner==GROUND: run = anchor._edge_run(space,step_in,hit_step)
 	if run==NO_RUN: return null
 	match anchor.face:
 		Face.UP:
@@ -164,7 +165,7 @@ func _wall(space: BuildSpace, step_in: int, hit_step: int, across: Vector2) -> b
 				var align := Vector2(front).normalized().dot(facing) if front!=Vector2i.ZERO else 0.0
 				if align<=0.0: continue
 				var score := near+ALIGN_WEIGHT*(1.0-align)
-				if score>=best or not _side(space,run,step_in,front): continue
+				if score>=best or _diagonal_open(space,run,step_in,front,facing) or not _side(space,run,step_in,front): continue
 				best = score
 				chosen = rock
 				chosen_front = front
@@ -176,6 +177,33 @@ func _wall(space: BuildSpace, step_in: int, hit_step: int, across: Vector2) -> b
 			return true
 	column = home
 	return false
+
+## True for a diagonal `front` one of whose two sides toward the ray
+## (`facing`) is open at the band: then that side is the face. A diagonal air
+## cell counts only where the rock closes them (a slanted wall cutting the
+## column's corner), so the block placed there touches rock face to face and
+## is held (the sweep of 2026-10-27 found diagonal cells chosen beside an
+## open side: refused as unsupported, the ghost apart from the outlined cell).
+func _diagonal_open(space: BuildSpace, run: Vector2i, step_in: int, front: Vector2i, facing: Vector2) -> bool:
+	if front.x==0 or front.y==0: return false
+	for side_front: Vector2i in [Vector2i(front.x,0),Vector2i(0,front.y)]:
+		if Vector2(side_front).dot(facing)>0.0 and _side(space,run,step_in,side_front): return true
+	return false
+
+## A ground hit on a column's edge whose own column has no run near it (a
+## top drawn to the column's border, found by the look sweep 2026-10-27: the
+## hit read as the lower column beside it, so it named nothing): the run of
+## a column round it whose square the hit touches, that column then the
+## anchor's; NO_RUN where none fits.
+func _edge_run(space: BuildSpace, step_in: int, hit_step: int) -> Vector2i:
+	var home := column
+	for offset: Vector2i in AROUND:
+		if offset==Vector2i.ZERO or _distance(Vector2(point.x,point.z),home+offset)>RiftTool.AIM_INSET: continue
+		column = home+offset
+		var run := _run(space,step_in,hit_step)
+		if run!=NO_RUN: return run
+	column = home
+	return NO_RUN
 
 ## The distance (m, x and z) from `at` to the square of `column`.
 static func _distance(at: Vector2, of: Vector2i) -> float:

@@ -10,9 +10,11 @@ extends RefCounted
 ## undo step is kept (a lake is an unlimited source). The water is the open
 ## water over the column's top (a lake's, a stream's under the water table:
 ## TerrainEditAuthority.water; the water model's pool or course:
-## TerrainWater.at) or the liquid of the hollow holding the level
-## (TerrainWater.below_at). Lava is no water, dry ground neither
-## ("no_water"). Reach, staleness and plot protection hold as for a break.
+## TerrainWater.at; an open pond on its own ground, user 2026-10-27:
+## TerrainPools) or the liquid of the hollow holding the level
+## (TerrainWater.below_at). Lava is no water, dry ground and a frozen pond
+## neither ("no_water"). Reach, staleness and plot protection hold as for a
+## break.
 
 const OP := "scoop"
 ## The refusal where no water stands at the aimed step.
@@ -61,5 +63,17 @@ static func depth_at(authority: TerrainEditAuthority, column: Vector2i, level: i
 	if model!=null:
 		if (model as Vector4i).z&TerrainWater.FLAG_LAVA: return -1
 		surface = maxi(surface,(model as Vector4i).x)
-	if surface==TerrainEdits.NO_WATER or surface<top or level>surface: return -1
+	if surface==TerrainEdits.NO_WATER or surface<top:
+		return 0 if level<=top and pond_at(authority,column) else -1
+	if level>surface: return -1
 	return surface-top
+
+## True where an open pond (TerrainPools: a look of its own on level ground,
+## no water of the edits or the model) covers the middle of `column` and the
+## column's ground is still the pond's own level.
+static func pond_at(authority: TerrainEditAuthority, column: Vector2i) -> bool:
+	if authority.natural==null or authority.natural.generator==null: return false
+	var middle := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
+	for pool: Dictionary in TerrainPools.of(authority.natural.generator,ChunkRuntimeCoordinator.coord_for_position(Vector3(middle.x,0.0,middle.y))):
+		if TerrainPools.open_water(pool) and TerrainPools.distance(pool,middle.x,middle.y)<0.0: return int(pool.level)==authority.height(column)
+	return false

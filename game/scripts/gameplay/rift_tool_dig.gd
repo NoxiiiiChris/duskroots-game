@@ -228,9 +228,9 @@ func submit() -> void:
 		if not held.is_empty(): floors[column] = held[0]
 	tool.ledger.effects(tool.last_result,"cut",floors)
 
-## The crystal: on an aimed wall face, off it and turned to it (its tip into
-## the face); elsewhere it floats over the aimed cell's floor. `lift` is the
-## bob of the frame.
+## The crystal: before an aimed wall face, off it and upright (RiftFx.
+## place_focus); elsewhere it floats over the aimed cell's floor. `lift` is
+## the bob of the frame.
 func place_focus(focus: Node3D, lift: float) -> void:
 	var spot := start if tool.using and not start.is_empty() else aim
 	if spot.is_empty() or not bool(spot.wall):

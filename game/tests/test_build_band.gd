@@ -48,6 +48,8 @@ const GROUND := 8
 const PILLAR := 12
 ## The lowest floor of a column filled with TerrainHollows.MAX_SPANS hollows.
 const FULL_FLOOR := -60
+## Chunk rings round the origin searched for an open pond.
+const POND_RINGS := 12
 
 ## The sounds' world as test doubles: the app with its tool's chosen material
 ## (stone) and the audio that records what it plays.
@@ -326,6 +328,15 @@ func _breaks() -> void:
 	check(_terrain(authority,scoop_roof).reason==TerrainScoop.NO_WATER and TerrainScoop.depth_at(authority,roofed,4)==2,"over a low pool the ceiling is dry, the pool's floor is not")
 	check(TerrainScoop.depth_at(authority,roofed,PILLAR)==2 and TerrainScoop.depth_at(authority,roofed,PILLAR+3)<0,"the lake over the roof stands at its top, not over its waterline")
 	authority.liquids = null
+	# An open pond (TerrainPools, a look on level ground; user 2026-10-27:
+	# scooped like a lake), the dry ground beside it not.
+	var pond_pool := _open_pond(generator)
+	check(not pond_pool.is_empty(),"seed %s holds an open pond near the origin" % SEED)
+	if not pond_pool.is_empty():
+		var in_pond := TerrainEdits.column_at(float(pond_pool.x),float(pond_pool.z))
+		var beside := TerrainEdits.column_at(float(pond_pool.x)+float(pond_pool.radius)*2.0,float(pond_pool.z))
+		check(TerrainScoop.depth_at(authority,in_pond,authority.height(in_pond))>=0 and TerrainScoop.depth_at(authority,beside,authority.height(beside))<0,
+			"an open pond's water is scooped, the ground beside it is dry (%s)" % in_pond)
 	# The scoop's keys: the sprint key (Shift) with the right click, LB with
 	# the pad's LT; the chord marks LB taken, so its release turns no piece.
 	InputBindings.install()
@@ -387,6 +398,16 @@ func _breaks() -> void:
 	check(_terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[column.x,column.y,2,4,6]]}).reason=="invalid" and _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[column.x,column.y,2]]}).reason=="invalid",
 		"a break names exactly one band per column")
 	builds.release()
+
+## The first open pond of the chunks round the origin, {} without one.
+static func _open_pond(generator: TerracedWorldGenerator) -> Dictionary:
+	for ring in range(POND_RINGS):
+		for z in range(-ring,ring+1):
+			for x in range(-ring,ring+1):
+				if maxi(absi(x),absi(z))!=ring: continue
+				for pool: Dictionary in TerrainPools.of(generator,ChunkCoord.create(x,z)):
+					if TerrainPools.open_water(pool): return pool
+	return {}
 
 func _chest(column: Vector2i, level: int) -> Dictionary:
 	return {"id":"chest:%d:%d:%d" % [column.x,level,column.y],"kind":"chest","column":column,"level":level,"rot":0,"owner":ACTOR,"data":{"matter":{}}}
@@ -494,7 +515,7 @@ func _ghosts() -> void:
 		var look := layer.material_override as ShaderMaterial
 		check(look!=null and look.shader in [RiftToolPreview.GHOST_SHADER,RiftToolPreview.GHOST_THROUGH_SHADER],"%s draws with a ghost shader" % layer.name)
 	check((preview.body.material_override as ShaderMaterial).shader==RiftToolPreview.GHOST_SHADER and (preview.grid.material_override as ShaderMaterial).shader==RiftToolPreview.GHOST_THROUGH_SHADER,
-		"the block ghost is depth-tested, the grid seen through")
+		"the block ghost has its own shader, the grid is seen through")
 	var include := FileAccess.get_file_as_string("res://art/shaders/world/dr_world_ghost.gdshaderinc")
 	check(include.contains("cutaway_discards(world_position, FRAGCOORD.xy)") and RiftToolPreview.GHOST_SHADER.code.contains("dr_world_ghost.gdshaderinc")
 		and RiftToolPreview.GHOST_THROUGH_SHADER.code.contains("depth_test_disabled"),"the ghosts are cut per fragment like the structures")
@@ -520,8 +541,53 @@ func _ghosts() -> void:
 	# cut, a colour per state, and living under the preview, so a menu that
 	# hides the tool hides it too (Codex 2026-10-27).
 	var code := BuildProjection.SHADER.code
-	check(code.contains("depth_surface_world(") and code.contains("cutaway_discards(world, FRAGCOORD.xy)") and code.contains("depth_test_disabled"),
+	check(code.contains("depth_surface_world(") and code.contains("cutaway_discards(point, FRAGCOORD.xy)") and code.contains("depth_test_disabled"),
 		"the projection draws on the rebuilt surface and goes with the cuts there")
+	# A side face's square lies on the cell's own plane, where a block placed
+	# on it touches, as on a block (user 2026-10-27); its ghost shows over the
+	# cell's drawn rock and the crystal floats past it, upright.
+	var side := FaceAnchor.new()
+	side.face = FaceAnchor.Face.SIDE
+	side.column = Vector2i(2,3)
+	side.side = FaceAnchor.dir_of(Vector2(1,0))
+	var back := FaceAnchor.new()
+	back.face = FaceAnchor.Face.SIDE
+	back.column = Vector2i(2,3)
+	back.side = FaceAnchor.dir_of(Vector2(0,-1))
+	check(is_equal_approx(BuildProjection.plane(side),3.0*SIZE) and BuildProjection.face_normal(side)==Vector3(1,0,0)
+		and is_equal_approx(BuildProjection.plane(back),3.0*SIZE) and BuildProjection.face_normal(back)==Vector3(0,0,-1),"a side face's plane is its column's edge toward the air")
+	var drawn_top := _top(Vector2i(2,3))
+	drawn_top.point = Vector3(1.2,float(GROUND)*STEP-0.25,1.7)
+	var riser := _top(Vector2i(2,3))
+	riser.normal = Vector3(1,0,0)
+	var plate_top := _top(Vector2i(2,3))
+	plate_top.owner = FaceAnchor.PLATE
+	plate_top.point = drawn_top.point
+	check(is_equal_approx(BuildProjection.level(drawn_top),float(GROUND)*STEP-0.25) and is_equal_approx(BuildProjection.level(riser),float(GROUND)*STEP)
+		and is_equal_approx(BuildProjection.level(plate_top),float(GROUND)*STEP),"a top's square lies on the drawn top it was hit on, a riser's and a plate's on the stored step")
+	check(RiftToolPreview.GHOST_SHADER.code.contains("GHOST_OWN_CELLS") and RiftToolPreview.GHOST_SHADER.code.contains("depth_test_disabled") and include.contains("own_low")
+		and not RiftToolPreview.GHOST_THROUGH_SHADER.code.contains("GHOST_OWN_CELLS"),"the block ghost goes behind what stands before its own cells only (a cliff's rock reaching into it never cuts it)")
+	# Each ghost cell carries its own space (Codex 2026-10-27: an L-shaped
+	# row's box held its empty corner, a block there never hid the ghost).
+	preview._draw_boxes([[Vector2i(2,3),GROUND,2],[Vector2i(3,3),GROUND,2],[Vector2i(3,4),GROUND+2,2]],Color.WHITE,false)
+	var arrays := (preview.body.mesh as ImmediateMesh).surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var columns: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var spans: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+	var carried := true
+	for index in range(points.size()):
+		var column := Vector2i(roundi(columns[index].x),roundi(columns[index].y))
+		var middle := Vector3((float(column.x)+0.5)*SIZE,(spans[index].x+spans[index].y)*0.5,(float(column.y)+0.5)*SIZE)
+		var inside := absf(points[index].x-middle.x)<=SIZE*0.5+0.001 and absf(points[index].z-middle.z)<=SIZE*0.5+0.001
+		if column==Vector2i(2,4) or not inside or spans[index].y<=spans[index].x: carried = false
+	check(points.size()>0 and carried,"each ghost cell's vertices carry its own column and span, the row's empty corner none")
+	check(RiftTool.FOCUS_SIDE_OFF-RiftFx.FOCUS_EXTENT>=TerrainEdits.COLUMN_METRES-0.001,"the crystal before a side face stays clear of the block its ghost shows")
+	var crystal := Node3D.new()
+	root.add_child(crystal)
+	RiftFx.place_focus(crystal,Vector3(1.5,2.0,1.0),Vector3(1,0,0),RiftTool.FOCUS_HOVER,RiftTool.FOCUS_SIDE_OFF,0.0)
+	check(crystal.basis.is_equal_approx(Basis.from_scale(Vector3.ONE*RiftFx.FOCUS_SCALE)) and crystal.global_position.is_equal_approx(Vector3(1.5+RiftTool.FOCUS_SIDE_OFF,2.0,1.0)),
+		"before a wall the crystal stands upright on the face's normal")
+	crystal.free()
 	check(BuildProjection.looks(BuildProjection.State.PLACE)!=BuildProjection.looks(BuildProjection.State.BREAK) and BuildProjection.looks(BuildProjection.State.REFUSED)[0]==RiftToolPreview.SHORT_TINT,
 		"placing, breaking and a refusal each have their colour, red only for the refusal")
 	var stand := Node3D.new()
@@ -635,6 +701,21 @@ func _verdicts() -> void:
 	authority.edits.revision += 1
 	preview._update_body()
 	check(preview.body.mesh!=drawn,"a revision draws the ghost anew")
+	# The same face hit higher (over a contour within it): its square follows
+	# the hit's height though nothing the ghost reads changed (Codex).
+	root.add_child(preview)
+	var low_hit := _top(Vector2i(3,3))
+	low_hit.point = Vector3(1.6,float(GROUND)*STEP-0.25,1.6)
+	tool.anchor = low_hit
+	preview._update_body()
+	var low_plane: float = preview.projection._plane.y
+	var high_hit := _top(Vector2i(3,3))
+	high_hit.point = Vector3(1.6,float(GROUND)*STEP,1.6)
+	tool.anchor = high_hit
+	preview._update_body()
+	check(low_hit.same(high_hit) and is_equal_approx(low_plane,float(GROUND)*STEP-0.25) and is_equal_approx(preview.projection._plane.y,float(GROUND)*STEP),
+		"a top's square follows the hit's height within the same face")
+	root.remove_child(preview)
 	var aim := RiftToolAim.new()
 	aim.tool = tool
 	var hit := _at(Vector2i(1,2),Vector2(0.5,0.5),GROUND)

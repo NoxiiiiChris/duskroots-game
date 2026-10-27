@@ -48,6 +48,10 @@ const PROP_ENERGY_STEPS := 4
 const MESSAGE_SECONDS := 1.6
 ## Height (m) the crystal floats above the surface of the selected cell.
 const FOCUS_HOVER := 0.9
+## How far (m) the crystal floats before a side face's plane in Bauen: past
+## the block a ghost shows on it and the crystal's own reach (user
+## 2026-10-27: no crystal cutting the ghost).
+const FOCUS_SIDE_OFF := TerrainEdits.COLUMN_METRES+RiftFx.FOCUS_EXTENT
 ## Metres a terrain hit is pushed into the ground to pick its column.
 const AIM_INSET := 0.06
 
@@ -517,6 +521,8 @@ func _process(delta: float) -> void:
 		else:
 			if anchor!=null: breaking = anchor
 			hold.tick(delta)
+	# The ghosts first: the crystal floats over the ghost drawn this frame.
+	ghosts.update()
 	var feet: Vector3 = app.player.global_position
 	var right: Vector3 = app.camera.global_transform.basis.x
 	right = Vector3(right.x,0.0,right.z).normalized()
@@ -524,13 +530,21 @@ func _process(delta: float) -> void:
 	var time := _clock
 	var hand := feet+right*0.75+Vector3.UP*(1.05+0.06*sin(time*2.2))
 	if digging() and target_column!=null:
-		# Graben: the crystal sits on the aimed wall, turned to it (RiftToolDig).
+		# Graben: the crystal floats before the aimed wall (RiftToolDig).
 		digger.place_focus(focus,0.04*sin(time*2.2))
 	elif building() and anchor!=null:
 		# Bauen (user 2026-10-27): the crystal goes with the pointer on the
-		# aimed face, over a floor, under a ceiling, off a wall past its drawn
-		# rock and turned to it; its projection marks the cell.
-		RiftFx.place_focus(focus,anchor.point,anchor.normal,FOCUS_HOVER,BuildProjection.RELIEF_REACH,0.04*sin(time*2.2))
+		# aimed face, over a floor, under a ceiling, before a side face on its
+		# normal past the block a ghost shows there, upright; its projection
+		# marks the cell.
+		var at := anchor.point
+		var normal := anchor.normal
+		var hover := FOCUS_HOVER
+		if anchor.face==FaceAnchor.Face.SIDE:
+			normal = BuildProjection.face_normal(anchor)
+			at[0 if normal.x!=0.0 else 2] = BuildProjection.plane(anchor)
+		elif anchor.face==FaceAnchor.Face.UP: hover = maxf(hover,ghosts.ghost_top-at.y+RiftFx.FOCUS_EXTENT)
+		RiftFx.place_focus(focus,at,normal,hover,FOCUS_SIDE_OFF,0.04*sin(time*2.2))
 	elif terrain_mode() and target_column!=null:
 		# The crystal floats centred over the selected cell (user 2026-09-28:
 		# not on the pointer, which may be hidden later), on its surface.
@@ -553,4 +567,3 @@ func _process(delta: float) -> void:
 	(focus.get_node("Crystal") as Node3D).rotation.y = time*0.7
 	beam.visible = using and terrain_mode()
 	if beam.visible: RiftFx.update_beam(beam,hand,focus.global_position)
-	ghosts.update()
