@@ -1,1 +1,0 @@
-{"v":2,"resource":"cpu@AirvonChristian","mode":"exclusive","holder":"AirvonChristian--7a7c981d-99fa-4b3e-8180-8c786abe3f2d","machine":"AirvonChristian","reason":"bench_cover --structures A/B (cover round structures on a worker, claude/fish-f2)","acquiredAt":1793103181671,"updatedAt":1793103234192,"expiresAt":1793105581671}
