@@ -4,7 +4,7 @@ extends SceneTree
 ## length and its element's scale as a material; the classes' health times
 ## the size; the fall's fish bones (a large fish one or two) and its scale
 ## with SCALE_CHANCE; the nine materials appended in order, coloured, not
-## buildable, named in English and German. Then headless in the real app on
+## buildable, named in English and German, each with its icon (atlas v8). Then headless in the real app on
 ## SwimStage (a lake 2 m deep), with a FishSpawner whose director credits
 ## the player: a blow finds a fish (never as a bystander that holds a
 ## creature's blow), a projectile's flight and the aim find it like another
@@ -110,6 +110,7 @@ func _check_materials() -> void:
 		var id := ids[index]
 		check(MaterialRegistry.index_of(id)==first+index,"%s is appended at %d (index %d)" % [id,first+index,MaterialRegistry.index_of(id)])
 		check(MaterialRegistry.COLOURS.has(id) and not MaterialRegistry.buildable(id),"%s has its colour and is an ingredient" % id)
+		check(AbilityIcons.icons().has("mat_"+id),"%s has its icon in the atlas" % id)
 		var name: Dictionary = (strings as Dictionary).get("MAT_"+id.to_upper(),{}) if strings is Dictionary else {}
 		check(not str(name.get("en","")).is_empty() and not str(name.get("de","")).is_empty(),"%s is named in English and German" % id)
 	for kind: String in Fish.kinds():

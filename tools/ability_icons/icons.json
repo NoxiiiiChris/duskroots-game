@@ -26,7 +26,10 @@
   "W6": {"file": "2026-10-15_codex_W6_r1_g48_c1_snap48.png", "grid": "3x2"},
   "M6": {"file": "2026-10-24_codex_M6_r1_g48_c1_snap48.png", "grid": "3x2"},
   "M7": {"file": "2026-10-24_codex_M7_r1_g48_c1_snap48.png", "grid": "3x2"},
-  "W8": {"file": "2026-10-26_codex_W8_r1_g48_c2_snap48.png", "grid": "3x2"}
+  "W8": {"file": "2026-10-26_codex_W8_r1_g48_c2_snap48.png", "grid": "3x2"},
+  "M8": {"file": "2026-10-27_codex_M8_r1_g48_c1_snap48.png", "grid": "3x2"},
+  "M9": {"file": "2026-10-27_codex_M9_r1_g48_c1_snap48.png", "grid": "3x2"},
+  "M10": {"file": "2026-10-27_codex_M10_r1_g48_c1_snap48.png", "grid": "3x2"}
  },
  "icons": [
   {"id": "strike", "name": "Rissschlag", "layer": "fight", "sheet": "S0", "picture": 1, "colour": "player"},
@@ -132,6 +135,15 @@
   {"id": "mat_iron_block", "name": "Eisenblock", "layer": "material", "sheet": "M7", "picture": 4, "colour": "own"},
   {"id": "mat_silver_block", "name": "Silberblock", "layer": "material", "sheet": "M6", "picture": 3, "colour": "own"},
   {"id": "mat_dusk_stone", "name": "Dämmerstein", "layer": "material", "sheet": "M6", "picture": 4, "colour": "own"},
+  {"id": "mat_fish_bone", "name": "Gräten", "layer": "material", "sheet": "M9", "picture": 3, "colour": "own"},
+  {"id": "mat_scale_nature", "name": "Moosschuppe", "layer": "material", "sheet": "M8", "picture": 4, "colour": "own"},
+  {"id": "mat_scale_earth", "name": "Erdschuppe", "layer": "material", "sheet": "M8", "picture": 2, "colour": "own"},
+  {"id": "mat_scale_water", "name": "Nebelschuppe", "layer": "material", "sheet": "M8", "picture": 5, "colour": "own"},
+  {"id": "mat_scale_flame", "name": "Glutschuppe", "layer": "material", "sheet": "M8", "picture": 1, "colour": "own"},
+  {"id": "mat_scale_frost", "name": "Frostschuppe", "layer": "material", "sheet": "M8", "picture": 3, "colour": "own"},
+  {"id": "mat_scale_sun", "name": "Sonnenschuppe", "layer": "material", "sheet": "M8", "picture": 6, "colour": "own"},
+  {"id": "mat_scale_moon", "name": "Mondschuppe", "layer": "material", "sheet": "M10", "picture": 1, "colour": "own"},
+  {"id": "mat_scale_star", "name": "Sternschuppe", "layer": "material", "sheet": "M10", "picture": 4, "colour": "own"},
   {"id": "element_nature", "name": "Natur", "layer": "element", "sheet": "E1", "picture": 1, "colour": "own"},
   {"id": "element_earth", "name": "Erde", "layer": "element", "sheet": "E1", "picture": 2, "colour": "own"},
   {"id": "element_water", "name": "Wasser", "layer": "element", "sheet": "E1", "picture": 3, "colour": "own"},

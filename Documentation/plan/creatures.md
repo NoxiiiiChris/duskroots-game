@@ -246,8 +246,8 @@ Decided for the game (user 2026-10-24):
   ingredient drop's sound); the roll is seeded by its spawn id and its count of falls. The materials are appended to
   `MaterialRegistry.IDS` (`fish_bone`, `scale_<element>` in `Entity`'s order; ingredients whose use is decided
   later), named Gräten, Moos-, Erd-, Nebel-, Glut-, Frost-, Sonnen-, Mond- and Sternschuppe (Fish Bones; Moss, Earth,
-  Mist, Ember, Frost, Sun, Moon, Star Scale). Their icons go through the icon pipeline with the user's review (eight
-  individually painted scales, user 2026-10-27). Checked by `game/tests/test_fish_vitals.gd`.
+  Mist, Ember, Frost, Sun, Moon, Star Scale). Their icons (eight individually painted scales and the bones, user
+  2026-10-27) are in ability icons v8 (`ability-icons.md`). Checked by `game/tests/test_fish_vitals.gd`.
 - **Fish performance (user 2026-10-26: the frame rate dropped visibly near fish):** measured with
   `game/tests/bench_fish.gd` (the real game, seed 1, by the nearest river: 120 fish in 13 chunks; windowed, in a
   measuring window, the two runs back to back): before 30.5 fps with the fish and 50.3 without, their bodies 9.7 ms a
