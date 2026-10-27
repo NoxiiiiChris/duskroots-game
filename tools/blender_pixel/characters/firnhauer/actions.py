@@ -1,7 +1,8 @@
 """Firnhauer Blender Actions (keying in tools/blender_pixel/creature_actions.py).
 
 The stance every clip stands on, the rig gate's stress poses, the pose-style test idle (keyed pose by pose,
-below) and every clip in which the mammoth moves: the gaits with their starts, stops, curves and changes and
+below; the base idle keys the same poses), the other keyed clips (idles.py) and every clip in which the
+mammoth moves: the gaits with their starts, stops, curves and changes and
 the turns on the spot, planned in gaits.py as functions of time and sampled at the 100 ms beat (locomotion
 quality rule, user 2026-10-01/02). Pose parts, bone axes, the stance and the gate's poses: poses.py (the calf
 keys the same poses on its own rig, characters/firnhauer_calf/actions.py).
@@ -26,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import creature_actions as ca  # noqa: E402
 
-poses, = ca.local_modules(HERE, ["poses"])
+poses, idles = ca.local_modules(HERE, ["poses", "idles"])
 CHAR = json.loads((HERE / "character.json").read_text())
 PREFIX = CHAR["prefix"]
 ANIMS = CHAR["animations"]
@@ -34,6 +35,8 @@ PLANNED = "plan" in CHAR["rig_setup"]
 # the gaits are planned on rig_setup.plan: a rig being measured (no plan yet) builds without them
 gaits = ca.local_modules(HERE, ["gaits"])[0] if PLANNED else None
 GATE_CLIPS = ("stance", "rig_stress")
+BASE_IDLE = "idle"   # the pose-style test idle as approved (user 2026-10-27): the same poses, exported
+KEYED = {BASE_IDLE: lambda body: style_idle(body), **idles.CLIPS}   # keyed clip -> its poses (idles.py)
 
 
 def style_idle(body) -> list[dict]:
@@ -70,6 +73,13 @@ def action_keys(style: dict | None = None) -> dict[str, dict[int, dict]]:
     if "style_idle" in ANIMS:
         keys[ANIMS["style_idle"]["action"]] = ca.keyed(fixed(style_idle(
             poses.Body(CHAR, amp=_amp(style, ANIMS["style_idle"])))))
+    for name, clip_poses in KEYED.items():
+        if name in ANIMS:
+            made = clip_poses(poses.Body(CHAR, amp=_amp(style, ANIMS[name])))
+            if len(made) != len(ANIMS[name]["frame_durations_ms"]):
+                raise ValueError(f"{name}: {len(made)} poses, character.json times "
+                                 f"{len(ANIMS[name]['frame_durations_ms'])}")
+            keys[ANIMS[name]["action"]] = ca.keyed(fixed(made))
     amp = _amp(style, {}, gaits.STYLE)
     plan = gaits.KIT if amp == gaits.STYLE else gaits.kit_for(amp)
     for name, clip in gaits.KIT.clips.items():
@@ -87,8 +97,7 @@ def planned_frames() -> dict[str, list[int]]:
     if not PLANNED:
         return {}
     clips = [*GATE_CLIPS, *(name for name, clip in gaits.CLIPS.items() if clip.motion)]
-    if "style_idle" in ANIMS:
-        clips.append("style_idle")
+    clips += [name for name in ("style_idle", *KEYED) if name in ANIMS]
     return {ANIMS[clip]["action"]: ANIMS[clip]["sample_frames"] for clip in clips}
 
 

@@ -1,7 +1,7 @@
 """Locomotion review of the Firnhauer and its calf before their export (plain Python driver).
 
     python3 tools/blender_pixel/characters/firnhauer/gait_preview.py <creature> render [<clip> ...]
-    python3 tools/blender_pixel/characters/firnhauer/gait_preview.py <creature> page
+    python3 tools/blender_pixel/characters/firnhauer/gait_preview.py <creature> page [<row> ...]
 
 render: every planned clip of character.json (the ones with "travel", and the stance) rendered from the
 master in eight directions and posted in look C+ (creature_layers.post_character); a clip this tool already
@@ -13,6 +13,10 @@ also refuses a planted foot that drifts), the walks of gait_review.py (start, lo
 changes, turns on the spot, as GaitWalker plays them) and one page that plays them in every direction with
 the body stepping on by each pose's way and a print where a foot stands:
 build/gait_review/<creature>/index.html with its frames beside it (cropped, lossless WebP; open in Safari).
+With <row>s the page shows only the section "Clips" (build/gait_review/<creature>/clips/index.html; the gaits
+keep their own review): each row a keyed clip
+or a chain of them played in place, clips joined by "+", a repeat as "*n" (graze_in+graze*2+graze_out);
+render the keyed clips first (render <clip> ...).
 gait_review.py itself reads an exported runtime; the C+ creatures are not exported before their approval.
 """
 from __future__ import annotations
@@ -122,9 +126,31 @@ def _library(creature: str, char: dict, prof: dict, clips: list[str]) -> dict:
     return library
 
 
-def page(creature: str) -> Path:
+KEYED_TITLE = "Clips"
+KEYED_DIR = "clips"   # build/gait_review/<creature>/clips/: the page of keyed clips
+
+
+def keyed_rows(char: dict, rows: list[str]) -> list[dict]:
+    """Review rows of keyed clips played in place ("a+b*2+c": clips in order, a repeat as *n), each pose as
+    [clip, pose, turn 0, ms] like gait_review's walks."""
+    out = []
+    for row in rows:
+        frames = []
+        for part in row.split("+"):
+            clip, _, times = part.partition("*")
+            if clip not in char["animations"]:
+                raise SystemExit(f"{row}: no clip {clip!r}")
+            durations = char["animations"][clip]["frame_durations_ms"]
+            frames += [[clip, pose, 0, ms] for _ in range(int(times or 1)) for pose, ms in enumerate(durations)]
+        out.append({"kind": "new", "label": f"{row.replace('+', ' → ')} ({sum(f[3] for f in frames)} ms)",
+                    "frames": frames})
+    return out
+
+
+def page(creature: str, rows: list[str] | None = None) -> Path:
     char, prof = build.load(creature)
-    clips = planned(char)
+    keyed = keyed_rows(char, rows or [])
+    clips = sorted({f[0] for row in keyed for f in row["frames"]}) if keyed else planned(char)
     stamps, stamp = load_stamps(creature), master_stamp(char)
     pixel = creature_layers.SPRITES / creature / "pixel" / "main"
     depth = depth_dir(creature, char)
@@ -133,8 +159,8 @@ def page(creature: str) -> Path:
     if stale:
         raise SystemExit(f"not rendered from the master as it is now: {stale[:6]}: run render first")
     library = _library(creature, char, prof, clips)
-    sections = gait_review._sections(library, {}, None)
-    out = OUT / creature
+    sections = [{"id": "keyed", "title": KEYED_TITLE, "rows": keyed}] if keyed else gait_review._sections(library, {}, None)
+    out = OUT / creature / KEYED_DIR if keyed else OUT / creature   # never over the gaits' approved page
     shutil.rmtree(out / "frames", ignore_errors=True)
     crops = {}
     shown = {frame[0] for section in sections for row in section["rows"] for frame in row["frames"]}
@@ -262,4 +288,4 @@ if __name__ == "__main__":
     if mode == "render":
         render(creature, rest)
     else:
-        print("PAGE", page(creature))
+        print("PAGE", page(creature, rest))

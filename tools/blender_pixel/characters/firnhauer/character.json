@@ -43,7 +43,10 @@
       "herd": "the lead animal's alarm call (the herd closes up, calves go under the adults), a ring hold around the calves (facing out, head low, tusks forward) and a trunk greeting",
       "scoop": "the slow gait scoops, plus a standing clear_patch clip (clears a spot, e.g. before grazing or for a bed)",
       "pose_style": "deutlich for the gaits and for the keyed clips (user 2026-10-26, pose-style test sheet of walk and idle in neutral, deutlich and stark): the pose parts' amplitude 1.3 (poses.Body.amp; it scales the offsets from the stance, never the stance or the feet, so a gait keeps its pace); gaits: gaits.STYLE, keyed clips: their animation's pose_style body",
-      "frame_counts": "the pose counts named in the questions are proposals; each clip's count is set from its phases at build and shown"
+      "frame_counts": "the pose counts named in the questions are proposals; each clip's count is set from its phases at build and shown",
+      "idles_built": "user 2026-10-27: the base idle is the pose-style test idle as approved (its 8 poses, 300 ms each); graze as graze_in, a graze loop the game holds and graze_out; snow_shower's snow is a modelled effect (snow lumps and clouds like the dust clouds, sucked up, blown over back and crest, falling) built in the FX package, the clip is the body; scent and twitch as proposed (10 x 200 ms, 6 x 100 ms); built and approved by the user 2026-10-27 on the clip review (gait_preview.py page with rows: idle, graze_in+graze*2+graze_out, snow_shower, scent, twitch+idle+twitch); the raised trunk of scent and the snow shower rises from its root (poses.Body.p trunk_lift, TRUNK_LIFT_SHARE), the curl alone only rolled the tip forward",
+      "trunk_helicopter_built": "user 2026-10-27: in (the trunk rises, 3 poses), a loop the game holds for 2 to 3 rounds (the trunk circles once, 8 poses of 100 ms) and out (3 poses); the body bobs, the ears flap",
+      "combat_built": "user 2026-10-27: stomp = a rear onto the hind legs, both forefeet raised and slammed into the snow together (the shockwave from the impact, about 10 poses); trumpet = in (head up, trunk steep, ears spread wide, mouth open, 4 poses), a threat hold the game keeps (the trunk bobbing, 4 poses; the trumpet sound on its first beat) and out (3 poses); the standing tusk swing as tusk_swing_l and tusk_swing_r (the head winds up to one side and sweeps the tusks to the other, about 8 poses each); charge_hit_l/r as decided before (the charge's planned stop with a tusk thrust)"
     },
     "fx": {
       "clips": "environment attacks with modelled effects: stomp shockwave (snow and ground clumps, crack star, snow dust), ice_spikes (a line of ice crystals breaking out of the ground ahead), frost_breath (a modelled frost cloud from the trunk and an ice crust; freezes puddles and stream edges for a while), the charge impact (snow clumps, ice splinters, a dust cloud)",
@@ -68,14 +71,23 @@
     "note": "mount readiness (user 2026-10-27, decisions.riding): every exported clip carries the seat anchor (seat_anchors.py, measured on the master) and every posted frame its depth image (mount_depth.py, from the data pass in creature_layers)",
     "mesh": "FIRNHAUER_GEO_body",
     "seat": {
-      "at_m": [0.05, -1.85, 4.9],
+      "at_m": [
+        0.05,
+        -1.85,
+        4.9
+      ],
       "radius_m": 0.45,
       "note": "on the neck right behind the head, on top of the crest's crystals there (the top of the body 4.83-4.99 m at y -1.9 to -1.8, probe 2026-10-27), on the body's middle; it moves with the skin within radius_m (neck, head and front spine weights)"
     },
     "rest_clip": "stance",
     "depth_step_px": 4,
-    "clips": ["*"],
-    "except": ["rig_stress", "style_idle"]
+    "clips": [
+      "*"
+    ],
+    "except": [
+      "rig_stress",
+      "style_idle"
+    ]
   },
   "source_model": {
     "file": "art/blender/creatures/firnhauer/source/firnhauer_adult_smartrig_source.glb",
@@ -7595,6 +7607,464 @@
         ]
       },
       "travel": true
+    },
+    "idle": {
+      "action": "FIRNHAUER_IDLE",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+      ],
+      "frame_semantics": [
+        "stance",
+        "breathing in",
+        "weight to the right, trunk swings",
+        "trunk curls, the left ear flaps",
+        "breathing out",
+        "weight to the left, trunk back",
+        "the scoop opens, the right ear flaps",
+        "settling"
+      ],
+      "frame_count_rationale": "the pose-style test idle as approved (user 2026-10-27): 8 held poses of 300 ms, a 2.4 s breath",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "graze_in": {
+      "action": "FIRNHAUER_GRAZE_IN",
+      "frame_start": 1,
+      "frame_end": 8,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "neck lowers",
+        "trunk reaches down",
+        "scoop opens",
+        "at the snow"
+      ],
+      "frame_count_rationale": "from the stance down to the snow in 0.8 s; ends on the graze loop's base pose",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "graze": {
+      "action": "FIRNHAUER_GRAZE",
+      "frame_start": 1,
+      "frame_end": 28,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        300,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "sweep left",
+        "through",
+        "sweep right",
+        "back",
+        "left again",
+        "right again",
+        "pluck",
+        "tug",
+        "to the mouth",
+        "chew",
+        "chew",
+        "chew",
+        "chew, lowering",
+        "back to the snow"
+      ],
+      "frame_count_rationale": "the loop the game holds while grazing (user 2026-10-27: in, loop, out): two sweeps, pluck and tug, the bite to the mouth (held 300 ms) and three chews, 2.9 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "graze_out": {
+      "action": "FIRNHAUER_GRAZE_OUT",
+      "frame_start": 1,
+      "frame_end": 8,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "head lifts",
+        "trunk rises",
+        "a touch past the stance",
+        "stance"
+      ],
+      "frame_count_rationale": "from the snow back to the stance in 0.8 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "snow_shower": {
+      "action": "FIRNHAUER_SNOW_SHOWER",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        300,
+        200,
+        200,
+        300,
+        200,
+        200,
+        100,
+        100,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "down to the snow",
+        "scoop opens",
+        "suck (held)",
+        "lift",
+        "over the head",
+        "blow (held)",
+        "sweep right",
+        "sweep left",
+        "shake",
+        "shake back",
+        "settle",
+        "stance"
+      ],
+      "frame_count_rationale": "the body of the snow shower (user 2026-10-27: the snow is a modelled effect of the FX package), 2.4 s; the suck and the blow held 300 ms, the shake in two quick poses",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "scent": {
+      "action": "FIRNHAUER_SCENT",
+      "frame_start": 1,
+      "frame_end": 20,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "trunk rises",
+        "ears spread",
+        "trunk high",
+        "sniff left",
+        "sniff right",
+        "sniff left",
+        "sniff right",
+        "trunk lowers",
+        "down",
+        "stance"
+      ],
+      "frame_count_rationale": "trunk up, four sniffs to either side, back down, 2.0 s (user 2026-10-27, as proposed); the alarm's lead-in",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "twitch": {
+      "action": "FIRNHAUER_TWITCH",
+      "frame_start": 1,
+      "frame_end": 12,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "ear flaps out",
+        "ear flaps back",
+        "out again",
+        "settling",
+        "tail settles",
+        "stance"
+      ],
+      "frame_count_rationale": "one ear flaps, the tail's tuft swishes, 0.6 s (user 2026-10-27, as proposed)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
     }
   },
   "runtime": {

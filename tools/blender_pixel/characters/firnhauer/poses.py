@@ -35,6 +35,7 @@ STANCE_DROP = 0.17          # adult master m (10 cm) the body stands below the r
                             # stance test B: legs slightly bent, the walk's farthest poses dip at most 6 cm more)
 TRUNK = tuple(f"TRUNK.{k}" for k in range(1, 7))
 TRUNK_CURL_SHARE = (0.3, 0.6, 0.85, 1.0, 1.1, 1.2)   # a trunk curl grows from the root (in the face) to the tip
+TRUNK_LIFT_SHARE = (1.0, 1.0, 0.9, 0.8, 0.6, 0.5)    # a trunk lift turns it from the root: the whole trunk rises
 TAIL = ("TAIL.1", "TAIL.2", "TAIL.3")
 TAIL_SHARE = (0.6, 1.0, 1.3)
 
@@ -68,14 +69,15 @@ class Body:
     def p(self, drop: float = 0.0, lean: float = 0.0, roll: float = 0.0, shift: float = 0.0,
           pelvis: tuple = (0, 0, 0), spine: tuple = (0, 0, 0), withers: tuple = (0, 0, 0), neck: tuple = (0, 0, 0),
           head: tuple = (0, 0, 0), jaw: float = 0.0, ears: tuple = (0.0, 0.0), ear_l: tuple | None = None,
-          ear_r: tuple | None = None, trunk: tuple = (0.0, 0.0), scoop: float = 0.0, tail: tuple = (0.0, 0.0),
-          tail_wave: float = 0.0, feet: dict | None = None) -> dict:
+          ear_r: tuple | None = None, trunk: tuple = (0.0, 0.0), trunk_lift: float = 0.0, scoop: float = 0.0,
+          tail: tuple = (0.0, 0.0), tail_wave: float = 0.0, feet: dict | None = None) -> dict:
         """A pose on the stance: drop = COG down (adult m), lean = forward lean (deg), roll = bank to its right,
         shift = COG forward (adult m); pelvis / spine (SPINE.1) / withers (SPINE.2 and SPINE.3 alike) / neck /
         head = rot (x pitch, y, z turn) deg; jaw = mouth open (deg); ears = (laid back, spread) of both, ear_l /
         ear_r one ear's own (back, spread); trunk = (curl forward and up, swing to the model's left) shared out
-        from root to tip; scoop = the tip folded up (deg, - = opened down); tail = (lift back, swing to the left),
-        tail_wave = a sideways S-wave along the tail (deg); feet = {limb: (forward, up) or (inward, forward, up)}
+        from root to tip; trunk_lift = the whole trunk raised from its root (deg, on top of the curl: scent,
+        trumpet, the snow shower over the head); scoop = the tip folded up (deg, - = opened down); tail = (lift
+        back, swing to the left), tail_wave = a sideways S-wave along the tail (deg); feet = {limb: (forward, up) or (inward, forward, up)}
         adult m off the stance (up from the ground: each control stands rig_setup.pad_float lower, as the model's
         pads float a little above its ground)."""
         s, a = self.scale, self.amp
@@ -90,9 +92,9 @@ class Body:
             back, spread = own if own is not None else ears
             if back or spread:
                 pose[bone] = {"rot": (-back * a, 0.0, sign * spread * a)}
-        if any(trunk):
-            for bone, share in zip(TRUNK, TRUNK_CURL_SHARE):
-                pose[bone] = {"rot": (trunk[0] * share * a, 0.0, trunk[1] * share * a)}
+        if any(trunk) or trunk_lift:
+            for bone, share, lift in zip(TRUNK, TRUNK_CURL_SHARE, TRUNK_LIFT_SHARE):
+                pose[bone] = {"rot": ((trunk[0] * share + trunk_lift * lift) * a, 0.0, trunk[1] * share * a)}
         if scoop:
             pose["SCOOP"] = {"rot": (scoop * a, 0.0, 0.0)}
         if any(tail) or tail_wave:

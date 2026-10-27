@@ -146,5 +146,21 @@ class PreloadTests(unittest.TestCase):
         self.assertIn("fehlende Frames", out["status_after_cached_failure"])
 
 
+class KeyedRowTests(unittest.TestCase):
+    CHAR = {"animations": {"graze_in": {"frame_durations_ms": [200, 200]}, "graze": {"frame_durations_ms": [300]},
+                           "twitch": {"frame_durations_ms": [100]}}}
+
+    def test_a_chain_plays_its_clips_in_order_with_repeats(self):
+        row, = gait_preview.keyed_rows(self.CHAR, ["graze_in+graze*2"])
+        self.assertEqual(row["frames"], [["graze_in", 0, 0, 200], ["graze_in", 1, 0, 200],
+                                         ["graze", 0, 0, 300], ["graze", 0, 0, 300]])
+        self.assertIn("1000 ms", row["label"])
+
+    def test_one_row_per_argument_and_an_unknown_clip_stops(self):
+        self.assertEqual(len(gait_preview.keyed_rows(self.CHAR, ["twitch", "graze"])), 2)
+        with self.assertRaises(SystemExit):
+            gait_preview.keyed_rows(self.CHAR, ["graze_in+grazing"])
+
+
 if __name__ == "__main__":
     unittest.main()
