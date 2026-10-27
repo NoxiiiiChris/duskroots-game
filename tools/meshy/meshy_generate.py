@@ -12,7 +12,10 @@ number of variants and the real size. The stages are:
 
 Every run without --dry-run needs --max-credits; a run that would cost more, or more than
 the account's balance, is refused before anything is sent. A task id is written to the
-manifest before it is polled, so a resumed run never creates the same task twice.
+manifest before it is polled, so a resumed run never creates the same task twice; a create
+is marked in the manifest before its request, so a create whose answer was lost (it may be
+paid) is never sent again until the user adopts its task id (--adopt) or abandons it
+(--abandon) after looking in the Meshy dashboard.
 
 Output, never under game/: ~/Desktop/Duskroot_Archive/source_models/<date>_meshy_<batch>/
 with the GLBs, thumbnails, contact sheets, manifest.json and SHA256SUMS.
@@ -37,6 +40,10 @@ REPO = Path(__file__).resolve().parents[2]
 ARCHIVE = Path.home() / "Desktop" / "Duskroot_Archive" / "source_models"
 ALLOWED_IMAGE_ROOTS = [REPO, Path.home() / "Downloads" / "Inspo", ARCHIVE]
 STAGES = ("mesh", "texture", "rig")
+# A create's record before its POST is CREATING; an answer that does not prove the request was
+# refused makes it UNRESOLVED. Only a 4xx answer proves nothing was created (REFUSED).
+UNRESOLVED_STATES = {"CREATING", "UNRESOLVED"}
+TASK_ID_PATTERN = re.compile(r"^[A-Za-z0-9-]{8,64}$")
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]{1,47}$")
 DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MAX_VARIANTS = 4
@@ -92,6 +99,29 @@ def item_state(manifest: dict, item_id: str) -> dict:
 
 def stage_done(record: dict | None) -> bool:
     return bool(record) and record.get("status") == "SUCCEEDED" and bool(record.get("files"))
+
+
+def unresolved(record: dict | None) -> bool:
+    """A create that may have reached Meshy without its task id coming back (a lost answer,
+    a server error, a crash mid-request): it may be paid, so it is never sent again until
+    the user adopts its task id or abandons it (--adopt / --abandon)."""
+    return bool(record) and not record.get("task_id") and record.get("status") in UNRESOLVED_STATES
+
+
+def record_key(item_id: str, stage: str, variant: int | None) -> str:
+    return f"{item_id}:rig" if stage == "rig" else f"{item_id}:{stage}:{variant}"
+
+
+def find_record(manifest: dict, key: str) -> dict | None:
+    parts = key.split(":")
+    state = manifest.get("items", {}).get(parts[0])
+    if state is None:
+        return None
+    if parts[1:] == ["rig"]:
+        return state.get("rig")
+    if len(parts) == 3 and parts[1] in ("mesh", "texture"):
+        return state["variants"].get(parts[2], {}).get(parts[1])
+    return None
 
 
 def pending(plan: dict, manifest: dict, stage: str, only: set[str]) -> list[tuple[dict, int | None, dict | None]]:
@@ -263,13 +293,19 @@ def run_stage(client: MeshyClient, plan: dict, manifest: dict, manifest_path: Pa
                 print(f"{label}: resuming task {record['task_id']}")
             else:
                 endpoint, payload, recorded = build_request(stage, item, state, variant)
-                task_id = client.create_task(endpoint, payload)
-                record = {"endpoint": endpoint, "task_id": task_id, "request": recorded,
-                          "created": now(), "status": "PENDING"}
+                record = {"endpoint": endpoint, "request": recorded, "created": now(), "status": "CREATING"}
                 if stage == "rig":
                     state["rig"] = record
                 else:
                     state["variants"].setdefault(str(variant), {})[stage] = record
+                write_json_atomic(manifest_path, manifest)  # the mark is safe before the POST
+                try:
+                    task_id = client.create_task(endpoint, payload)
+                except ApiError as error:
+                    refused = error.code is not None and 400 <= error.code < 500
+                    record["status"] = "REFUSED" if refused else "UNRESOLVED"
+                    raise
+                record.update({"task_id": task_id, "status": "PENDING"})
                 write_json_atomic(manifest_path, manifest)  # the id is safe before the wait
                 print(f"{label}: created task {task_id}")
             task = client.wait_task(endpoint, record["task_id"])
@@ -287,6 +323,10 @@ def run_stage(client: MeshyClient, plan: dict, manifest: dict, manifest_path: Pa
                     record.pop("task_id", None)  # a failed task is refunded; a rerun creates a new one
                 write_json_atomic(manifest_path, manifest)
             print(f"{label}: FAIL {error}")
+            if unresolved(record):
+                print(f"{label}: the create may have been accepted and paid; it is not sent again. Look it up "
+                      f"in the Meshy dashboard, then --adopt {record_key(item['id'], stage, variant)}=<task id> "
+                      f"or, if no task exists, --abandon {record_key(item['id'], stage, variant)}")
             if error.code in STOP_CODES:
                 print("stopping: the API refused the request (input, key, credits or permission)")
                 break
@@ -306,11 +346,33 @@ def apply_picks(plan: dict, manifest: dict, picks: list[str]) -> None:
         state["picked"] = int(raw)
 
 
+def resolve_creates(manifest: dict, adopt: list[str], abandon: list[str]) -> None:
+    """The user's answer to an unresolved create: its task id from the Meshy dashboard
+    (resumed by the next run, free), or abandoned when no task exists (created again)."""
+    for entry in adopt:
+        key, _, task_id = entry.partition("=")
+        record = find_record(manifest, key)
+        if not unresolved(record):
+            raise PlanError(f"--adopt {entry!r}: {key} is no unresolved create")
+        if not TASK_ID_PATTERN.match(task_id):
+            raise PlanError(f"--adopt {entry!r}: expected <key>=<task id>")
+        record.update({"task_id": task_id, "status": "PENDING", "adopted": now()})
+    for key in abandon:
+        record = find_record(manifest, key)
+        if not unresolved(record):
+            raise PlanError(f"--abandon {key!r}: no unresolved create")
+        record.update({"status": "ABANDONED", "abandoned": now()})
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("plan", type=Path, help="batch plan JSON")
     parser.add_argument("--stage", choices=STAGES, help="the stage to run")
     parser.add_argument("--pick", action="append", default=[], help="<item id>=<variant> after the mesh review")
+    parser.add_argument("--adopt", action="append", default=[],
+                        help="<item>:<stage>:<variant>=<task id> (or <item>:rig=...) for an unresolved create")
+    parser.add_argument("--abandon", action="append", default=[],
+                        help="<item>:<stage>:<variant> (or <item>:rig): an unresolved create Meshy has no task for")
     parser.add_argument("--only", help="comma-separated item ids")
     parser.add_argument("--dry-run", action="store_true", help="show tasks and credits, send nothing")
     parser.add_argument("--max-credits", type=int, help="hard cap for this run (required to send)")
@@ -338,6 +400,15 @@ def main(argv: list[str] | None = None) -> int:
         write_json_atomic(manifest_path, manifest)
         print("picks saved: " + ", ".join(args.pick))
 
+    if args.adopt or args.abandon:
+        try:
+            resolve_creates(manifest, args.adopt, args.abandon)
+        except PlanError as error:
+            print(error)
+            return 2
+        write_json_atomic(manifest_path, manifest)
+        print("resolved: " + ", ".join(args.adopt + args.abandon))
+
     if args.sheet:
         from contact_sheet import batch_sheet
         print(f"contact sheet: {batch_sheet(manifest, out_dir)}")
@@ -346,6 +417,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     only = {token.strip() for token in (args.only or "").split(",") if token.strip()}
     todo = pending(plan, manifest, args.stage, only)
+    blocked = [(item, variant) for item, variant, record in todo if unresolved(record)]
+    todo = [entry for entry in todo if not unresolved(entry[2])]
+    for item, variant in blocked:
+        key = record_key(item["id"], args.stage, variant)
+        print(f"  {key}: unresolved create, not sent again (--adopt {key}=<task id> or --abandon {key})")
     cost = new_spend(args.stage, todo)
     print(f"stage {args.stage}: {len(todo)} tasks, {cost} new credits (prices read {prices.PRICES_READ})")
     for item, variant, record in todo:
@@ -356,7 +432,7 @@ def main(argv: list[str] | None = None) -> int:
         print("missing reference images: " + ", ".join(sorted(set(missing))))
         return 2
     if args.dry_run or not todo:
-        return 0
+        return 1 if blocked and not args.dry_run else 0
     if args.max_credits is None:
         print("refused: a sending run needs --max-credits")
         return 2
@@ -380,7 +456,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.stage in ("mesh", "texture"):
         from contact_sheet import batch_sheet
         print(f"contact sheet: {batch_sheet(manifest, out_dir)}")
-    return 1 if failures else 0
+    return 1 if failures or blocked else 0
 
 
 if __name__ == "__main__":

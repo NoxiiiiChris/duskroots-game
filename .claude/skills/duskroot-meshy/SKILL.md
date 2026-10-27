@@ -66,6 +66,8 @@ python3 -m unittest discover -s tools/meshy -p "test_*.py"
 
 - A batch plan names `batch` and `date` (together they name the archive folder) and lists `items`. Each item has `id`, `kind`, `images`, `variants` (1–4), `height_m` (real size) and optionally `geometry` (`standard`/`2k`/`4k`), `texture_prompt` and `note`. See `Documentation/prompts/meshy/firnhauer_pilot.json`.
 - An interrupted run resumes: rerun the same command. A created task is polled, never recreated.
+- A create whose answer was lost (network error, server error, a crash mid-request) may be paid: it stays `UNRESOLVED` in the manifest and is never sent again. Look it up in the Meshy dashboard, then `--adopt <item>:<stage>:<variant>=<task id>` (resumed free) or, if Meshy has no such task, `--abandon <item>:<stage>:<variant>` (created again on the next run). Rig keys are `<item>:rig`.
+- Preview views are cached per GLB stem plus sha256 start; the sheet caption shows the hash, so a pick names exactly the model it saw.
 
 ## 3. From raw model to Duskroot
 
