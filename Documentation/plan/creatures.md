@@ -248,6 +248,16 @@ Decided for the game (user 2026-10-24):
   later), named Gräten, Moos-, Erd-, Nebel-, Glut-, Frost-, Sonnen-, Mond- and Sternschuppe (Fish Bones; Moss, Earth,
   Mist, Ember, Frost, Sun, Moon, Star Scale). Their icons (eight individually painted scales and the bones, user
   2026-10-27) are in ability icons v8 (`ability-icons.md`). Checked by `game/tests/test_fish_vitals.gd`.
+- **F7 the fish stage (built 2026-10-27 on `claude/fish-f2`; user answers 2026-10-27):** `--stage=fish` (or a script
+  setting `app.developer_stage = FishStage.ID`) opens the world of seed 1 on the shore of the nearest lake with a deep
+  part (`FishStage.find_lake`: FishHabitat's still water, 60 cells at least, 8 of them deep, under 900 so the sea is
+  passed; seed 1's is 744 cells, 177 deep, found in about 2.5 s at the start), on open ground beside its deep cell
+  nearest the spawn (`GeneratedWorld.spawn_pick`, `TerrainSpots.near` with any climate). The mobs and the wild fish
+  stay off; every form of every kind (30) swims as a group of its kind's natural size (the middle of its range; a
+  school as a school, the rare ones alone) within 30 m of the start, so the chunks round the player hold them, the
+  deep kinds on deep cells, groups 4 m apart (`FishHabitat.members_round`, shared with the world's plan). Its
+  predators are fed (they never hunt here). A group comes once its chunk is resident and comes back with it. Checked
+  by `game/tests/test_fish_stage.gd` (the lake, the shore, the plan, the real app as the stage: every form comes).
 - **Fish performance (user 2026-10-26: the frame rate dropped visibly near fish):** measured with
   `game/tests/bench_fish.gd` (the real game, seed 1, by the nearest river: 120 fish in 13 chunks; windowed, in a
   measuring window, the two runs back to back): before 30.5 fps with the fish and 50.3 without, their bodies 9.7 ms a

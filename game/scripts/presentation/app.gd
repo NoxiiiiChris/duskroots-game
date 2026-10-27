@@ -99,6 +99,8 @@ var developer_ancient := ""
 var ancient_stage: AncientStage
 ## The elementals' test stage (`--stage=elemental`, ElementalStage).
 var elemental_stage: ElementalStage
+## The fish's review stage (`--stage=fish`, FishStage).
+var fish_stage: FishStage
 var world_menu: WorldMenu
 var backdrop: SpaceBackdrop
 ## Observable application state (single owner: this script):
@@ -268,8 +270,10 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	if world_root is GeneratedWorld: world_root.spawn_biome = developer_spawn_biome
 	var stage := world_root is GeneratedWorld and target==null and developer_stage==AncientStage.ID
 	var chamber := world_root is GeneratedWorld and target==null and developer_stage==ElementalStage.ID
+	var lake := world_root is GeneratedWorld and target==null and developer_stage==FishStage.ID
 	if stage: AncientStage.configure(world_root)
 	if chamber: ElementalStage.configure(world_root)
+	if lake: FishStage.configure(world_root)
 	add_child(world_root)
 	if stage: AncientStage.prepare(world_root,self)
 	if chamber: ElementalStage.prepare(world_root,self)
@@ -309,6 +313,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 		_configure_edit_authority()
 	if stage: ancient_stage = AncientStage.attach(self)
 	if chamber: elemental_stage = ElementalStage.attach(self)
+	if lake: fish_stage = FishStage.attach(self)
 	spaces.open()
 	if target!=null:
 		menu_open = true
@@ -326,8 +331,8 @@ func set_world_paused(paused: bool) -> void:
 	var still := paused and multiplayer.multiplayer_peer is OfflineMultiplayerPeer
 	# A held spell ends with the pause (its release would be lost meanwhile).
 	if still and tool!=null and is_instance_valid(tool): tool.magic.drop()
-	# A stage keeps its mobs off (AncientStage.attach, ElementalStage.attach).
-	for node: Variant in [session,spaces,world_root,player,mobs if ancient_stage==null and elemental_stage==null else null,base,tool_layer]:
+	# A stage keeps its mobs off (AncientStage.attach, ElementalStage.attach, FishStage.attach).
+	for node: Variant in [session,spaces,world_root,player,mobs if ancient_stage==null and elemental_stage==null and fish_stage==null else null,base,tool_layer]:
 		if node!=null and is_instance_valid(node):
 			(node as Node).process_mode = Node.PROCESS_MODE_DISABLED if still else Node.PROCESS_MODE_INHERIT
 
@@ -358,13 +363,14 @@ func close_world(save: bool) -> bool:
 	for panel: ArtefactPanel in [core_panel,chest_panel]:
 		if panel!=null and panel.visible: panel.hide()
 	spaces.close()
-	for node: Node in [base,mobs,player,world_root,ancient_stage,elemental_stage]:
+	for node: Node in [base,mobs,player,world_root,ancient_stage,elemental_stage,fish_stage]:
 		if node!=null and is_instance_valid(node):
 			remove_child(node)
 			node.queue_free()
 	mobs = null
 	ancient_stage = null
 	elemental_stage = null
+	fish_stage = null
 	base = null
 	player = null
 	player_input = null

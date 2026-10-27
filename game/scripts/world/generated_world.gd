@@ -34,6 +34,10 @@ var edits_folder := ""
 ## Developer/test start (App --spawn-biome=<biome>): spawn on the nearest
 ## open ground of this biome that the camera sees; "" = the normal spawn.
 var spawn_biome := ""
+## A developer start's own anchor (FishStage: the shore of the nearest lake):
+## Callable(generator) -> Vector3, read once the generator stands; invalid:
+## the normal spawn.
+var spawn_pick := Callable()
 ## Test stage (App developer_stage, AncientStage; user 2026-09-30): the
 ## generator makes this climate biome everywhere, streaming stays on the stage
 ## centre (the spawn anchor) and the player within stage_half_m of it.
@@ -189,6 +193,7 @@ func _ready() -> void:
 	add_child(cover)
 	if cave!=null: _settle_anchor(Vector3(cave.arrival.x,SPAWN.y,cave.arrival.y))
 	# A developer start reads its anchor at once (AncientStage.prepare).
+	elif spawn_pick.is_valid(): _settle_anchor(spawn_pick.call(runtime.generator))
 	elif is_stage() or not spawn_biome.is_empty(): _settle_anchor(TerrainSpots.near(runtime.generator,SPAWN))
 	else: spawn_search.request(runtime.generator)
 

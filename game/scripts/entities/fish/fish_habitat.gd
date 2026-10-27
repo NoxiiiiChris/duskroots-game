@@ -79,18 +79,25 @@ static func _plan(generator: TerracedWorldGenerator, coord: ChunkCoord) -> Array
 		if kind.is_empty(): continue
 		var traits := Fish.traits_of(kind)
 		var span: Array = traits.group
-		var members := []
 		var number := int(span[0])+mini(int(_roll(digest,3)*(int(span[1])-int(span[0])+1)),int(span[1])-int(span[0]))
-		var spread := (SCHOOL_SPREAD if bool(traits.school) else GROUP_SPREAD) if number>1 else 0.0
 		var centre := (Vector2(int(anchor.x),int(anchor.y))+Vector2(0.5,0.5))*generator.cell_metres()
-		for member in range(number):
-			var own := generator.digest(DOMAIN,"%s/%d/%d" % [coord.key(),index,member])
-			var at := (centre+Vector2.from_angle(_roll(own,0)*TAU)*sqrt(_roll(own,1))*spread).clamp(low,high)
-			members.append({"spawn_id":"fish@%s:%d:%d" % [coord.key(),index,member],"x":at.x,"z":at.y,
-				"size":1.0+SIZE_SPREAD*(2.0*_roll(own,2)-1.0)})
+		var members := members_round(generator,"fish@%s:%d" % [coord.key(),index],"%s/%d" % [coord.key(),index],centre,number,bool(traits.school),low,high)
 		groups.append({"id":"fish@%s:%d" % [coord.key(),index],"kind":kind,"form":form_of(traits.forms,_roll(digest,2)),
 			"cell":Vector2i(int(anchor.x),int(anchor.y)),"water":anchor.water,"members":members})
 	return groups
+
+## A group's `number` members round `centre` (m), as a chunk's plan lays them
+## (FishStage too): within the spread of a school or a group, clamped to
+## [`low`, `high`], each its own size within SIZE_SPREAD; spawn ids
+## `<id_prefix>:<member>`, rolled from the digest of `<roll_prefix>/<member>`.
+static func members_round(generator: TerracedWorldGenerator, id_prefix: String, roll_prefix: String, centre: Vector2, number: int, school: bool, low: Vector2, high: Vector2) -> Array:
+	var members := []
+	var spread := (SCHOOL_SPREAD if school else GROUP_SPREAD) if number>1 else 0.0
+	for member in range(number):
+		var own := generator.digest(DOMAIN,"%s/%d" % [roll_prefix,member])
+		var at := (centre+Vector2.from_angle(_roll(own,0)*TAU)*sqrt(_roll(own,1))*spread).clamp(low,high)
+		members.append({"spawn_id":"%s:%d" % [id_prefix,member],"x":at.x,"z":at.y,"size":1.0+SIZE_SPREAD*(2.0*_roll(own,2)-1.0)})
+	return members
 
 ## The libraries of the fish a cave's waters hold (`generator` set to the
 ## cave): its whole plan, asked for before the player is let in.

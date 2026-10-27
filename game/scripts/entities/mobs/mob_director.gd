@@ -270,6 +270,12 @@ func chunk_plan(key: String, coord: ChunkCoord) -> Array[Dictionary]:
 ## kind, inside the world's frame budget (evicting the chunk drops the
 ## waiting ones), each once its creature's frames are loaded (frame_loader;
 ## asked for a ring ahead, KindsAhead).
+## A stage keeps the world's own mobs and wild fish off (FishStage): no chunk
+## that becomes resident brings any. Switching the director off is not
+## enough: the world's signal still reaches it (Codex 2026-10-27).
+func stand_down() -> void:
+	if world!=null and world.chunk_resident.is_connected(_on_chunk_resident): world.chunk_resident.disconnect(_on_chunk_resident)
+
 func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
 	# A cave holds what its plan names, nothing of the overworld's (its fish its waters').
 	if world.cave!=null:
