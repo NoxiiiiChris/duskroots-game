@@ -335,8 +335,8 @@ func has_work() -> bool:
 func queued_within(centre: Vector2, metres: float) -> int:
 	return _builds.queued_within(centre,metres)
 
-## The next step of the cover as a job (GroundCoverQueue.next_build).
-func next_build() -> Callable:
+## The next step of the cover as a job {name, job} (GroundCoverQueue.next_build).
+func next_build() -> Dictionary:
 	return _builds.next_build()
 
 func clear_queue() -> void:

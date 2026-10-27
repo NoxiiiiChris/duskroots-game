@@ -18,6 +18,8 @@ const SETTLE_FRAMES := 30
 const SNAP := 1000.0
 const TINT_STEPS := 255.0
 const EXPECTED := "f6fc85e3f1e755e1"
+## Jobs a queued quadrant may take before it counts as stuck (_check_jobs).
+const MOST_JOBS := 16
 
 var checks := 0
 var failures := 0
@@ -69,6 +71,59 @@ func _idle(world: GeneratedWorld) -> void:
 	var waited := Time.get_ticks_msec()
 	while not world.jobs_idle() and Time.get_ticks_msec()-waited<IDLE_MSEC: await process_frame
 	for frame in range(SETTLE_FRAMES): await process_frame
+
+## A queued quadrant's main-thread part comes as short jobs (2026-10-27): its
+## height grid a band of rows a job, equal to the grid read in one go, then
+## its other inputs, each layered set's columns a band of rows a job, and its
+## plan; the cover it grows is the one it had, also after a prop it read
+## left before its plan.
+func _check_jobs(world: GeneratedWorld, body: StaticBody3D, centre: ChunkCoord, lines: PackedStringArray) -> void:
+	var size := GroundCoverField.QUADRANT_METRES
+	world.cover.queue(body,centre,[0])
+	var names := PackedStringArray()
+	var banded := PackedFloat32Array()
+	while world.cover.has_work() and names.size()<MOST_JOBS:
+		var entry: Dictionary = world.cover.next_build()
+		if entry.name==GroundCoverQueue.INPUTS_JOB: banded = world.cover._builds._reading.grid.heights
+		names.append(entry.name)
+		(entry.job as Callable).call()
+		if entry.name==GroundCoverQueue.PLAN_JOB: break
+	var origin := Vector2(centre.x,centre.y)*ChunkRuntimeCoordinator.CHUNK_METRES
+	var layered := {}
+	for cell: Variant in GroundCover._ground_cells(world,origin,size):
+		if cell!=null and GroundCover.has_layer(cell[0]): layered[cell[0]] = true
+	var bands := ceili(float(GroundCover.grid_nodes(size))/GroundCoverQueue.GRID_ROWS_PER_JOB)
+	var expected := PackedStringArray()
+	for band in range(bands): expected.append(GroundCoverQueue.ROWS_JOB)
+	expected.append(GroundCoverQueue.INPUTS_JOB)
+	var layer_bands := ceili(float(GroundCover.layer_rows(origin,size))/GroundCoverQueue.LAYER_ROWS_PER_JOB)
+	for job in range(layered.size()*layer_bands): expected.append(GroundCoverQueue.LAYER_JOB)
+	expected.append(GroundCoverQueue.PLAN_JOB)
+	check(names==expected,"a quadrant is read in %d bands of rows, its inputs and %d layered sets, then planned (%s)" % [bands,layered.size(),", ".join(names)])
+	var whole: PackedFloat32Array = GroundCover.heights(world,body,origin,size).heights
+	check(banded.to_byte_array()==whole.to_byte_array(),"the grid read in bands is the grid read in one go")
+	await _idle(world)
+	# A prop read in the inputs job that is freed before the plan: the
+	# quadrant is read anew, nothing touches the freed node (Codex 2026-10-27).
+	world.cover.queue(body,centre,[0])
+	var freed := Node3D.new()
+	var requeued := false
+	for step in range(MOST_JOBS):
+		if not world.cover.has_work(): break
+		var entry: Dictionary = world.cover.next_build()
+		if entry.name==GroundCoverQueue.PLAN_JOB:
+			(world.cover._builds._reading.read.near as Array).append(freed)
+			freed.free()
+		(entry.job as Callable).call()
+		if entry.name==GroundCoverQueue.PLAN_JOB:
+			requeued = world.cover._builds._queued.has("%s|0" % ChunkRuntimeCoordinator.key_for(centre))
+			break
+	check(requeued,"a quadrant whose read prop was freed before its plan is queued to be read anew")
+	await _idle(world)
+	var prefix := "%d,%d|0: " % [centre.x,centre.y]
+	var node := body.get_node_or_null(GroundCover.NAME+"0") as Node3D
+	for line: String in lines:
+		if line.begins_with(prefix): check(prefix+(quadrant_print(node) if node!=null else "none")==line,"the quadrant read in bands grows the cover it had")
 
 ## The signature holds what a neighbour's arrival can change about a
 ## quadrant, and for tufts nothing else (the padded rim changes with every
@@ -179,6 +234,7 @@ func run() -> void:
 		for id: int in _cover_nodes(world,centre):
 			if not before.has(id): fresh += 1
 		check(fresh>0,"a plain queue rebuilds its quadrants (%d new)" % fresh)
+		await _check_jobs(world,middle,centre,lines)
 	check(tufts>0,"the chunks round the spawn carry cover (%d tufts)" % tufts)
 	check(fingerprint==EXPECTED,"the cover's fingerprint is unchanged (%s, expected %s)" % [fingerprint,EXPECTED])
 	if fingerprint!=EXPECTED: print("\n".join(lines))

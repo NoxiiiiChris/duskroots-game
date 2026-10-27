@@ -5,7 +5,7 @@ extends RefCounted
 ##   * plan (main thread): everything read from the world, the tree and the
 ##     static caches, as plain data;
 ##   * grow (any thread): where every tuft roots and what it looks like, and
-##     a layer's surface, from the plan alone;
+##     a layer's surface and mesh arrays, from the plan alone;
 ##   * finish (main thread): the nodes.
 ## What does not change per tuft is looked up once in the plan: the 2 m
 ## ground cells (covered set, tint), the chunk's edited columns, the props
@@ -25,8 +25,10 @@ const MASK_SHORT := "short"
 const MASK_TALL := "tall"
 
 ## The plan of the quadrant at `origin`; `given`: its GroundCoverInputs.read
-## when the caller has it.
-static func plan(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, size: float, given: Dictionary = {}) -> Dictionary:
+## when the caller has it; `columns`: layered set -> its layer's columns
+## (GroundCover._layer_columns) the caller read already (GroundCoverQueue
+## reads them a band of rows per job).
+static func plan(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, size: float, given: Dictionary = {}, columns: Dictionary = {}) -> Dictionary:
 	var read := given if not given.is_empty() else GroundCoverInputs.read(world,body,origin,size)
 	var pad := GroundCover.GRID_PAD
 	var from := origin-Vector2.ONE*pad
@@ -46,7 +48,7 @@ static func plan(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, siz
 	var masks := {}     # tufted set -> {MASK_*: PackedByteArray}
 	for texture_set: String in present:
 		var style := GroundCover.style_of(texture_set)
-		if GroundCover.has_layer(texture_set): covered[texture_set] = GroundCover._layer_columns(world,texture_set,origin,size)
+		if GroundCover.has_layer(texture_set): covered[texture_set] = columns[texture_set] if columns.has(texture_set) else GroundCover._layer_columns(world,texture_set,origin,size)
 		if GroundCover.has_tufts(texture_set):
 			masks[texture_set] = {
 				MASK_FREE:GroundCoverMasks.tone_mask(texture_set,GroundCoverMasks.FREE,style.get("free_tones",[]),GroundCover.FREE_MARGIN),
@@ -71,8 +73,9 @@ static func plan(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, siz
 		"rifts":body.get_meta(TerrainRifts.CLEARINGS_META,[]),
 		"threaded":built.is_empty() and paving.is_empty()}
 
-## Grows the plan's cover: {"layers": set -> GroundCoverLayer surface,
-## "tufts": set -> MultiMesh buffer}. Reads the plan only.
+## Grows the plan's cover: {"layers": set -> its layer's mesh arrays
+## (GroundCoverLayer.mesh_arrays), "tufts": set -> MultiMesh buffer}. Reads
+## the plan only.
 static func grow(plan: Dictionary) -> Dictionary:
 	var origin: Vector2 = plan.origin
 	var size: float = plan.size
@@ -235,7 +238,11 @@ static func grow(plan: Dictionary) -> Dictionary:
 			GroundCover._add(spots,cell[0],[local,variant,1.0 if pick<0.5 else 0.0,GroundCoverProps.RIM_BIAS,(cell[1] as Color)*GroundCoverProps.contact_shade(bucket[2],local)])
 	var tufts := {}
 	for texture_set: String in spots: tufts[texture_set] = _buffer(texture_set,spots[texture_set])
-	return {"layers":layers,"tufts":tufts}
+	var meshes := {}
+	for texture_set: String in layers:
+		var arrays := GroundCoverLayer.mesh_arrays(layers[texture_set],size,offset,buckets)
+		if not arrays.is_empty(): meshes[texture_set] = arrays
+	return {"layers":meshes,"tufts":tufts}
 
 ## The MultiMesh buffer of a set's tufts (3D transforms, colours, custom
 ## data: variant, mirror, depth bias, stiffness).
@@ -271,10 +278,9 @@ static func finish(plan: Dictionary, grown: Dictionary) -> Node3D:
 	var node := Node3D.new()
 	node.name = GroundCover.NAME
 	for texture_set: String in grown.layers:
-		var layer := GroundCoverLayer.build(texture_set,grown.layers[texture_set],plan.size,plan.offset,plan.buckets)
-		if layer!=null:
-			layer.material_override = GroundCover.layer_material(texture_set)
-			node.add_child(layer)
+		var layer := GroundCoverLayer.mesh_node(texture_set,grown.layers[texture_set])
+		layer.material_override = GroundCover.layer_material(texture_set)
+		node.add_child(layer)
 	var tufts: Dictionary = grown.tufts
 	if tufts.is_empty() and node.get_child_count()==0:
 		node.free()

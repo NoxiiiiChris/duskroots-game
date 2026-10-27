@@ -235,8 +235,12 @@ contour mesher 271 ms. Up to four run at once; the world's start of 9 to
 - **The ground cover's builds** (user 2026-10-12): "cover" is the slowest job
   of the streaming step in more frames than any other (in about 2,000 of
   11,400 frames of a 180 s walk, up to 13 ms against the step's budget of
-  3 ms). To read apart: a build's plan, its growth on the worker and its
-  finish, by biome set (`GroundCoverBuild`, `GroundCoverQueue`).
+  3 ms). Read apart and split 2026-10-27, §10.
+  Still open: a quadrant with structures or paving in reach grows on the
+  main thread (`GroundCoverBuild` `threaded` false: its lookups read the
+  live structure layer); its growth took 4 to 29 ms a quadrant in
+  `bench_cover.gd` (timed on the main thread for every quadrant), so a
+  built base meets jobs that long.
 - **The work of a physics tick goes with the creatures alive** (read on
   2026-10-13): 0.12 to 0.13 ms a creature and tick, 10 creatures standing
   and up to 29 in a walk. A creature's tick is many small world queries
@@ -1659,6 +1663,35 @@ until A5 gives every player its simulation distance, `coop-and-servers.md`
 picture on its body. `test_sim_tiers.gd` (suite row `sim-tier-tests`) checks
 slots, the middle's way and time, freezing and waking, the picture with no
 jump, the exemptions, groups and a real swarm, and the fail-safe.
+
+**The ground cover's jobs (2026-10-27, user pick of 2026-10-26).**
+`measure_play`'s world step named "cover" its slowest job in about a tenth
+of the frames, up to 5.4 to 6.8 ms against the step's 3 ms budget: the
+budget is checked before a job, so a long one runs past it.
+`game/tests/bench_cover.gd` (windowed; every resident quadrant rebuilt
+step by step, each read, the plan, the growth, the nodes and the swap
+timed) read a quadrant's main-thread part at 1.8 ms at a lake (-130, 177)
+and up to 4.8 ms at the start's snow, ash and sand: the height grid's 484
+rays 1.2 ms, a layered set's columns up to 1.5 ms, a layer's mesh arrays
+up to 1.7 ms of the finish; the nodes' swap into the tree under 0.02 ms.
+Built: `GroundCoverQueue` runs a quadrant as short jobs, each named for
+the step's diagnostics ("cover rows", "cover inputs", "cover layer",
+"cover plan", "cover finish"): the grid a band of 8 rows a job, the other
+inputs with the signature, each layered set's columns a band of 11 rows a
+job, the plan, the nodes; the layer's mesh arrays are made on the worker
+(`GroundCoverLayer.mesh_arrays` in `GroundCoverBuild.grow`), and the grid's
+rays share one query (`GeneratedWorld.terrain_query`, 31 % cheaper in the bench,
+the heights byte for byte equal). Every job at most 0.76 ms in the bench
+at the start; the cover tuft for tuft unchanged (`test_cover_fingerprint.gd`,
+which also checks the jobs' order and the banded grid). The rays stay on
+the main thread: the physics server is not thread-safe without its own
+thread, a physics setting. `measure_play`, 60 s from the start, two pairs
+alternating, old / new: the slowest cover job 5.5 / 6.7 -> 1.6 / 1.9 ms;
+frames whose slowest job was a cover job over 2 ms 547 / 550 -> 0 / 0;
+the step's overrun past its budget median 0.92 / 1.01 -> 0.41 / 0.45 ms;
+frames with a step over 4 ms 265 / 320 -> 110 / 125, over 5 ms 61 / 61 ->
+16 / 16; the frame rate unchanged within the runs' spread (105 to 112 fps
+on both sides).
 
 **Open.** The absolute frame times of the last readings (24 ms without the
 tiers) lie above an earlier reading the same day on the same code (10.0 ms
