@@ -362,6 +362,7 @@ base pitch; the player uses the neutral set.
 | Kiesel-Molch | earth fragment: pebble rattle and a deep stony resonance |
 | Sylvaroth (Ancient of nature, promo stage only) | user 2026-09-30: a mix of wood, stone and organic sounds with a mystic layer: creaking timber, grinding stone, moss and leaves, breath like wind through a hollow trunk; a deep resonant nature hum under the big moments |
 | Gaiathyr (Ancient of earth, promo stage only) | user 2026-10-04: stone with a deep voice: grinding rock, rumbling earth and rubble, a deep mineral hum and a warm low crystal ring on the glowing moments (core, crystals); roar and breath carry a deep throaty animal voice under the stone |
+| Fish (all kinds, living water) | real freshwater sounds, wet and small, close and dry: splashes, bubbles, a snap; no voices (user 2026-10-27: natural and wet) |
 
 | ID | Trigger | Var | Sec | Loop | Infl | Bus | Prio | Prompt |
 |---|---|---|---|---|---|---|---|---|
@@ -517,6 +518,16 @@ resinous ring for its amber; no animal sound). Cued by `ElementalActor.sound` (`
 | `sfx_cr_elem_flame_ember_hit` | one ember comes down on its marked spot | 4 | 1.0 | no | 0.6 | SFX | L | A glowing ember falling from above with a short descending whistle and bursting on stone, a flaring splat of molten slag, sparks and a sizzle, close-mic, dry, isolated |
 | `sfx_cr_elem_flame_trail_start` | it bends low and begins to circle (fire trail) | 3 | 1.4 | no | 0.6 | SFX | L | A whirl of fire dropping low and racing off in a circle, a howling rush of flame sweeping past and setting the ground alight with a long tearing roar, close-mic, dry, isolated |
 | `sfx_cr_elem_flame_trail_hit` | somebody crosses the burning ring | 3 | 0.7 | no | 0.6 | SFX | L | A body bursting through a wall of flame, a quick flaring whoosh and a sharp sizzling scorch, close-mic, dry, isolated |
+
+Fish (stage 1 "living water", F2-F7; user 2026-10-27: natural and wet, all four families now; a scale's drop keeps `sfx_cr_drop_ingredient`):
+
+| ID | Trigger | Var | Sec | Loop | Infl | Bus | Prio | Prompt |
+|---|---|---|---|---|---|---|---|---|
+| `sfx_cr_fish_splash` | a jumper leaves the water and comes back into it (FishLook splash) | 3 | 0.6 | no | 0.6 | SFX | P | A small freshwater fish leaping out of a calm lake and slapping back into it, a light quick splash with a few droplets, wet and rounded, low-mid weight, not harsh, no hiss, close-mic, dry, isolated |
+| `sfx_cr_fish_vanish` | a defeated fish vanishes in a ring and bubbles | 3 | 0.8 | no | 0.6 | SFX | P | A small burst of air bubbles rising and breaking at a calm water surface, a bubbling gurgle ending in a round wet plop, close-mic, dry, isolated |
+| `sfx_cr_fish_snap` | a predator snaps and eats a fish | 3 | 0.6 | no | 0.6 | SFX | P | A large pike snapping its jaws shut on a small fish just under the water surface, a quick muffled wet clap and a short gulping swallow, rounded, low-mid weight, not harsh, no hiss, close-mic, dry, isolated |
+| `sfx_cr_fish_burst` | a school bursts apart (a blow into the water, a hunter near) | 3 | 0.6 | no | 0.5 | SFX | P | A school of small fish darting apart in shallow water, a quick soft fluttering swish of many tails under the water and a scatter of small muffled splashes, rounded, low-mid weight, not harsh, no hiss, close-mic, dry, isolated |
+| `sfx_cr_fish_rest_loop` | a bottom fish resting on the bed (4 s loop) | 1 | 4 | yes | 0.4 | SFX | P | Small air bubbles rising now and then from a fish resting on a lake bed, clearly audible gentle bubbling and tiny plops, full and present, no music, no voices |
 
 ### 4.11 Mystery, Ancients, night and caves
 

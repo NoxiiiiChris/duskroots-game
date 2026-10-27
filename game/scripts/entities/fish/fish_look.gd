@@ -12,7 +12,10 @@ extends RefCounted
 ## effect lights (EffectLights). A jumper breaks the surface with a splash and
 ## a wave leaving and entering, a fish wading with its back out a ripple on
 ## each beat it moves (Footfalls), and a defeated one vanishes in a water ring
-## and bubbles (F6, user 2026-10-27). Presentation only: nothing simulated
+## and bubbles (F6, user 2026-10-27). Its sounds (user 2026-10-27: natural and
+## wet): its own splash, its vanishing, a school's burst when its first member
+## takes flight, a resting bottom fish's bubbles near its player. Presentation
+## only: nothing simulated
 ## reads it. Picked on capture_fish_depth.gd's pictures (user 2026-10-26:
 ## B, the cut line, the light 1.2 / 3 m, its effect under water tuned with
 ## the visual finish, A8.5).
@@ -46,6 +49,13 @@ const LIMIT_M := 1.2
 const LIMIT_MIX := 0.6
 const LIGHT_ENERGY := 1.2
 const LIGHT_RANGE_M := 3.0
+## Its sounds, and how near its player a resting fish's bubbles are heard
+## (m: many may lie on a lake's bed).
+const SPLASH_SOUND := &"sfx_cr_fish_splash"
+const VANISH_SOUND := &"sfx_cr_fish_vanish"
+const BURST_SOUND := &"sfx_cr_fish_burst"
+const REST_SOUND := &"sfx_cr_fish_rest_loop"
+const REST_EAR_M := 10.0
 
 var fish: Fish
 var light: OmniLight3D
@@ -54,6 +64,12 @@ var light: OmniLight3D
 var _passes: Array = []
 var _shown := Vector3(INF,INF,INF)
 var _light_in := 0.0
+## The sounds' director (found once), its rest loop's key, and whether it
+## fled and rested at the last look.
+var _audio: AudioDirector
+var _rest_key: StringName
+var _fled := false
+var _resting := false
 
 func _init(body: Fish) -> void:
 	fish = body
@@ -69,6 +85,8 @@ func _init(body: Fish) -> void:
 	fish.swim.left_water.connect(_splash)
 	fish.swim.entered_water.connect(_splash)
 	fish.swim.broke_surface.connect(_ripple)
+	_rest_key = StringName("fish_rest_%d" % fish.get_instance_id())
+	fish.tree_exiting.connect(_quiet)
 
 ## Each frame after its look presented: the water's colour and the cut by
 ## its depth, its light.
@@ -88,6 +106,7 @@ func present() -> void:
 			pass_material.set_shader_parameter(WATER_LINE,now.x)
 			pass_material.set_shader_parameter(WATER_MIX,now.y)
 			pass_material.set_shader_parameter(DEPTH_CUT,now.z)
+	_sounds()
 	_light_in -= fish.get_process_delta_time()
 	if _light_in>0.0: return
 	_light_in = LIGHT_LOOK_S
@@ -110,7 +129,31 @@ func _light(seen: bool, share: float) -> void:
 
 func _splash(at: Vector3) -> void:
 	var feet := Footfalls.of(fish)
-	if feet!=null: feet.splash(at,fish.swim.length()*SPLASH_WEIGHT)
+	if feet!=null: feet.splash(at,fish.swim.length()*SPLASH_WEIGHT,SPLASH_SOUND)
+
+## A school bursts with one sound, its first member's as it takes flight; a
+## resting bottom fish bubbles while its player is within REST_EAR_M.
+func _sounds() -> void:
+	var mind := fish.mind
+	if mind==null or not _heard(): return
+	var fleeing := mind.state==FishBrain.Mind.FLEE
+	if fleeing and not _fled and mind.school!=null and not mind.school.members.is_empty() and mind.school.members[0]==fish: _audio.play(BURST_SOUND,fish.global_position)
+	_fled = fleeing
+	var resting := mind.state==FishBrain.Mind.REST and is_instance_valid(fish.player) and fish.global_position.distance_to(fish.player.global_position)<=REST_EAR_M
+	if resting==_resting: return
+	_resting = resting
+	if resting: _audio.start_loop(_rest_key,REST_SOUND,fish)
+	else: _audio.stop_loop(_rest_key)
+
+## Whether its sounds have a director (found once; none on a stage without one).
+func _heard() -> bool:
+	if _audio==null or not is_instance_valid(_audio): _audio = AudioDirector.of(fish)
+	return _audio!=null
+
+## It leaves the world: its bubbles fade where it was.
+func _quiet() -> void:
+	if _resting and _heard(): _audio.stop_loop(_rest_key)
+	_resting = false
 
 ## A defeated fish's last sight: a water ring and bubbles at the surface over
 ## it (it is freed at once, as an eaten one).
@@ -120,6 +163,7 @@ func vanish() -> void:
 	var scale := fish.swim.length()*RIPPLE_SCALE
 	feet.ripple(fish.global_position,scale)
 	feet.bubbles(fish.global_position,scale)
+	if _heard(): _audio.play(VANISH_SOUND,fish.global_position)
 
 func _ripple(at: Vector3) -> void:
 	var feet := Footfalls.of(fish)

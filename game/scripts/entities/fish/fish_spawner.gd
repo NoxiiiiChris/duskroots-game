@@ -21,8 +21,10 @@ signal fell(at: Vector3, gains: Dictionary)
 
 ## A stranded fish is gone after this long (s).
 const STRANDED_S := 1.0
-## The sound of a fall that left a scale (a fragment mob's ingredient drop's).
+## The sound of a fall that left a scale (a fragment mob's ingredient drop's;
+## user 2026-10-27: kept), and of a predator's snap that eats.
 const SCALE_SOUND := &"sfx_cr_drop_ingredient"
+const SNAP_SOUND := &"sfx_cr_fish_snap"
 
 ## The director whose world's generator the plan reads, and the player its
 ## fish keep clear of.
@@ -162,6 +164,8 @@ func eat(prey: Fish) -> bool:
 	var at := prey.global_position
 	_drop(prey)
 	prey.queue_free()
+	var audio := AudioDirector.of(self)
+	if audio!=null: audio.play(SNAP_SOUND,at)
 	ate.emit(at)
 	return true
 

@@ -11,7 +11,8 @@ extends SceneTree
 ## animal, it loses the blow's damage and flees; a blow that
 ## defeats it takes it out of the water, credits its drops to the player's
 ## matter memory and leaves no fish behind; a defeated fish takes no more
-## hits. A hit fish's health shows on the mob bars, its kind named. Run with `--fixed-fps 60` (one physics tick per frame).
+## hits. A hit fish's health shows on the mob bars, its kind named; the
+## fish's sounds are in the catalogue. Run with `--fixed-fps 60` (one physics tick per frame).
 
 const STAGE_APP := "res://tests/fixtures/swim_stage_app.gd"
 const STAGE := "res://tests/fixtures/swim_stage.gd"
@@ -177,6 +178,9 @@ func _check_hits() -> void:
 	for tick in range(2): await physics_frame
 	var impacts := WorldImpacts.of(app)
 	check(impacts!=null,"blows are resolved on the stage")
+	# The fish's sounds (user 2026-10-27) are in the catalogue.
+	for id: StringName in [FishLook.SPLASH_SOUND,FishLook.VANISH_SOUND,FishLook.BURST_SOUND,FishLook.REST_SOUND,FishSpawner.SNAP_SOUND,FishSpawner.SCALE_SOUND]:
+		check(app.audio!=null and app.audio.catalogue.stream(id)!=null,"the sound %s is there" % id)
 	if impacts==null: return
 	var blow := {"at":fish.global_position,"reach":0.5,"damage":HURT,"source":app.player,"player":false}
 	check(not impacts.bystanders(blow).has(fish),"a fish never stands in a creature's blow as a bystander (BlowHold)")

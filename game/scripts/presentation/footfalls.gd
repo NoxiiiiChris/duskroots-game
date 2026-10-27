@@ -146,9 +146,9 @@ func bubbles(at: Vector3, scale: float) -> void:
 	particles.emit("bubbles",Vector3(at.x,(at.y if is_nan(level) else level)+LIFT_M,at.z),RIPPLE_COLOURS,scale)
 
 ## A body of `weight` steps from dry ground into water at `at`: a splash and
-## a wave SPLASH_WAVE times its weight.
-func splash(at: Vector3, weight: float) -> void:
-	if app.audio!=null: app.audio.play(SPLASH_ENTER,at)
+## a wave SPLASH_WAVE times its weight; `sound` its own (a fish's leap).
+func splash(at: Vector3, weight: float, sound: StringName = SPLASH_ENTER) -> void:
+	if app.audio!=null: app.audio.play(sound,at)
 	var scale := clampf(weight,MIN_SCALE,MAX_SCALE)
 	particles.emit("splash",at+Vector3.UP*LIFT_M,WATER_COLOURS,scale)
 	var level := _surface(at)
