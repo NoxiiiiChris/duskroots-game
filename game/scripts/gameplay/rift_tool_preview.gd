@@ -44,6 +44,8 @@ const GHOST_SHADER := preload("res://art/shaders/world/dr_world_ghost.gdshader")
 const GHOST_THROUGH_SHADER := preload("res://art/shaders/world/dr_world_ghost_through.gdshader")
 var ghost: ShaderMaterial
 var ghost_through: ShaderMaterial
+## The aimed face's cell, projected on what is drawn there (Bauen).
+var projection := BuildProjection.new()
 var _preview_key := ""
 var _grid_key := ""
 var _ring_key := ""
@@ -77,6 +79,7 @@ func update() -> void:
 ## Everything hidden (tool put away).
 func clear() -> void:
 	for node: MeshInstance3D in [body,grid,ring]: node.hide()
+	projection.clear()
 	_preview_key = ""
 	_grid_key = ""
 	_ring_key = ""
@@ -91,18 +94,36 @@ func _update_body() -> void:
 	tool.cost_preview = {}
 	if view!=null: view.preview_plot = {}
 	if tool.digging():
+		projection.hide()
 		_dig_body()
 		return
 	var boxes := _break_boxes() if tool.breaking!=null else _place_boxes(view)
+	var tint: Color = BREAK_TINT if tool.breaking!=null else _place_tint()
+	# A cell a held right click breaks is marked by its projection alone (a
+	# box inside the rock hid it, 2026-10-27); a piece and a dragged row keep
+	# their boxes.
+	if _project(tint==SHORT_TINT and tool.breaking==null) and tool.breaking!=null and tool.breaking.owner!=FaceAnchor.PIECE and tool.break_path.size()<=1: boxes = []
 	if boxes.is_empty():
 		body.hide()
 		_preview_key = ""
 		return
-	var tint: Color = BREAK_TINT if tool.breaking!=null else _place_tint()
 	var key := "%s|%s|%d|%d|%s" % [tool.entry,tool.build,tool.build_rot,boxes.hash(),str(tint)]
 	if key==_preview_key and body.visible: return
 	_preview_key = key
 	_draw_boxes(boxes,tint,tool.breaking==null and tool.build in ["door","window"])
+
+## The aimed face's cell projected on what is drawn there (BuildProjection,
+## user 2026-10-27): the cell a held right click breaks, else the face a
+## block is placed on; red when the tool refuses (`refused`). True while it
+## shows.
+func _project(refused: bool) -> bool:
+	var face := tool.breaking if tool.breaking!=null else tool.anchor
+	if not tool.building() or face==null or face.owner==FaceAnchor.PIECE:
+		projection.hide()
+		return false
+	var state := BuildProjection.State.BREAK if tool.breaking!=null else (BuildProjection.State.REFUSED if refused else BuildProjection.State.PLACE)
+	projection.show_anchor(self,face,state)
+	return true
 
 ## The boxes [column, bottom, height] the band's entry would place: the
 ## aimed face's cell, or the row while it is drawn (a stair step or slope

@@ -23,7 +23,9 @@ extends SceneTree
 ##   * the ghosts (package 6d): every preview layer draws with a ghost shader
 ##     that cuts per fragment, the StandardMaterial3D ghost looks are gone, a
 ##     stair step's and a slope's ghost has its shape, a fence's ghost takes
-##     the aimed column while idle and the row while drawn;
+##     the aimed column while idle and the row while drawn; the aimed cell's
+##     projection (package 8) draws on the rebuilt surface with the cuts, has
+##     a colour per state and goes with the tool's visibility;
 ##   * the build sounds (audio check 2026-10-26): a block placed or broken
 ##     sounds in its own material, read from the edit's result, and the
 ##     copper, iron and silver blocks as metal.
@@ -374,7 +376,27 @@ func _ghosts() -> void:
 	tool.using = true
 	tool.path = [Vector2i(1,1),Vector2i(2,1)] as Array[Vector2i]
 	check(preview._fence_cells()==tool.strokes.row() and preview._fence_cells().size()==2,"a drawn fence ghost follows the row")
-	preview.free()
+	tool.using = false
+	# The cell's projection (package 8): drawn on the rebuilt surface with the
+	# cut, a colour per state, and living under the preview, so a menu that
+	# hides the tool hides it too (Codex 2026-10-27).
+	var code := BuildProjection.SHADER.code
+	check(code.contains("depth_surface_world(") and code.contains("cutaway_discards(world, FRAGCOORD.xy)") and code.contains("depth_test_disabled"),
+		"the projection draws on the rebuilt surface and goes with the cuts there")
+	check(BuildProjection.looks(BuildProjection.State.PLACE)!=BuildProjection.looks(BuildProjection.State.BREAK) and BuildProjection.looks(BuildProjection.State.REFUSED)[0]==RiftToolPreview.SHORT_TINT,
+		"placing, breaking and a refusal each have their colour, red only for the refusal")
+	var stand := Node3D.new()
+	root.add_child(stand)
+	stand.add_child(preview)
+	var face := FaceAnchor.new()
+	face.column = Vector2i(2,3)
+	face.band = Vector2i(GROUND-2,GROUND)
+	tool.anchor = face
+	check(tool.building() and preview._project(false) and preview.projection.box.get_parent()==preview and preview.projection.box.is_visible_in_tree(),
+		"the aimed cell's projection shows under the tool's preview")
+	stand.visible = false
+	check(not preview.projection.box.is_visible_in_tree(),"hiding the tool hides its projection")
+	stand.free()
 	tool.free()
 
 ## The build sounds (audio check 2026-10-26): a block sounds in the material

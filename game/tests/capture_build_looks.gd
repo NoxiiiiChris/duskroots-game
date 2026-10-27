@@ -26,6 +26,11 @@ extends SceneTree
 ##                    (a drawn row of planks), tool_break (a held right
 ##                    click on a wall's top band), tool_break_row (dragged
 ##                    along it), tool_dig (Graben's track at the wall)
+##   --stage=wall     a natural cliff wall facing the camera (package 8): the
+##                    crystal on the aimed face and the cell projected on the
+##                    drawn rock, wall_place, wall_break (a held right
+##                    click), wall_top (its crown), wall_floor (the ground
+##                    before it); --biome=stone or snow finds walls
 ##   --stage=cave_tool  the cave stage with Graben's preview in the corridor:
 ##                    cave_tool_tool_dig (its frames, cut 1.5 m over the
 ##                    floor by the cave cut)
@@ -108,6 +113,17 @@ const TOOL_ZOOM := 6.0
 const TOOL_WALL := 6
 const TOOL_WALL_AWAY := 1.6
 const TOOL_BESIDE := 2.6
+## The wall stage: the least height of the natural wall (steps: a railed
+## cliff, TerrainContourWalls.CLIFF_LEVELS), how far it is searched round
+## the start and the figure's distance before its foot (columns).
+const WALL_MIN_STEPS := 6
+const WALL_SEARCH := 120
+const WALL_STAND := 3
+const WALL_ASIDE := 3
+## Points tried from the wall's foot back into its rock (half columns) until
+## the aim meets its drawn face, and the camera's size for the wall's shots.
+const WALL_TRIES := 6
+const WALL_ZOOM := 8.0
 ## The cave's tool shots aim this share of the way from the figure to the
 ## blocks.
 const TOOL_CAVE_AHEAD := 0.5
@@ -151,6 +167,7 @@ func run() -> void:
 	app.session.world.credit_matter(ACTOR,gains)
 	if stage in ["cave","cave_tool"]: await _cave()
 	elif stage=="tool": await _tool_stage()
+	elif stage=="wall": await _wall_stage()
 	else: await _surface()
 	quit(0)
 
@@ -424,6 +441,74 @@ func _tool_stage() -> void:
 	tool.set_action(ModeWheel.DIG)
 	await _aim(_on_floor(ground,floor))
 	await _shoot("tool_dig")
+
+## A natural cliff wall near the start facing the camera (package 8, user
+## 2026-10-27): the tool aimed into it with the crystal on the face and the
+## cell projected on the drawn rock, placing (wall_place), on its crown
+## (wall_top) and breaking under a held right click (wall_break), and on the
+## ground before it (wall_floor).
+func _wall_stage() -> void:
+	_free_edits()
+	var feet: Vector3 = app.player.position
+	var up3 := CardinalFacing.screen_to_world(Vector2.UP)
+	var up := DIRS[0]
+	for dir: Vector2i in DIRS:
+		if Vector2(dir).dot(Vector2(up3.x,up3.z))>Vector2(up).dot(Vector2(up3.x,up3.z)): up = dir
+	var foot := _cliff(TerrainEdits.column_at(feet.x,feet.z),up)
+	if foot==NOWHERE:
+		push_error("No natural wall facing the camera near the start")
+		return
+	var floor := world.authority.height(foot)
+	var crown := world.authority.height(foot+up)
+	# The figure stands before the wall and off to the screen's right, so it
+	# hides nothing it aims at.
+	var right3 := CardinalFacing.screen_to_world(Vector2.RIGHT)
+	var right := DIRS[0]
+	for dir: Vector2i in DIRS:
+		if Vector2(dir).dot(Vector2(right3.x,right3.z))>Vector2(right).dot(Vector2(right3.x,right3.z)): right = dir
+	var stand := foot-up*WALL_STAND+right*WALL_ASIDE
+	await _stand(stand,world.authority.height(stand))
+	_clear((Vector2(foot)+Vector2(0.5,0.5))*COLUMN)
+	await _settle()
+	_show_tool()
+	app.zoom_target = WALL_ZOOM
+	var tool: RiftTool = app.tool
+	tool.set_action(ModeWheel.BUILD)
+	tool.set_material("stone")
+	# The wall's drawn face: tried from the foot back into the rock, half
+	# way up, until the tool's anchor is a side face.
+	for back in range(WALL_TRIES):
+		var face := (Vector2(foot)+Vector2(0.5,0.5)+Vector2(up)*(0.5+float(back)*0.5))*COLUMN
+		await _aim(Vector3(face.x,(float(floor)+float(crown-floor)*0.5)*STEP,face.y))
+		if tool.anchor!=null and tool.anchor.face==FaceAnchor.Face.SIDE: break
+	await _shoot("wall_place")
+	tool.begin_break()
+	await _shoot("wall_break")
+	tool.drop_stroke()
+	await _aim(_on_floor(foot+up,crown))
+	await _shoot("wall_top")
+	await _aim(_on_floor(foot,floor))
+	await _shoot("wall_floor")
+
+## The foot column of a natural wall at least WALL_MIN_STEPS high whose rock
+## lies `up` of it, nearest `around` (NOWHERE when none within WALL_SEARCH).
+func _cliff(around: Vector2i, up: Vector2i) -> Vector2i:
+	var best := NOWHERE
+	var nearest := INF
+	for dz in range(-WALL_SEARCH,WALL_SEARCH+1):
+		for dx in range(-WALL_SEARCH,WALL_SEARCH+1):
+			var foot := around+Vector2i(dx,dz)
+			var low := world.authority.height(foot)
+			if world.authority.height(foot+up)-low<WALL_MIN_STEPS: continue
+			# The ground before it stays low for the figure to stand on.
+			if absi(world.authority.height(foot-up*WALL_STAND)-low)>SITE_SLOPE: continue
+			# The rock runs on beside it: a wall's face, not a lone pillar.
+			if world.authority.height(foot+up+DIRS[(DIRS.find(up)+1)%4])-low<WALL_MIN_STEPS: continue
+			var distance := Vector2(foot-around).length()
+			if distance<nearest:
+				nearest = distance
+				best = foot
+	return best
 
 ## Shows the tool, its panel and the wheel again (the shots hide the HUD).
 func _show_tool() -> void:

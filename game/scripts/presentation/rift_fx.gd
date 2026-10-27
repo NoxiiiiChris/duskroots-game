@@ -71,6 +71,23 @@ static func make_focus(element: String) -> Node3D:
 	root.set_meta("material",material)
 	return root
 
+## The focus on the face it aims at (Graben's since 2026-10-10; Bauen's
+## since A4.8 part 8 package 8, user 2026-10-27: projected to the pointer and
+## turned to the face): over a floor at `point` it floats `hover` up, under a
+## ceiling it hangs `hover` down, on a wall it stands `off` out of it (past
+## the drawn rock) with its tip turned into the face. `lift` is the frame's bob.
+static func place_focus(focus: Node3D, point: Vector3, normal: Vector3, hover: float, off: float, lift: float) -> void:
+	if absf(normal.y)>FaceAnchor.WALL_NORMAL_Y:
+		focus.basis = Basis.from_scale(Vector3.ONE*FOCUS_SCALE)
+		focus.global_position = point+Vector3.UP*signf(normal.y)*(hover+lift)
+		return
+	var face := Vector3(normal.x,0.0,normal.z).normalized()
+	# The crystal's own up (its tip) points into the face.
+	var up := -face
+	var side := up.cross(Vector3.UP).normalized()
+	focus.basis = Basis(side,up,side.cross(up)).scaled(Vector3.ONE*FOCUS_SCALE)
+	focus.global_position = point+face*(off+lift)
+
 static func recolor_focus(focus: Node3D, element: String) -> void:
 	var material: ShaderMaterial = focus.get_meta("material")
 	var look := style(element)

@@ -503,6 +503,11 @@ func _process(delta: float) -> void:
 	if digging() and target_column!=null:
 		# Graben: the crystal sits on the aimed wall, turned to it (RiftToolDig).
 		digger.place_focus(focus,0.04*sin(time*2.2))
+	elif building() and anchor!=null:
+		# Bauen (user 2026-10-27): the crystal goes with the pointer on the
+		# aimed face, over a floor, under a ceiling, off a wall past its drawn
+		# rock and turned to it; its projection marks the cell.
+		RiftFx.place_focus(focus,anchor.point,anchor.normal,FOCUS_HOVER,BuildProjection.RELIEF_REACH,0.04*sin(time*2.2))
 	elif terrain_mode() and target_column!=null:
 		# The crystal floats centred over the selected cell (user 2026-09-28:
 		# not on the pointer, which may be hidden later), on its surface.
