@@ -12,7 +12,8 @@ extends SceneTree
 ##     a way blocked in the climb lets go and the body never enters the
 ##     block, also when it is blocked just short of where it would stand
 ##     (the climb does not count; Codex 2026-10-24);
-##   * the held jump key glides from a tower: it sinks at 2 m/s, flies at
+##   * the held jump key glides from a tower: it sinks at 1 m/s (user
+##     2026-10-27 after the play test; 2 m/s before), flies at
 ##     most half the walk speed, drains 6 rift energy a second and lands
 ##     without fall damage; let go high up it falls and is hurt from there;
 ##     a glide that turned and is let go of goes on along its turn, not along
@@ -21,39 +22,38 @@ extends SceneTree
 ##     (GlideLightning); landed, it tears and rests dark;
 ##   * it does not glide close to the ground nor with an empty pool.
 ##
-## Run with `--fixed-fps 60` (one physics tick per frame).
+## Run with `--fixed-fps 60`. Its waits are seconds counted in physics ticks
+## at the rate the run has (30 Hz, or 60 with `-- --physics-60`).
 
 const STAGE_APP := "res://tests/fixtures/ledge_stage_app.gd"
 const STAGE := "res://tests/fixtures/ledge_stage.gd"
-const DELTA := 1.0/60.0
 const WAIT_FRAMES := 4000
 const WAIT_MSEC := 90000
 const QUIET_FRAMES := 30
 const QUIET_MSEC := 600
-const SETTLE_TICKS := 30
+const SETTLE_S := 0.5
 ## Where a jumper stands before an edge: this far from its face (m), and
-## the ticks it runs toward it before the jump.
+## the time it runs toward it before the jump (s).
 const APPROACH := 0.6
-const LEAD_TICKS := 3
-## Ticks a jump at an edge is given to grab, climb and stand.
-const CLIMB_TICKS := 150
-## Ticks into a climb at which the hang is still running (high clip: grab
-## 0.1 s, hang 0.3 s).
-const IN_HANG_TICKS := 12
+const LEAD_S := 0.05
+## The time a jump at an edge is given to grab, climb and stand (s).
+const CLIMB_S := 2.5
 ## How close the body ends to where it should stand (m), and the energy (one
 ## tick of refill at most).
 const PLACE_TOLERANCE := 0.12
 const ENERGY_TOLERANCE := 0.2
-## The glide: ticks measured after it settled, and how close its speeds come.
-const GLIDE_SETTLE_TICKS := 40
-const GLIDE_MEASURE_TICKS := 30
+## The glide: the time measured after it settled (s), and how close its
+## speeds come.
+const GLIDE_SETTLE_S := 0.7
+const GLIDE_MEASURE_S := 0.5
 const SINK_TOLERANCE := 0.05
 const SPEED_SLACK := 0.03
 const DRAIN_TOLERANCE := 0.15
-## Ticks a body falls or glides from the tower to the ground.
-const DOWN_TICKS := 600
-## Ticks the glide's lightning is given to tear and rest after a landing.
-const LOOK_REST_TICKS := 40
+## The time a body falls or glides from the tower to the ground at most (s;
+## 10 m at the glide's 1 m/s).
+const DOWN_S := 20.0
+## The time the glide's lightning is given to tear and rest after a landing (s).
+const LOOK_REST_S := 0.7
 ## The glide is let go of this high over the ground (m).
 const RELEASE_HEIGHT := 7.0
 const HEALTH_TOLERANCE := 0.5
@@ -61,9 +61,9 @@ const HEALTH_TOLERANCE := 0.5
 ## and its depth (m).
 const LATE_SHORT := 0.05
 const BLOCK_DEPTH := 0.5
-## A glide turned toward +z for TURN_TICKS (90 degrees a second) flies on
+## A glide turned toward +z for TURN_S (s; 90 degrees a second) flies on
 ## along it at least this much.
-const TURN_TICKS := 70
+const TURN_S := 1.17
 const TURNED_DOT := 0.7
 ## The blocker laid over a hanging body: this far over its head, this thick (m).
 const BODY_HEIGHT := 1.6
@@ -122,7 +122,7 @@ func _start() -> void:
 		if app.started or Time.get_ticks_msec()-waited>WAIT_MSEC: break
 	check(app.world_ready and app.started and app.world_root.get_script()==_stage,"the stage is open and play has started")
 	check(app.player.controls_enabled and app.player.is_physics_processing(),"the player moves")
-	await _ticks(SETTLE_TICKS)
+	await _ticks(_count(SETTLE_S))
 	check(app.player.unlocks!=null and app.player.unlocks.pullup_tier==0 and not app.player.unlocks.glide,"without the test switch nothing is unlocked")
 	# The climb's sounds are in the catalogue (user 2026-10-25).
 	for id: StringName in PlayerAirPoses.LEDGE_SOUNDS.values():
@@ -220,7 +220,7 @@ func _check_let_go() -> void:
 		var before := _spent
 		await _place(LedgeStage.face(LedgeStage.TWO_HALF)-Vector3.RIGHT*APPROACH)
 		await _run_and_jump(Vector3.RIGHT)
-		var grabbed := await _until_grab(CLIMB_TICKS)
+		var grabbed := await _until_grab(_count(CLIMB_S))
 		check(grabbed and app.player.ledge.first_half(),"%s: the 2.5 m edge is grabbed" % how)
 		_release_all()
 		if how=="back": _press(Vector3.LEFT)
@@ -228,7 +228,7 @@ func _check_let_go() -> void:
 		await _ticks(2)
 		check(not app.player.ledge.active(),"%s lets go in the first half" % how)
 		_release_all()
-		await _ticks(CLIMB_TICKS)
+		await _ticks(_count(CLIMB_S))
 		check(app.player.global_position.y<0.5 and app.player.grounded(),"%s: the body falls back to the ground" % how)
 		check(absf(_spent-before)<ENERGY_TOLERANCE,"%s: nothing is charged before the pull" % how)
 
@@ -238,20 +238,20 @@ func _check_blocked() -> void:
 	_unlock(MovementUnlocks.MAX_TIER,false)
 	await _place(LedgeStage.face(LedgeStage.TWO_HALF)-Vector3.RIGHT*APPROACH)
 	await _run_and_jump(Vector3.RIGHT)
-	var grabbed := await _until_grab(CLIMB_TICKS)
+	var grabbed := await _until_grab(_count(CLIMB_S))
 	check(grabbed,"blocked: the 2.5 m edge is grabbed")
 	var climbs: int = app.player.ledge.climbs
 	var feet: Vector3 = app.player.global_position
 	# Just over the hanging body's head, in the way of its pull.
 	var block := LedgeStage._box("Blocker",feet+Vector3.UP*(BODY_HEIGHT+BLOCK_OVER+BLOCK_THICK*0.5),Vector3(1.0,BLOCK_THICK,1.0))
 	app.world_root.add_child(block)
-	await _ticks(CLIMB_TICKS)
+	await _ticks(_count(CLIMB_S))
 	check(not app.player.ledge.active() and app.player.ledge.climbs==climbs,"blocked: the climb lets go")
 	check(app.player.global_position.y<LedgeStage.height(LedgeStage.TWO_HALF)-0.5,"blocked: the body is not on the edge")
 	check(not PlayerStep.overlaps(app.player,app.player.global_position),"blocked: the body is free")
 	block.queue_free()
 	_release_all()
-	await _ticks(SETTLE_TICKS)
+	await _ticks(_count(SETTLE_S))
 
 ## A block laid just short of where the body would stand, once it climbs
 ## over the edge: it lets go, the climb does not count, the body never enters
@@ -262,7 +262,7 @@ func _check_late_block() -> void:
 	await _run_and_jump(Vector3.RIGHT)
 	var climbs: int = app.player.ledge.climbs
 	var mantling := false
-	for tick in range(CLIMB_TICKS):
+	for tick in range(_count(CLIMB_S)):
 		await physics_frame
 		if app.player.ledge.phase==PlayerLedge.Phase.MANTLE:
 			mantling = true
@@ -274,7 +274,7 @@ func _check_late_block() -> void:
 	var block := LedgeStage._box("LateBlocker",Vector3(front+size.x*0.5,stand.y+size.y*0.5+PlayerLedge.LIP_CLEAR,stand.z),size)
 	app.world_root.add_child(block)
 	var furthest := -INF
-	for tick in range(CLIMB_TICKS):
+	for tick in range(_count(CLIMB_S)):
 		await physics_frame
 		furthest = maxf(furthest,app.player.global_position.x)
 	check(not app.player.ledge.active() and app.player.ledge.climbs==climbs,"late block: the climb lets go and does not count")
@@ -282,7 +282,7 @@ func _check_late_block() -> void:
 	check(not PlayerStep.overlaps(app.player,app.player.global_position),"late block: the body is free")
 	block.queue_free()
 	_release_all()
-	await _ticks(SETTLE_TICKS)
+	await _ticks(_count(SETTLE_S))
 
 # --- the glide -------------------------------------------------------------------
 
@@ -296,7 +296,7 @@ func _check_glide() -> void:
 	var look := player.get_node_or_null(GlideLightning.NODE_NAME) as GlideLightning
 	check(look!=null,"the glide hangs its rift lightning under the player")
 	if look!=null:
-		await _ticks(LOOK_REST_TICKS)
+		await _ticks(_count(LOOK_REST_S))
 		check(look.phase==GlideLightning.Phase.IDLE and look.mesh==null,"landed, its lightning tears and rests dark")
 	check(absf(health)<HEALTH_TOLERANCE,"a glide to the ground costs no health (lost %.2f)" % health)
 	# Unhurt without the glide? The same fall costs health.
@@ -316,19 +316,22 @@ func _check_glide_release() -> void:
 	var flat: Array[float] = []
 	var energy_from := NAN
 	var ticks := 0
-	for tick in range(DOWN_TICKS):
+	var settle := _count(GLIDE_SETTLE_S)
+	var measure := _count(GLIDE_MEASURE_S)
+	for tick in range(_count(DOWN_S)):
 		await physics_frame
 		var player = app.player
 		if not player.glide.active: continue
 		ticks += 1
-		if ticks==GLIDE_SETTLE_TICKS: energy_from = _spent
-		if ticks>GLIDE_SETTLE_TICKS and ticks<=GLIDE_SETTLE_TICKS+GLIDE_MEASURE_TICKS:
+		if ticks==settle: energy_from = _spent
+		if ticks>settle and ticks<=settle+measure:
 			sink.append(-player.velocity.y)
 			flat.append(Vector2(player.velocity.x,player.velocity.z).length())
-		if ticks==GLIDE_SETTLE_TICKS+GLIDE_MEASURE_TICKS:
+		if ticks==settle+measure:
 			var drained: float = _spent-energy_from
-			var want := PlayerGlide.ENERGY_PER_SECOND*float(GLIDE_MEASURE_TICKS)*DELTA
-			check(absf(drained-want)<=want*DRAIN_TOLERANCE,"the glide drains %.2f rift energy in %.2f s (%.2f)" % [want,float(GLIDE_MEASURE_TICKS)*DELTA,drained])
+			var seconds := float(measure)/float(Engine.physics_ticks_per_second)
+			var want := PlayerGlide.ENERGY_PER_SECOND*seconds
+			check(absf(drained-want)<=want*DRAIN_TOLERANCE,"the glide drains %.2f rift energy in %.2f s (%.2f)" % [want,seconds,drained])
 		if player.global_position.y<=RELEASE_HEIGHT: break
 	check(not sink.is_empty() and absf(sink.max()-PlayerGlide.SINK_SPEED)<SINK_TOLERANCE and absf(sink.min()-PlayerGlide.SINK_SPEED)<SINK_TOLERANCE,"the glide sinks at %.1f m/s (%s..%s)" % [PlayerGlide.SINK_SPEED,sink.min() if not sink.is_empty() else NAN,sink.max() if not sink.is_empty() else NAN])
 	var most: float = app.player.walk_speed()*PlayerGlide.SPEED_SHARE
@@ -336,7 +339,7 @@ func _check_glide_release() -> void:
 	Input.action_release("jump")
 	await _ticks(2)
 	check(not app.player.glide.active,"letting go of the jump key ends the glide")
-	await _until_grounded(DOWN_TICKS)
+	await _until_grounded(_count(DOWN_S))
 	check(app.player.global_position.y<0.5,"the let-go body comes down beside the tower")
 	var lost: float = before-_vitals().health
 	var want: float = FallDamage.share(RELEASE_HEIGHT,FallDamage.Ground.HARD)*_vitals().health_max
@@ -353,15 +356,16 @@ func _check_glide_turn() -> void:
 	await _run_and_jump(Vector3.RIGHT)
 	Input.action_press("jump")
 	var glided := 0
-	for tick in range(DOWN_TICKS):
+	var settle := _count(GLIDE_SETTLE_S)
+	for tick in range(_count(DOWN_S)):
 		await physics_frame
 		if app.player.glide.active: glided += 1
-		if glided>=GLIDE_SETTLE_TICKS: break
-	check(glided>=GLIDE_SETTLE_TICKS,"turn: the body glides from the tower")
+		if glided>=settle: break
+	check(glided>=settle,"turn: the body glides from the tower")
 	_release_all()
 	Input.action_press("jump")
 	_press(Vector3.BACK)
-	await _ticks(TURN_TICKS)
+	await _ticks(_count(TURN_S))
 	Input.action_release("jump")
 	await _ticks(2)
 	var flat := Vector2(app.player.velocity.x,app.player.velocity.z)
@@ -369,7 +373,7 @@ func _check_glide_turn() -> void:
 	check(not app.player.glide.active and app.player.jump_active,"turn: the glide ended, the jump goes on")
 	check(flat.length()<=most+SPEED_SLACK and flat.normalized().dot(Vector2(0.0,1.0))>TURNED_DOT,"turn: it flies on along its turn at the glide's speed (%s)" % flat)
 	_release_all()
-	await _until_grounded(DOWN_TICKS)
+	await _until_grounded(_count(DOWN_S))
 	_rest()
 
 ## No glide close to the ground (a jump on flat ground) nor with an empty pool.
@@ -379,7 +383,7 @@ func _check_no_glide() -> void:
 	await _place(Vector3(4.0,0.0,40.0))
 	_jump()
 	Input.action_press("jump")
-	await _ticks(CLIMB_TICKS)
+	await _ticks(_count(CLIMB_S))
 	check(app.player.glide.opened==opened,"a jump on flat ground does not glide")
 	_release_all()
 	app.player.rift_reader = func() -> float: return 0.0
@@ -412,7 +416,7 @@ func _rest() -> void:
 
 ## A jump at block `index`'s west face from APPROACH before it, held toward
 ## it, with full health and energy: {climbs, tier, spent, refusals} after
-## CLIMB_TICKS.
+## CLIMB_S.
 func _jump_at(index: int) -> Dictionary:
 	return await _jump_from(LedgeStage.face(index)-Vector3.RIGHT*APPROACH)
 
@@ -424,13 +428,13 @@ func _jump_from(at: Vector3) -> Dictionary:
 	_refusals.clear()
 	await _run_and_jump(Vector3.RIGHT)
 	var tier := 0
-	for tick in range(CLIMB_TICKS):
+	for tick in range(_count(CLIMB_S)):
 		await physics_frame
 		if app.player.ledge.active(): tier = app.player.ledge.tier
 		# Stood up: it walks no further.
 		elif tier>0: _release_all()
 	_release_all()
-	await _ticks(SETTLE_TICKS)
+	await _ticks(_count(SETTLE_S))
 	return {"climbs":app.player.ledge.climbs-climbs,"tier":tier,"spent":_spent-before,"refusals":_refusals.duplicate()}
 
 func _until_grab(most: int) -> bool:
@@ -449,7 +453,7 @@ func _until_grounded(most: int) -> void:
 	for tick in range(most):
 		await physics_frame
 		if app.player.grounded(): break
-	await _ticks(SETTLE_TICKS)
+	await _ticks(_count(SETTLE_S))
 
 ## Onto the tower's top beside its east edge.
 func _onto_tower_edge() -> void:
@@ -464,8 +468,8 @@ func _from_tower(hold: bool) -> float:
 	await _onto_tower_edge()
 	await _run_and_jump(Vector3.RIGHT)
 	if hold: Input.action_press("jump")
-	await _until_below(LedgeStage.tower_height()-1.0,DOWN_TICKS)
-	await _until_grounded(DOWN_TICKS)
+	await _until_below(LedgeStage.tower_height()-1.0,_count(DOWN_S))
+	await _until_grounded(_count(DOWN_S))
 	_release_all()
 	return before-_vitals().health
 
@@ -475,10 +479,14 @@ func _place(at: Vector3) -> void:
 	app.player.position = at
 	app.player.velocity = Vector3.ZERO
 	app.last_safe_position = at
-	await _ticks(SETTLE_TICKS)
+	await _ticks(_count(SETTLE_S))
 
 func _ticks(count: int) -> void:
 	for tick in range(count): await physics_frame
+
+## `seconds` in physics ticks at the run's rate (one at least).
+func _count(seconds: float) -> int:
+	return maxi(1,roundi(seconds*float(Engine.physics_ticks_per_second)))
 
 ## Presses the move keys whose screen vector points along the world heading.
 func _press(heading: Vector3) -> void:
@@ -488,11 +496,11 @@ func _press(heading: Vector3) -> void:
 	if screen.y>0.0: Input.action_press("move_down",screen.y)
 	if screen.y<0.0: Input.action_press("move_up",-screen.y)
 
-## Runs along `heading` for LEAD_TICKS, then jumps (a jump takes the motion
+## Runs along `heading` for LEAD_S, then jumps (a jump takes the motion
 ## the body wanted the tick before).
 func _run_and_jump(heading: Vector3) -> void:
 	_press(heading)
-	await _ticks(LEAD_TICKS)
+	await _ticks(_count(LEAD_S))
 	_jump()
 
 func _jump() -> void:

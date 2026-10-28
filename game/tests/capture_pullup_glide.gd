@@ -3,8 +3,8 @@ extends SceneTree
 ## the real game at noon on grass with the clips of runtime v7 and every
 ## movement mode unlocked. A block is raised beside the player; the figure
 ## runs at one of its faces and jumps, and the climb is shot every SHOT_EVERY
-## physics frames (the figure keeps each pose where the body began it, user
-## pick 2026-10-25):
+## frames (60 a second with --fixed-fps 60, whatever the physics rate; the
+## figure keeps each pose where the body began it, user pick 2026-10-25):
 ##   climb_<tier>_<side>  tier low (1.5 m) or high (2.5 m), side the
 ##   world axis the figure runs along (+x, -x, +z, -z: the four wall
 ##   diagonals on the screen).
@@ -49,10 +49,10 @@ const APPROACH := 0.9
 const RUN_UP := 4
 const SHOT_EVERY := 3
 const CLIMB_FRAMES := 120
-const GLIDE_FRAMES := 330
+const GLIDE_FRAMES := 480
 ## The jump key is let go after this many frames of a glide (the look tears
 ## in the air), and a glide is shot every GLIDE_SHOT_EVERY frames.
-const HOLD_FRAMES := 200
+const HOLD_FRAMES := 300
 const GLIDE_SHOT_EVERY := 3
 const SETTLE_FRAMES := 40
 
@@ -170,17 +170,17 @@ func _climb(run: String, centre: Vector2i, ground: int, heading: Vector3) -> voi
 	_place(start)
 	for i in range(SETTLE_FRAMES): await physics_frame
 	_press(heading)
-	for i in range(RUN_UP): await physics_frame
+	for i in range(RUN_UP): await process_frame
 	var event := InputEventAction.new()
 	event.action = "jump"
 	event.pressed = true
 	root.push_input(event)
-	var began := Engine.get_physics_frames()
+	var began := Engine.get_process_frames()
 	var shots := 0
-	while Engine.get_physics_frames()-began<CLIMB_FRAMES:
-		await physics_frame
+	while Engine.get_process_frames()-began<CLIMB_FRAMES:
+		await process_frame
 		if app.player.ledge.climbs>0 and not app.player.ledge.active(): _release()
-		if int(Engine.get_physics_frames()-began)>=shots*SHOT_EVERY:
+		if int(Engine.get_process_frames()-began)>=shots*SHOT_EVERY:
 			await _shoot("%s_%02d" % [run,shots])
 			shots += 1
 	_release()
@@ -196,23 +196,23 @@ func _glide(run: String, centre: Vector2i, level: int, heading: Vector3) -> void
 	_place(top)
 	for i in range(SETTLE_FRAMES): await physics_frame
 	_press(heading)
-	for i in range(RUN_UP): await physics_frame
+	for i in range(RUN_UP): await process_frame
 	var event := InputEventAction.new()
 	event.action = "jump"
 	event.pressed = true
 	root.push_input(event)
 	Input.action_press("jump")
-	var began := Engine.get_physics_frames()
+	var began := Engine.get_process_frames()
 	var shots := 0
 	# The shots the glide opened and was let go at (the review page's stills).
 	var marks := {"open":-1,"release":-1,"figure":[]}
-	while Engine.get_physics_frames()-began<GLIDE_FRAMES:
-		await physics_frame
-		if Engine.get_physics_frames()-began==HOLD_FRAMES:
+	while Engine.get_process_frames()-began<GLIDE_FRAMES:
+		await process_frame
+		if Engine.get_process_frames()-began==HOLD_FRAMES:
 			Input.action_release("jump")
 			marks.release = shots
 		if app.player.glide.active and int(marks.open)<0: marks.open = shots
-		if int(Engine.get_physics_frames()-began)>=shots*GLIDE_SHOT_EVERY:
+		if int(Engine.get_process_frames()-began)>=shots*GLIDE_SHOT_EVERY:
 			# Where the figure's middle is on the shot (its share of the picture).
 			var seen: Vector2 = app.camera.unproject_position(app.player.global_position+Vector3.UP)/root.get_visible_rect().size
 			(marks.figure as Array).append([seen.x,seen.y])
