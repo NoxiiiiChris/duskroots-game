@@ -1819,6 +1819,80 @@ was a few hundredths of the body). Both together: the body 4.00 -> 3.80
 (5 % less). The bench checks itself (no frozen fish ticked, every tick
 standing for one to three, the middle fish's ticks) and fails otherwise.
 
+**The native swim prototype (2026-10-29, user decision 2026-10-28/29: a
+GDExtension prototype, logic only, as a measurement; whether the fish
+switch to it is the user's decision).** FishSwim's computing parts (the
+evasion's reach and fronts, the way, the look ahead's point, the glide
+with its hold-off, the bank's hold, the aim) are a C++ class
+`FishSwimCore` (`native/fish_swim`, godot-cpp 10.0.0 pinned, built against
+this repository's own engine by `tools/native/build_fish_native.py`: the
+engine's API dumped from `.tools/Godot.app`, the library and its
+`.gdextension` written to `game/native_bin`, not in git). The reads (bed
+rays, surface reads), the beat, a leap, a snap, the bed after the move and
+the signals stay GDScript (`game/native/fish_swim_native.gd`: a FishSwim
+whose step hands its maths to the core; `FishNative.swim_for` gives it to
+every new fish with `--fish-native`). Pattern: godot-cpp, one RefCounted
+core per fish, called typed from GDScript. GDScript knows a native class
+only when the extension is loaded at the engine's start (loaded later at
+run time, the script does not compile in game mode: "Native class not
+found"), and typed calls are what make it pay: a probe read 0.019 µs a
+typed call, 0.10 µs an untyped one, 0.14 µs the same maths in GDScript.
+So the build writes the `.gdextension` where the import lists it, on the
+building machine only; a machine without the build has no such file and
+every fish swims in GDScript, as without the switch. Rejected: a C++ module
+in the engine (it binds the game further to our engine build; the user
+asked for GDExtension), an extension listed for every machine (one
+without the library would print load errors and could not compile the
+native swim), untyped calls (five times the cost a call).
+`test_fish_native.gd` (not in the suite: the library is built per machine;
+it fails without it) swims pairs of fish, one in GDScript and one with the
+core, at one spot with the same wishes through six scenes (the eight ways
+and the modes in turn, the bank, a sprint, the ramp and wading water, the
+bands, a hunt's height, rest, under the swimming player, head-on at a
+body): 4,125 ticks, place, velocity, facing, clip and pose, blocked,
+aground and surface the same (worst difference 0.000000 m). The fish
+tests swim, mind, habitat, vitals and stage pass with and without
+`--fish-native`.
+
+The A/B runs in one process (`bench_fish.gd --fish-native-ab`: every fish
+with the native swim, its switch alternating FishSwim's GDScript step and
+the core's in pairs of a sample and a split, the order swapped every
+pair), lake world (-56, 72), headless, 30 Hz, 112 to 120 fish (90 to 103
+near). Editor build, three runs of three pairs; the release template
+(`godot.release_paths`), two runs of three pairs, of which two pairs were
+dropped because the parts both sides run alike moved by 1.7 and 2.0 times
+inside the pair (the machine changed its speed; the yardstick read 0.12
+-> 0.31 ms in one of them):
+
+| µs a fish tick | editor: GDScript -> native (median of 9 pairs) | ratio (range) | release: ratio (4 pairs) |
+|---|---|---|---|
+| aim | 3.37 -> 0.38 | 0.11 (0.09 to 0.13) | 0.12 to 0.17 |
+| evade | 4.83 -> 2.59 | 0.54 (0.49 to 0.56) | 0.51 to 0.56 |
+| keep_in (with its read) | 5.66 -> 4.55 | 0.80 (0.75 to 0.93) | 0.72 to 0.84 |
+| ahead (with its read) | 10.29 -> 9.75 | 0.95 (0.89 to 1.10) | 0.82 to 0.94 |
+| here, loops, move_and_slide, after (the same code) | 21.8 -> 20.3 | 0.94 (0.89 to 1.03) | 0.89 to 0.98 |
+| the body (sum of the parts) | 40.7 to 56.8 -> 34.3 to 44.5 | 0.83 (0.78 to 0.90) | 0.76 to 0.84 |
+| the body against the same code's parts | 2.04 to 2.19 -> 1.82 to 1.90 | 0.87 | 0.84 to 0.88 |
+
+Saved a fish tick: 4.0 to 12.5 µs, median 8.4 (editor), 7.0 to 14.3 µs
+(release); the body unsplit 0.73 to 0.89 of GDScript's in seven editor
+pairs (two blocks held a stall: a GDScript block of 161.9 µs with its mind
+at 27.6 µs, a native one of 58.3 µs). Derived from these: at the 75 to 80
+fish ticks a physics tick of this lake, the median saving is 0.63 to 0.67
+ms a physics tick. The same code's parts read 3 to 11 % lower on the
+native side in 8 of 9 editor pairs (cause not found; the comparison
+against them is the conservative 0.87). The GDScript side runs FishSwim's
+step through one call more (`super`, 0.04 to 0.11 µs, outside the parts).
+
+What it says, measured: the core computes its maths at a tenth (the aim)
+to a half (the evasion) of GDScript's cost, and the body is 13 to 17 %
+cheaper. The rest of the body is the reads and the GDScript round them
+(here, ahead, keep_in: 2.5 bed rays at 3 to 5.6 µs and 0.85 to 0.91
+surface reads at 6 to 11.6 µs a fish tick, the lava check two thirds of a
+surface read), the beat (loops), move_and_slide and the bed after the
+move: a body that also read in C++ would need the water model's reads
+there too (Method 2's questions).
+
 **Open.** The absolute frame times of the last readings (24 ms without the
 tiers) lie above an earlier reading the same day on the same code (10.0 ms
 at 17:16, before the hour of heavy load from other sessions); no thermal

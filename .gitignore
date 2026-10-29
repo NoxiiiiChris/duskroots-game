@@ -21,6 +21,9 @@ graphify-out/
 # Godot cache outside game/ (an editor opened on another folder)
 .godot/
 
+# Native libraries built per machine (tools/native/build_fish_native.py)
+game/native_bin/
+
 # Export output, logs and local worlds at the root (game/art/3d/export/ is tracked)
 /builds/
 /export/

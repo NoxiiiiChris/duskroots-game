@@ -120,7 +120,7 @@ func _ready() -> void:
 	profile.sun_shadow = false
 	profile.casts_shadow = false
 	creature_look = CreatureLook.new(profile)
-	swim = FishSwim.new(self)
+	swim = FishNative.swim_for(self)
 	swim.size = size
 	var shape := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()

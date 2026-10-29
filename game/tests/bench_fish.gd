@@ -14,7 +14,12 @@ extends SceneTree
 ## thread's own speed, so readings of a machine that changes speed compare.
 ## The frame rate is read with the fish shown and with them hidden and still.
 ## Usage: Godot --path game --script res://tests/bench_fish.gd -- [--seed=<digits>] [--at=<x>,<z>]
-## (`--physics-60`, `--no-fish-cap` and `--no-fish-levers` as in the game).
+## (`--physics-60`, `--no-fish-cap`, `--no-fish-levers` and `--fish-native`
+## as in the game). `--fish-native-ab` gives every fish the native swim
+## prototype (FishNative; its library built) and first times AB_PAIRS pairs
+## of FishSwim's GDScript step against the native one in this one run, the
+## order swapped each pair (performance.md §10: this machine changes its
+## speed between runs).
 ## Prints the counts and the times: ms per physics tick and per drawn frame,
 ## µs per fish tick. The times of the fish's own ticks need no picture: with
 ## `--headless --fixed-fps 30` (or 60 with `--physics-60`) it runs in the
@@ -40,6 +45,16 @@ const YARDSTICK_ROUNDS := 10000
 ## alone in.
 const LAP_ROUNDS := 20000
 const READ_ROUNDS := 30
+## The native swim's A/B: its switch, its pairs, the parts its core
+## computes and the parts both sides run alike (the yardstick), the calls
+## timed for what one more call costs (its GDScript side runs FishSwim's
+## step through one).
+const AB_SWITCH := "--fish-native-ab"
+const AB_PAIRS := 3
+const TOUCHED: Array[StringName] = [&"evade",&"ahead",&"keep_in",&"aim"]
+const UNTOUCHED: Array[StringName] = [&"here",&"loops",&"move_and_slide",&"after"]
+const CALL_ROUNDS := 200000
+const NOT_NATIVE := "not every fish swims with the native parts"
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -56,6 +71,8 @@ func run() -> void:
 	# all the same; there is no picture to read a rate from.
 	var drawn := DisplayServer.get_name()!="headless"
 	if not drawn: SimTiers.enabled = true
+	var ab := AB_SWITCH in OS.get_cmdline_user_args()
+	if ab: FishNative.wanted = true
 	var app: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame
@@ -104,6 +121,13 @@ func run() -> void:
 	for body: Variant in fish:
 		(body as Fish).set_physics_process(false)
 		(body as Fish).set_process(false)
+	var ab_faults: Array[String] = []
+	if ab:
+		_phase("ab")
+		ab_faults = await _ab(fish,tiers)
+		if ab_faults.size()==1 and ab_faults[0]==NOT_NATIVE:
+			quit(1)
+			return
 	# First as they run in play (no split), then split part by part.
 	_phase("sample")
 	var times: Dictionary = await _sample(fish)
@@ -145,7 +169,7 @@ func run() -> void:
 	# The run ran the fish as the game does (Codex 2026-10-28): no frozen
 	# fish ticked, every tick stood for one to MIDDLE_EVERY physics ticks,
 	# and middle fish ticked their middle ticks.
-	var faults := _faults(times,tiers)+_faults(split,tiers)
+	var faults := _faults(times,tiers)+_faults(split,tiers)+ab_faults
 	if not faults.is_empty(): print("BENCH FISH: CHECK FAILED, the readings are not the game's: %s" % "; ".join(faults))
 	# The split: each part less its own lap's cost (lap_us), per fish tick.
 	var profile: Dictionary = FishSwim.profile
@@ -260,6 +284,83 @@ func _sample(fish: Array) -> Dictionary:
 	for tick in range(SAMPLE_TICKS): await after.ticked
 	after.queue_free()
 	return sampled
+
+## The A/B of the native swim in this run (--fish-native-ab): AB_PAIRS
+## pairs of a sample and a split each, FishSwim's GDScript step and the
+## native one in turn (the native swim's switch `on` set for the block, the
+## order swapped every pair so a drift of the machine's speed falls on
+## both). Prints each block and, per pair, native over GDScript: the body,
+## the parts the core computes and the parts both run alike. Returns the
+## blocks' faults ([NOT_NATIVE] when the fish do not all swim natively).
+func _ab(fish: Array, tiers: Array) -> Array[String]:
+	var native := FishNative.native_swim()
+	var natives := fish.filter(func(body: Variant) -> bool: return native!=null and (body as Fish).swim.get_script()==native).size()
+	print("BENCH FISH AB: %d of %d fish swim with the native parts" % [natives,fish.size()])
+	if native==null or natives!=fish.size():
+		print("BENCH FISH: CHECK FAILED, %s (build: tools/native/build_fish_native.py)" % NOT_NATIVE)
+		return [NOT_NATIVE]
+	var lap_us := _lap_cost()
+	var faults: Array[String] = []
+	var blocks := {false:[],true:[]}
+	for pair in range(AB_PAIRS):
+		for on: bool in ([false,true] if pair%2==0 else [true,false]):
+			native.set("on",on)
+			if bool(native.get("on"))!=on: faults.append("the native swim's switch did not take %s" % on)
+			var times: Dictionary = await _sample(fish)
+			FishSwim.reset_profile()
+			FishSwim.profiling = true
+			var split: Dictionary = await _sample(fish)
+			FishSwim.profiling = false
+			faults.append_array(_faults(times,tiers)+_faults(split,tiers))
+			var parts := _parts(lap_us,int(split.ticks))
+			var body := float(times.swim)/float(maxi(int(times.ticks),1))
+			blocks[on].append({"body":body,"parts":parts})
+			var lines := []
+			for part: StringName in parts: lines.append("%s %.2f" % [part,float(parts[part])])
+			print("BENCH FISH AB: pair %d %s: body %.2f us per fish tick (mind %.2f, %d fish ticks); split (us per fish tick, %d): %s" % [pair+1,"native" if on else "gdscript",body,float(times.mind)/float(maxi(int(times.ticks),1)),int(times.ticks),int(split.ticks),", ".join(lines)])
+	native.set("on",true)
+	var ratios := []
+	for pair in range(AB_PAIRS):
+		var plain: Dictionary = blocks[false][pair]
+		var core: Dictionary = blocks[true][pair]
+		ratios.append("pair %d: body %.3f, computed parts %.3f, parts alike %.3f" % [pair+1,float(core.body)/maxf(float(plain.body),0.001),_sum(core.parts,TOUCHED)/maxf(_sum(plain.parts,TOUCHED),0.001),_sum(core.parts,UNTOUCHED)/maxf(_sum(plain.parts,UNTOUCHED),0.001)])
+	print("BENCH FISH AB: native over GDScript (computed parts %s, parts alike %s): %s" % [TOUCHED,UNTOUCHED,"; ".join(ratios)])
+	print("BENCH FISH AB: one more GDScript call costs %.3f us (the GDScript side's step runs through one)" % _call_cost())
+	return faults
+
+## The split of FishSwim.profile: µs per fish tick of each part less its
+## laps' own cost.
+func _parts(lap_us: float, ticked: int) -> Dictionary:
+	var parts := {}
+	for part: StringName in [&"here",&"evade",&"loops",&"ahead",&"keep_in",&"aim",&"move_and_slide",&"after",&"snap",&"jump"]:
+		if not FishSwim.profile.has(part): continue
+		parts[part] = maxf(0.0,float(FishSwim.profile[part])-lap_us*float(FishSwim.laps[part]))/float(maxi(ticked,1))
+	return parts
+
+static func _sum(parts: Dictionary, names: Array[StringName]) -> float:
+	var total := 0.0
+	for part: StringName in names: total += float(parts.get(part,0.0))
+	return total
+
+## A step and its override running it through `super`, as the native swim's
+## GDScript side does.
+class PlainStep:
+	func step(_delta: float) -> void:
+		pass
+
+class OverStep extends PlainStep:
+	func step(delta: float) -> void:
+		super(delta)
+
+## What the override's one more call costs (µs), over CALL_ROUNDS calls.
+func _call_cost() -> float:
+	var plain := PlainStep.new()
+	var over := OverStep.new()
+	var from := Time.get_ticks_usec()
+	for index in range(CALL_ROUNDS): plain.step(0.0)
+	var mid := Time.get_ticks_usec()
+	for index in range(CALL_ROUNDS): over.step(0.0)
+	return float((Time.get_ticks_usec()-mid)-(mid-from))/float(CALL_ROUNDS)
 
 ## What one FishSwim.lap costs itself (µs), over LAP_ROUNDS laps.
 func _lap_cost() -> float:

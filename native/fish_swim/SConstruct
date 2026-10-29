@@ -1,0 +1,24 @@
+#!/usr/bin/env python
+"""The fish's native swim prototype (Documentation/plan/performance.md section 10).
+
+Built by tools/native/build_fish_native.py, which hands in through the environment godot-cpp's
+folder (FISH_NATIVE_GODOT_CPP, fetched outside the repository), the folder for the objects
+(FISH_NATIVE_BUILD) and the library to write (FISH_NATIVE_OUT); godot-cpp's own options
+(platform, arch, target, optimize, gdextension_dir, build_profile) come on the command line.
+"""
+import os
+
+godot_cpp = os.environ["FISH_NATIVE_GODOT_CPP"]
+build = os.environ["FISH_NATIVE_BUILD"]
+out = os.environ["FISH_NATIVE_OUT"]
+
+env = SConscript(os.path.join(godot_cpp, "SConstruct"))
+SConsignFile(os.path.join(build, "sconsign"))
+env.Append(CPPPATH=[Dir("src").abspath])
+objects = [
+    env.SharedObject(os.path.join(build, os.path.splitext(source.name)[0]), source)
+    for source in Glob("src/*.cpp")
+]
+library = env.SharedLibrary(out, source=objects)
+env.NoCache(library)
+Default(library)
