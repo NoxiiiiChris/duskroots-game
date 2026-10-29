@@ -11,7 +11,8 @@ extends Node
 ## whatever the distance: who fights a player (its kind tells MobBars, or it
 ## took a blow within MobBars.HIT_SECONDS), a boss (CreatureSpec.role), a
 ## player's companion, whatever is on screen and whatever its kind wants at
-## full rate now (Creature.sim_full: a fish's leap). The members of one group
+## full rate now (Creature.sim_full: a fish's leap); a fish on screen past
+## BEAT_NEAR_M ticks at the middle rate all the same. The members of one group
 ## (Creature.sim_group: a fish school, a moth swarm) take the tier of the
 ## most active of them and one slot, so they keep in step.
 ##
@@ -54,12 +55,23 @@ const EASE_OUT_S := 0.05
 const OFFSET_EPS := 0.001
 ## The developer switch that leaves the tiers out (a reading's comparison).
 const OFF_SWITCH := "--no-sim-tiers"
+## A kind that keeps the world's beat on screen (Creature.sim_beat_on_screen:
+## a fish, whose poses step on the beat anyway) ticks at the middle rate on
+## screen past BEAT_NEAR_M from the nearest player; nearer, and whatever runs
+## at full rate (a fish's leap and snap), as before (user 2026-10-29, after
+## a reading at the lake world, 120 fish, three bench pairs: fish ticks a
+## physics tick 73 to 81 -> 41 to 50, the fish's scripts a tick 0.59 to 0.79
+## of before by the yardstick). The developer switch leaves it out.
+const BEAT_OFF_SWITCH := "--no-fish-beat-on-screen"
+const BEAT_NEAR_M := 8.0
 ## It places every creature before any of them ticks (their priority is 0).
 const PRIORITY := -1000
 
 ## Whether creatures are tiered at all: never in a headless run nor with
 ## the developer switch (a test turns it on for its own checks).
 static var enabled := DisplayServer.get_name()!="headless" and not (OFF_SWITCH in OS.get_cmdline_user_args())
+## Whether a beat-keeping kind ticks at the middle rate on screen (BEAT_OFF_SWITCH).
+static var beat_on_screen := not (BEAT_OFF_SWITCH in OS.get_cmdline_user_args())
 
 ## Where the players stand whose distance sets the tiers (a host's every
 ## player; none: everything at full rate).
@@ -226,10 +238,12 @@ func _leave(key: int) -> void:
 ## The tier `creature` (now in `was`) takes by itself.
 func _tier_of(creature: Creature, was: int, players: Array, camera: Camera3D, fighting: Dictionary) -> int:
 	if players.is_empty() or full_rate(creature,fighting): return Tier.NEAR
-	if camera!=null and on_screen(camera,creature.global_position,creature.head if creature.head>0.0 else DEFAULT_HEAD_M): return Tier.NEAR
 	var at := creature.global_position
 	var nearest := INF
 	for player: Vector3 in players: nearest = minf(nearest,Vector2(at.x-player.x,at.z-player.z).length())
+	if camera!=null and on_screen(camera,at,creature.head if creature.head>0.0 else DEFAULT_HEAD_M):
+		var beat := beat_on_screen and creature.sim_beat_on_screen()
+		return Tier.MIDDLE if beat and nearest>BEAT_NEAR_M+(HYSTERESIS_M if was==Tier.NEAR else 0.0) else Tier.NEAR
 	if nearest<=NEAR_M+(HYSTERESIS_M if was==Tier.NEAR else 0.0): return Tier.NEAR
 	if nearest<=MIDDLE_M+(HYSTERESIS_M if was!=Tier.FROZEN else 0.0): return Tier.MIDDLE
 	return Tier.FROZEN

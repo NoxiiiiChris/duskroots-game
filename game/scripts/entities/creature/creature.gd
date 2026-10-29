@@ -144,6 +144,11 @@ func sim_group() -> Object:
 func sim_full() -> bool:
 	return false
 
+## Whether its kind keeps the world's beat on screen (SimTiers.BEAT_NEAR_M:
+## its poses step on the beat, so it ticks at the middle rate there).
+func sim_beat_on_screen() -> bool:
+	return false
+
 ## Whether the runtime export of a creature exists (spawners fail closed).
 static func library_exists(root: String) -> bool:
 	return FileAccess.file_exists(root+"library.json")

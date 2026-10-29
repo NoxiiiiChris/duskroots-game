@@ -200,6 +200,9 @@ func sim_group() -> Object:
 func sim_full() -> bool:
 	return swim!=null and (swim.jump!=FishSwim.Jump.NONE or swim.snapping)
 
+func sim_beat_on_screen() -> bool:
+	return true
+
 ## Shows it facing `direction` (an OctantFacing name), on the same pose.
 func turn_to(direction: String) -> void:
 	if direction==facing: return
