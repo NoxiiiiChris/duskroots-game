@@ -5,7 +5,8 @@ extends Creature
 ## game/assets/runtime/creatures/fish_<kind>/v1 is its first morph, the
 ## others its forms beside it, v1_<morph>), peaceful (kinds.json). Its body
 ## (F2) is FishSwim: it glides at its clips' paces with its poses on the
-## world's beat, in its kind's depth band, clear of every other body. Its
+## world's beat, in its kind's depth band, clear of the player and every
+## mob (fish keep apart only within a school, FishSchool). Its
 ## mind (F4) only sets what it wants: `wanted_way`, `wanted_mode`,
 ## `wanted_depth`, and asks it to leap (FishSwim.leap). It is placed before
 ## it comes into the world (its first tick reads where it is). Wild fish are

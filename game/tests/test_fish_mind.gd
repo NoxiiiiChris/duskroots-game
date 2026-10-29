@@ -23,7 +23,10 @@ extends SceneTree
 ##   * the fish cap (user 2026-10-27): a group comes only whole and only
 ##     while it fits, else it waits; the nearer group takes the farther's
 ##     place when the player comes near it, and a fish eaten stays gone when
-##     its group comes back (regression, 3 fps in a world of many lakes).
+##     its group comes back (regression, 3 fps in a world of many lakes);
+##     no group leaves for one that still does not fit, and free places go
+##     to a smaller waiting group when the nearest is too big for them
+##     (regressions, user 2026-10-29).
 ## Run with `--fixed-fps 30` (one physics tick per frame).
 
 const STAGE_APP := "res://tests/fixtures/swim_stage_app.gd"
@@ -69,6 +72,9 @@ const STRANDED_TICKS := 2*FPS
 const CAP_TEST := 6
 const CAP_GROUP := 4
 const CAP_MARGIN_M := 4.0
+## The fit's test: a group too big for the free places, and a small one.
+const BIG_GROUP := 5
+const SMALL_GROUP := 2
 ## The player is held the balance time and about 0.1 s over (5 ticks at 60 Hz,
 ## 3 at 30 Hz).
 const CAP_TICKS := int(FishSpawner.BALANCE_S*FPS)+3
@@ -120,6 +126,7 @@ func run() -> void:
 		await _check_snap_under()
 		await _check_stranded()
 		await _check_cap()
+		await _check_cap_fit()
 	await _end()
 
 func _start() -> void:
@@ -412,6 +419,40 @@ func _check_cap() -> void:
 	check(_swimming_groups()==[str(group_b.id)] and spawner.fishes.size()==CAP_GROUP-1 and not spawner.fishes.has(eaten_id),"the lake group comes again without its fish eaten (%d)" % spawner.fishes.size())
 	spawner.on_evicted("test")
 	check(spawner.waiting.is_empty(),"its chunk leaving takes the waiting group with it")
+	spawner.cap = FishSpawner.MAX_FISH
+	spawner.swap_margin_m = FishSpawner.SWAP_MARGIN_M
+	_clear(spawner)
+
+## The cap's fit (regressions, user 2026-10-29): with four lake fish under
+## a cap of four, a big lake group and a small basin group wait; under a cap
+## of six the big one is too big for the two free places, so the small one
+## takes them; then the big one, nearer the player by far, does not take
+## the small group's place, as it would not fit even then.
+func _check_cap_fit() -> void:
+	var lake := SwimStage.lake_rect().get_center()
+	var lake_spots := []
+	for index in range(CAP_GROUP): lake_spots.append(Vector3(lake.x+0.4*float(index)-0.6,-1.0,lake.y))
+	var big_spots := []
+	for index in range(BIG_GROUP): big_spots.append(Vector3(lake.x+0.4*float(index)-0.8,-1.0,lake.y+0.8))
+	var small_spots := []
+	for index in range(SMALL_GROUP): small_spots.append(_deep()+Vector3(0.4*float(index),0.0,0.0))
+	spawner.cap = CAP_GROUP
+	spawner.swap_margin_m = CAP_MARGIN_M
+	var swimming := _group(LONE_KIND,lake_spots,"fitlake")
+	var big := _group(LONE_KIND,big_spots,"fitbig")
+	var small := _group(LONE_KIND,small_spots,"fitsmall")
+	spawner.spawn_group("test",swimming)
+	spawner.spawn_group("test",big)
+	spawner.spawn_group("test",small)
+	check(spawner.fishes.size()==CAP_GROUP and spawner.waiting.has(str(big.id)) and spawner.waiting.has(str(small.id)),"under a cap of %d the big and the small group wait" % CAP_GROUP)
+	spawner.cap = CAP_TEST
+	await _stand(Vector3(lake.x,0.0,lake.y-3.0))
+	var groups := _swimming_groups()
+	check(groups.has(str(small.id)) and spawner.waiting.has(str(big.id)) and spawner.fishes.size()==CAP_TEST,"the small group takes the free places the nearest, too big, cannot (%s)" % [groups])
+	await _stand(Vector3(lake.x,0.0,lake.y-3.0))
+	groups = _swimming_groups()
+	check(groups.has(str(small.id)) and groups.has(str(swimming.id)) and spawner.waiting.has(str(big.id)) and spawner.fishes.size()==CAP_TEST,"no group leaves for one that would not fit even then (%s)" % [groups])
+	spawner.on_evicted("test")
 	spawner.cap = FishSpawner.MAX_FISH
 	spawner.swap_margin_m = FishSpawner.SWAP_MARGIN_M
 	_clear(spawner)

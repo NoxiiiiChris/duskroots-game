@@ -16,10 +16,9 @@ extends RefCounted
 ## edge it dives under it where the water under that body allows, else it
 ## turns away first and closes on it no further than its snout at the body's
 ## edge. A jumper (its export's jump
-## phases) leaps a ballistic arc under the world's gravity, its belly one
-## body length over the surface at the top, on at its jump clip's pace; when
-## it leaps is its mind's (F4, FishBrain), as when it snaps: the snap clip on
-## its timing, lunging on as it slows, its bite at the snap's bite pose.
+## phases) leaps (FishLeap); when it leaps is its mind's (F4, FishBrain), as
+## when it snaps: the snap clip on its timing, lunging on as it slows, its
+## bite at the snap's bite pose.
 ## Pure rules on the body's place and the world's queries (WorldRoot), the
 ## same on a host; what is seen and heard follows its signals.
 
@@ -126,8 +125,7 @@ var aground := false
 ## The surface over it at its last step (NAN: none; its look reads it).
 var surface := NAN
 var jump := Jump.NONE
-var _jump_ms := 0.0
-var _vy := 0.0
+var leaping: FishLeap
 var _beat_shown := false
 ## It is snapping (the snap clip shown), its time in it and whether it bit.
 var snapping := false
@@ -139,6 +137,7 @@ func _init(owner: Fish) -> void:
 	table = fish.data.runtime.swim
 	body = fish.traits
 	loops = BeatLoops.new(fish,loop_table(table),fish.data.timing_ms)
+	leaping = FishLeap.new(fish)
 
 ## The beat table of a swim table: hover and swim turn with their turn
 ## clips, sprint turns on the beat; start and stop lead between hover and
@@ -294,7 +293,7 @@ func step(delta: float) -> void:
 	surface = water.x
 	if profiling: t = lap(&"here",t)
 	if jump!=Jump.NONE:
-		_jump(delta,water)
+		leaping.step(delta,water)
 		if profiling: lap(&"jump",t)
 		return
 	if is_nan(water.x) or water.x-water.y<belly():
@@ -409,80 +408,15 @@ func _snap(delta: float) -> void:
 	fish.slide()
 	_clear_bed()
 
-## Whether it may leap now: a jumper, swimming near the surface, with water
-## that takes it where it comes down and its snout where its leap ends.
+## A leap (FishLeap): whether it may now, how far it carries, its start.
 func can_jump() -> bool:
-	if not jumper() or jump!=Jump.NONE or aground or fish.wanted_mode==REST: return false
-	var at := fish.global_position
-	var water := column(at)
-	if is_nan(water.x) or water.x-at.y>length(): return false
-	var ahead := forward()
-	var entry_s := float(fish.data.timing_ms[JUMP_CLIP][int(table.jump.entry)])/1000.0
-	return takes(at+ahead*(jump_travel()-pace_of(JUMP_CLIP)*entry_s)) and takes(at+ahead*(jump_travel()+length()*0.5))
+	return leaping.can_jump()
 
-## How far a whole leap carries it on the ground plane (m): the takeoff, the
-## arc and the entry at its jump clip's pace, and a tick more for each.
 func jump_travel() -> float:
-	var timing: Array = fish.data.timing_ms[JUMP_CLIP]
-	var seconds := (float(timing[int(table.jump.takeoff)])+float(timing[int(table.jump.entry)]))/1000.0+_air_seconds()
-	return pace_of(JUMP_CLIP)*(seconds+float(JUMP_TICK_RESERVE)/Engine.physics_ticks_per_second)
+	return leaping.travel()
 
-## Leaps (false when it may not, can_jump): the jump clip's takeoff pose
-## brings it to the surface, then it flies its arc.
 func leap() -> bool:
-	if not can_jump(): return false
-	loops.halt()
-	jump = Jump.TAKEOFF
-	_jump_ms = 0.0
-	fish.show_pose(JUMP_CLIP,int(table.jump.takeoff))
-	return true
-
-## The upward speed (m/s) its leap leaves the surface with, and its time in
-## the air (s): its belly JUMP_LENGTHS body lengths over the surface at the top.
-func _leave_speed() -> float:
-	return sqrt(2.0*PlayerScript.GRAVITY*(length()*JUMP_LENGTHS+belly()))
-
-func _air_seconds() -> float:
-	return 2.0*_leave_speed()/PlayerScript.GRAVITY
-
-func _jump(delta: float, water: Vector2) -> void:
-	var at := fish.global_position
-	var poses: Dictionary = table.jump
-	var timing: Array = fish.data.timing_ms[JUMP_CLIP]
-	var surface := water.x if not is_nan(water.x) else at.y
-	_jump_ms += delta*1000.0
-	var glide := forward()*pace_of(JUMP_CLIP)
-	match jump:
-		Jump.TAKEOFF:
-			# Up to the surface within the takeoff pose, then out of the water.
-			var left_ms := maxf(float(timing[int(poses.takeoff)])-_jump_ms,delta*1000.0)
-			_vy = (surface-at.y)/(left_ms/1000.0)
-			if _jump_ms>=float(timing[int(poses.takeoff)]):
-				jump = Jump.AIR
-				_vy = _leave_speed()
-				left_water.emit(Vector3(at.x,surface,at.z))
-		Jump.AIR:
-			_vy -= PlayerScript.GRAVITY*delta
-			# The rise held, the top for its own pose round the apex, the fall held.
-			var apex_vy: float = PlayerScript.GRAVITY*float(timing[int(poses.apex)])*0.5/1000.0
-			var pose := int(poses.rise_hold) if _vy>apex_vy else (int(poses.apex) if _vy>=-apex_vy else int(poses.fall_hold))
-			fish.show_pose(JUMP_CLIP,pose)
-			if _vy<0.0 and at.y<=surface:
-				jump = Jump.ENTRY
-				_jump_ms = 0.0
-				fish.show_pose(JUMP_CLIP,int(poses.entry))
-				entered_water.emit(Vector3(at.x,surface,at.z))
-		Jump.ENTRY:
-			# Back under, its dive slowed to its rise rate; then it swims on.
-			_vy = maxf(_vy,-pace_of(SWIM)*RISE_SHARE)
-			if _jump_ms>=float(timing[int(poses.entry)]):
-				jump = Jump.NONE
-				_vy = 0.0
-	# In the water (rising to the surface, diving back in) its snout keeps to it.
-	var flat := Vector2(glide.x,glide.z) if jump==Jump.AIR else _keep_in(at,Vector2(glide.x,glide.z),delta)
-	fish.velocity = Vector3(flat.x,_vy,flat.y)
-	fish.slide()
-	if jump==Jump.ENTRY: _clear_bed()
+	return leaping.start()
 
 ## The bodies it keeps clear of (the player and the mobs, ActorContact's group): the
 ## highest it may swim under them (its axis; INF: none over it) and the fronts

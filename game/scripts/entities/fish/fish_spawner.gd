@@ -16,8 +16,9 @@ extends Node3D
 ## 2026-10-27, after a world of many lakes held 486 round the player): a
 ## group comes only whole and only while it fits, else it waits; every
 ## BALANCE_S the nearest waiting group takes the place of the farthest group
-## swimming when it lies SWAP_MARGIN_M nearer the player (the nearest groups
-## first, as Minecraft's mob cap).
+## swimming when it lies SWAP_MARGIN_M nearer the player and fits then (the
+## nearest groups first, as Minecraft's mob cap); free places go to the
+## nearest waiting group that fits.
 
 ## Someone was eaten at `at` (what is seen and heard follows it).
 signal ate(at: Vector3)
@@ -265,32 +266,48 @@ func _physics_process(delta: float) -> void:
 			_drop(fish as Fish)
 			(fish as Fish).queue_free()
 
-## The cap's turn: the nearest waiting group comes when it fits; else it
-## takes the place of the farthest swimming group when it lies
-## swap_margin_m nearer the player (one group a turn).
+## The cap's turn (one group a turn): the nearest waiting group comes when
+## it fits; else it takes the place of the farthest swimming group when it
+## lies swap_margin_m nearer the player and fits once that group has left;
+## else the nearest waiting group that fits takes the free places (user
+## 2026-10-29: no group leaves for one that cannot come, and free places do
+## not stay empty behind a group too big for them).
 func _rebalance() -> void:
 	if waiting.is_empty() or not is_instance_valid(player): return
 	var at := Vector2(player.global_position.x,player.global_position.z)
-	var nearest := ""
-	var nearest_far := INF
-	for id: String in waiting:
-		var far := _middle(((waiting[id] as Array)[1] as Dictionary).members).distance_to(at)
-		if far<nearest_far:
-			nearest_far = far
-			nearest = id
-	var entry: Array = waiting[nearest]
-	if fishes.size()+_missing(entry[1]).size()>cap:
-		var swimming := _groups_swimming()
-		var farthest := ""
-		var farthest_far := -INF
-		for group_id: String in swimming:
-			var far := _middle(swimming[group_id]).distance_to(at)
-			if far>farthest_far:
-				farthest_far = far
-				farthest = group_id
-		if farthest.is_empty() or farthest_far-nearest_far<swap_margin_m: return
+	var order: Array = waiting.keys()
+	var far_of := {}
+	for id: String in order: far_of[id] = _middle(((waiting[id] as Array)[1] as Dictionary).members).distance_to(at)
+	order.sort_custom(func(a: String, b: String) -> bool: return float(far_of[a])<float(far_of[b]))
+	var nearest: Array = waiting[order[0]]
+	var needed := _missing(nearest[1]).size()
+	if fishes.size()+needed<=cap:
+		spawn_group(str(nearest[0]),nearest[1])
+		return
+	var swimming := _groups_swimming()
+	var farthest := ""
+	var farthest_far := -INF
+	for group_id: String in swimming:
+		var far := _middle(swimming[group_id]).distance_to(at)
+		if far>farthest_far:
+			farthest_far = far
+			farthest = group_id
+	if not farthest.is_empty() and farthest_far-float(far_of[order[0]])>=swap_margin_m and fishes.size()-_entries_of(farthest)+needed<=cap:
 		_release(farthest)
-	spawn_group(str(entry[0]),entry[1])
+		spawn_group(str(nearest[0]),nearest[1])
+		return
+	for id: String in order.slice(1):
+		var entry: Array = waiting[id]
+		if fishes.size()+_missing(entry[1]).size()<=cap:
+			spawn_group(str(entry[0]),entry[1])
+			return
+
+## How many of the fish a release of `group_id` takes (its entries).
+func _entries_of(group_id: String) -> int:
+	var count := 0
+	for id: String in fishes:
+		if group_of(id)==group_id: count += 1
+	return count
 
 ## The groups with a fish swimming: group id -> its fish.
 func _groups_swimming() -> Dictionary:

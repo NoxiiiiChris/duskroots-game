@@ -118,7 +118,7 @@ func present() -> void:
 func _light(seen: bool, share: float) -> void:
 	if light==null: return
 	var school: FishSchool = fish.mind.school if fish.mind!=null else null
-	var leads: bool = school==null or (not school.members.is_empty() and school.members[0]==fish)
+	var leads: bool = school==null or school.first()==fish
 	var camera := fish.get_viewport().get_camera_3d() if fish.is_inside_tree() else null
 	if not (seen and leads and camera!=null and CreatureLook.from_view(camera,fish.global_position)<=LIGHT_SIGHT):
 		EffectLights.want(light,0.0)
@@ -137,7 +137,7 @@ func _sounds() -> void:
 	var mind := fish.mind
 	if mind==null or not _heard(): return
 	var fleeing := mind.state==FishBrain.Mind.FLEE
-	if fleeing and not _fled and mind.school!=null and not mind.school.members.is_empty() and mind.school.members[0]==fish: _audio.play(BURST_SOUND,fish.global_position)
+	if fleeing and not _fled and mind.school!=null and mind.school.first()==fish: _audio.play(BURST_SOUND,fish.global_position)
 	_fled = fleeing
 	var resting := mind.state==FishBrain.Mind.REST and is_instance_valid(fish.player) and fish.global_position.distance_to(fish.player.global_position)<=REST_EAR_M
 	if resting==_resting: return

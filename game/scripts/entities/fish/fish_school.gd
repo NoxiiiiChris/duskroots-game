@@ -77,6 +77,14 @@ func _look() -> void:
 	depth = rng.randf_range(FishBrain.DEPTH_SPAN.x,FishBrain.DEPTH_SPAN.y)
 	turn_s = rng.randf_range(FishBrain.ROAM_S.x,FishBrain.ROAM_S.y)
 
+## Its first member still in the water (null: none): the one whose light
+## and burst stand for the school (FishLook; a member gone meanwhile, eaten,
+## defeated or stranded, hands them on at once, user 2026-10-29).
+func first() -> Fish:
+	for member: Variant in members:
+		if FishSpawner.alive(member): return member
+	return null
+
 ## The member furthest along its heading (null without members).
 func _lead() -> Fish:
 	var lead: Fish = null

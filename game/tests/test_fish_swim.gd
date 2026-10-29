@@ -15,11 +15,18 @@ extends SceneTree
 ##   * it dives under a swimming player, never shoving into it; head-on at a
 ##     body standing in water too shallow to dive under it turns away and
 ##     never closes past the body's edge;
-##   * a jumper leaps its arc, its belly one body length over the surface,
-##     leaving and entering the water with a splash each; a fish of another
-##     kind does not leap; at a flat bank closer than its whole leap it does
-##     not leap, just beyond its leap ends with its snout in the water;
+##   * a jumper leaps its arc, its belly one body length over the surface
+##     and no higher (regression: the first tick in the air rose without
+##     gravity), leaving and entering the water with a splash each; a fish
+##     of another kind does not leap; at a flat bank closer than its whole
+##     leap it does not leap, just beyond its leap ends with its snout in the
+##     water; it does not leap over a dry strip between two waters nor toward
+##     a body within its reach of its way, and where the water is gone under it in
+##     flight it falls to the ground instead of diving into the air
+##     (regressions, user 2026-10-29);
 ##   * on dry ground it is stranded and still;
+##   * a fish freed frees its swim and its leap (regression, Codex
+##     2026-10-29: the two held each other);
 ##   * two points of one 0.5 m terrain column on either side of an edge under
 ##     water: its kept surface does not carry the deep side's bed over to the
 ##     shallow side (regression, Codex 2026-10-26);
@@ -27,8 +34,8 @@ extends SceneTree
 ##     FishLook.LIMIT_M cut (the shader parameters of every pass), a glowing
 ##     form's light dimmed by the share and dark below the limit, of a school
 ##     only the first member's, all of them in the one budget of effect
-##     lights (EffectLights.MAX_LIGHTS at most); a leap's splash and a ripple
-##     are wired.
+##     lights (EffectLights.MAX_LIGHTS at most), the next one's when the
+##     first is gone (regression); a leap's splash and a ripple are wired.
 ##
 ## Run with `--fixed-fps 30` (one physics tick per frame).
 
@@ -75,6 +82,14 @@ const LEAP_DEPTH := -0.2
 const EDGE_STEP := 0.01
 const NEAR_SHARE := 0.75
 const LEAP_MARGIN := 0.05
+## The leap's way (regressions): a dry strip this share of the way to where
+## it comes down, its size along the way (wider than its way's reading step)
+## and across it (m); a body this far
+## past where its snout ends (m); the dry spot it is moved over in flight (m).
+const DRY_SHARE := 0.5
+const DRY_STRIP := Vector2(0.06,2.0)
+const BODY_PAST := 0.3
+const DRY_SPOT := Vector3(4.0,1.0,4.0)
 ## The wader starts this far into the basin along its shallowest step (m).
 const WADE_FROM := 0.6
 ## The look's kinds (a glowing one, a glowing school), how deep its fish are
@@ -130,7 +145,9 @@ func run() -> void:
 		await _check_head_on()
 		await _check_leap()
 		await _check_leap_bank()
+		await _check_leap_way()
 		await _check_stranded()
+		await _check_freed()
 		await _check_column_edge()
 		await _check_look()
 	await _end()
@@ -373,7 +390,8 @@ func _check_leap() -> void:
 	var air := float(int(events["in"])-int(events.out))/FPS
 	check(int(events.out)>=0 and int(events["in"])>int(events.out),"it leaves the water and comes back into it (a splash each)")
 	check(top>=SURFACE+fish.swim.length()*LEAP_SHARE,"its belly comes one body length over the surface (%.3f m)" % top)
-	check(absf(air-fish.swim._air_seconds())<=2.0/FPS,"its time in the air is its arc's (%.2f s, %.2f s)" % [air,fish.swim._air_seconds()])
+	check(top<=SURFACE+fish.swim.length()*FishSwim.JUMP_LENGTHS+HEIGHT_TOLERANCE,"and no higher (%.3f m, body %.3f m)" % [top,fish.swim.length()])
+	check(absf(air-fish.swim.leaping.air_seconds())<=2.0/FPS,"its time in the air is its arc's (%.2f s, %.2f s)" % [air,fish.swim.leaping.air_seconds()])
 	check(poses.size()>=4 and fish.swim.jump==FishSwim.Jump.NONE,"it shows its jump's phases and swims on (poses %s)" % [poses.keys()])
 	fish.queue_free()
 	var other := _fish(BOTTOM_KIND,"",Vector3(c.x+1.0,LEAP_DEPTH,c.y))
@@ -405,6 +423,44 @@ func _check_leap_bank() -> void:
 	check(fish.swim.jump==FishSwim.Jump.NONE and noted[0]==0 and fish.swim.takes(fish.global_position) and fish.swim.takes(snout),"its leap ends with its snout in the water (%s, edge x %.2f)" % [fish.global_position,edge])
 	fish.queue_free()
 
+## Its leap's way (regressions, user 2026-10-29): no leap over a dry strip
+## between its place and where it comes down (both in water), nor toward a body
+## within its reach of its way; with the water gone under it in flight it
+## falls to the ground and lies there, without a splash in the air.
+func _check_leap_way() -> void:
+	var lake := SwimStage.lake_rect()
+	var c := lake.get_center()
+	var fish := _fish(MIDDLE_KIND,"",Vector3(c.x-1.0,LEAP_DEPTH,c.y))
+	fish.wanted_way = Vector3.RIGHT
+	fish.wanted_height = LEAP_DEPTH
+	await _ticks(TURN_TICKS)
+	fish.wanted_way = Vector3.ZERO
+	await _ticks(2)
+	var at := fish.global_position
+	var ahead := fish.swim.forward()
+	var entry_s := float(fish.data.timing_ms[FishSwim.JUMP_CLIP][int(fish.swim.table.jump.entry)])/1000.0
+	var down := fish.swim.jump_travel()-fish.swim.pace_of(FishSwim.JUMP_CLIP)*entry_s
+	check(ahead.is_equal_approx(Vector3.RIGHT) and fish.swim.can_jump(),"in open water it may leap")
+	var strip := Vector2(at.x+down*DRY_SHARE,at.z)
+	app.world_root.dry = Rect2(strip-DRY_STRIP*0.5,DRY_STRIP)
+	check(fish.swim.takes(at+ahead*down) and not fish.swim.can_jump(),"not over a dry strip between its place and where it comes down")
+	app.world_root.dry = Rect2()
+	var mob := _bare_mob(at+ahead*(fish.swim.jump_travel()+fish.swim.length()*0.5+BODY_PAST))
+	await _ticks(2)
+	check(not fish.swim.can_jump(),"not toward a body within its reach of its way")
+	mob.queue_free()
+	await _ticks(2)
+	var splashes := [0]
+	fish.swim.entered_water.connect(func(_at: Vector3) -> void: splashes[0] += 1)
+	check(fish.swim.leap(),"with its way clear it leaps")
+	for tick in range(LEAP_TICKS):
+		await physics_frame
+		if fish.swim.jump==FishSwim.Jump.AIR: break
+	fish.global_position = DRY_SPOT
+	await _ticks(LEAP_TICKS)
+	check(splashes[0]==0 and fish.swim.jump==FishSwim.Jump.NONE and fish.swim.aground and absf(fish.global_position.y-fish.swim.belly())<=HEIGHT_TOLERANCE,"with the water gone under it in flight it falls to the ground and lies there, no splash in the air (y %.3f)" % fish.global_position.y)
+	fish.queue_free()
+
 ## On dry ground it is stranded and still.
 func _check_stranded() -> void:
 	var fish := _fish(MIDDLE_KIND,"",Vector3(4.0,0.2,4.0))
@@ -414,6 +470,17 @@ func _check_stranded() -> void:
 	await _ticks(SETTLE_TICKS/10)
 	check(noted[0]==1 and fish.swim.aground and fish.global_position.distance_to(start)<HEIGHT_TOLERANCE,"on dry ground it is stranded and still")
 	fish.queue_free()
+
+## A fish freed frees its swim and its leap (regression, Codex 2026-10-29).
+func _check_freed() -> void:
+	var fish := _fish(MIDDLE_KIND,"",Vector3(SwimStage.lake_rect().get_center().x,-1.0,SwimStage.lake_rect().get_center().y))
+	await _ticks(2)
+	var swim: WeakRef = weakref(fish.swim)
+	var leap: WeakRef = weakref(fish.swim.leaping)
+	fish.queue_free()
+	fish = null
+	await _ticks(2)
+	check(swim.get_ref()==null and leap.get_ref()==null,"a fish freed frees its swim and its leap")
 
 ## Its look under water: the colour by its depth, the cut, the light.
 func _check_look() -> void:
@@ -448,6 +515,14 @@ func _check_look() -> void:
 	await _ticks(LOOK_TICKS)
 	var lit := school.filter(func(fish: Fish) -> bool: return fish.look.light!=null and fish.look.light.visible).size()
 	check(school.size()==SCHOOL_LIT and lit==1,"of a school only one member lights (%d of %d)" % [lit,school.size()])
+	# Its first member gone while the school flees (no member roams to drop
+	# it): the next one lights at once (regression, user 2026-10-29).
+	for fish: Fish in school: fish.mind.hear(fish.global_position+Vector3.RIGHT)
+	await physics_frame
+	(school[0] as Fish).queue_free()
+	await _ticks(LOOK_TICKS)
+	var after := school.slice(1).filter(func(fish: Fish) -> bool: return fish.look.light!=null and fish.look.light.visible).size()
+	check(after==1 and (school[1] as Fish).mind.state==FishBrain.Mind.FLEE,"its first member gone, the next one lights (%d)" % after)
 	spawner.clear()
 	spawner.queue_free()
 	# More glowing fish than the budget holds: no more lights show than it allows.

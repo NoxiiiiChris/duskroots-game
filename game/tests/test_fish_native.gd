@@ -12,7 +12,8 @@ extends SceneTree
 ##   * a Frosthecht sprinting at the bank;
 ##   * up the basin's ramp into wading water and along its shallowest step;
 ##   * each band settling, a hunt's height, resting on the bed;
-##   * under a swimming player; head-on at a body on the shelf.
+##   * under a swimming player; head-on at a body on the shelf;
+##   * a native fish freed frees its swim, its leap and its core.
 ## Needs the library (tools/native/build_fish_native.py): without it the run
 ## fails. Not in the suite (the library is built per machine).
 ##
@@ -73,6 +74,7 @@ func run() -> void:
 		await _scene_bands()
 		await _scene_evade()
 		await _scene_head_on()
+		await _check_freed()
 	print("FISH NATIVE TESTS: %d checks, %d failures; %d ticks compared, worst difference %.6f" % [checks,failures,compared,worst])
 	if app!=null: app.queue_free()
 	await process_frame
@@ -166,6 +168,22 @@ func _scene_head_on() -> void:
 	await _run(pair,SWIM_TICKS,"head-on",func(fish: Fish) -> void: fish.wanted_mode = FishSwim.SWIM)
 	mob.queue_free()
 	_free(pair)
+
+## A native fish freed frees its swim, its leap and its core.
+func _check_freed() -> void:
+	FishNative.wanted = true
+	var fish := _fish(MIDDLE_KIND,Vector3(SwimStage.lake_rect().get_center().x,-1.0,SwimStage.lake_rect().get_center().y))
+	FishNative.wanted = false
+	await physics_frame
+	await physics_frame
+	var swim: WeakRef = weakref(fish.swim)
+	var leap: WeakRef = weakref(fish.swim.leaping)
+	var core: WeakRef = weakref(fish.swim.get("core"))
+	fish.queue_free()
+	fish = null
+	await physics_frame
+	await physics_frame
+	check(swim.get_ref()==null and leap.get_ref()==null and core.get_ref()==null,"a native fish freed frees its swim, its leap and its core")
 
 # --- the pair -------------------------------------------------------------------
 

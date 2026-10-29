@@ -33,7 +33,7 @@ func step(delta: float) -> void:
 	surface = water.x
 	if profiling: t = lap(&"here",t)
 	if jump!=Jump.NONE:
-		_jump(delta,water)
+		leaping.step(delta,water)
 		if profiling: lap(&"jump",t)
 		return
 	if is_nan(water.x) or water.x-water.y<belly():

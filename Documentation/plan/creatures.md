@@ -161,9 +161,13 @@ Decided for the game (user 2026-10-24):
   0.4 s in the air), forward at its jump clip's pace, the takeoff pose bringing it up to the surface, the rise and
   fall poses held, the top for its own pose, a splash leaving and entering; it leaps only where its whole leap
   (takeoff, arc and entry at the jump pace, a tick more for each) comes down in water and ends with its snout in
-  it, and in the water its snout keeps to it; when it jumps is F4's. On dry ground it is
+  it, and in the water its snout keeps to it; when it jumps is F4's. Fixes of 2026-10-29 (user picks after an
+  audit, verified and checked by Codex; `FishLeap`): water under its whole way (read every 5 cm), no body within its
+  reach of its way, in the air too it closes on no body past its edge; each tick in the air moves at the tick's mean
+  speed (the first tick rose without gravity: the top was 18 % too high); where the water is gone under it in
+  flight it falls to the ground and lies there stranded (it dived into the air and hung). On dry ground it is
   stranded (noted once). Ponds join with F3 (a world-level pond surface; today the water model, the courses and
-  filled pits). Checked by `game/tests/test_fish_swim.gd` (35 checks: a sprinting Frosthecht at the bank, head-on at a mob on a
+  filled pits). Checked by `game/tests/test_fish_swim.gd` (50 checks: a sprinting Frosthecht at the bank, head-on at a mob on a
   shelf and a leap at a flat bank among them) and the table tests in `test_fish.py`.
 - **F3 habitat and spawning (built 2026-10-26 on `claude/fish-f2`; user answers 2026-10-25):** `FishHabitat`
   plans a chunk's fish from its world's generator alone (natural water: nothing spawns in water the player dug or
@@ -211,7 +215,7 @@ Decided for the game (user 2026-10-24):
   members spawned again join it; a prey is eaten once however many bites reach it in a frame; a snap's lunge keeps
   clear of every body as swimming does, and a flight stops a snap. No shove, sharpened: a fish closes on a body it
   can dive under no further than the body's edge until it is under it (a sprint or a snap outruns its dive).
-  Checked by `game/tests/test_fish_mind.gd` (49 checks: roaming, the same spawn id roaming alike, fleeing and coming back, the bank, rest by day, leaps, a
+  Checked by `game/tests/test_fish_mind.gd` (52 checks: roaming, the same spawn id roaming alike, fleeing and coming back, the bank, rest by day, leaps, a
   school's shape, burst and gathering, a school kept across an eviction, a Frosthecht eating one of a school, two
   bites on one prey, a snap toward a body on the shelf and one floating over deep water, a stranded fish
   vanishing, the fish cap).
@@ -273,12 +277,16 @@ Decided for the game (user 2026-10-24):
   `FishSpawner.MAX_FISH` (120) fish swim at once, the nearest groups first, as Minecraft's mob cap. A planned group
   comes only whole and only while it fits under the cap, else it waits with its chunk (`FishSpawner.waiting`); every
   `BALANCE_S` (1 s) the nearest waiting group comes when it fits, else takes the place of the farthest swimming group
-  when it lies `SWAP_MARGIN_M` (16 m) nearer the player (one group a turn; the margin keeps a group at the edge from
-  coming and going). A group released for room waits at its planned spots, its school made anew when it comes back;
+  when it lies `SWAP_MARGIN_M` (16 m) nearer the player and fits once that group has left (one group a turn; the
+  margin keeps a group at the edge from coming and going); else the nearest waiting group that fits takes the free
+  places (user 2026-10-29: no group leaves for one that cannot come, no free places behind a group too big for
+  them). A group released for room waits at its planned spots, its school made anew when it comes back;
   a fish eaten, defeated or stranded stays gone until its chunk is planned again, also across a swap. A chunk
   leaving takes its waiting groups with it. `--no-fish-cap` (`FishSpawner.OFF_SWITCH`) leaves the cap out for a
   reading's comparison. Checked by `test_fish_mind.gd` (a cap of 6 and two groups of 4: the second waits whole,
-  the nearer takes the farther's place both ways, an eaten fish stays gone). Readings in `performance.md` §10.
+  the nearer takes the farther's place both ways, an eaten fish stays gone, a small group takes free places a big
+  one cannot, no swap for a group that would not fit). A school's light and burst are its first living member's
+  (`FishSchool.first`, 2026-10-29). Readings in `performance.md` §10.
 
 Pulled ahead (user 2026-10-24), independent of package 7: **W0 "reactive water"**: rings round standing figures,
 a waterline foam rim, a wave field on the one water surface, drift plants bobbing on it and a pile-up wave and
