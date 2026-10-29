@@ -320,6 +320,11 @@ commands = [
     # tunnel and above it, footing and ground rays on the mesher's collision,
     # the way to the open air and its dark, the local tunnel view.
     ('tunnel-body-tests', ['--headless', '--script', 'res://tests/test_tunnel_bodies.gd']),
+    # The build look sweep's terrain findings (user 2026-10-29): rays through
+    # the floor collision's shared edges meet the ground (the faces overlap),
+    # and no flood water stands over the ground level with a lake's shore.
+    ('floor-edge-ray-tests', ['--headless', '--script', 'res://tests/test_floor_edge_rays.gd']),
+    ('shore-film-tests', ['--headless', '--script', 'res://tests/test_shore_film.gd']),
     # A4.8 tunnels, the tool Graben: the work on the wheel, corridor and
     # chamber cells, the aim's floor, the cave cap, props at a break-through.
     ('tunnel-dig-tests', ['--headless', '--script', 'res://tests/test_tunnel_dig.gd']),

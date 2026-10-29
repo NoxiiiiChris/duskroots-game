@@ -35,10 +35,9 @@ const NEAR_FIELD := -0.25
 ## Flood water may reach this far past its flooded columns (metres), up to the
 ## rounded wall of the pit.
 const FLOOD_SPILL := 0.35
-## Natural lake field margin within which flood water joins the lake.
-const LAKE_BRIDGE := 0.3
-## How far past flooded columns (metres) the join may cover lake-level ground.
-const LAKE_BRIDGE_METRES := 1.0
+## How far past flooded columns (metres) a flooded mouth counts as open
+## water (shore: no foam line across it).
+const MOUTH_METRES := 1.0
 ## Lake field margin that counts as open water at a flooded mouth (foam).
 const MOUTH_OPEN := 1.0
 ## How far (field units) the lake cells' smoothed field reaches past its own
@@ -101,18 +100,15 @@ static func current_at(m: TerrainContourMesher, point: Vector2) -> Vector2:
 ## divides it between them). Flood water fills
 ## exactly where the ground (edits included) lies below its surface near
 ## flooded columns, so its shoreline, foam and the dug pit's rounded edge are
-## the same contour.
+## the same contour. The ground level with it stays dry shore, as in the
+## water model (TerrainWater; user 2026-10-29: the bridge that joined a
+## trench to its lake over lake-level ground laid a sheet on the beach).
 static func wet(m: TerrainContourMesher, sample: Array, key: int, flooded: bool) -> float:
 	var lake := float(sample[key])
 	if lake>NO_FIELD and int(sample[S_WATER_LEVEL])!=NO_LEVEL: lake = minf(float(sample[S_LAKE])+LAKE_REACH,-m.fields.g(sample,int(sample[S_WATER_LEVEL])))
 	var value := maxf(lake,_channel(m,sample,key))
 	if not flooded or int(sample[S_FLOOD_LEVEL])==NO_LEVEL: return value
-	var reach := float(sample[S_FLOOD])+FLOOD_SPILL/FIELD_METRES
-	var below := -m.fields.g(sample,int(sample[S_FLOOD_LEVEL]))
-	# Where a flooded trench meets its lake, water also covers the lake-level
-	# ground between them, so trench and lake join into one surface.
-	var bridge := minf(minf(float(sample[S_FLOOD])+LAKE_BRIDGE_METRES/FIELD_METRES,-m.fields.g(sample,int(sample[S_FLOOD_LEVEL])+1)),value+LAKE_BRIDGE)
-	return maxf(value,maxf(minf(reach,below),bridge))
+	return maxf(value,flood_wet(m,sample))
 
 ## A surface's part of a lake that is frozen in part, as a field (0 and
 ## above: its own): the ice lies where the lake cells' frost margin holds,
@@ -123,14 +119,12 @@ static func _part(sample: Array, key: int, flooded: bool) -> float:
 	if float(sample[S_ICE if key==S_WATER else S_WATER])<=NO_FIELD or (flooded and int(sample[S_FLOOD_LEVEL])!=NO_LEVEL): return FAR
 	return float(sample[S_FROST]) if key==S_ICE else -float(sample[S_FROST])
 
-## The flood-water part of `wet` alone (trench plus its join with the
-## lake); -FAR without flood water nearby.
+## The flood-water part of `wet` alone: near flooded columns, over the
+## ground below their level; -FAR without flood water nearby.
 static func flood_wet(m: TerrainContourMesher, sample: Array) -> float:
 	if int(sample[S_FLOOD_LEVEL])==NO_LEVEL: return -FAR
 	var reach := float(sample[S_FLOOD])+FLOOD_SPILL/FIELD_METRES
-	var below := -m.fields.g(sample,int(sample[S_FLOOD_LEVEL]))
-	var bridge := minf(minf(float(sample[S_FLOOD])+LAKE_BRIDGE_METRES/FIELD_METRES,-m.fields.g(sample,int(sample[S_FLOOD_LEVEL])+1)),float(sample[S_WATER])+LAKE_BRIDGE)
-	return maxf(minf(reach,below),bridge)
+	return minf(reach,-m.fields.g(sample,int(sample[S_FLOOD_LEVEL])))
 
 ## Shore-distance field for the water shader's foam and shallow bands. Like
 ## `wet`, but where a flooded trench joins its lake the mouth counts as open
@@ -140,7 +134,7 @@ static func flood_wet(m: TerrainContourMesher, sample: Array) -> float:
 static func shore(m: TerrainContourMesher, sample: Array, key: int, flooded: bool) -> float:
 	var water := wet(m,sample,key,flooded)
 	if not flooded or int(sample[S_FLOOD_LEVEL])==NO_LEVEL: return water
-	var mouth := minf(float(sample[S_FLOOD])+LAKE_BRIDGE_METRES/FIELD_METRES,float(sample[key])+MOUTH_OPEN)
+	var mouth := minf(float(sample[S_FLOOD])+MOUTH_METRES/FIELD_METRES,float(sample[key])+MOUTH_OPEN)
 	return maxf(water,minf(mouth,maxf(water,0.0)+MOUTH_OPEN))
 
 ## A pool of lava (TerrainWater) over the ground below its surface near its
@@ -204,4 +198,4 @@ static func polygon(m: TerrainContourMesher, kind: String, points: Array, distan
 			extra.append(Vector2(0.0,float(distances[k])))
 			if not colours.is_empty(): tints.append(colours[k])
 		m.emit_full(kind,tri,Vector3.UP,Color.WHITE,[],extra,TerrainPresenter.TOP_TILE_METRES,false,tints)
-		if kind=="ice": m.piece.floor.append_array(PackedVector3Array(tri))
+		if kind=="ice": TerrainContourTops.floor_face(m.piece.floor,tri[0],tri[1],tri[2])
