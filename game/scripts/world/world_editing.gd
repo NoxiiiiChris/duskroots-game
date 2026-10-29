@@ -49,8 +49,7 @@ static func release_water(world: GeneratedWorld, owner: String) -> void:
 ## terrain re-mesh waits, runs or waits to swap in, or its structures' build
 ## is on its way. What is drawn and collides there is the old state until then.
 static func settling(world: GeneratedWorld, column: Vector2i) -> bool:
-	var at := Vector3((float(column.x)+0.5)*TerrainEdits.COLUMN_METRES,0.0,(float(column.y)+0.5)*TerrainEdits.COLUMN_METRES)
-	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(at))
+	var key := ChunkRuntimeCoordinator.key_at((float(column.x)+0.5)*TerrainEdits.COLUMN_METRES,(float(column.y)+0.5)*TerrainEdits.COLUMN_METRES)
 	if world.rebuilds!=null and world.rebuilds.pending(key): return true
 	return world.structure_view!=null and world.structure_view.building(key)
 
