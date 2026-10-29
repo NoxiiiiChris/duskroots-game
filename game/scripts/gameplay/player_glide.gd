@@ -117,8 +117,8 @@ func _may() -> bool:
 	if unlocks==null or not unlocks.glide: return false
 	if player.grounded() or player.velocity.y>=0.0 or player.jump_windup: return false
 	if player.ledge.active() or player.unstuck.hopping() or player.swim.active or player.fate.active() or player.flight.active: return false
-	# The flight's opening press held, or its caught fall: no umbrella.
-	if player.flight.arming>=0.0 or player.flight.catching: return false
+	# The flight's caught fall: no umbrella.
+	if player.flight.catching: return false
 	if not _holds(): return false
 	return not needs_clips or (player.has_directional_clip(clip()) and player.has_directional_clip(opening()))
 

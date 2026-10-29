@@ -61,6 +61,6 @@ func jump_just_pressed() -> bool:
 
 func _physics_process(_delta: float) -> void:
 	var sprinting := Input.is_action_pressed(SPRINT) and not (sprint_veto.is_valid() and bool(sprint_veto.call()))
-	var intent := PlayerIntent.new(move(),sprinting,_pressed,Input.is_action_pressed(PlayerIntent.JUMP))
+	var intent := PlayerIntent.new(move(),sprinting,_pressed,Input.is_action_pressed(PlayerIntent.JUMP),Input.is_action_pressed(PlayerIntent.DIVE))
 	_pressed = []
 	get_parent().call(&"receive_intent",intent)

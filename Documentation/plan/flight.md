@@ -15,14 +15,14 @@ decided. The first dev test of the flight is built on branch
 |---|---|
 | Purpose | **A short powered flight plus a fast travel**: wing beats gain height, cross gorges and lakes and reach high places, rift energy limits how long; long journeys are a rift jump over the map. Chosen over the flight as a mere lift with the glide for the distance, a free travel flight over the world, and the short flight alone. Long flights carrying the player stay the flying mounts' (after the alpha release, [after-alpha.md](after-alpha.md)) |
 | Unlock | **A story reward**: a loose story quest (a villager's tale, traces; [story.md](story.md) §1.2) leads to a high place where the wings awaken; counts once per player. The fast travel comes with the wings. Chosen over a node of the energy tree's movement branch (A6, where the pull-up and the glide stay), a late unlock with the mounts, an Ancient's gift (Astravae: the Ancients stay teased until after the alpha release) and a boss room's reward |
-| Take-off and climbing | **Double jump and beats, no new key**: in the air a fresh press of the jump key opens the wings; every further press is a wing beat that lifts the body; holding the key keeps the wings spread and the body sinks slowly. From the ground: a jump, then the second press. **Amended after the play test (user 2026-10-29)**: the second press opens the wings only when **held for 0.25 s**; a tap opens nothing (a quick double tap was too touchy). Chosen over opening only past the jump's apex, a minimum height of 1.5 m and a key of its own |
-| Letting go | **Wings fold, the body dives**: with the key let go the body falls freely; the next press beats the wings open again. ~~Hitting the ground unbraked hurts like any fall~~; landing with spread wings is soft. **Amended after the play test (user 2026-10-29)**: **the wings always catch a fall the flight ends in**: a folded dive opens them by itself once the ground is within their braking reach, and a flight ended in the air (an empty pool, a blow) is caught near the ground with the flare; a soft landing, no fall damage, no cost. Chosen over a catch only while energy is left and over no damage without a catch |
+| Take-off and climbing | **Double jump and beats, no new key**: in the air a fresh press of the jump key opens the wings; every further press is a wing beat that lifts the body; holding the key keeps the wings spread and the body sinks slowly. From the ground: a jump, then the second press. **Amended after the play tests (user 2026-10-29)**: first the press had to be held for 0.25 s (a quick double tap was too touchy); that was too slow, so **the second press opens the wings at once, but only once the jump no longer rises** (past its apex; a press while it rises opens nothing). Chosen over a shorter hold (0.12 s) and over 0.2 s in the air |
+| Letting go | ~~**Wings fold, the body dives**: with the key let go the body falls freely; the next press beats the wings open again.~~ **Amended after the second play test (user 2026-10-29)**: letting go of the jump key keeps the wings spread (folding after 0.3 s caught the rhythm between two beats); **a dive key of its own (Ctrl, rebindable, action `fly_dive`; the pad's button is open) held folds the wings and the body dives, let go they open by themselves at no cost**; no beat while it is held. Chosen over folding after 0.8 s or 0.5 s let go and over the sit or sprint key. ~~Hitting the ground unbraked hurts like any fall~~; landing with spread wings is soft. **Amended after the play test (user 2026-10-29)**: **the wings always catch a fall the flight ends in**: a folded dive opens them by itself once the ground is within their braking reach, and a flight ended in the air (an empty pool, a blow) is caught near the ground with the flare; a soft landing, no fall damage, no cost. Chosen over a catch only while energy is left and over no damage without a catch |
 | Cost | **Rift energy per beat plus a light drain while flying** (start values 8 per beat and 3 a second of a pool of 100). Empty: the wings tear and the body falls |
 | Height | **At most 12 m over the ground right under the body**; above it the wings still beat but lift no more. Ground deeper than the ray's reach counts as over the limit |
 | Speed | **About 6 m/s over the ground** (1.5 times the run speed of 3.9 m/s). Chosen over the run speed and the walk speed |
 | What ends or blocks it | Besides an empty pool and a landing: **a blow that staggers tears the wings**, **touching water ends the flight**, and **under ground** (caves, the underworld) **the wings do not open** (a note; the glide keeps working there). Roofs and structures stop the body only by their collision. Chosen over flying on through hits and over flight everywhere |
 | Rift tool | **Rests while flying** (a note, as while climbing): the flight is movement, not a place to fight or build from 12 m where mobs cannot reach. Chosen over spells only and over everything as in a jump |
-| Reading the height | **The camera aims between the figure and the ground under it, and a marker lies on that ground** (a shadow or a rift ring). Chosen over zooming out with the height and over the camera following the figure alone |
+| Reading the height | **The camera aims between the figure and the ground under it, and a marker lies on that ground** (a shadow or a rift ring). Chosen over zooming out with the height and over the camera following the figure alone. **Amended after the second play test (user 2026-10-29)**: it aims **a third** of the way down (not half) and follows **twice as fast** in flight. Chosen over faster alone and over a look-ahead |
 | Look and sound of the dev test | **What exists**: the wings' pose sets (`glide_wings`, `glide_wings_in`) and their effects; a beat plays the beat poses faster; the glide sounds for now. Own beat, take-off and landing clips and wing sounds come once the user likes the feel |
 | Fast travel | **A rift jump over the map**: the player picks a destination on the map (A5.5); the wings lift the figure into the sky, the rift loading ring shows the load, the figure lands from above at the destination. Technically a jump, never a flight over the streamed world. Chosen over a real long flight and over gate-to-gate portals without the wings |
 | Destinations | **Discovered rune gates and the player's own core**. This gives the ruins' rune gates (recorded as the later rift sites, without a function so far, [world.md](world.md) "World props batch 1") their function. Chosen over every explored spot and over the player's pins |
@@ -66,8 +66,8 @@ Named constants of `PlayerFlight`; the user tunes them on the capture.
 | Turn | 180 degrees a second | the glide turns 90 |
 | Cost | 8 a beat, 3 a second | of a pool of 100 |
 | Height limit | 12 m over the ground under the body | ray reach 40 m |
-| Camera aim | halfway between figure and ground | eased like the camera's follow |
-| Opening press held | 0.25 s | a tap opens nothing (play test 2026-10-29) |
+| Camera aim | a third of the way from figure to ground (play tests 2026-10-29; first half) | follows at 9/s in flight (the ground's 4.5/s) |
+| Dive key | Ctrl held (`fly_dive`) | let go, the wings open at no cost |
 | Catch margin | 0.5 m over the braking reach | the brake is the sink's (40 m/s²) |
 
 ## 4. Dev test (this package)
@@ -115,8 +115,8 @@ Named constants of `PlayerFlight`; the user tunes them on the capture.
   shadow reaches down `PlayerFlight.GROUND_REACH` in flight and stays on its
   middle fade step (`PlayerFigure.FLIGHT_SHADOW_FADE`).
 - `MovementUnlocks.flight` (a third field in its data; no saved record had
-  the old two). The key let go for `FOLD_AFTER` (0.3 s) folds the wings, so
-  a quick release between two beats keeps them spread.
+  the old two). The dive is `PlayerIntent.dive_held` (action `fly_dive`,
+  Ctrl, in the settings' rebindable keys).
 - Tests: `test_player_flight.gd` (suite row `player-flight-tests`).
 
 ### 4.2 Review of the dev test (user 2026-10-29)
@@ -159,6 +159,7 @@ capture fault). Answers:
 - The story quest's place and its tale.
 - The fast travel's map interaction, the arrival spot at a rune gate, and
   what other players see of a take-off and an arrival.
+- The dive key's gamepad button.
 - The co-op side: the server's movement plausibility (A5) must know the
   flight's speed, height limit and energy; the flight's state is not yet
   sent to other players (neither is the glide's).

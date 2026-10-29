@@ -3,8 +3,8 @@ extends SceneTree
 ## plan/flight.md; review tool, not a test): the real game on grass at the
 ## player's zoom with the rift wings unlocked (PlayerFlight). The figure runs
 ## along a heading on open ground, jumps, opens the wings, beats up toward
-## the height limit, flies on with the key held, turns, lets go into a dive,
-## catches it with a beat and comes down on spread wings; shot every
+## the height limit, flies on, turns, holds the dive key into a dive, lets it
+## go (the wings open by themselves) and comes down on spread wings; shot every
 ## SHOT_EVERY frames (60 a second with --fixed-fps 60):
 ##   flight_<time>  at noon and at night (the wings' light)
 ## `--window-screen=<n>` (after `--`) keeps the capture in a window of
@@ -25,16 +25,14 @@ const TIMES := {"noon":720,"night":1380}
 ## (south-west).
 const FIRST := Vector3.RIGHT
 const SECOND := Vector3.BACK
-## Frames (60 a second): the run-up before the jump, the wait after the
-## jump's crouch before the wings open, between two beats, flying on with
-## the key held along each heading, the key let go (the wings fold after
-## PlayerFlight.FOLD_AFTER), and after the landing.
+## Frames (60 a second): the run-up before the jump, between two beats,
+## flying on along each heading, the dive key held, and after the landing
+## (the wings open once the jump no longer rises, user 2026-10-29).
 const RUN_UP := 6
-const OPEN_AFTER := 9
 const BEAT_EVERY := 21
 const BEATS := 6
 const HOLD := 90
-const LET_GO := 36
+const DIVE := 36
 const LANDED := 40
 const SETTLE_FRAMES := 40
 ## The longest a flight is shot (frames).
@@ -88,8 +86,7 @@ func _fly(run: String, spot: Vector3) -> void:
 	await _frames(RUN_UP)
 	_step("jump")
 	await _press_jump()
-	while (player.grounded() or player.jump_windup) and _frame<MOST_FRAMES: await _frames(1)
-	await _frames(OPEN_AFTER)
+	while (player.grounded() or player.jump_windup or player.velocity.y>0.0) and _frame<MOST_FRAMES: await _frames(1)
 	_step("open")
 	await _press_jump()
 	for beat in range(BEATS):
@@ -101,11 +98,11 @@ func _fly(run: String, spot: Vector3) -> void:
 	_release_moves()
 	_press(SECOND)
 	await _frames(HOLD)
-	_step("let_go")
-	Input.action_release("jump")
-	await _frames(LET_GO)
-	_step("catch")
-	await _press_jump()
+	_step("dive")
+	Input.action_press(PlayerIntent.DIVE)
+	await _frames(DIVE)
+	_step("open_again")
+	Input.action_release(PlayerIntent.DIVE)
 	while not player.grounded() and _frame<MOST_FRAMES: await _frames(1)
 	_step("landed")
 	_release_moves()
@@ -179,3 +176,4 @@ func _release_moves() -> void:
 func _release() -> void:
 	_release_moves()
 	Input.action_release("jump")
+	Input.action_release(PlayerIntent.DIVE)

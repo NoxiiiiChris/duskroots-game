@@ -35,6 +35,10 @@
   "en": "Sit",
   "de": "Sitzen"
  },
+ "ACTION_FLY_DIVE": {
+  "en": "Dive (flight)",
+  "de": "Sturzflug"
+ },
  "ACTION_WAVE": {
   "en": "Wave",
   "de": "Winken"

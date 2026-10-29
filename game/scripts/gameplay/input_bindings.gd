@@ -23,7 +23,10 @@ const BINDINGS := {
 	# The Rissgeflecht (user 2026-10-15); on the pad Back held, see RiftTool.
 	"riftweave":[KEY_K],
 	# The ult key (user 2026-10-18; on the pad LB held with RB: RiftTool).
-	"tool_ult":[KEY_X]
+	"tool_ult":[KEY_X],
+	# The rift wings' dive (user 2026-10-29 after the second play test): held,
+	# the wings fold; let go, they open by themselves.
+	"fly_dive":[KEY_CTRL]
 }
 
 ## Ctrl + key (macOS also Cmd + key), matched by the key's label so that

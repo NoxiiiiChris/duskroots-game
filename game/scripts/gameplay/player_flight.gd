@@ -1,13 +1,14 @@
 class_name PlayerFlight
 extends RefCounted
 ## The rift wings' flight (movement package III, user 2026-10-29,
-## plan/flight.md): a short powered flight. In the air a fresh press of the
-## jump key held for OPEN_HOLD opens the wings (user 2026-10-29 after the play
-## test: a quick double tap was too touchy); every further press is a wing beat that lifts
-## the body (BEAT_LIFT, at most MAX_HEIGHT over the ground right under it);
-## the held key keeps the wings spread and the body sinks (SINK_SPEED); the
-## key let go for FOLD_AFTER folds them and the body dives with gravity
-## until the next press beats them open again. It flies at about SPEED over
+## plan/flight.md): a short powered flight. A fresh press of the jump key in
+## the air opens the wings once the body no longer rises (user 2026-10-29
+## after the play tests: a double tap at the take-off stays a jump, holding
+## the press was too slow); every further press is a wing beat that lifts the
+## body (BEAT_LIFT, at most MAX_HEIGHT over the ground right under it); the
+## wings stay spread and the body sinks (SINK_SPEED), the key held or not;
+## the dive key held (PlayerIntent.dive_held) folds them and the body dives
+## with gravity, let go they open again by themselves. It flies at about SPEED over
 ## the ground and turns at TURN_DEG_PER_S. A beat costs BEAT_COST rift
 ## energy and the flight drains ENERGY_PER_SECOND while it lasts. An empty
 ## pool, the ground, water, a staggering blow and coming under ground end
@@ -49,9 +50,6 @@ const ENERGY_PER_SECOND := 3.0
 ## 12); ground is looked for down to GROUND_REACH (none: over the limit).
 const MAX_HEIGHT := 12.0
 const GROUND_REACH := 40.0
-## The key let go this long (s) folds the wings: a quick release between
-## two beats keeps them spread.
-const FOLD_AFTER := 0.3
 ## The flight's clips (user pose approval 2026-10-29, Rifthollow runtime v8):
 ## the glide's wings opening opens them, a beat each paid beat, the hold while
 ## the key is held, the dive folded, the landing's flare near the ground and
@@ -63,9 +61,6 @@ const DIVE_CLIP := "fly_dive"
 const LAND_CLIP := "fly_land"
 const CLIPS: Array[String] = [OPEN_CLIP,BEAT_CLIP,HOLD_CLIP,DIVE_CLIP,LAND_CLIP]
 const LOOK := "wings"
-## The second press must be held this long (s) to open the wings; a tap
-## opens nothing (user 2026-10-29 after the play test).
-const OPEN_HOLD := 0.25
 ## The wings catch a fall this far (m) above the ground their braking needs
 ## (SINK_BRAKE from the fall's speed down to SINK_SPEED).
 const CATCH_MARGIN := 0.5
@@ -84,15 +79,12 @@ var underground: Callable
 var look := LOOK
 ## In flight, wings spread or folded.
 var active := false
-## The key was let go long enough: the wings are folded and the body dives
-## until a beat opens them.
+## The dive key is held: the wings are folded and the body dives.
 var folded := false
 ## Seconds since the wings last opened (the opening clip reads it).
 var elapsed := 0.0
 ## Seconds since the last beat.
 var since_beat := INF
-## Seconds the opening press has been held (OPEN_HOLD opens); negative: none.
-var arming := -1.0
 ## The flight ended in the air: the wings catch the fall near the ground, at
 ## no cost and without fall damage.
 var catching := false
@@ -106,11 +98,10 @@ var beats := 0
 ## in reach) and that ground's height (NAN without), read each step in flight.
 var height := INF
 var ground_y := NAN
-# Seconds the jump key has been let go in this flight, and the wings folded.
-var _released := 0.0
+# Seconds the wings have been folded.
 var _folded_time := 0.0
-# The wings opened by themselves to catch a dive (no fold until a press), and
-# the brake of a caught fall has begun.
+# The wings opened by themselves to catch a dive (no fold until the dive key
+# is let go), and the brake of a caught fall has begun.
 var _caught := false
 var _braking := false
 
@@ -118,21 +109,19 @@ func _init(owner: CharacterBody3D) -> void:
 	player = owner
 
 ## A jump press (the body's receive_intent asks before the jump): in flight
-## a beat, or the folded wings beaten open (only by a beat that was had: too
-## little energy keeps them folded, Codex 2026-10-29); in the air the wings
-## opened. True when the press was the flight's (a beat dropped or refused too).
+## a beat (none while the dive key is held, also in the tick it went down and
+## after the wings caught a dive by themselves, Codex 2026-10-29); in the air,
+## the body no longer rising, the wings opened. True when the press was the
+## flight's (a beat dropped or refused too).
 func press() -> bool:
 	if active:
-		if _beat():
-			_caught = false
-			if folded: _spread()
+		if not folded and not player.intent.dive_held: _beat()
 		return true
 	if not _may(): return false
-	# Held for OPEN_HOLD it opens the wings (update, _arm).
-	if arming<0.0: arming = 0.0
+	_open()
 	return true
 
-## The opening press held long enough: the wings open unless refused.
+## The wings open unless refused (under ground, an empty pool).
 func _open() -> void:
 	if underground.is_valid() and bool(underground.call()):
 		refused.emit(UNDERGROUND)
@@ -157,11 +146,10 @@ func _open() -> void:
 	_read_ground()
 	player.fall_watch.hold_top()
 
-## At the tick's start: an opening press held, a fall being caught, whether
-## the body flies on, and the wings' state.
+## At the tick's start: a fall being caught, whether the body flies on, and
+## the wings' state.
 func update(delta: float) -> void:
 	since_beat += delta
-	if arming>=0.0: _arm(delta)
 	if catching:
 		_catch()
 		return
@@ -177,13 +165,15 @@ func update(delta: float) -> void:
 		return
 	elapsed += delta
 	_read_ground()
-	_released = 0.0 if player.intent.jump_held else _released+delta
-	# Let go long enough, the wings fold; only a beat opens them again (press),
-	# the key held after a refused one does not (Codex 2026-10-29).
-	if folded: _folded_time += delta
-	elif _released>=FOLD_AFTER and not _caught:
+	# The dive key held folds the wings; let go, they open by themselves at no
+	# cost (user 2026-10-29 after the second play test).
+	if not player.intent.dive_held: _caught = false
+	var diving: bool = player.intent.dive_held and not _caught
+	if diving and not folded:
 		folded = true
 		_folded_time = 0.0
+	elif folded and not diving: _spread()
+	elif folded: _folded_time += delta
 	# A dive near the ground: the wings open by themselves and brake it.
 	if folded and height<=_brake_reach(player.velocity.y):
 		_spread()
@@ -196,12 +186,10 @@ func stop() -> void:
 	active = false
 	folded = false
 	landing = -1.0
-	arming = -1.0
 	catching = false
 	_caught = false
 	_braking = false
 	elapsed = 0.0
-	_released = 0.0
 	_folded_time = 0.0
 	height = INF
 	ground_y = NAN
@@ -211,8 +199,7 @@ func stop() -> void:
 func spread() -> bool:
 	return (active and not folded) or (catching and _braking)
 
-## Seconds the wings have been folded (the dive's poses read it; the key held
-## after a refused beat does not restart them, Codex 2026-10-29).
+## Seconds the wings have been folded (the dive's poses read it).
 func folded_for() -> float:
 	return _folded_time if folded else 0.0
 
@@ -248,17 +235,6 @@ func vertical(delta: float) -> float:
 func flaring() -> bool:
 	if catching and not _braking and height<=_brake_reach(player.velocity.y): _braking = true
 	return catching and _braking
-
-## The opening press held: on for OPEN_HOLD it opens the wings; let go, or a
-## body that may not open them any more, ends it.
-func _arm(delta: float) -> void:
-	if not player.intent.jump_held or not _may():
-		arming = -1.0
-		return
-	arming += delta
-	if arming<OPEN_HOLD: return
-	arming = -1.0
-	_open()
 
 ## A fall the flight ended in, caught near the ground: the ground ends it with
 ## the landing's touch-down, water or a death without; the fall never counts.
@@ -306,7 +282,6 @@ func opening() -> String:
 ## The wings open (anew after a dive): the opening clip starts.
 func _spread() -> void:
 	folded = false
-	_released = 0.0
 	_folded_time = 0.0
 	elapsed = 0.0
 
@@ -325,11 +300,13 @@ func _beat() -> bool:
 	beats += 1
 	return true
 
-## Whether the wings may open now: unlocked, in the air, a free body.
+## Whether the wings may open now: unlocked, in the air and no longer rising
+## (past a jump's apex; user 2026-10-29 after the second play test), a free
+## body.
 func _may() -> bool:
 	var unlocks: MovementUnlocks = player.unlocks
 	if unlocks==null or not unlocks.flight: return false
-	if player.grounded() or player.jump_windup or not player.controls_enabled: return false
+	if player.grounded() or player.jump_windup or player.velocity.y>0.0 or not player.controls_enabled: return false
 	if player.action_locked or player.sitting or player.scripted or player.status.staggered: return false
 	if player.ledge.active() or player.unstuck.hopping() or player.swim.active or player.fate.active(): return false
 	if not needs_clips: return true
