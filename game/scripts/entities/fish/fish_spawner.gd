@@ -75,6 +75,9 @@ var _gone: Dictionary = {}        # spawn_id -> chunk key
 ## released for room waits with it (both go when the chunk leaves).
 var _planned: Dictionary = {}     # group id -> [chunk key, group]
 var _balance := 0.0
+## The ring ahead's plans a worker makes (prepare): chunk key -> {task,
+## generator, coord, out}.
+var _making: Dictionary = {}
 
 ## Whether the cap holds at all (the developer switch).
 static var capped := not (OFF_SWITCH in OS.get_cmdline_user_args())
@@ -97,9 +100,60 @@ func entries(key: String, coord: ChunkCoord) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	var world := director.world if director!=null else null
 	if world==null or world.runtime==null: return found
+	# A plan a worker still makes for the ring ahead is waited for (the same plan).
+	if coord!=null and _making.has(coord.key()): _take(coord.key())
 	for group: Dictionary in FishHabitat.plan(world.runtime.generator,coord):
 		found.append({"roots":[Fish.root_of(str(group.kind),str(group.form))] as Array[String],"spawn":spawn_group.bind(key,group)})
 	return found
+
+## A chunk of the ring ahead (KindsAhead): its fish plan is made on a worker
+## unless it is kept; true once it is kept, and the ring plans the chunk
+## then without the water scan on the main thread (5 to 8 ms a chunk, one
+## chunk a frame for about 7 frames after every chunk crossing, MEASURED
+## 2026-10-29 in release play; FishHabitat.make_into, the same plan). Where
+## nothing can be made (no world, no fish table) true: plan() answers as
+## before.
+func prepare(coord: ChunkCoord) -> bool:
+	var world := director.world if director!=null else null
+	if world==null or world.runtime==null or coord==null: return true
+	var generator: TerracedWorldGenerator = world.runtime.generator
+	var key := coord.key()
+	if _making.has(key):
+		var making: Dictionary = _making[key]
+		if making.generator==generator and not WorkerThreadPool.is_task_completed(int(making.task)): return false
+		_take(key)
+	# fish.json is read here, on the main thread: the worker only reads the table.
+	if FishHabitat.kept(generator,coord) or Fish.kinds().is_empty(): return true
+	var out: Array[Dictionary] = []
+	_making[key] = {"task":WorkerThreadPool.add_task(FishHabitat.make_into.bind(generator,coord,out)),"generator":generator,"coord":coord,"out":out}
+	return false
+
+## Keeps every plan a worker finished (the ring ahead, each frame it plans).
+func collect() -> void:
+	for key: String in _making.keys():
+		if WorkerThreadPool.is_task_completed(int((_making[key] as Dictionary).task)): _take(key)
+
+## Keeps chunk `key`'s plan a worker makes, waiting for it while it is made.
+func _take(key: String) -> void:
+	var making: Dictionary = _making[key]
+	_making.erase(key)
+	WorkerThreadPool.wait_for_task_completion(int(making.task))
+	FishHabitat.keep(making.generator,making.coord,making.out)
+
+## Waits for the plans workers still make and drops them (every task is
+## waited for: a cleared or freed spawner leaves none behind).
+func _drop_making() -> void:
+	for making: Dictionary in _making.values(): WorkerThreadPool.wait_for_task_completion(int(making.task))
+	_making.clear()
+
+func _exit_tree() -> void:
+	_drop_making()
+
+func _notification(what: int) -> void:
+	if what!=NOTIFICATION_PREDELETE: return
+	# Written out: a spawner freed out of the tree (a test's) waits here.
+	for making: Dictionary in _making.values(): WorkerThreadPool.wait_for_task_completion(int(making.task))
+	_making.clear()
 
 ## Asks for the libraries of the fish a cave's waters hold under `role`
 ## when the cave is mounted; returns them (the director lets the player in
@@ -382,6 +436,7 @@ func on_evicted(key: String) -> void:
 		if not (schools[id] as FishSchool).members.any(func(member: Variant) -> bool: return alive(member)): schools.erase(id)
 
 func clear() -> void:
+	_drop_making()
 	for fish: Variant in fishes.values():
 		if is_instance_valid(fish): (fish as Node).queue_free()
 	fishes.clear()

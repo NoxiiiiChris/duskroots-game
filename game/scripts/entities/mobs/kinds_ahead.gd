@@ -28,7 +28,11 @@ const OFF_SWITCH := "--no-kinds-ahead"
 ## crossing's whole new row planned in one frame was a hitch of 35 to 50 ms
 ## at every chunk crossing (user 2026-10-26; Codex). A chunk about to become
 ## resident is planned at once (ensure). The world start's first laying plans
-## the whole ring (its reveal waits for it).
+## the whole ring (its reveal waits for it). After it a chunk's fish plan,
+## the costly part (a water scan of every cell: 5 to 8 ms, MEASURED
+## 2026-10-29 in release play, so a chunk a frame went over the budget for
+## about 7 frames after every crossing), is made on a worker first
+## (FishSpawner.prepare) and the chunk planned once it is kept.
 const PLAN_BUDGET_USEC := 2000
 
 ## Whether the ring is laid at all (the developer switch).
@@ -110,19 +114,34 @@ func follow() -> void:
 	laid += 1
 	_drain(-1 if first else budget_usec,true)
 
-## Plans the waiting chunks nearest first within `budget_usec` (every one for
-## a negative budget; at least one a call) and owns what the ring plans
-## (`own`: also when nothing new was planned, the ring having moved).
+## Plans the waiting chunks nearest first within `budget_usec` and owns what
+## the ring plans (`own`: also when nothing new was planned, the ring having
+## moved). A negative budget plans every one at once on the main thread (the
+## world start's laying); else a chunk waits until its fish plan, started on
+## a worker for every waiting chunk at once, is kept, and at least one kept
+## chunk is planned a call.
 func _drain(budget_usec: int, own: bool = false) -> void:
 	var started := Time.get_ticks_usec()
-	while not _order.is_empty():
-		var key: String = _order.pop_front()
+	var made := {}
+	if budget_usec>=0:
+		director.fishes.collect()
+		for key: String in _order:
+			if _waiting.has(key) and not planned.has(key): made[key] = director.fishes.prepare(_waiting[key])
+	var left: Array[String] = []
+	var spent := false
+	for key: String in _order:
 		var coord: ChunkCoord = _waiting.get(key)
+		if coord==null or planned.has(key):
+			_waiting.erase(key)
+			continue
+		if spent or (budget_usec>=0 and not bool(made.get(key,false))):
+			left.append(key)
+			continue
 		_waiting.erase(key)
-		if coord==null or planned.has(key): continue
 		_plan(key,coord)
 		own = true
-		if budget_usec>=0 and Time.get_ticks_usec()-started>=budget_usec: break
+		spent = budget_usec>=0 and Time.get_ticks_usec()-started>=budget_usec
+	_order = left
 	if own: _own()
 	laid_peak_ms = maxf(laid_peak_ms,(Time.get_ticks_usec()-started)/1000.0)
 

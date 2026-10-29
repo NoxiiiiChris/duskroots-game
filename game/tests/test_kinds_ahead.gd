@@ -9,7 +9,8 @@ extends SceneTree
 ## site's biome before its chunk is resident is the one its resident cell
 ## carries; without the ring every residency request is noted (the guard is
 ## red); a request that waits for its load in a run with loader threads is
-## noted with its wait, one that finds its library held is not; a cave and a
+## noted with its wait, one that finds its library held is not; the ring's
+## fish plans are made on workers, the same as the main thread's; a cave and a
 ## fallen-back world lay no ring; the world's reveal waits for the start's
 ## libraries (the director as a source of the load's warm-up). Headless:
 ## Godot --headless --path game --script res://tests/test_kinds_ahead.gd
@@ -25,6 +26,8 @@ const RELEASE_AFTER_S := CreatureLibraries.GRACE_S*2.0
 ## A library whose library.json names no frames: its threaded load ends FAILED,
 ## after a wait (the wait's note).
 const PROBE_FOLDER := "user://kinds_ahead_probe_%d/"
+## How long the ring may wait for its workers' fish plans (ms).
+const WORKERS_WAIT_MSEC := 20000
 
 var failures: Array[String] = []
 ## Checks made (the full suite reads the summary line, tools/check.py).
@@ -180,6 +183,9 @@ func frames() -> void:
 	_step(director,world,centre,resident)
 	director.ahead.budget_usec = 0
 	centre.x += 1
+	# The new row's fish plans kept before (workers() reads the ring that waits for them).
+	var reach_now := int(world.runtime.config.get_value("active_radius"))+KindsAhead.RINGS
+	for y in range(centre.y-reach_now,centre.y+reach_now+1): FishHabitat.plan(world.runtime.generator,ChunkCoord.create(centre.x+reach_now,y))
 	world.runtime.center = ChunkCoord.create(centre.x,centre.y)
 	var before := director.ahead.planned.duplicate()
 	director._process(0.0)
@@ -209,6 +215,71 @@ func frames() -> void:
 	world.terrain.clear()
 	_free(director)
 	world.free()
+
+## The ring's fish plans on workers (FishSpawner.prepare; 2026-10-29: a
+## chunk's water scan on the main thread cost 5 to 8 ms a frame after every
+## crossing): a move to chunks whose plans are not kept plans none of them in
+## its frame and starts each one's plan on a worker; the frames after plan
+## them all once the workers are done; the workers' plans are the main
+## thread's; nothing unplanned, no task left behind.
+func workers() -> void:
+	CreatureLibraries.clear()
+	KindsAhead.forget_notes()
+	FishHabitat._plans.clear()
+	var world := _world()
+	var director := _director(world)
+	var centre := START
+	var resident := {}
+	_step(director,world,centre,resident)
+	var reach := int(world.runtime.config.get_value("active_radius"))+KindsAhead.RINGS
+	# A move whose new row holds fish (its plans made here are not kept).
+	var way := Vector2i.ZERO
+	var row: Array[ChunkCoord] = []
+	for side: Vector2i in [Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]:
+		row = _row(centre+side,side,reach)
+		if row.any(func(coord: ChunkCoord) -> bool: return not FishHabitat._plan(world.runtime.generator,coord).is_empty()):
+			way = side
+			break
+	_check(way!=Vector2i.ZERO,"a row next to the start holds fish")
+	centre += way
+	world.runtime.center = ChunkCoord.create(centre.x,centre.y)
+	director._process(0.0)
+	var planned_now := row.filter(func(coord: ChunkCoord) -> bool: return director.ahead.planned.has(ChunkRuntimeCoordinator.key_for(coord))).size()
+	_check(planned_now==0 and director.fishes._making.size()==row.size() and director.ahead.pending()==row.size(),
+		"a move plans no chunk before its fish plan is kept and makes the %d plans on workers (%d planned, %d made, %d waiting)" % [row.size(),planned_now,director.fishes._making.size(),director.ahead.pending()])
+	var frames := 0
+	var began := Time.get_ticks_msec()
+	while director.ahead.pending()>0 and Time.get_ticks_msec()-began<WORKERS_WAIT_MSEC:
+		director._process(0.0)
+		frames += 1
+	_check(director.ahead.pending()==0 and director.ahead.planned.size()==(2*reach+1)*(2*reach+1) and director.fishes._making.is_empty(),
+		"the frames after it plan them once the workers are done (%d frames, %d chunks, %d tasks left)" % [frames,director.ahead.planned.size(),director.fishes._making.size()])
+	var same := 0
+	var fish := 0
+	for coord: ChunkCoord in row:
+		var kept := FishHabitat.plan(world.runtime.generator,coord)
+		fish += kept.size()
+		if var_to_str(kept)==var_to_str(FishHabitat._plan(world.runtime.generator,coord)): same += 1
+	_check(same==row.size() and fish>0,"the workers' plans are the main thread's (%d of %d chunks, %d groups)" % [same,row.size(),fish])
+	# The row becomes resident: nothing it asks for was missing from the ring.
+	centre += way
+	_step(director,world,centre,resident)
+	_check(KindsAhead.unplanned.is_empty(),"nothing a resident chunk asked for was missing (unplanned: %s)" % ", ".join(KindsAhead.unplanned))
+	director.clear()
+	_check(director.fishes._making.is_empty(),"a cleared director leaves no fish plan task behind")
+	for key: String in world.terrain: (world.terrain[key] as Node).free()
+	world.terrain.clear()
+	_free(director)
+	world.free()
+
+## The ring's new row when its centre moved one chunk `way` to `centre`.
+func _row(centre: Vector2i, way: Vector2i, reach: int) -> Array[ChunkCoord]:
+	var row: Array[ChunkCoord] = []
+	var across := Vector2i(absi(way.y),absi(way.x))
+	for index in range(-reach,reach+1):
+		var at := centre+way*reach+across*index
+		row.append(ChunkCoord.create(at.x,at.y))
+	return row
 
 ## Without the ring every residency request is noted: the guard is red on the code before it.
 func guard() -> void:
@@ -357,6 +428,7 @@ func start_gate() -> void:
 func run() -> void:
 	walk()
 	frames()
+	workers()
 	guard()
 	idle()
 	await waits()

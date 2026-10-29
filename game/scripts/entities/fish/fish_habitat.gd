@@ -42,7 +42,9 @@ const HEX_SCALE := 65536.0
 ## Plans made are kept (the ring ahead reads a chunk's plan and its residency
 ## again, the same each time: a water scan of every cell, about 2 ms a chunk;
 ## user 2026-10-26, Codex) for at most PLAN_MEMORY chunks, then forgotten all
-## at once; each caller gets its own copy.
+## at once; each caller gets its own copy. The memory is the main thread's;
+## a worker makes a plan without it (make_into) and the main thread keeps it
+## (keep; the ring ahead, FishSpawner.prepare).
 const PLAN_MEMORY := 512
 
 ## "<generator>|<cave>|<climate>|<chunk key>" -> the groups planned there.
@@ -53,15 +55,39 @@ static var _plans := {}
 ## in metres).
 static func plan(generator: TerracedWorldGenerator, coord: ChunkCoord) -> Array[Dictionary]:
 	var groups: Array[Dictionary] = []
-	if generator==null or not generator.valid() or coord==null or not coord.valid(): return groups
-	var key := "%d|%s|%s|%s" % [generator.get_instance_id(),generator.cave_id,generator.forced_climate,coord.key()]
+	if not _plannable(generator,coord): return groups
+	var key := _key(generator,coord)
 	var held: Variant = _plans.get(key)
 	if held==null:
 		held = _plan(generator,coord)
-		if _plans.size()>=PLAN_MEMORY: _plans.clear()
-		_plans[key] = held
+		_keep(key,held)
 	for group: Dictionary in held: groups.append(group.duplicate(true))
 	return groups
+
+## Whether plan() answers chunk `coord` without a water scan (its plan kept,
+## or nothing to plan).
+static func kept(generator: TerracedWorldGenerator, coord: ChunkCoord) -> bool:
+	return not _plannable(generator,coord) or _plans.has(_key(generator,coord))
+
+## Makes chunk `coord`'s plan into `out` without the memory: pure (its own
+## field, fish.json only read), so a worker makes it. Fish.kinds() is read
+## on the main thread before (its table is read once, on first use).
+static func make_into(generator: TerracedWorldGenerator, coord: ChunkCoord, out: Array[Dictionary]) -> void:
+	if _plannable(generator,coord): out.append_array(_plan(generator,coord))
+
+## Keeps a plan make_into made for chunk `coord` (on the main thread).
+static func keep(generator: TerracedWorldGenerator, coord: ChunkCoord, groups: Array[Dictionary]) -> void:
+	if _plannable(generator,coord): _keep(_key(generator,coord),groups)
+
+static func _plannable(generator: TerracedWorldGenerator, coord: ChunkCoord) -> bool:
+	return generator!=null and generator.valid() and coord!=null and coord.valid()
+
+static func _key(generator: TerracedWorldGenerator, coord: ChunkCoord) -> String:
+	return "%d|%s|%s|%s" % [generator.get_instance_id(),generator.cave_id,generator.forced_climate,coord.key()]
+
+static func _keep(key: String, groups: Array[Dictionary]) -> void:
+	if _plans.size()>=PLAN_MEMORY: _plans.clear()
+	_plans[key] = groups
 
 static func _plan(generator: TerracedWorldGenerator, coord: ChunkCoord) -> Array[Dictionary]:
 	var groups: Array[Dictionary] = []
