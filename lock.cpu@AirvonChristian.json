@@ -1,0 +1,1 @@
+{"v":2,"resource":"cpu@AirvonChristian","mode":"exclusive","holder":"AirvonChristian--02e584f8-8bca-41d8-8bc0-5809aecd26e0","machine":"AirvonChristian","reason":"fish flock A/B (fish-manager package 2): 4 windowed bench_fish --node-split runs, flock vs --fish-sprites alternating","acquiredAt":1793281804318,"updatedAt":1793281804318,"expiresAt":1793283604318}
