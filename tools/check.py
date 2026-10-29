@@ -520,6 +520,9 @@ commands = [
     # a fixed scenario's places, velocities, poses and tiers tick by tick
     # against the record made before the fish became data.
     ('fish-trace-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_trace.gd']),
+    # A fish's movement against the walls without a node (FishMover): the
+    # server body slides bit for bit as the floating CharacterBody3D twin.
+    ('fish-mover-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_mover.gd']),
     # A fish's health, hits and drops (F6): classes by length, the fall's
     # bones and scale, the nine materials and their icons, blows, the aim and
     # flights finding a fish, its flight, defeat and credit; its sounds.
