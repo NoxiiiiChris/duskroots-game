@@ -50,6 +50,9 @@ const LAKE_GAIT := "swim"
 const BOUNDS_MARGIN := 0.5
 
 var edits := TerrainEdits.new()
+## A strip a test dries in its water (x, z in metres; empty: none): no
+## water is over it, as over a dry terrain column between two waters.
+var dry := Rect2()
 
 func spawn_point() -> Vector3:
 	return Vector3(4.0,0.0,4.0)
@@ -84,6 +87,7 @@ func gait_at(position: Vector3) -> String:
 
 func water_level_at(position: Vector3) -> float:
 	var at := Vector2(position.x,position.z)
+	if dry.has_point(at): return NAN
 	return 0.0 if basin_rect().has_point(at) or lake_rect().has_point(at) or lava_rect().has_point(at) else NAN
 
 func _ready() -> void:

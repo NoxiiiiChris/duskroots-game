@@ -82,6 +82,8 @@ static func height_of(beast_spec: SpellSpec) -> float:
 
 func _ready() -> void:
 	top_level = true
+	# It flies by the physics tick: drawn between its ticks (PhysicsRate).
+	PhysicsRate.actor(self)
 	look.name = "Look"
 	add_child(look)
 	set_physics_process(false)
@@ -122,6 +124,7 @@ func launch(by: Node3D, by_actor: String, spells: SpellAuthority, beast_spec: Sp
 	_lock(target,picked)
 	state = State.RUNNING
 	global_position = from
+	reset_physics_interpolation()
 	look.launch(spec,from,heading,sprites,cast_id)
 	set_physics_process(true)
 
@@ -284,11 +287,12 @@ func _nearest(at: Vector3, reach: float, skip: Array[Node3D]) -> Node3D:
 			best_far = far
 	return best
 
-## The creatures it may strike: in the world, shown, not spared by its caster.
+## The creatures it may strike: in the world (the quarry too: fish, as other
+## animals), shown, not spared by its caster.
 func _creatures() -> Array[Node3D]:
 	var result: Array[Node3D] = []
 	if not is_inside_tree(): return result
-	for node: Node in get_tree().get_nodes_in_group(ActorContact.GROUP):
+	for node: Node in WorldImpacts.targets(get_tree()):
 		var body := node as Node3D
 		if body==null or body==caster or body.is_queued_for_deletion() or not body.is_visible_in_tree(): continue
 		if body.has_method("spared_by") and body.spared_by(caster): continue

@@ -286,6 +286,8 @@ func set_state(next: String) -> void:
 
 func _physics_process(delta: float) -> void:
 	if entity==null or data.is_empty(): return
+	delta = SimTiers.step(self,delta)
+	if delta<=0.0: return
 	_lava(delta)
 	state_time += delta
 	_clip_ms_before = clip_ms
@@ -523,7 +525,7 @@ func drive(direction: Vector3, speed: float, delta: float, accel: float = ACCELE
 	velocity = Vector3(eased.x,0.0,eased.y)
 	var before := global_position
 	collision_mask = 0 if flying else contact.walk_mask()
-	move_and_slide()
+	slide()
 	global_position.y = before.y
 	var travel := (global_position-before) if flying else contact.guard(before)
 	travel /= maxf(delta,MIN_DELTA)
@@ -570,6 +572,9 @@ func show_pose(clip: String, pose: int) -> void:
 
 ## The clip shown (without its direction).
 func shown_clip() -> String:
+	return _clip
+
+func beat_clip() -> String:
 	return _clip
 
 ## The feet stand on the ground in every direction (library.json pivot_by_direction).

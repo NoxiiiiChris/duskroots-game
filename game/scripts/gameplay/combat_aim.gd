@@ -112,7 +112,7 @@ static func _body_on(camera: Camera3D, screen: Vector2, from: Vector3, along: Ve
 	var best: Node3D = null
 	var best_gap := INF
 	var best_depth := INF
-	for node: Node in camera.get_tree().get_nodes_in_group(ActorContact.GROUP):
+	for node: Node in WorldImpacts.targets(camera.get_tree()):
 		var body := node as Node3D
 		if body==null or body==caster or body.is_queued_for_deletion() or not body.is_visible_in_tree(): continue
 		if cut and CutawayPieces.cut(body.global_position): continue

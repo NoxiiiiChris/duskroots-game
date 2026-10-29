@@ -93,7 +93,8 @@
     },
     "clips": [
       "cast_*",
-      "walk_to_cast_hold_walk_*"
+      "walk_to_cast_hold_walk_*",
+      "glide_*"
     ],
     "hidden_margin_m": 0.11
   },
@@ -3679,19 +3680,31 @@
     "pullup_low": {
       "action": "RIFTHOLLOW_PULLUP_LOW",
       "frame_start": 1,
-      "frame_end": 10,
+      "frame_end": 28,
       "sample_frames": [
         1,
         4,
         7,
-        10
+        10,
+        13,
+        16,
+        19,
+        22,
+        25,
+        28
       ],
       "fps": 10,
       "loop": false,
       "frame_durations_ms": [
-        200,
-        300,
-        200,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
         100
       ],
       "directions": [
@@ -3703,24 +3716,24 @@
       "phases": {
         "grab": [
           0,
-          0
-        ],
-        "pull": [
-          1,
           1
         ],
-        "mantle": [
+        "pull": [
           2,
-          3
+          5
+        ],
+        "mantle": [
+          6,
+          9
         ]
       },
-      "frame_count_rationale": "Ledge pull-up, tier 1 (user 2026-10-24: two clips, four wall diagonals): hands on the edge (grab), the push up (pull), a knee on the edge and standing (mantle). In place; PlayerLedge lifts the body by the phases.",
+      "frame_count_rationale": "Ledge pull-up, tier 1 (user 2026-10-24: two clips, four wall diagonals): hands on the edge (grab), the push up (pull), a knee on the edge and standing (mantle). Ten poses at the 100 ms beat (user 2026-10-29 after the play test: the four approved poses with in-betweens mixed from them, grab 2, pull 4, mantle 4). In place; PlayerLedge lifts the body by the phases, eased in each.",
       "pose_style_level": "neutral (movement package II, 2026-10-24)"
     },
     "pullup_high": {
       "action": "RIFTHOLLOW_PULLUP_HIGH",
       "frame_start": 1,
-      "frame_end": 19,
+      "frame_end": 37,
       "sample_frames": [
         1,
         4,
@@ -3728,17 +3741,29 @@
         10,
         13,
         16,
-        19
+        19,
+        22,
+        25,
+        28,
+        31,
+        34,
+        37
       ],
       "fps": 10,
       "loop": false,
       "frame_durations_ms": [
         100,
-        200,
         100,
-        200,
-        200,
-        200,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
         100
       ],
       "directions": [
@@ -3754,18 +3779,18 @@
         ],
         "hang": [
           1,
-          2
+          3
         ],
         "pull": [
-          3,
-          4
+          4,
+          8
         ],
         "mantle": [
-          5,
-          6
+          9,
+          12
         ]
       },
-      "frame_count_rationale": "Ledge pull-up, tiers 2 and 3: the grab out of the jump, the hang (a small swing, the back key or a blow still lets go), the pull with the feet up the wall and the chin over the edge, a knee on it and standing. In place; PlayerLedge lifts the body by the phases.",
+      "frame_count_rationale": "Ledge pull-up, tiers 2 and 3: the grab out of the jump, the hang (a small swing, the back key or a blow still lets go), the pull with the feet up the wall and the chin over the edge, a knee on it and standing. Thirteen poses at the 100 ms beat (user 2026-10-29 after the play test: the seven approved poses with in-betweens mixed from them, grab 1, hang 3, pull 5, mantle 4). In place; PlayerLedge lifts the body by the phases, eased in each.",
       "pose_style_level": "neutral (movement package II, 2026-10-24)"
     },
     "glide_threads_in": {

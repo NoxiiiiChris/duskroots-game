@@ -22,7 +22,8 @@ extends SceneTree
 const FAR := Vector3(140.0,3.0,-90.0)
 const RADIUS := 0.3
 const HEIGHT := 1.0
-const TICK := 1.0/60.0
+## One physics tick (s; the rate of project.godot physics/common, PhysicsRate).
+const TICK := 1.0/30.0
 ## A small move, under the slack (m).
 const NUDGE := Vector3(0.3,0.0,0.2)
 

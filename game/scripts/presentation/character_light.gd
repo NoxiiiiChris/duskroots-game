@@ -19,6 +19,8 @@ func configure(height: float = 1.9, energy: float = 0.50, enable_halo: bool = tr
 		apply_settings()
 
 func _ready() -> void:
+	# Its halo turns to the camera each frame: drawn as placed on its actor (PhysicsRate).
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	omni = OmniLight3D.new()
 	omni.name = "WarmCharacterLight"
 	omni.light_color = LIGHT_COLOR

@@ -19,6 +19,8 @@ const WAIT_MSEC := 90000
 const QUIET_FRAMES := 30
 const LIMIT := 1500
 const NEAR := 0.05
+## A body stands this long on a ring's stretch (s; inside the crossing's spare).
+const CROSS_S := 0.67
 const ELEMENT := "flame"
 ## The puddle each ember leaves (its spec's `leave`).
 const PUDDLE_EFFECT := "elemental_puddle"
@@ -231,7 +233,7 @@ func _fire_trail() -> void:
 	if not fires.is_empty():
 		var fire: GroundEffect = fires[fires.size()/2]
 		app.player.global_position = fire.global_position
-		for frame in range(40): await physics_frame
+		for frame in range(int(CROSS_S*Engine.physics_ticks_per_second)): await physics_frame
 		var crossings := _dealt("trail",from)
 		check(_hits(crossings)==1 and float(crossings[0].blow.damage)==18.0,"a crossing costs 18, once (%d hits)" % _hits(crossings))
 		check((crossings[0].blow.effects as Array).any(func(effect: Dictionary) -> bool: return str(effect.id)=="burn"),"and sets alight")

@@ -437,7 +437,7 @@ func failed_spawns() -> void:
 	CreatureFrameLoader.failed_roots.erase(Moosling.DATA_ROOT)
 	director.player.free()
 	# A director that never entered the tree never took its parts in.
-	for part: Node in [director.frame_loader,director.fragments]:
+	for part: Node in [director.frame_loader,director.fragments,director.fishes]:
 		if part.get_parent()==null: part.free()
 	director.free()
 

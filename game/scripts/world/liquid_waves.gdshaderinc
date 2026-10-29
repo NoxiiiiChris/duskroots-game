@@ -2,12 +2,13 @@
 // 2026-10-24): LiquidWake keeps a few wave sources (LiquidRipples) and hands
 // them over as the global texture `liquid_waves`, one source in two texels:
 //   ring (kind 0): (x, z, start s, amplitude m), (wavelength m, 0, 0, 0)
-//   body (kind 1): (x, z, radius m, 0),          (0, 1, 0, 0)
+//   body (kind 1): (x, z, radius m, 0),          (0, 1, moving 0/1, 0)
 // A ring runs out from where it began at LIQUID_WAVE_SPEED, a short train of
 // crests that fades with its age and its spread, so the waves of several
 // bodies overlap and run out where the water ends (only water draws them).
 // A body standing in the water is drawn its waterline: a foam rim round it,
-// in a current a pile-up in front of it and a wake's two arms downstream;
+// in a current a pile-up in front of it and, while it moves, a wake's two
+// arms downstream;
 // where the water cuts its figure, the edge laps and foams within
 // LIQUID_CONTACT_REACH of it (terrain_water_surface water_contact).
 // `liquid_waves_now` is the sources' clock (s); everything steps at
@@ -114,7 +115,10 @@ bool liquid_waterline(vec2 p, vec2 current) {
 		float across = dot(d, vec2(-down.y, down.x));
 		// the pile-up in front of the body, against the current
 		if (along < -LIQUID_PILE_FRONT * a.z && abs(r - a.z * LIQUID_PILE_RADIUS) < LIQUID_RIM_WIDTH) return true;
-		// the wake's two arms trailing downstream, in dashes drifting with it
+		// the wake's two arms trailing downstream, in dashes drifting with it,
+		// only while the body moves (user 2026-10-26: treading water in a
+		// current shows its rim and pile-up alone)
+		if (b.z < 0.5) continue;
 		float reach = LIQUID_ARM_LENGTH * flow;
 		if (along > 0.0 && along < reach) {
 			float arm = abs(abs(across) - (a.z + along * tan(LIQUID_ARM_ANGLE)));

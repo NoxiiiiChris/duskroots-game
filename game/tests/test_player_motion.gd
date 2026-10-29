@@ -13,8 +13,9 @@ extends SceneTree
 ## not prove equality with live play, and the stage has no base (bed, seat,
 ## ladder), no tool, no mobs and no streamed terrain.
 ##
-## Run with `--fixed-fps 60`: one physics tick and one frame per iteration,
-## so the sprite's clips advance in step with the body.
+## Run with `--fixed-fps 60 ... -- --physics-60`: one physics tick and one
+## frame per iteration at the record's rate, so the sprite's clips advance
+## in step with the body.
 ## `-- --record[=<absolute path>]` writes the record instead of comparing.
 ## A new golden record is written only after the user accepted the changed
 ## movement in a play test (user 2026-10-10); date and reason go into the
@@ -27,7 +28,7 @@ const STAGE := "res://tests/fixtures/motion_stage.gd"
 const ASSET_CATALOG := "res://scripts/assets/asset_loader.gd"
 const FIXTURE := "res://tests/fixtures/player_motion_golden.json"
 ## Who released the golden record and why (kept in the fixture's head).
-const RELEASED := "2026-10-10: first record of the unchanged code (player simulation plan, P1); head rewritten the same day for Rifthollow runtime v5 (user release; every row and transition unchanged); 2026-10-13: the flag showcase_active left the head with the animation lab (user: removed completely; every row and transition unchanged); 2026-10-17: head rewritten for Rifthollow runtime v6 (spells v1 cast clips and hold walk; user release; every row and transition unchanged); 2026-10-25: head rewritten for Rifthollow runtime v7 (pull-up and glide clips, movement package II; user release; every row and transition unchanged)"
+const RELEASED := "2026-10-10: first record of the unchanged code (player simulation plan, P1); head rewritten the same day for Rifthollow runtime v5 (user release; every row and transition unchanged); 2026-10-13: the flag showcase_active left the head with the animation lab (user: removed completely; every row and transition unchanged); 2026-10-17: head rewritten for Rifthollow runtime v6 (spells v1 cast clips and hold walk; user release; every row and transition unchanged); 2026-10-25: head rewritten for Rifthollow runtime v7 (pull-up and glide clips, movement package II; user release; every row and transition unchanged); 2026-10-29: head rewritten for Rifthollow runtime v8 (the pull-ups at the 100 ms beat after the play test; user release; every row and transition unchanged)"
 const TICK_RATE := 60
 const FIXED_FPS_FLAG := "--fixed-fps"
 const RECORD_FLAG := "--record"
@@ -87,6 +88,11 @@ func _process(delta: float) -> bool:
 	return false
 
 func run() -> void:
+	# The golden record is the movement at 60 ticks a second: it is compared
+	# with the developer switch back to that rate (`-- --physics-60`,
+	# PhysicsRate) until the user releases a record at 30 Hz after a play
+	# test (user 2026-10-27: global 30 Hz physics).
+	if PhysicsRate.old: Engine.physics_ticks_per_second = PhysicsRate.OLD_TICKS
 	# The engine does not hand its own switches on: the frames are measured.
 	for frame in range(PROBE_FRAMES): await process_frame
 	check(_odd_frames==0 and Engine.physics_ticks_per_second==TICK_RATE,

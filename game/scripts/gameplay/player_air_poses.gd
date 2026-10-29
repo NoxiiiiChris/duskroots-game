@@ -14,17 +14,11 @@ const LEDGE_SOUNDS := {"grab":&"sfx_ply_ledge_grab","pull":&"sfx_ply_ledge_pull"
 
 ## The owning player (player.gd has no class_name, so it stays untyped).
 var player
-## The climbing figure stays where the body began each pose, so its hands
-## keep to the edge while the body and the camera rise smoothly (user pick
-## 2026-10-25 on the game capture, over a figure riding on the body):
-## where the figure stands from the body.
-var ledge_offset := Vector3.ZERO
 var _character := ""
-# The pose shown (phase and frame) and where the body began it; the phase
-# whose sound has played.
-var _ledge_pose := -1
-var _ledge_from := Vector3.ZERO
+# The climb's phase whose sound has played.
 var _ledge_phase := ""
+# The glide's rift lightning, hung under the player at its first glide.
+var _glide_look: GlideLightning
 
 func _init(owner: CharacterBody3D, character: String) -> void:
 	player = owner
@@ -69,7 +63,9 @@ func jump(delta: float) -> void:
 	player.visual.set_frame_and_progress(index,0.0)
 
 ## The ledge pull-up (PlayerLedge): its clip's frame by the running phase
-## and the time into it.
+## and the time into it. The figure goes with the body, which starts and
+## stops softly in each phase (user 2026-10-29 after the play test: a figure
+## kept where the body began each pose jumped after it, up to 0.64 m).
 func ledge() -> void:
 	var climb: PlayerLedge = player.ledge
 	var clip: String = climb.clip+"_"+player.facing
@@ -86,20 +82,15 @@ func ledge() -> void:
 	player.visual.pause()
 	var frame := int(timed_frame(clip,span,climb.elapsed)[0])
 	player.visual.set_frame_and_progress(frame,0.0)
-	var pose: int = climb.phase*PlayerLedge.Phase.size()+frame
-	if pose!=_ledge_pose:
-		_ledge_pose = pose
-		_ledge_from = player.global_position
-	ledge_offset = _ledge_from-player.global_position
 
-## No climb: the figure is on the body again.
+## No climb: the next climb's sounds start anew.
 func end_ledge() -> void:
-	_ledge_pose = -1
 	_ledge_phase = ""
-	ledge_offset = Vector3.ZERO
 
-## The glide (PlayerGlide): its opening by the time glided, then its loop.
+## The glide (PlayerGlide): its opening by the time glided, then its loop;
+## its look's lightning (GlideLightning) follows the glide by itself.
 func glide() -> void:
+	if not is_instance_valid(_glide_look): _glide_look = GlideLightning.attach(player)
 	var glider: PlayerGlide = player.glide
 	var opening: String = glider.opening()+"_"+player.facing
 	if player.visual.sprite_frames.has_animation(opening):

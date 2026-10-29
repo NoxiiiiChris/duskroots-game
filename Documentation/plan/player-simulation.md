@@ -132,7 +132,12 @@ As built (2026-10-10): `game/tests/test_player_motion.gd` on the stage
 `tests/fixtures/player_motion_golden.json`. Two records of the unchanged
 code were byte-equal; nothing was narrowed. The run needs
 `--fixed-fps 60` (one physics tick per frame, so the sprite's clips step
-with the body); the test measures the frames and fails without it. The
+with the body); the test measures the frames and fails without it. Since
+the global physics rate is 30 Hz (user 2026-10-27, `PhysicsRate`,
+`performance.md` §10) the player's body steps twice in a tick
+(`PhysicsRate.player_steps`, user 2026-10-27: its movement stays the
+released one), and the record is compared with the developer switch back to
+60 ticks (`-- --physics-60`): it proves the body's steps unchanged. The
 clip layer's random idle variants get a fixed seed. A strike is started
 on the body (the stage has no rift tool); the stage has no base either:
 `tests/test_scripted_moves.gd` covers bed, ladder, panel, menu, respawn

@@ -2114,5 +2114,93 @@
  "TOOL_NO_WATER": {
   "en": "No water here",
   "de": "Hier ist kein Wasser"
+ },
+ "MAT_FISH_BONE": {
+  "en": "Fish Bones",
+  "de": "Gräten"
+ },
+ "MAT_SCALE_NATURE": {
+  "en": "Moss Scale",
+  "de": "Moosschuppe"
+ },
+ "MAT_SCALE_EARTH": {
+  "en": "Earth Scale",
+  "de": "Erdschuppe"
+ },
+ "MAT_SCALE_WATER": {
+  "en": "Mist Scale",
+  "de": "Nebelschuppe"
+ },
+ "MAT_SCALE_FLAME": {
+  "en": "Ember Scale",
+  "de": "Glutschuppe"
+ },
+ "MAT_SCALE_FROST": {
+  "en": "Frost Scale",
+  "de": "Frostschuppe"
+ },
+ "MAT_SCALE_SUN": {
+  "en": "Sun Scale",
+  "de": "Sonnenschuppe"
+ },
+ "MAT_SCALE_MOON": {
+  "en": "Moon Scale",
+  "de": "Mondschuppe"
+ },
+ "MAT_SCALE_STAR": {
+  "en": "Star Scale",
+  "de": "Sternschuppe"
+ },
+ "CREATURE_FISH_TROUT": {
+  "en": "Ember Trout",
+  "de": "Glutforelle"
+ },
+ "CREATURE_FISH_PERCH": {
+  "en": "Slate Perch",
+  "de": "Schieferbarsch"
+ },
+ "CREATURE_FISH_PIKE": {
+  "en": "Frost Pike",
+  "de": "Frosthecht"
+ },
+ "CREATURE_FISH_CARP": {
+  "en": "Mossback",
+  "de": "Moosrücken"
+ },
+ "CREATURE_FISH_WELS": {
+  "en": "Mist Catfish",
+  "de": "Nebelwels"
+ },
+ "CREATURE_FISH_GRAYLING": {
+  "en": "Sunsail",
+  "de": "Sonnensegel"
+ },
+ "CREATURE_FISH_RUDD": {
+  "en": "Poppyfin",
+  "de": "Mohnfeder"
+ },
+ "CREATURE_FISH_STURGEON": {
+  "en": "Moonstone Sturgeon",
+  "de": "Mondsteinstör"
+ },
+ "CREATURE_FISH_BULLHEAD": {
+  "en": "Pebble Sculpin",
+  "de": "Kieselgroppe"
+ },
+ "CREATURE_FISH_CAVE_TETRA": {
+  "en": "Crystal Tetra",
+  "de": "Kristallsalmler"
+ },
+ "CREATURE_FISH_CAVE_LOACH": {
+  "en": "Dripstone Loach",
+  "de": "Tropfsteinschmerle"
+ },
+ "CREATURE_FISH_VEIL": {
+  "en": "Moonveil",
+  "de": "Mondschleier"
+ },
+ "CREATURE_FISH_LANTERN": {
+  "en": "Star Lantern",
+  "de": "Sternlaterne"
  }
 }

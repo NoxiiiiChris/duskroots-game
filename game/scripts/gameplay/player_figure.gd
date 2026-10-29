@@ -177,13 +177,13 @@ func breathe(delta: float, idle: bool) -> void:
 		idle_breath_elapsed = 0.0
 		player.visual.scale = Vector3.ONE
 
-## Where the sprite stands on the body this tick (the edge sit's lip, the
-## swimmer's float), a recoil's jolt on its pivot; the ground shadow stays
-## under it.
-func place(offset: Vector3) -> void:
+## Where the sprite stands on the body this step (the edge sit's lip, the
+## swimmer's float), a recoil's jolt on its pivot over `delta` (s; the
+## body's step, PhysicsRate.player_steps); the ground shadow stays under it.
+func place(offset: Vector3, delta: float = -1.0) -> void:
 	player.visual.rotation = Vector3.ZERO
 	player.visual.position = offset
-	_step_recoil(player.get_physics_process_delta_time())
+	_step_recoil(delta if delta>=0.0 else player.get_physics_process_delta_time())
 	player.visual.offset = pivot_offset+recoil_texels()
 	player.contact_shadow.position.x = offset.x
 	player.contact_shadow.position.z = offset.z

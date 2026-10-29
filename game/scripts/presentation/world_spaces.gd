@@ -398,6 +398,7 @@ func _arrive(position: Vector3) -> void:
 	if RiftPassage.throws(player): player.visible = false
 	else: _passage.release(player,position)
 	player.position = position
+	player.reset_physics_interpolation()
 	player.bounds = app.world_root.play_bounds()
 	player.safe_spawn = position
 	player.velocity = Vector3.ZERO
@@ -425,6 +426,7 @@ func _mount(world: GeneratedWorld, fixed_gates: Array[Dictionary]) -> void:
 	app.add_child(app.mobs)
 	app.mobs.configure(world,app.player,app.session.world)
 	app.player.position = world.spawn_point()
+	app.player.reset_physics_interpolation()
 	app._configure_edit_authority()
 	gates = _furnish(world,fixed_gates)
 

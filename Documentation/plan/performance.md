@@ -235,8 +235,8 @@ contour mesher 271 ms. Up to four run at once; the world's start of 9 to
 - **The ground cover's builds** (user 2026-10-12): "cover" is the slowest job
   of the streaming step in more frames than any other (in about 2,000 of
   11,400 frames of a 180 s walk, up to 13 ms against the step's budget of
-  3 ms). To read apart: a build's plan, its growth on the worker and its
-  finish, by biome set (`GroundCoverBuild`, `GroundCoverQueue`).
+  3 ms). Read apart and split 2026-10-27, §10, with the quadrants round
+  structures grown on a worker too.
 - **The work of a physics tick goes with the creatures alive** (read on
   2026-10-13): 0.12 to 0.13 ms a creature and tick, 10 creatures standing
   and up to 29 in a walk. A creature's tick is many small world queries
@@ -1579,3 +1579,324 @@ work are section 8; the traps are section 7.
 12. Order by dependency: a package starts when what it builds on is in
     `main` (section 6, "Order and start conditions"), so no session waits on
     or merges against work in progress.
+
+## 10. The world's actors (2026-10-26, branch `claude/fish-f2`)
+
+User order of 2026-10-26: the frame rate dropped visibly near fish and
+stuttered hard at a river full of fish, plants and water (seed 1, x 157.5,
+z 241.2, found with `play_fish_water.gd --probe=<file>`, a line a second of
+where the player stands and what the frame cost); then the world's actors
+after the Minecraft pattern. Every number below is MEASURED with the tools
+named; the machine's load swung between 2 and 27 that day (other sessions'
+git, Python and Blender runs), so only runs read back to back under the
+`measuring` lock are compared, alternating where it matters.
+
+**Tools.** `game/tests/bench_fish.gd` (the fish by the nearest river: their
+minds, bodies and looks timed by hand, the rate with and without them);
+`game/tests/bench_actors.gd` (every creature counted by kind and by its
+distance, every script tick timed by kind and class, the rate read uncapped
+with the creatures, the cover, the props and the wake each switched off;
+`--at=x,z`, `--wake-parts`, `--quick`, and `--no-sim-tiers` / `--no-fish-cap` for the A/B).
+
+| Cause | What was built | Effect (measured) |
+|---|---|---|
+| A fish read its water column four times a tick (surface, lava, bed ray) | the surface kept per 0.5 m terrain column for `FishSwim.COLUMN_TICKS`, the bed always by an exact ray (an edge under water can lie inside a column), no look-ahead holding its place, the actors gathered once a frame, the alarm asks only predators, the look sets parameters only on change (8b5d7f619) | bench_fish, 120 fish, back to back: bodies 9.7 -> 3.9 ms a tick, minds 1.1 -> 0.4, looks 0.4 -> 0.3; 30.5 -> 38.6 fps with the fish |
+| `LiquidRipples.publish` wrote the waves' texture on every physics tick (two a frame when slow) while the GPU still drew with it: the game waited | three textures written in turn, at most once a frame, only when the sources changed; the texture holding the global is not bound again (6ebf9e1fb) | bench_actors at the river, uncapped: writing alone about 20 ms a frame (`--wake-parts`: 33.7 ms with it, 13.7 ms without); 32.4 ms frames before, 18.5 ms after |
+| Every creature ticked at full rate on every loaded chunk | the simulation tiers (below) | bench_actors at the river, two A/B pairs alternating: 24.1 / 24.3 ms frames (41.6 / 41.1 fps) without the tiers, 20.4 / 20.4 ms (49.0 / 49.1 fps) with them; per physics tick fish 6.4-6.5 -> 4.7-4.8 ms, Slimes 2.95 -> 2.1, foxes 0.53 -> 0.19, Mooslinge 0.40 -> 0.36 |
+
+At the river the creatures are 100 fish, 18 Slimes, 3 foxes and 2 Mooslinge
+on 27 to 28 loaded chunks: 14 within 16 m of the player, 30 within 24 m, 53
+within 32 m, 119 within 48 m; with the tiers 32 near, 87 middle, 4 frozen.
+Ground cover and props hidden changed nothing there (bench_actors).
+
+**The simulation tiers (`SimTiers`, `game/scripts/entities/creature/`;
+user decisions 2026-10-26).** One node per world (`App`, beside
+`LiquidWake`) places every creature before any of them ticks
+(`process_physics_priority` -1000): NEAR within 24 m of the nearest player
+at full rate; MIDDLE to 48 m the whole tick every third physics tick, each
+creature in a slot of its own handed out in turn (as many in every tick),
+with three ticks' delta, its picture (`Creature.picture()`, the kind's
+`visual`, and its contact shadow) eased each frame between where its last
+tick began and ended, its poses stepped on the beat as before; FROZEN
+beyond: loaded and shown, not simulated. At full rate whatever the
+distance: who fights a player (`MobBars.engaged()`: its kind's `fights`, or
+a blow within `MobBars.HIT_SECONDS`), a boss (`CreatureSpec.ROLE_BOSS`), a
+player's companion (`EnduringVitals.COMPANION`), whatever is on screen (the
+picture grown by a tenth of its height), and what a kind wants now
+(`Creature.sim_full()`: a fish's leap or snap). The members of a group
+(`Creature.sim_group()`: a fish school, a moth swarm) take the most active
+member's tier and one slot; a swarm's clock steps only in a tick the tier
+gives (Codex). Hysteresis 1 m at each radius; a picture's offset fades out
+(0.05 s) when a creature comes back to full rate. Pattern: a central
+scheduler plus a two-line gate at the top of every kind's tick
+(`delta = SimTiers.step(self,delta)`); velocity-based movement goes through
+`Creature.slide()` (move_and_slide over the tick's span: it reads the
+physics delta itself). Rejected: the scheduler taking the ticks over (it
+would fight the kinds' own `set_physics_process` and change the order), a
+component node per creature (135 more ticking nodes), the engine's
+`VisibleOnScreenEnabler3D` (on or off only, no middle, no groups, no
+exemptions).
+
+**What new work must keep.** (1) Every creature enters through
+`ActorContact.enter` (it joins the tiers there) and its tick starts with
+`SimTiers.step`; a creature's part with a tick of its own asks with its
+creature (`SlimeBrain`). (2) Velocity-based movement of a creature goes
+through `Creature.slide()`, never `move_and_slide()`; displacement-based
+movement (`move_and_collide`, direct positions) takes the tick's delta and
+needs nothing. (3) Per-tick logic that runs before the gate (a subclass's
+code before `super._physics_process`) runs every frame on the real delta:
+cooldowns may, a shared clock or anything that moves the world may not (the
+swarm). (4) A group that must stay in step names itself in `sim_group()`.
+(5) Near the player nothing changes: the gate returns the physics delta and
+`slide()` is `move_and_slide()`; the creature trace (`trace_creatures.gd`)
+recorded on the commit before and after is identical (337,626 lines).
+
+**Fail-safe.** A creature not placed in this physics frame, one in a world
+without the node, and every creature in a headless run (tests; the server
+until A5 gives every player its simulation distance, `coop-and-servers.md`
+§10.4) runs at full rate; switched off (`SimTiers.enabled`,
+`--no-sim-tiers`) or gone, every creature is released at full rate with its
+picture on its body. `test_sim_tiers.gd` (suite row `sim-tier-tests`) checks
+slots, the middle's way and time, freezing and waking, the picture with no
+jump, the exemptions, groups and a real swarm, and the fail-safe.
+
+**The ground cover's jobs (2026-10-27, user pick of 2026-10-26).**
+`measure_play`'s world step named "cover" its slowest job in about a tenth
+of the frames, up to 5.4 to 6.8 ms against the step's 3 ms budget: the
+budget is checked before a job, so a long one runs past it.
+`game/tests/bench_cover.gd` (windowed; every resident quadrant rebuilt
+step by step, each read, the plan, the growth, the nodes and the swap
+timed) read a quadrant's main-thread part at 1.8 ms at a lake (-130, 177)
+and up to 4.8 ms at the start's snow, ash and sand: the height grid's 484
+rays 1.2 ms, a layered set's columns up to 1.5 ms, a layer's mesh arrays
+up to 1.7 ms of the finish; the nodes' swap into the tree under 0.02 ms.
+Built: `GroundCoverQueue` runs a quadrant as short jobs, each named for
+the step's diagnostics ("cover rows", "cover inputs", "cover layer",
+"cover plan", "cover finish"): the grid a band of 8 rows a job, the other
+inputs with the signature, each layered set's columns a band of 11 rows a
+job, the plan, the nodes; the layer's mesh arrays are made on the worker
+(`GroundCoverLayer.mesh_arrays` in `GroundCoverBuild.grow`), and the grid's
+rays share one query (`GeneratedWorld.terrain_query`, 31 % cheaper in the bench,
+the heights byte for byte equal). Every job at most 0.76 ms in the bench
+at the start; the cover tuft for tuft unchanged (`test_cover_fingerprint.gd`,
+which also checks the jobs' order and the banded grid). The rays stay on
+the main thread: the physics server is not thread-safe without its own
+thread, a physics setting. `measure_play`, 60 s from the start, two pairs
+alternating, old / new: the slowest cover job 5.5 / 6.7 -> 1.6 / 1.9 ms;
+frames whose slowest job was a cover job over 2 ms 547 / 550 -> 0 / 0;
+the step's overrun past its budget median 0.92 / 1.01 -> 0.41 / 0.45 ms;
+frames with a step over 4 ms 265 / 320 -> 110 / 125, over 5 ms 61 / 61 ->
+16 / 16; the frame rate unchanged within the runs' spread (105 to 112 fps
+on both sides). A quadrant with structures or paving in reach grew on the
+main thread (its lookups read the live structure layer): the plan now
+carries a snapshot of the structure columns' ground spans
+(`StructureLayer.ground_spans`, which `covers_ground` reads too), so every
+quadrant grows on a worker. `bench_cover.gd --structures` (a core, a floor,
+a fence and a rug by the start; four quadrants in their reach), two pairs
+alternating: their growth on the main thread 17.7 / 20.4 ms a quadrant
+(max 18.9 / 22.0) -> on the worker; their plan job 0.46 / 0.56 -> 0.52 /
+0.67 ms with the snapshot. `test_cover_fingerprint.gd` checks the snapshot
+against the live layer and that no tuft roots on the floor.
+
+**The fish cap (2026-10-27).** The user saw 3 fps near fish in a world of
+many lakes (seed 7545589205182893680): `bench_actors` at (-56, 72) read 486
+fish on 36 chunks, fish physics 12.2 ms per tick, 145 fps with the
+creatures hidden; a frame that runs long makes Godot run up to 8 physics
+ticks to catch up, each as dear: the spiral. User decision: at most 120
+fish round the player, the nearest groups first (Minecraft's mob cap;
+`FishSpawner.MAX_FISH`, `creatures.md` §8.1c). `bench_actors --quick` at
+the same spot, the cap on and off (`--no-fish-cap`) alternating back to
+back under the `measuring` lock, load 3 to 6: off 381 fish (129 / 130
+near), 36.8 / 38.0 and 36.8 / 37.1 fps (first / second reading), fish
+physics 9.6 ms per tick, SimTiers 0.94 ms; on 119 / 120 fish (88 / 103
+near), 42.1 / 41.7 and 46.5 / 47.8 fps, fish physics 7.2 / 7.3 ms per tick,
+SimTiers 0.46 / 0.49 ms, the cap's own turn 0.012 ms. The worst frame (35
+to 47 ms) is the same either way. The near fish stay (the nearest groups
+are kept), so the cost a near fish has per tick (about 0.06 ms) remains:
+the global 30 Hz physics with interpolation (user 2026-10-27, its own
+package) halves the ticks it is paid in.
+
+**30 Hz physics with interpolation (2026-10-27, user decision as its own
+package).** `project.godot` `physics/common/physics_ticks_per_second=30`,
+`physics_interpolation=true`; `PhysicsRate` holds the policy. Pattern:
+Godot's own interpolation for the actors only (the player, every creature
+through `ActorContact.enter`, `MobProjectile`, `LightningBeast`); the app's
+branch is off, so the world, the camera, the HUD and the effects are placed
+each frame as before. Rejected: an own interpolation layer (SimTiers'
+picture easing for every body: a copy of the engine's, every new node would
+need it) and 30 Hz without interpolation (stairs on a 60 to 120 Hz display).
+Probed headless first: a node off under an interpolated body follows its
+drawn place; a node on that is written each frame with tick values is drawn
+like its source, one written with values that change every frame judders
+(the camera: off, it follows `get_global_transform_interpolated()`). Built:
+`reset_physics_interpolation()` at every teleport (`App.reset_position`,
+the safety snap, `WorldSpaces`, the respawn, the ladder and the rift
+passage that place the body each frame, scripted moves,
+`ActorContact.reset`, a projectile's launch, the beast's cast); a walker's
+pose step drawn at once (`ActorContact.stepped`, user pick: the step stays
+hard); SimTiers' middle tier drawn off (its own easing; user pick: still
+every third tick, now 10 Hz); followers read the drawn place (`MobBars`,
+`GroundCoverField`; `OverheadBubbles` and `CharacterLight` are drawn as
+placed); the waves' clock bound each frame, the wake's steps per tick's way
+(`LiquidWake.STEPS_PER_TICK`); tick-sized values kept per second
+(`FishSwim.COLUMN_S`, `PropTouches.MIN_SPEED`, `PlayerUnstuck.STILL_SPEED`).
+The player's body steps twice in a tick (`PhysicsRate.player_steps`, user
+pick 2026-10-27): at 30 Hz the doubled step sank it 3.2 cm over narrow
+holes and left a swim's push 7 cm short of a 0.75 m bank; at 60 steps a
+second its movement is the released one (`test_player_motion` with
+`-- --physics-60`: 59/0). `--physics-60` runs the game at 60 Hz without
+interpolation for an A/B. Tests run with `--fixed-fps 30`; their tick
+counts keep their seconds.
+
+Readings back to back under the `measuring` lock, 60 Hz (`--physics-60`)
+and 30 Hz alternating. `measure_play` on seed 1, 60 s walk, two pairs:
+physics scripts p99 16.1 / 16.1 -> 12.3 / 12.7 ms, max 42.3 / 33.2 -> 19.5
+/ 22.4 ms; frames over 33 ms 0.56 / 0.50 % -> 0.12 / 0.42 %; 1 % low 25.4 /
+28.0 -> 33.3 / 29.1 fps; mean 103.3 / 106.4 -> 109.7 / 98.1 fps (within the
+runs' spread); process scripts median 1.59 / 1.66 -> 1.75 / 1.96 ms.
+`bench_actors --quick` at the lake world (-56, 72) with the cap, four pairs:
+the machine ran in two speeds (fish 3.0 to 3.3 or 7.1 to 7.3 ms a tick at
+60 Hz for the same 116 to 120 fish), so the frame rates overlap (60 Hz 45
+to 73 fps, 30 Hz 59 to 145); the fish's physics a second fell from 179 to
+435 ms (mean 308) to 111 to 181 ms (mean 150). A fish's tick costs more at
+30 Hz (its mind thinks every 0.1 s and its columns are read every 0.1 s
+whatever the rate), its body's work halves. Uncapped (393 / 440 fish) one
+pair read 49.9 vs 38.0 fps and another 139.6 vs 136.7 fps: no reading. Open:
+the user's play test; `trace_creatures.gd`'s recordings (outside the repo)
+recorded anew at 30 Hz; a record of `test_player_motion` at 30 Hz is not
+needed while the player steps at 60 Hz.
+
+**The fish's cost split (2026-10-27 to 29, user order after the 30 Hz
+readings: "die Ergebnisse sind Mist").** `bench_fish.gd` (reworked: `--at`,
+the fish run by hand right after SimTiers has placed them, as in play: a
+first version ran them before the placing and was refused by Codex; each
+part of a step timed with one lap's own cost taken off,
+`FishSwim.profiling`; the reads counted and timed alone; the near fish
+counted by the picture; a yardstick). The readings run headless with
+`--fixed-fps` in the background (no window: a window behind others or a
+sleeping display is slowed by macOS, one night's readings crawled at 0.3
+fps and were dropped). This machine changes its speed up to twice between
+runs (the same untouched part, `move_and_slide`, read 2.0 to 3.8 µs a fish
+tick), so the parts are compared as shares of the body, which held steady
+from run to run. Lake world (-56, 72), capped (115 to 120 fish, 84 to 104
+near, 15 to 31 middle).
+
+| share of the body's step | 30 Hz (3 runs) | 30 Hz with the levers (3 runs) | 60 Hz (1 run) |
+|---|---|---|---|
+| here (the column under it) | 17 % | 16 to 17 % | 12 % |
+| evade (the bodies round it) | 15 to 16 % | 11 % | 18 % |
+| loops (the beat, the way) | 12 % | 13 % | 10 % |
+| ahead (the water ahead) | 21 % | 22 % | 21 % |
+| keep_in (the bank's hold) | 11 to 12 % | 13 % | 14 % |
+| aim (its height) | 7 to 8 % | 8 % | 9 % |
+| move_and_slide | 5 to 6 % | 5 to 6 % | 6 % |
+| after (the bed after the move) | 9 to 10 % | 10 to 11 % | 12 % |
+| of all: the reads (bed rays, surface reads) | 29 to 33 % | 28 to 31 % | 27 % |
+| of them the surface reads' lava check | 8 % | 6 to 8 % | 5 % |
+
+Per fish tick, headless: the body 33 to 60 µs and the mind 4.6 to 6.9 µs
+at 30 Hz, 26 and 2.3 µs at 60 Hz (the machine's speed swings these);
+2.3 to 2.4 bed rays and 0.7 surface reads a fish tick at 30 Hz, 0.3 at
+60 Hz (the column is read every 0.1 s whatever the rate); the evasion
+scanned 5 bodies a fish tick (4 actors and the player) and found none
+within reach in any run. Near fish outside the picture (windowed
+readings): 4 to 12 of 94 to 107, all between 16 and 24 m.
+
+What it says, measured: the fish's cost is its own GDScript and its
+queries spread over many parts, none dominant; the reads are about a
+third, `move_and_slide` about a twentieth; a narrower radius outside the
+picture touches a tenth of the near fish at this lake. Two levers were
+tried (user pick 2026-10-28; `--no-fish-levers` leaves the kept one out),
+three pairs alternating against the parts they leave untouched (loops,
+aim, move_and_slide): the bodies round a fish gathered with their places
+and radii once a physics tick (a body is looked at closely only when its
+place this tick lies within reach plus GATHER_SLACK_M; none within reach
+answers at once, `CLEAR`): the evasion 0.62 -> 0.42 of them, kept; the
+surfaces read shared by every fish of a world for the same 0.1 s: 0.70 ->
+0.57 surface reads a fish tick, taken out again (Codex 2026-10-28: a fish
+in a flooded tunnel under a lake would share the lake's column; its gain
+was a few hundredths of the body). Both together: the body 4.00 -> 3.80
+(5 % less). The bench checks itself (no frozen fish ticked, every tick
+standing for one to three, the middle fish's ticks) and fails otherwise.
+
+**The native swim prototype (2026-10-29, user decision 2026-10-28/29: a
+GDExtension prototype, logic only, as a measurement; whether the fish
+switch to it is the user's decision).** FishSwim's computing parts (the
+evasion's reach and fronts, the way, the look ahead's point, the glide
+with its hold-off, the bank's hold, the aim) are a C++ class
+`FishSwimCore` (`native/fish_swim`, godot-cpp 10.0.0 pinned, built against
+this repository's own engine by `tools/native/build_fish_native.py`: the
+engine's API dumped from `.tools/Godot.app`, the library and its
+`.gdextension` written to `game/native_bin`, not in git). The reads (bed
+rays, surface reads), the beat, a leap, a snap, the bed after the move and
+the signals stay GDScript (`game/native/fish_swim_native.gd`: a FishSwim
+whose step hands its maths to the core; `FishNative.swim_for` gives it to
+every new fish with `--fish-native`). Pattern: godot-cpp, one RefCounted
+core per fish, called typed from GDScript. GDScript knows a native class
+only when the extension is loaded at the engine's start (loaded later at
+run time, the script does not compile in game mode: "Native class not
+found"), and typed calls are what make it pay: a probe read 0.019 µs a
+typed call, 0.10 µs an untyped one, 0.14 µs the same maths in GDScript.
+So the build writes the `.gdextension` where the import lists it, on the
+building machine only; a machine without the build has no such file and
+every fish swims in GDScript, as without the switch. Rejected: a C++ module
+in the engine (it binds the game further to our engine build; the user
+asked for GDExtension), an extension listed for every machine (one
+without the library would print load errors and could not compile the
+native swim), untyped calls (five times the cost a call).
+`test_fish_native.gd` (not in the suite: the library is built per machine;
+it fails without it) swims pairs of fish, one in GDScript and one with the
+core, at one spot with the same wishes through six scenes (the eight ways
+and the modes in turn, the bank, a sprint, the ramp and wading water, the
+bands, a hunt's height, rest, under the swimming player, head-on at a
+body): 4,125 ticks, place, velocity, facing, clip and pose, blocked,
+aground and surface the same (worst difference 0.000000 m). The fish
+tests swim, mind, habitat, vitals and stage pass with and without
+`--fish-native`.
+
+The A/B runs in one process (`bench_fish.gd --fish-native-ab`: every fish
+with the native swim, its switch alternating FishSwim's GDScript step and
+the core's in pairs of a sample and a split, the order swapped every
+pair), lake world (-56, 72), headless, 30 Hz, 112 to 120 fish (90 to 103
+near). Editor build, three runs of three pairs; the release template
+(`godot.release_paths`), two runs of three pairs, of which two pairs were
+dropped because the parts both sides run alike moved by 1.7 and 2.0 times
+inside the pair (the machine changed its speed; the yardstick read 0.12
+-> 0.31 ms in one of them):
+
+| µs a fish tick | editor: GDScript -> native (median of 9 pairs) | ratio (range) | release: ratio (4 pairs) |
+|---|---|---|---|
+| aim | 3.37 -> 0.38 | 0.11 (0.09 to 0.13) | 0.12 to 0.17 |
+| evade | 4.83 -> 2.59 | 0.54 (0.49 to 0.56) | 0.51 to 0.56 |
+| keep_in (with its read) | 5.66 -> 4.55 | 0.80 (0.75 to 0.93) | 0.72 to 0.84 |
+| ahead (with its read) | 10.29 -> 9.75 | 0.95 (0.89 to 1.10) | 0.82 to 0.94 |
+| here, loops, move_and_slide, after (the same code) | 21.8 -> 20.3 | 0.94 (0.89 to 1.03) | 0.89 to 0.98 |
+| the body (sum of the parts) | 40.7 to 56.8 -> 34.3 to 44.5 | 0.83 (0.78 to 0.90) | 0.76 to 0.84 |
+| the body against the same code's parts | 2.04 to 2.19 -> 1.82 to 1.90 | 0.87 | 0.84 to 0.88 |
+
+Saved a fish tick: 4.0 to 12.5 µs, median 8.4 (editor), 7.0 to 14.3 µs
+(release); the body unsplit 0.73 to 0.89 of GDScript's in seven editor
+pairs (two blocks held a stall: a GDScript block of 161.9 µs with its mind
+at 27.6 µs, a native one of 58.3 µs). Derived from these: at the 75 to 80
+fish ticks a physics tick of this lake, the median saving is 0.63 to 0.67
+ms a physics tick. The same code's parts read 3 to 11 % lower on the
+native side in 8 of 9 editor pairs (cause not found; the comparison
+against them is the conservative 0.87). The GDScript side runs FishSwim's
+step through one call more (`super`, 0.04 to 0.11 µs, outside the parts).
+
+What it says, measured: the core computes its maths at a tenth (the aim)
+to a half (the evasion) of GDScript's cost, and the body is 13 to 17 %
+cheaper. The rest of the body is the reads and the GDScript round them
+(here, ahead, keep_in: 2.5 bed rays at 3 to 5.6 µs and 0.85 to 0.91
+surface reads at 6 to 11.6 µs a fish tick, the lava check two thirds of a
+surface read), the beat (loops), move_and_slide and the bed after the
+move: a body that also read in C++ would need the water model's reads
+there too (Method 2's questions).
+
+**Open.** The absolute frame times of the last readings (24 ms without the
+tiers) lie above an earlier reading the same day on the same code (10.0 ms
+at 17:16, before the hour of heavy load from other sessions); no thermal
+warning was recorded, the display's state was not read. The A/B pairs are
+valid against each other; the one measuring date before the release reads
+the absolute numbers. The tiers' radii and rate are constants of
+`SimTiers` (A5 moves them into `server.toml` per server).

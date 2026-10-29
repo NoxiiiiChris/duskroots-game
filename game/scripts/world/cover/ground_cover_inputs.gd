@@ -25,14 +25,16 @@ extends RefCounted
 ##     view, of every resident chunk that close;
 ##   * bare_cells: its cells' bare ground, whose edge band reads the levels of
 ##     the cells round each cell, across the chunk's border.
-static func read(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, size: float) -> Dictionary:
+## `grid`: the height grid when the caller read it already (GroundCoverQueue
+## reads it a band of rows per job).
+static func read(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, size: float, grid: Dictionary = {}) -> Dictionary:
 	var from := origin-Vector2.ONE*GroundCover.GRID_PAD
 	var span := size+2.0*GroundCover.GRID_PAD
 	var cells := GroundCover._ground_cells(world,origin,size)
 	var view := 0.0
 	for cell: Variant in cells:
 		if cell!=null: view = maxf(view,GroundCover.cover_height(cell[0])*GroundCoverClear.POOL_VIEW)
-	return {"grid":GroundCover.heights(world,body,origin,size),"near":GroundCoverProps.props_near(world,origin,size),
+	return {"grid":grid if not grid.is_empty() else GroundCover.heights(world,body,origin,size),"near":GroundCoverProps.props_near(world,origin,size),
 		"paving":GroundCoverProps.paving(world.get_tree(),body,from,span),"cells":cells,
 		"pools":GroundCoverClear.pools_near(world,origin,size,view),"bare_cells":GroundCoverClear.bare_cells(world,origin,size)}
 

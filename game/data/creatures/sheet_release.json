@@ -81,6 +81,186 @@
 			"date": "2026-10-21",
 			"gate": "capture_sheet_compare --kind=fadenfuchs_juvenile 2026-10-21 (reviewed tool, texel at the kind's own pixel size): 8 groups (the four split parts among them), 48 shots, sheets/frames/sheets identical"
 		},
+		"res://assets/runtime/creatures/fish_bullhead/v1/": {
+			"sheets_sha256": "769c80ea80dd25ee4eeef7ea89d59255c191537c884d3874ffa57905f7e25ffc",
+			"library_sha256": "ee95ca85d8a135e564a466e61818c50da7b19da9fb0bd318ceea6ed90d8a564c",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_bullhead 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_bullhead/v1_gravel/": {
+			"sheets_sha256": "7641f831327f75bad3b8c3f06d7a81f9bf594aabad98b21fd5d6019231e164c9",
+			"library_sha256": "c97474c1d2e9b0371b12cfa37b34bed17419690605f62a433ba86705e232abca",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_bullhead 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_carp/v1/": {
+			"sheets_sha256": "f6084bda9b0396e7052eb02542b03c5ea80f2f7cfb164b96b03282004db954a3",
+			"library_sha256": "630a5cf76024ae49d5fdccbaa2372b8cf29e51b3dea2e510c80d974c1052943d",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_carp 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_carp/v1_autumn/": {
+			"sheets_sha256": "d1993f76d8e7694b9ce741ae32aaaaeb79d24efb4f1c556ba01a212fb0d9aee4",
+			"library_sha256": "80212f1528f769ad49ab74be6d63e7320619f03f0e384292cef41da45caafed4",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_carp 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_carp/v1_goldleaf/": {
+			"sheets_sha256": "e7319f70df414e1f8b1d95ee97d0ac525b15e0b60d0486b9d9c6c7d30861b9ff",
+			"library_sha256": "2d9de785d7c30b422acf791e33383a0777730e7f1379f43c69684bacb0123894",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_carp 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_carp/v1_mirror/": {
+			"sheets_sha256": "b9111e923918cec52bba316441c81a2fd43e225effbabc5b07aa4b37e5d46dfe",
+			"library_sha256": "123c0b4a26ce29d394ea64b59f658ffd6df70c9cf40f569ca20ee3332e9dffb4",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_carp 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_cave_loach/v1/": {
+			"sheets_sha256": "b353bdd0407943424b846f2dcd5737c1c8da7833cc84f040352c4a35b43514b3",
+			"library_sha256": "91dc1fb4eb8da8910b7e4f21962077e86b103555a7d17bf07b839152ee5654e9",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_cave_loach 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_cave_loach/v1_ochre/": {
+			"sheets_sha256": "7b5fb83e9b03964b10ae1f068121545ff0221b82de4b6c7179532cd2377bd13e",
+			"library_sha256": "68db994da80e8cf34539e0491cfee68c4e845573c86e75d6cb3c6d9fa4121aa3",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_cave_loach 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_cave_tetra/v1/": {
+			"sheets_sha256": "5996592a73cdb1824d52814a2077d1e0b90e68a7f8895c4a57da5bcbd63c3533",
+			"library_sha256": "02749261eb441c091795279984d130004c46252d8c7d23b3eee05690eabcbd4c",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_cave_tetra 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_cave_tetra/v1_pearl/": {
+			"sheets_sha256": "9b54b277e9f8a381c7cd263f377afa6e5f50d6c1bdc999b5643597cb7360b1e2",
+			"library_sha256": "590fcc120e07819a189cd774043ce66de63863e2c4235fabeb765412403c4aba",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_cave_tetra 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_grayling/v1/": {
+			"sheets_sha256": "98d6aa48301981079b1872b4a6844b4cdbab55671d416cf72414c0aec6f8c07b",
+			"library_sha256": "6751bcc6df159cafa7c2ed787e2d4498993a8884cdc22540dd0d8173d08bb4a8",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_grayling 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_grayling/v1_noon/": {
+			"sheets_sha256": "a16c88ab86a6e88954d4c953a1c2b4b55c9624fcf33b5d65bf77c39aa098d02b",
+			"library_sha256": "28774b156bb24040e699571b6bdb1cf2521109d4101a46a98bc76d45edc50941",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_grayling 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_lantern/v1/": {
+			"sheets_sha256": "6dc88fb99dbb2d538a2b14c1221dd32978981548eb468cb84a2c00b65ba8713f",
+			"library_sha256": "32404be9ef7e81db5b7cc525138eea15348d26b10b14f0740116ffdff48c8922",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_lantern 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_lantern/v1_silver/": {
+			"sheets_sha256": "52a1738048f0a0abbabc30feffdffcf5c2a254f18ca3729ee0a5b5b218c96281",
+			"library_sha256": "dc825ed47ed7754eb9e8da1de91376effea6b5378efc607b3f2e61ec977f904c",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_lantern 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_perch/v1/": {
+			"sheets_sha256": "90d4726323cfed014848f32a20971f9dc1fcd63fd7a584a988180806bd69bcdb",
+			"library_sha256": "a8db8d4581687bf9bdd1bead8840664a9d73bcec11bb82baedea237ec7f1fda3",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_perch 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_perch/v1_sandstone/": {
+			"sheets_sha256": "866c594a5fa345912690355f61b102c7076449b14df4eaa39de3ecc092593f6d",
+			"library_sha256": "9d3fbf6403d124c8d45f56314db26a0c6450c2213200b192ba4392081a2b6fff",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_perch 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_pike/v1/": {
+			"sheets_sha256": "dc17f767e6cc8a128f6377e57402a73046b6e894675a0ce70d1f86fb6bddb5d0",
+			"library_sha256": "7ee6b6560a78ffd18351338935ad0179db261071c12013cd42eef79a2694061b",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_pike 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 8 groups, 48 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_pike/v1_banded/": {
+			"sheets_sha256": "1eee5bd21293b73d82cd0ddb02f001f1878285f303e51aff20c5b8fcf5773dcc",
+			"library_sha256": "a90d2f0ddfab1815cfa48d95f6cbcec8f3aafe8d672c0cdbb5b9f19a9a7c5c78",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_pike 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 8 groups, 48 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_pike/v1_glacier/": {
+			"sheets_sha256": "af1a910d0740279c29dfdf68c22c19d5a5562f24515aaa57e3cdb976fccd4da8",
+			"library_sha256": "bb1a9a1c25966ba5a3931fbbf41820d93873f22591df3b905617bfaaea3bcaa1",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_pike 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 8 groups, 48 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_rudd/v1/": {
+			"sheets_sha256": "661ade283b87eadf9d0e76549bcb9a9a121f58d00ce9aec90acfb9e96340e2aa",
+			"library_sha256": "dbfde27b51f5dfa35771dd1362fcba7537b4942f2e8c400a681ff52734869431",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_rudd 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_rudd/v1_goldpoppy/": {
+			"sheets_sha256": "b56090b074885a38e32b302d2560dfad11f2f84ed7117fde91ae1fe5482caaab",
+			"library_sha256": "ccec9fcb7c06d27b951c28b6c0178652a8dfd7a9f1690df36f158415bf742dfb",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_rudd 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_sturgeon/v1/": {
+			"sheets_sha256": "442a371de8da4f3db4c77f1c2be862d2e0dedab539eef8951aba117c9f136d8b",
+			"library_sha256": "41bc624664a03f8d3f3cdb2046e64aeecb532369f7fa3559707a7869c30e5bfd",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_sturgeon 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_sturgeon/v1_pale/": {
+			"sheets_sha256": "4c02e5b53e46fd7ca1b51f935ac0d2cfa17959010f12f48164d1f3ddb996a720",
+			"library_sha256": "a3bfa34d6288d125bc3cc1540b82aab87d8aa739acd3e82b477b71680c9f1403",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_sturgeon 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_trout/v1/": {
+			"sheets_sha256": "1f5a90c6372f7f9d05dd88bcc49083c9004520b641be414093a76a27b642b65d",
+			"library_sha256": "9528e9688001140047ae0e1b0e40c249659553731405ac50441ef0dc177b13ff",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_trout 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_trout/v1_goldglow/": {
+			"sheets_sha256": "2a6bafc78599579fe204e406febe3a872de653b2fa23d3f80669c28bf93a9536",
+			"library_sha256": "39888b6ae493e7f98981a24d8c49931103d7f1df3e05491baaf002062f216eb5",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_trout 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_trout/v1_spark/": {
+			"sheets_sha256": "255f9873e45a294c0db68af5793f2d09027a50086a4c27ce770c447d916d6223",
+			"library_sha256": "255b083c6c7bd1ac1b63b5b852e58d1c1104b51276a9bd22802ffcf637eda17d",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_trout 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_veil/v1/": {
+			"sheets_sha256": "c451d465b93316d9bba20327b5b677b8de712bce78077b7ed5c23586466ea895",
+			"library_sha256": "3e4b0bbffe3991d5ff3e379921f714641783db2095ee0136f9551a75e73434b8",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_veil 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_veil/v1_moon/": {
+			"sheets_sha256": "1d00124c55a54a0be59db1c7b92cd1aa4989069605db87739192ac5708578bec",
+			"library_sha256": "9a5e44b7a724cbaa6a548c6dcd8dc99fe13633dea0d705df09e756522157c2a9",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_veil 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_wels/v1/": {
+			"sheets_sha256": "73bcda1a218e493ec4e58a8d0cbd6279f332e3a3b87975b3a8a2c412da62ea41",
+			"library_sha256": "047cfaa100932826fb797752f35b752ab3947977467432dc35864a319c1230a0",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_wels 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
+		"res://assets/runtime/creatures/fish_wels/v1_mist/": {
+			"sheets_sha256": "bdcbc64fba28bde73961a5cbca55163a8b5cb500d830316a19f54156023e3e4c",
+			"library_sha256": "fba80264453b765215913962284aa034855661a44c3589f8b4efd970a7be56ea",
+			"date": "2026-10-25",
+			"gate": "capture_sheet_compare --kind=fish_wels 2026-10-25 (every form, texel at the kind's own pixel size; user release 2026-10-25): 4 groups, 24 shots, sheets/frames/sheets identical"
+		},
 		"res://assets/runtime/creatures/glimmfalter/v1/": {
 			"sheets_sha256": "e63f463ccc3b1216df21905410406244e396561ded24d6bbd361bda1c874494f",
 			"library_sha256": "c09bd18e058d4461ec8848cc008f25ef5f8219f9ed1c086fdb0416cd619e84a5",

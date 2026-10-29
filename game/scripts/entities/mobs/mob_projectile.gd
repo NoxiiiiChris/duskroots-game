@@ -118,6 +118,7 @@ var creature_look: CreatureLook
 ## spec takes them from its thrower, the element of its blow and its tint.
 static func made(from_spec: ProjectileSpec, form_index: int = 0, thrower_element: String = "", thrower_tint: Color = Color.WHITE) -> MobProjectile:
 	var thing := MobProjectile.new()
+	PhysicsRate.actor(thing)
 	thing.spec = from_spec
 	thing.data_root = from_spec.root_for(thrower_element) if from_spec.per_element() else from_spec.root
 	thing.pixel_size = from_spec.pixel_size
@@ -214,7 +215,8 @@ func launch(by: Node3D, from: Vector3, to: Vector3, amount: float, status: Array
 	target = to
 	global_position = from
 	velocity = (to-from).normalized()*speed
-	# A pooled one flies again from the start.
+	# A pooled one flies again from the start, drawn there at once (PhysicsRate).
+	reset_physics_interpolation()
 	age = 0.0
 	trail_in = 0.0
 	var library: Dictionary = Creature.library_of(data_root)
@@ -448,7 +450,7 @@ static func creatures_in(tree: SceneTree, by: Node3D, from: Vector3, to: Vector3
 	var way := Vector2(to.x-from.x,to.z-from.z)
 	var length_sq := way.length_squared()
 	var shares := {}
-	for node: Node in tree.get_nodes_in_group(ActorContact.GROUP):
+	for node: Node in WorldImpacts.targets(tree):
 		var body := node as Node3D
 		if body==null or body==by or body.is_queued_for_deletion() or not body.is_visible_in_tree(): continue
 		if body.has_method("spared_by") and body.spared_by(by): continue

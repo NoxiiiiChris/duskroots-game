@@ -29,6 +29,7 @@ func begin(at: Vector3, face: String) -> void:
 	player.fall_watch.forget()
 	player.stillness.hold_physics(PlayerStillness.SCRIPTED)
 	player.position = at
+	player.reset_physics_interpolation()
 	player.facing = face
 
 ## Plays a directional clip of the scripted state; `backwards` for climbing
@@ -54,6 +55,7 @@ func end(at: Vector3) -> void:
 	player.scripted = false
 	player.action_locked = false
 	player.position = at
+	player.reset_physics_interpolation()
 	player.velocity = Vector3.ZERO
 	player.figure.set_depth_radius(player.SPRITE_DEPTH_RADIUS)
 	player.stillness.release_physics(PlayerStillness.SCRIPTED)

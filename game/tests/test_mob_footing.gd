@@ -6,11 +6,13 @@ extends SceneTree
 ## wider than a hole keeps its level; one narrower than a hole falls in; a
 ## real drop is still fallen.
 ##
-## Run with `--fixed-fps 60` (one physics tick per frame).
+## Run with `--fixed-fps 30` (one physics tick per frame).
 
 const STAGE_APP := "res://tests/fixtures/step_stage_app.gd"
 const STAGE := "res://tests/fixtures/step_stage.gd"
-const DELTA := 1.0/60.0
+## The physics rate (project.godot physics/common; PhysicsRate).
+const FPS := 30
+const DELTA := 1.0/FPS
 const WAIT_FRAMES := 4000
 const WAIT_MSEC := 90000
 const QUIET_FRAMES := 30
@@ -20,7 +22,8 @@ const WIDE_RADIUS := 0.3
 const NARROW_RADIUS := 0.2
 const MOB_HEIGHT := 0.6
 const WALK := 1.0
-const WALK_TICKS := 240
+## The walk's ticks (4 s).
+const WALK_TICKS := 4*FPS
 ## How far under its level a body may dip without counting as in a hole (m).
 const LEVEL_TOLERANCE := 0.05
 ## The row of holes walked across and where on it (columns).

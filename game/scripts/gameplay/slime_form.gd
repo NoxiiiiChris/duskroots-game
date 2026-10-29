@@ -21,8 +21,9 @@ const NO_GLOW := Vector2(256.0,-1.0)
 ## A form's light sits at this share of the body's height and falls off so.
 const LIGHT_HEIGHT_SHARE := 0.5
 const LIGHT_ATTENUATION := 1.6
-## It shines only this near the camera (m; many slimes, few lights), looked
-## at every so many seconds.
+## It shines only this near the point the camera looks at (m; many slimes,
+## few lights; CreatureLook.from_view), through the one budget of every
+## creature's effect lights (EffectLights), looked at every so many seconds.
 const LIGHT_SIGHT := 24.0
 const LIGHT_LOOK_S := 0.5
 
@@ -148,7 +149,7 @@ func fit(slime: SlimeMotion) -> void:
 
 ## Its light goes out at once (the slime died; look() would only see it within LIGHT_LOOK_S).
 func darken() -> void:
-	if light!=null: light.visible = false
+	if light!=null: EffectLights.want(light,0.0)
 
 
 ## One physics step: its light shines while it lives, near the camera.
@@ -158,4 +159,5 @@ func look(slime: SlimeMotion, delta: float) -> void:
 	if _look_in>0.0: return
 	_look_in = LIGHT_LOOK_S
 	var camera := slime.get_viewport().get_camera_3d() if slime.is_inside_tree() else null
-	light.visible = not slime.dead and camera!=null and camera.global_position.distance_to(slime.global_position)<=LIGHT_SIGHT
+	var seen := not slime.dead and camera!=null and CreatureLook.from_view(camera,slime.global_position)<=LIGHT_SIGHT
+	EffectLights.want(light,float(spec.light.energy) if seen else 0.0)

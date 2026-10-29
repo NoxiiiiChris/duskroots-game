@@ -320,6 +320,8 @@ func _hurt(amount: float, hit_element: String, may_flinch: bool) -> float:
 
 func _physics_process(delta: float) -> void:
 	if data.is_empty(): return
+	delta = SimTiers.step(self,delta)
+	if delta<=0.0: return
 	state_time += delta
 	_flinch_wait = maxf(0.0,_flinch_wait-delta)
 	if has_method("_tick_"+state): call("_tick_"+state,delta)

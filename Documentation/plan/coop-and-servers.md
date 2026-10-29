@@ -77,3 +77,11 @@ not named here stands.
 | Protection | The server keeps a name for the player who holds it, so nobody else can play under it on that server; names are validated (length, allowed characters) and anything unclear is refused |
 | Until A5 | The HUD's name line shows the fixed placeholder `HUD_PLAYER_PLACEHOLDER` ("Wanderer"); `HudVitalsArt.player_name` is the hook the character fills later. No OS user name (it would show in clips and screenshots) |
 | Open for A5 | Which characters and lengths are allowed, how look-alike names count, whether a name is reserved per server or per world, renaming, and what single player and listen co-op show |
+
+### 10.4 Server tick rate and simulation tiers (user, 2026-10-26; documented only, built in A5)
+
+| Topic | Decision |
+|---|---|
+| Two rates | The **server's authority tick** (for example 20 Hz, set in `server.toml` with the other resource values of §10.1) is separate from the **client's physics** (30 Hz with Godot's physics interpolation since 2026-10-27, user decision after 3 fps near fish, `PhysicsRate`, `performance.md` §10; 60 Hz before): each client predicts its own figure at its physics rate, the server simulates the world and checks movement at its own rate |
+| Simulation distance per player | The **simulation tiers** built 2026-10-26 (`SimTiers`, `Documentation/plan/performance.md` §10) are its foundation: a creature's tier comes from its distance to the **nearest player** (`SimTiers.viewers`, a host's every player), near at full rate, the middle every third tick, frozen beyond; `server.toml`'s view/simulation distance sets the radii per server in A5 |
+| Headless today | A headless run simulates every creature at full rate (`SimTiers.enabled`); A5 turns the tiers on for the dedicated server with the players' positions as viewers and without the on-screen rule (a server has no screen) |

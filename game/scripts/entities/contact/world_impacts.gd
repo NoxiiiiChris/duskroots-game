@@ -49,6 +49,13 @@ extends Node
 signal landed(blow: Dictionary, report: Dictionary)
 
 const GROUP := "world_impacts"
+## Bodies a blow hits that are no world actors (ActorContact.GROUP): they keep
+## clear of bodies by their own rule, never hold a creature's blow (BlowHold)
+## and never draw one (fish, F6); an aim and a flight find them (targets).
+## Each takes the hit by its own rule
+## (take_hit), keeps its health in `entity` and its radius in
+## ActorContact.RADIUS_META.
+const QUARRY_GROUP := "blow_quarry"
 const Player := preload("res://scripts/gameplay/player.gd")
 ## A push of this speed or more (m/s) throws a player back (StatusEffects
 ## "knockback": the knockback clip, over ActorContact.PUSH_SECONDS like a
@@ -114,6 +121,7 @@ func strike(blow: Dictionary) -> Dictionary:
 	if bool(blow.get("player",true)) and is_instance_valid(player) and reaches(blow,player,Player.BODY_RADIUS): _hit_player(blow,report)
 	if bool(blow.get("mobs",true)):
 		var bodies := bystanders(blow)
+		bodies.append_array(_in_blow(blow,QUARRY_GROUP))
 		var falloff := clampf(float(blow.get("falloff",0.0)),0.0,1.0)
 		# Piercing with a falloff: the nearest first, each one after it weaker.
 		if falloff>0.0: bodies.sort_custom(func(a: Node3D, b: Node3D) -> bool: return _along(blow,a.global_position)<_along(blow,b.global_position))
@@ -124,10 +132,22 @@ func strike(blow: Dictionary) -> Dictionary:
 	return report
 
 ## The creatures a blow would hit now (a mob holds its attack while another
-## stands in it: BlowHold). The dead are not among them (ActorContact.leave).
+## stands in it: BlowHold). The dead are not among them (ActorContact.leave),
+## nor the quarry (QUARRY_GROUP: strike hits it too).
 func bystanders(blow: Dictionary) -> Array[Node3D]:
+	return _in_blow(blow,ActorContact.GROUP)
+
+## Every body an aim or a flight may meet (CombatAim, MobProjectile): the
+## world actors and the quarry (user 2026-10-27: fish like other animals).
+static func targets(tree: SceneTree) -> Array[Node]:
+	var result := tree.get_nodes_in_group(ActorContact.GROUP)
+	result.append_array(tree.get_nodes_in_group(QUARRY_GROUP))
+	return result
+
+## The bodies of `group` a blow would hit now.
+func _in_blow(blow: Dictionary, group: String) -> Array[Node3D]:
 	var result: Array[Node3D] = []
-	for node: Node in get_tree().get_nodes_in_group(ActorContact.GROUP):
+	for node: Node in get_tree().get_nodes_in_group(group):
 		var body := node as Node3D
 		# A hidden body is not there (a stage keeps its fauna switched off).
 		if body==null or body.is_queued_for_deletion() or not body.is_visible_in_tree(): continue

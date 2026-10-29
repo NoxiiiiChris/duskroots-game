@@ -52,6 +52,12 @@ func water_level_at(_position: Vector3) -> float:
 func lava_at(_position: Vector3) -> bool:
 	return false
 
+## The water a swimmer swims in (FishSwim): water_level_at's surface, NAN
+## without water and in lava (GeneratedWorld reads the two together).
+func swim_level_at(position: Vector3) -> float:
+	var level := water_level_at(position)
+	return NAN if is_nan(level) or lava_at(position) else level
+
 ## The world of the scene tree `node` lives in, or null (tools, stages).
 static func of(node: Node) -> WorldRoot:
 	if node==null or not node.is_inside_tree(): return null

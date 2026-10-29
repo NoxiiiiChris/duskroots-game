@@ -26,9 +26,14 @@ const LEAVES := {"elemental":["elemental_ember","elemental_column","elemental_gr
 const PLACE := Vector3(3.2,0.0,-1.5)
 const NEAR := 0.05
 const FOE_ID := "local"
-## One physics step (s), and the steps until a slag's refresh is half through (0.25 s).
-const STEP := 1.0/60.0
-const REFRESH_TICKS := 15
+## The physics rate (project.godot physics/common; PhysicsRate).
+const FPS := 30
+## One physics step (s), and the steps until a slag's refresh is half through
+## (0.25 s is 7.5 steps, rounded up to 8), and the steps a foe is held outside
+## its reach or above its level (0.5 s).
+const STEP := 1.0/FPS
+const REFRESH_TICKS := 8
+const HELD_TICKS := FPS/2
 ## How far beside the slag case its fading puddle lies (m); a large Slime's size.
 const FADING_M := 5.0
 const SLIME_SCALE := 1.45
@@ -240,10 +245,10 @@ func _slag() -> void:
 	check(authority.asked==asked+2,"once its refresh is half through (%d ticks)" % REFRESH_TICKS)
 	foe.global_position = PLACE+Vector3(puddle.radius+NEAR,0.0,0.0)
 	asked = authority.asked
-	_step(puddle,30)
+	_step(puddle,HELD_TICKS)
 	check(authority.asked==asked,"nothing beyond its edge")
 	foe.global_position = PLACE+Vector3(0.0,MobFooting.CLIMB+NEAR,0.0)
-	_step(puddle,30)
+	_step(puddle,HELD_TICKS)
 	check(authority.asked==asked,"nothing above its level")
 	foe.global_position = PLACE+Vector3(puddle.radius-NEAR,0.0,0.0)
 	_step(puddle,1)

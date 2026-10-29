@@ -224,16 +224,37 @@ static func _hash_bits(x: int, y: int, z: int = 11) -> int:
 ## the heights. From rays that hit terrain ground (this chunk or, past its
 ## border, the neighbour's); NAN where nothing was hit.
 static func heights(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, size: float) -> Dictionary:
+	var grid := unread_heights(origin,size)
+	read_heights(world,body,grid,0,int(grid.nodes))
+	return grid
+
+## The height grid of the quadrant at `origin` before its rows are read
+## (read_heights): GroundCoverQueue reads it a band of rows per job.
+static func unread_heights(origin: Vector2, size: float) -> Dictionary:
 	var nodes := grid_nodes(size)
-	var first := origin-Vector2.ONE*GRID_PAD
 	var result := PackedFloat32Array()
 	result.resize(nodes*nodes)
-	for j in range(nodes):
+	return {"heights":result,"nodes":nodes,"first":origin-Vector2.ONE*GRID_PAD,"step":GRID_STEP}
+
+## Reads the rows `from` to `to` (exclusive) of the height grid `grid` with
+## one terrain query for all their rays (GeneratedWorld.terrain_query).
+static func read_heights(world: GeneratedWorld, body: StaticBody3D, grid: Dictionary, from: int, to: int) -> void:
+	var nodes: int = grid.nodes
+	var first: Vector2 = grid.first
+	var result: PackedFloat32Array = grid.heights
+	var query := world.terrain_query()
+	var space := world.get_world_3d().direct_space_state
+	for j in range(from,to):
 		for i in range(nodes):
-			var hit := world.terrain_ray(first.x+i*GRID_STEP,first.y+j*GRID_STEP)
+			var x := first.x+i*GRID_STEP
+			var z := first.y+j*GRID_STEP
+			query.from = Vector3(x,GeneratedWorld.RAY_TOP,z)
+			query.to = Vector3(x,MobFooting.RAY_FLOOR,z)
+			var hit := space.intersect_ray(query)
 			var ground: bool = not hit.is_empty() and (hit.collider==body or (hit.collider as Node).has_meta("chunk_key"))
 			result[j*nodes+i] = hit.position.y if ground else NAN
-	return {"heights":result,"nodes":nodes,"first":first,"step":GRID_STEP}
+	# Written back: a packed array taken out of a dictionary may be a copy.
+	grid.heights = result
 
 ## Nodes per side of the height grid of a quadrant of `size` m.
 static func grid_nodes(size: float) -> int:
@@ -363,6 +384,18 @@ static func _cell_at(cells: Array, origin: Vector2, size: float, x: float, z: fl
 ## the layer tapers to them. One lookup per column instead of per layer
 ## vertex.
 static func _layer_columns(world: GeneratedWorld, texture_set: String, origin: Vector2, size: float) -> Dictionary:
+	var result := {}
+	read_layer_columns(world,texture_set,origin,size,result,0,layer_rows(origin,size))
+	return result
+
+## The rows of columns _layer_columns reads round the quadrant at `origin`.
+static func layer_rows(origin: Vector2, size: float) -> int:
+	return TerrainEdits.column_at(origin.x+size+GRID_PAD,origin.y+size+GRID_PAD).y-TerrainEdits.column_at(origin.x-GRID_PAD,origin.y-GRID_PAD).y+1
+
+## Adds the layer's columns of the rows `from` to `to` (exclusive, of
+## layer_rows) to `result` (_layer_columns; GroundCoverQueue reads them a
+## band of rows per job).
+static func read_layer_columns(world: GeneratedWorld, texture_set: String, origin: Vector2, size: float, result: Dictionary, from: int, to: int) -> void:
 	var reach := GRID_PAD
 	var pools := GroundCoverClear.pools_near(world,origin,size,reach)
 	var first := TerrainEdits.column_at(origin.x-reach,origin.y-reach)
@@ -370,8 +403,7 @@ static func _layer_columns(world: GeneratedWorld, texture_set: String, origin: V
 	var cell_sets := {}   # 2 m cell -> covered set ("" none)
 	var lava_clear := float(style_of(texture_set).get("lava_clear_metres",0.0))
 	var lava_cells := {}
-	var result := {}
-	for cz in range(first.y,last.y+1):
+	for cz in range(first.y+from,mini(first.y+to,last.y+1)):
 		for cx in range(first.x,last.x+1):
 			var column := Vector2i(cx,cz)
 			var x := (cx+0.5)*TerrainEdits.COLUMN_METRES
@@ -384,7 +416,6 @@ static func _layer_columns(world: GeneratedWorld, texture_set: String, origin: V
 			if GroundCoverClear.in_pool(pools,x,z): continue
 			if lava_clear>0.0 and _near_lava(world,x,z,lava_clear,lava_cells): continue
 			result[column] = true
-	return result
 
 ## Whether lava lies within `reach` metres of a ground point: a generator
 ## lava cell that still carries it (TerrainAsh.live_lava; the 3x3 cells round
@@ -468,17 +499,27 @@ static func _noise(x: float, z: float, metres: float, salt: int, corners: Dictio
 ## at world (x, z), or its top is flush with the ground there: no cover
 ## grows through it.
 static func built_over(structures: StructureLayer, x: float, z: float, y: float, reach: float) -> bool:
-	var low := floori(y/TerrainEdits.STEP_METRES)-STRUCTURE_FLUSH_STEPS
-	return structures.covers_ground(TerrainEdits.column_at(x,z),low,ceili((y+reach)/TerrainEdits.STEP_METRES))
+	var steps := _cover_steps(y,reach)
+	return structures.covers_ground(TerrainEdits.column_at(x,z),steps.x,steps.y)
 
-## built_over, asked only on `columns` (_structure_columns): elsewhere
-## nothing stands, so almost every root costs one lookup.
-static func _blocks(structures: StructureLayer, columns: Dictionary, x: float, z: float, y: float, reach: float) -> bool:
-	return columns.has(TerrainEdits.column_at(x,z)) and built_over(structures,x,z,y,reach)
+## The steps [low, high) built_over asks for cover of `reach` m on ground at
+## height `y`.
+static func _cover_steps(y: float, reach: float) -> Vector2i:
+	return Vector2i(floori(y/TerrainEdits.STEP_METRES)-STRUCTURE_FLUSH_STEPS,ceili((y+reach)/TerrainEdits.STEP_METRES))
+
+## built_over on the snapshot `columns` (_structure_columns), so any thread
+## may ask: elsewhere nothing stands, so almost every root costs one lookup.
+static func _blocks(columns: Dictionary, x: float, z: float, y: float, reach: float) -> bool:
+	var spans: Variant = columns.get(TerrainEdits.column_at(x,z))
+	if spans==null: return false
+	var steps := _cover_steps(y,reach)
+	return StructureLayer.spans_overlap(spans,steps.x,steps.y)
 
 ## The columns of the square area from `from` of `span` m that carry a
 ## structure (plates, natural ledges included, and piece footprints; pieces
-## anchored up to one chunk away reach in), as a set.
+## anchored up to one chunk away reach in), each with its ground spans
+## (StructureLayer.ground_spans): a snapshot the cover's growth reads on a
+## worker instead of the live structure layer (2026-10-27).
 static func _structure_columns(structures: StructureLayer, from: Vector2, span: float) -> Dictionary:
 	var first := TerrainEdits.column_at(from.x,from.y)
 	var last := TerrainEdits.column_at(from.x+span,from.y+span)
@@ -496,4 +537,5 @@ static func _structure_columns(structures: StructureLayer, from: Vector2, span: 
 			for key: Vector3i in structures.plates_in(chunk):
 				var column := Vector2i(key.x,key.z)
 				if area.has_point(column): result[column] = true
+	for column: Vector2i in result: result[column] = structures.ground_spans(column)
 	return result

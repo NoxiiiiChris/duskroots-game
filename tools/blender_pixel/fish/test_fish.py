@@ -198,5 +198,52 @@ class ExportTests(unittest.TestCase):
                 export_fish.export_morph(kind, morph, source, "v1.partial", True, {}, under)
 
 
+class FishTableTests(unittest.TestCase):
+    """The game's fish table (fish F2, F3): every kind has its band, its body's reach and its waters, the file is
+    current."""
+
+    def test_every_kind_has_a_band_and_a_body(self) -> None:
+        import fish_table
+        data = fish_table.table()
+        self.assertEqual(set(data["kinds"]), {f"fish_{name}" for name in duskroot.KINDS})
+        for name, row in data["kinds"].items():
+            self.assertIn(row["band"], data["bands"], name)
+            self.assertGreater(row["back_m"], 0.0, name)
+            self.assertGreater(row["belly_m"], 0.0, name)
+
+    def test_bands_split_the_column_in_order(self) -> None:
+        import fish_table
+        bands = fish_table.BANDS
+        self.assertEqual(bands["surface"][0], 0.0)
+        self.assertEqual(bands["surface"][1], bands["middle"][0])
+        self.assertEqual(bands["middle"][1], bands["bottom"][0])
+        self.assertEqual(bands["bottom"][1], 1.0)
+
+    def test_every_kind_has_its_waters(self) -> None:
+        """The waters table (fish F3, user 2026-10-25): cave kinds only in caves, special kinds only in special
+        waters, schools of 6 to 12, the rare ones alone in deep water, every form of the export named."""
+        import fish_table
+        data = fish_table.table()
+        waters = {fish_table.STREAM, fish_table.RIVER, fish_table.LAKE, fish_table.SPECIAL, fish_table.CAVE}
+        for name, row in data["kinds"].items():
+            self.assertTrue(row["waters"] and set(row["waters"]) <= waters, name)
+            self.assertTrue(set(row["climates"]) <= set(fish_table.CLIMATES), name)
+            least, most = row["group"]
+            self.assertTrue(1 <= least <= most, name)
+            self.assertEqual(row["school"], (least, most) == (6, 12), name)
+            if row["rare"]:
+                self.assertEqual((least, most, row["deep"]), (1, 1, True), name)
+            self.assertGreaterEqual(len(row["forms"]), 2, name)
+            only_cave = name in ("fish_cave_tetra", "fish_cave_loach")
+            self.assertEqual(row["waters"] == [fish_table.CAVE], only_cave, name)
+            self.assertEqual(fish_table.CAVE in row["waters"], only_cave, name)
+            self.assertEqual(fish_table.SPECIAL in row["waters"], name in ("fish_lantern", "fish_veil"), name)
+            self.assertEqual(row["predator"], name in ("fish_pike", "fish_wels"), name)
+
+    def test_written_table_is_current(self) -> None:
+        import fish_table
+        self.assertEqual(fish_table.TABLE.read_text(), fish_table.text(fish_table.table()))
+
+
 if __name__ == "__main__":
     unittest.main()

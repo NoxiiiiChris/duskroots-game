@@ -78,6 +78,8 @@ var companion: Moosling
 var foxes: Dictionary = {}       # spawn_id -> Fadenfuchs (wild)
 ## Glutkaefer, Eisschnepfe, Kiesel-Molch (fragment mobs, 2026-09-29).
 var fragments := FragmentSpawner.new()
+## The wild fish of the chunks' natural water (fish F3, FishHabitat).
+var fishes := FishSpawner.new()
 ## A cave's slime groups and its chamber's warden (null in the overworld).
 var residents: CaveResidents
 ## Loads a creature's frames on threads before its first spawn.
@@ -108,6 +110,9 @@ func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_a
 	fragments.name = "Fragments"
 	fragments.configure(self)
 	add_child(fragments)
+	fishes.name = "Fishes"
+	fishes.configure(self)
+	add_child(fishes)
 	if world.cave!=null:
 		residents = CaveResidents.new()
 		residents.name = "Residents"
@@ -118,11 +123,12 @@ func configure(generated: GeneratedWorld, local_player: CharacterBody3D, world_a
 	# (CreatureLibraryBuilder): checked before they are adopted, a failed one is FAILED.
 	add_child(frame_loader)
 	# What spawns in the tick it is called for is loaded from the mounting
-	# on: a cave's whole plan (WorldSpaces waits for it before the player is
-	# let in) and a saved companion's Moosling.
+	# on: a cave's whole plan and its waters' fish (WorldSpaces waits for them
+	# before the player is let in) and a saved companion's Moosling.
 	if world.cave!=null:
 		_ahead = CaveResidents.roots(cave_plan,world.cave,residents.chamber)
 		CaveResidents.ask(frame_loader,cave_plan,world.cave,residents.chamber,self,AHEAD_ROLE,residents.on_loaded)
+		_ahead.append_array(fishes.ask_cave(AHEAD_ROLE))
 	elif authority!=null and not authority.state.is_empty() and not authority.companion().is_empty(): _ahead = [Moosling.DATA_ROOT]
 	if world.cave==null and not _ahead.is_empty(): frame_loader.request(_ahead,func() -> void: pass,self,AHEAD_ROLE)
 	var exclude: Array[RID] = [world.get_node("BootstrapSurface").get_rid()]
@@ -257,17 +263,27 @@ func chunk_plan(key: String, coord: ChunkCoord) -> Array[Dictionary]:
 		plan.append({"roots":[SlimeMotion.DATA_ROOT] as Array[String],"site":site,"spawn":_spawn_slimes.bind(key,coord)})
 	for kind: String in FragmentSpawner.KINDS:
 		if fragments.plans(coord,kind): plan.append({"roots":FragmentSpawner.roots(kind),"spawn":fragments.spawn_kind.bind(key,coord,kind)})
+	plan.append_array(fishes.entries(key,coord))
 	return plan
 
 ## The spawns of a resident chunk run as jobs of the chunk, one per planned
 ## kind, inside the world's frame budget (evicting the chunk drops the
 ## waiting ones), each once its creature's frames are loaded (frame_loader;
 ## asked for a ring ahead, KindsAhead).
+## A stage keeps the world's own mobs and wild fish off (FishStage): no chunk
+## that becomes resident brings any. Switching the director off is not
+## enough: the world's signal still reaches it (Codex 2026-10-27).
+func stand_down() -> void:
+	if world!=null and world.chunk_resident.is_connected(_on_chunk_resident): world.chunk_resident.disconnect(_on_chunk_resident)
+
 func _on_chunk_resident(key: String, coord: ChunkCoord) -> void:
-	# A cave holds what its plan names, nothing of the overworld's.
+	# A cave holds what its plan names, nothing of the overworld's (its fish its waters').
 	if world.cave!=null:
 		residents.on_resident(key,coord)
+		for entry: Dictionary in fishes.entries(key,coord): _spawn_loaded(key,entry.roots,entry.spawn)
 		return
+	# The ring ahead plans its chunks over frames: one about to be resident first.
+	ahead.ensure(key)
 	for entry: Dictionary in chunk_plan(key,coord):
 		var spawn: Callable = entry.spawn
 		if not entry.has("site"):
@@ -521,6 +537,7 @@ func _on_chunk_evicted(key: String) -> void:
 	chunk_spawns.erase(key)
 	celestial_chunks.erase(key)
 	fragments.on_evicted(key)
+	fishes.on_evicted(key)
 	if residents!=null: residents.on_evicted(key)
 	# Its kinds are no longer kept for it; a kind no other chunk plans goes after the grace.
 	CreatureLibraries.disown_role(self,CHUNK_ROLE+key)
@@ -580,12 +597,14 @@ func _on_slime_marker(label: String, brain: SlimeBrain) -> void:
 ## Mining noise (the rift tool dissolved `materials` at `at`).
 func noise(at: Vector3, materials: Array) -> void:
 	fragments.noise(at,materials)
+	fishes.noise(at)
 	for brain: SlimeBrain in brains.values():
 		if is_instance_valid(brain): brain.hear(at)
 
 func clear() -> void:
 	ahead.clear()
 	fragments.clear()
+	fishes.clear()
 	if residents!=null: residents.clear()
 	for brain: SlimeBrain in brains.values():
 		if is_instance_valid(brain): brain.motion.queue_free()

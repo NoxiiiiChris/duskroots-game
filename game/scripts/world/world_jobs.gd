@@ -12,7 +12,8 @@ const LOADING_BUDGET_USEC := 12000
 ## Frames in a row that may run no job because the streaming step alone
 ## spent the budget (run).
 const JOBLESS_FRAMES := 2
-## The name the cover's builds run under.
+## The name the cover's builds run under (the start of their jobs' names,
+## GroundCoverQueue).
 const COVER := "cover"
 
 var world: GeneratedWorld
@@ -68,7 +69,7 @@ func run(since: int) -> Array:
 		if Time.get_ticks_usec()-since>=budget and (ran>0 or _jobless_frames<JOBLESS_FRAMES):
 			if ran==0: _jobless_frames += 1
 			return slowest
-		var entry: Dictionary = waiting.pop_front() if not waiting.is_empty() else {"name":COVER,"job":world.cover.next_build()}
+		var entry: Dictionary = waiting.pop_front() if not waiting.is_empty() else world.cover.next_build()
 		var job: Callable = entry.job
 		var started := Time.get_ticks_usec()
 		job.call()

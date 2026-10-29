@@ -234,6 +234,7 @@ func defeated() -> void:
 		app.player.reset_local_animation_state()
 		app.player.velocity = Vector3.ZERO
 		app.player.position = foot
+		app.player.reset_physics_interpolation()
 		app.player.safe_spawn = foot
 		world.set_focus(foot)
 		_respawn_at = foot
@@ -251,6 +252,7 @@ func defeated() -> void:
 		app.player.reset_local_animation_state()
 		app.player.velocity = Vector3.ZERO
 		app.player.position = spot
+		app.player.reset_physics_interpolation()
 		app.player.safe_spawn = spot
 		world.set_focus(spot)
 		# Hold the body until the core's ground is resident and collides.
@@ -264,6 +266,7 @@ func _wait_for_respawn_ground() -> void:
 	var hit := world.terrain_ray(spot.x,spot.z,app.player.get_rid(),spot.y+MobFooting.HEADROOM)
 	if hit.is_empty() or not world.has_ground(spot): return
 	app.player.position = spot if _respawn_on_floor else (hit.position as Vector3)+Vector3.UP*0.1
+	app.player.reset_physics_interpolation()
 	_respawn_on_floor = false
 	app.player.stillness.release_physics(PlayerStillness.RESPAWN)
 	_respawn_at = null
@@ -470,6 +473,7 @@ func _update_ladder(delta: float) -> void:
 			var spots: Array[Vector3] = [Vector3(centre.x,top-0.55,centre.z),Vector3(centre.x,top-0.3,centre.z),
 				Vector3((centre.x+edge.x)*0.5,top-0.05,(centre.z+edge.z)*0.5),edge]
 			player.position = spots[step]
+			player.reset_physics_interpolation()
 		if float(_ladder.timer)>=0.8:
 			app.player.moves.end((_ladder.edge as Vector3)+Vector3.UP*0.05)
 			_ladder = {}
@@ -491,6 +495,8 @@ func _update_ladder(delta: float) -> void:
 		_ladder.travel = 0.0
 		if app.audio!=null: app.audio.play(&"sfx_step_ladder",player.global_position)
 	player.position.y = climbed
+	# Climbed each frame, drawn as placed (PhysicsRate).
+	player.reset_physics_interpolation()
 	# Up plays the loop forward, down backwards; holding still keeps the pose.
 	if absf(axis)>0.2: app.player.moves.play("climb",1.0,axis<0.0)
 	else: app.player.moves.play("climb",0.0)

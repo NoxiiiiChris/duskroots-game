@@ -11,6 +11,14 @@
 // with frame_reader off, a material no frame was handed yet (a resting pooled sprite, a warm-up draw),
 // the frame is empty, so nothing is drawn (fails closed).
 
+#ifdef DR_FLOCK
+// A fish flock's instance (FishFlock, dr_fish_flock.gdshaderinc): always read, its page origin and its
+// cell set per instance in vertex() from the flock's data texture.
+const bool frame_reader = true;
+uniform vec2 frame_canvas = vec2(96.0);
+varying flat ivec2 frame_page_origin;
+varying flat ivec4 frame_cell;
+#else
 // On once read_frame handed a frame; FrameReader.reads tells a reader shader by it.
 uniform bool frame_reader = false;
 uniform vec2 frame_canvas = vec2(96.0);
@@ -18,6 +26,7 @@ uniform vec2 frame_canvas = vec2(96.0);
 uniform ivec2 frame_page_origin = ivec2(0);
 // The cell on the canvas (x, y, w, h); outside it a frame is transparent.
 uniform ivec4 frame_cell = ivec4(0, 0, 96, 96);
+#endif
 
 vec4 dr_frame_texel(sampler2D tex, vec2 uv) {
 	ivec2 at = ivec2(floor(uv * frame_canvas));

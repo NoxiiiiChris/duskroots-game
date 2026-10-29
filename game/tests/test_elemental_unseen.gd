@@ -1,6 +1,6 @@
 extends SceneTree
 ## A warden's fight without its picture (A4.8 boss rooms BR5, user
-## 2026-10-25), headless at a fixed 60 frames a second. Where nothing is
+## 2026-10-25), headless at a fixed 30 frames a second. Where nothing is
 ## drawn (this run) a warden whose library holds no frames fights from its
 ## data alone, and its fight is the very fight of one that is shown:
 ##   * the creature trace's scenario (tests/trace_elementals.gd: at rest,
@@ -104,7 +104,7 @@ func check(ok: bool, message: String) -> void:
 func run() -> void:
 	await process_frame
 	if not is_equal_approx(root.get_process_delta_time(),1.0/float(Engine.physics_ticks_per_second)):
-		print("ELEMENTAL UNSEEN: run with --fixed-fps 60 (the trace's ticks are its frames)")
+		print("ELEMENTAL UNSEEN: run with --fixed-fps 30 (the trace's ticks are its frames)")
 		quit(1)
 		return
 	check(not LookContract.draws(),"a headless run draws nothing")

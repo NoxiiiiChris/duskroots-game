@@ -122,9 +122,12 @@ var _status_frame := -1
 
 ## Puts `body` at `at` (world) and only then under `parent`, so its physics
 ## body is registered where it stands (PLACEMENT_SLACK_M has the why). Every
-## creature comes into the world through here.
+## creature comes into the world through here, into the simulation tiers
+## (SimTiers.join) and drawn between its physics ticks (PhysicsRate).
 static func enter(parent: Node3D, body: Node3D, at: Vector3) -> void:
 	body.position = parent.to_local(at)
+	SimTiers.join(body)
+	if body is Creature: PhysicsRate.actor(body)
 	parent.add_child(body)
 
 func _init(owner_body: CharacterBody3D, body_radius: float, ground_probe: Callable) -> void:
@@ -208,8 +211,17 @@ func reset() -> void:
 	_ease = 0.0
 	_dry_s = 0.0
 	_push_left = 0.0
-	# A reset follows a teleport: its physics body comes along at once.
-	if body.is_inside_tree(): hold_place()
+	# A reset follows a teleport: its physics body comes along at once, and
+	# it is drawn there at once (PhysicsRate).
+	if body.is_inside_tree():
+		hold_place()
+		body.reset_physics_interpolation()
+
+## A walker's pose step moved the body by `stride` (GaitWalker.step): it is
+## drawn there at once, not eased over the next tick (PhysicsRate; user
+## 2026-10-27: the step stays hard, the planted foot never slides).
+func stepped(stride: Vector3) -> void:
+	if not stride.is_zero_approx(): body.reset_physics_interpolation()
 
 ## Keeps the body's physics body where the body stands (hold_body); true
 ## when it had to be put there along the ground.

@@ -224,8 +224,22 @@ Sources (selection):
      hollows, structures).
    - `CaveMemory` becomes tiled per region instead of one raster.
    - The per-rift chain (`CaveLayout`, `CaveVersion`, `caves/<id>/`, their tests
-     and captures) is dead after the switch. It is removed in the package that
-     replaces it, after a graph usage check.
+     and captures) carries no rift any more after U2, but 23 scripts in `main`
+     (2026-10-29) still read `CaveLayout` as type or data source.
+     - U2 ports the space-level readers to the layer source:
+       - `WorldSpaces`, `GeneratedWorld`, `TerracedWorldGenerator`;
+       - `TerrainRifts`, `RiftGates`;
+       - `DepthCutaway`, `WorldGround`, `CaveMemory`.
+     - U4 ports the content readers:
+       - `CaveFinds`, `CaveWaters` with its plan and route, `CaveChamber`;
+       - `BossRoom`, `BossRoomKit`, `BossRoomLook`, `CaveBossChannel`;
+       - `CavePlan`, `CaveSpawns`.
+     - U5 ports the residents: `CaveResidents`, `ElementalWay`.
+     - Every commit in between stays runnable: unported readers keep compiling
+       against the old chain.
+     - The chain is removed only after its last reader is ported, at the end of
+       U5, after a graph usage check (`graphify affected "CaveLayout"` empty
+       apart from the chain itself).
 9. **Travel.**
    - `WorldSpaces` learns overworld ↔ layer ↔ layer.
    - Rifts keep the rift passage (pull and throw) and the Riss-Sog.
@@ -238,15 +252,15 @@ Sources (selection):
 |---|---|---|---|
 | U0 | Phase start | The user's notes (`build_roadmap.py --notes`), board and claims, phase branch from `main`, check that `BossRoom`/`BossRoomKit` stay usable without the per-rift layout | — |
 | U1 | Spike | Headless `UnderTopology` and carver prototype, map sheets of a 3×3-region area per layer in three densities, seam and reachability checks | Density, hub size and loops picked on the sheets |
-| U2 | Core | Layer spaces, `UnderField`, region plans and cache, portals, rift tier → layer, descents and shafts, travel, saves, world version, tiled discovery, removal of the per-rift chain | Captures of an arrival, a hub, a descent |
+| U2 | Core | Layer spaces, `UnderField`, region plans and cache, portals, rift tier → layer, descents and shafts, travel, saves, world version, tiled discovery; the space-level readers of `CaveLayout` ported (§4.8), the chain itself stays | Captures of an arrival, a hub, a descent |
 | U3 | Biomes, deco, lore | Biome table, ground and wall looks (art gate), flora with real light, pulsing veins, nerve roots; props through the Blender pipeline | Concept sheets, then captures |
-| U4 | Content | Finds per layer, structures (kit and templates), chests, waters per region, boss rooms placed | Ore names and values, structure concepts |
-| U5 | Creatures and hazards | Resident table, darkness spawning, nests, ambushes, light reaction, biome hazards | Behaviour per kind, hazard values |
+| U4 | Content | Finds per layer, structures (kit and templates), chests, waters per region, boss rooms placed; the content readers of `CaveLayout` ported | Ore names and values, structure concepts |
+| U5 | Creatures and hazards | Resident table, darkness spawning, nests, ambushes, light reaction, biome hazards; the residents ported, then the per-rift chain removed after a graph usage check | Behaviour per kind, hazard values |
 | U6 | Outposts | Anchor piece, re-entry, travel network, safe zones, ropes and ladders for shafts, prepared farm and workshop spots | Anchor look, travel rules |
 | U7 | Phase end | Docs (roadmap.json and its build, plan docs, STATE.md), the `duskroot-audio` check, merge on the user's word, `--desktop` | Merge |
 
-Order: U0 → U1 → U2 → U3, U4 and U5 (separate file areas, may run side by side)
-→ U6 → U7.
+Order: U0 → U1 → U2 → U3, U4 and U5 (separate file areas, may run side by side;
+the chain's removal waits for both U4 and U5) → U6 → U7.
 
 ## 6. Open (asked in the packages)
 

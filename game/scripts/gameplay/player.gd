@@ -445,7 +445,14 @@ func run_speed() -> float:
 ##      the fall's report;
 ##   6. the figure: who owns the sprite, the breathing, its place, the
 ##      feet, the outline, the glow.
+## The body steps PhysicsRate.player_steps() times in a physics tick, each
+## step its share of the tick (user 2026-10-27: its movement stays as at
+## 60 Hz while the world ticks at 30 Hz).
 func _physics_process(delta: float) -> void:
+	var count := PhysicsRate.player_steps()
+	for index in range(count): _step(delta/float(count))
+
+func _step(delta: float) -> void:
 	jump_cooldown = maxf(0.0,jump_cooldown-delta)
 	swim.update()
 	glide.update(delta)
@@ -468,7 +475,7 @@ func _physics_process(delta: float) -> void:
 	figure.breathe(delta,not action_locked and not _moving and not jump_active and not jump_landing and not fall_active and not fall_landing and not step_hop_active and not step_land_active and not sitting)
 	# The edge sit moves the figure onto the lip; swimming floats it at the
 	# surface; a climb may keep it where the body began the pose.
-	figure.place(seat.offset if sitting else (air_poses.ledge_offset if ledge.active() else clips.update_float()))
+	figure.place(seat.offset if sitting else (Vector3.ZERO if ledge.active() else clips.update_float()),delta)
 	showing.feet()
 	figure.sync_outline()
 	glow.sync_geometry()
@@ -547,6 +554,7 @@ func _apply_gravity(delta: float) -> void:
 func _move(delta: float) -> void:
 	_before = global_position
 	var kept := false
+	var solved := Vector3.ZERO
 	var led := unstuck.hopping() or ledge.active()
 	if unstuck.hopping():
 		# A caught body hops out along its arc instead of moving itself.
@@ -556,7 +564,15 @@ func _move(delta: float) -> void:
 	else:
 		velocity = steps.rails(velocity,delta)
 		var horizontal := Vector3(velocity.x,0.0,velocity.z)
+		# move_and_slide moves by the physics tick's delta (time scale in it,
+		# Codex 2026-10-28): a step its share.
+		var tick := get_physics_process_delta_time()
+		var share := delta/tick if tick>0.0 else 1.0
+		velocity *= share
 		move_and_slide()
+		velocity /= share
+		# The solver's velocity is its way over the whole tick: a step's is its share's.
+		solved = get_real_velocity()/share
 		kept = steps.keep_travel(_before,horizontal*delta)
 		if not swim.active:
 			steps.update_bridged()
@@ -569,7 +585,7 @@ func _move(delta: float) -> void:
 		position = safe_spawn
 		velocity = Vector3.ZERO
 		fall_watch.forget()
-	_actual = (global_position-_before)/delta if kept or led or unstuck.hopping() else get_real_velocity()
+	_actual = (global_position-_before)/delta if kept or led or unstuck.hopping() else solved
 	_moving = Vector2(_actual.x,_actual.z).length_squared()>0.01
 
 func clip_frame_seconds(clip: String, index: int) -> float:

@@ -99,6 +99,8 @@ var developer_ancient := ""
 var ancient_stage: AncientStage
 ## The elementals' test stage (`--stage=elemental`, ElementalStage).
 var elemental_stage: ElementalStage
+## The fish's review stage (`--stage=fish`, FishStage).
+var fish_stage: FishStage
 var world_menu: WorldMenu
 var backdrop: SpaceBackdrop
 ## Observable application state (single owner: this script):
@@ -122,6 +124,8 @@ func _ready() -> void:
 	# Keep the project identifier stable for existing user:// saves.
 	get_window().title = "Duskroot"
 	Bindings.install()
+	# Only the actors are drawn between the physics ticks (PhysicsRate).
+	PhysicsRate.apply(self)
 	# Settings first: controls, audio and display are applied before the
 	# world, the player, audio playback or the menu exist.
 	# Test runners (SceneTree scripts) never read or write the player's file.
@@ -268,8 +272,10 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 	if world_root is GeneratedWorld: world_root.spawn_biome = developer_spawn_biome
 	var stage := world_root is GeneratedWorld and target==null and developer_stage==AncientStage.ID
 	var chamber := world_root is GeneratedWorld and target==null and developer_stage==ElementalStage.ID
+	var lake := world_root is GeneratedWorld and target==null and developer_stage==FishStage.ID
 	if stage: AncientStage.configure(world_root)
 	if chamber: ElementalStage.configure(world_root)
+	if lake: FishStage.configure(world_root)
 	add_child(world_root)
 	if stage: AncientStage.prepare(world_root,self)
 	if chamber: ElementalStage.prepare(world_root,self)
@@ -279,6 +285,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 		world_root.spawn_anchor_found.connect(_on_spawn_anchor)
 	player = Player.new()
 	player.name = "LocalRifthollow"
+	PhysicsRate.actor(player)
 	add_child(player)
 	player.actor_id = session.actor_id
 	session.voice_player(player)
@@ -309,6 +316,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 		_configure_edit_authority()
 	if stage: ancient_stage = AncientStage.attach(self)
 	if chamber: elemental_stage = ElementalStage.attach(self)
+	if lake: fish_stage = FishStage.attach(self)
 	spaces.open()
 	if target!=null:
 		menu_open = true
@@ -326,8 +334,8 @@ func set_world_paused(paused: bool) -> void:
 	var still := paused and multiplayer.multiplayer_peer is OfflineMultiplayerPeer
 	# A held spell ends with the pause (its release would be lost meanwhile).
 	if still and tool!=null and is_instance_valid(tool): tool.magic.drop()
-	# A stage keeps its mobs off (AncientStage.attach, ElementalStage.attach).
-	for node: Variant in [session,spaces,world_root,player,mobs if ancient_stage==null and elemental_stage==null else null,base,tool_layer]:
+	# A stage keeps its mobs off (AncientStage.attach, ElementalStage.attach, FishStage.attach).
+	for node: Variant in [session,spaces,world_root,player,mobs if ancient_stage==null and elemental_stage==null and fish_stage==null else null,base,tool_layer]:
 		if node!=null and is_instance_valid(node):
 			(node as Node).process_mode = Node.PROCESS_MODE_DISABLED if still else Node.PROCESS_MODE_INHERIT
 
@@ -358,13 +366,14 @@ func close_world(save: bool) -> bool:
 	for panel: ArtefactPanel in [core_panel,chest_panel]:
 		if panel!=null and panel.visible: panel.hide()
 	spaces.close()
-	for node: Node in [base,mobs,player,world_root,ancient_stage,elemental_stage]:
+	for node: Node in [base,mobs,player,world_root,ancient_stage,elemental_stage,fish_stage]:
 		if node!=null and is_instance_valid(node):
 			remove_child(node)
 			node.queue_free()
 	mobs = null
 	ancient_stage = null
 	elemental_stage = null
+	fish_stage = null
 	base = null
 	player = null
 	player_input = null
@@ -405,6 +414,10 @@ func _configure_edit_authority() -> void:
 	footfalls.watch(impacts)
 	world_root.add_child(FootstepDust.create(self,footfalls))
 	world_root.add_child(LiquidWake.create(self,particles))
+	# The world's creatures simulated by their distance to the players.
+	world_root.add_child(SimTiers.create(func() -> Array: return [player.global_position] if is_instance_valid(player) and started else []))
+	# The fish's pictures, one MultiMesh per export (fish-manager.md).
+	world_root.add_child(FishFlock.create())
 	world_root.add_child(PlayerBodyFx.create(self,particles))
 	if world_root is GeneratedWorld:
 		var world_sounds := WorldSounds.new()
@@ -463,6 +476,7 @@ func reset_position() -> void:
 	player.safe_spawn = player.position
 	player.velocity = Vector3.ZERO
 	last_safe_position = player.position
+	player.reset_physics_interpolation()
 
 ## The world found its spawn anchor (on a worker, SpawnSearch): the waiting
 ## player is parked over it, as open_world parks them.
@@ -494,6 +508,7 @@ func _physics_process(_delta: float) -> void:
 		player.position = last_safe_position
 		player.fall_watch.forget()
 		player.velocity = Vector3.ZERO
+		player.reset_physics_interpolation()
 
 ## One step of the open load request: the player is placed as soon as the
 ## spawn ground is verified; play starts when the job has finished every
@@ -539,13 +554,15 @@ func _process(delta: float) -> void:
 	if load_job!=null: load_job.poll()
 	_hide_loading_world()
 	if started and player!=null:
-		focus = focus.lerp(player.position+Vector3(0,0,-1),1.0-exp(-4.5*delta))
+		# The camera follows the figure where it is drawn (PhysicsRate).
+		var drawn := player.get_global_transform_interpolated().origin
+		focus = focus.lerp(drawn+Vector3(0,0,-1),1.0-exp(-4.5*delta))
 		var ult_framing := UltFraming.of(self,false)
 		if riftweave!=null and riftweave.framing.active():
 			# The Rissgeflecht frames the figure: its zoom and a shift, in steps.
 			camera.size = riftweave.framing.size(zoom_target)
 			var axes := camera.global_transform.basis
-			camera_shift = riftweave.framing.shift(axes.x,axes.y,camera.size,player.position,focus)
+			camera_shift = riftweave.framing.shift(axes.x,axes.y,camera.size,drawn,focus)
 		elif ult_framing!=null and ult_framing.active():
 			# An ult's moment keeps its whole spell in the picture (UltFraming).
 			var view := get_viewport().get_visible_rect().size

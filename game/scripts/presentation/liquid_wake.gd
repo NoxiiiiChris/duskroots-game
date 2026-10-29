@@ -29,6 +29,9 @@ const WEIGHT_META := &"liquid_wake_weight"
 ## the weight); a jump farther than TELEPORT_M is a teleport. The body's
 ## speed is measured over a step, within SPEED (m/s).
 const WAKE_STEP := 0.05
+## At most this many wake steps from one tick's way (a run's way at 30 Hz
+## is two; SPEED's top, four).
+const STEPS_PER_TICK := 4
 const TELEPORT_M := 2.0
 const SPEED := Vector2(0.5,6.0)
 ## Half-angle of the V (rad; a ship's Kelvin wake is about 19.5 degrees).
@@ -72,6 +75,10 @@ const STAND_RING_SECONDS := 1.1
 const STAND_RING_SCALE := 0.6
 const WATERLINE_RADIUS := 0.16
 const WATER_CHECK_MS := 100
+## A body whose last wake step lies no longer back than this (ms) moves: its
+## waterline trails the wake's arms in a current, a body treading water
+## shows its rim and pile-up alone (user 2026-10-26).
+const MOVING_MS := 300
 ## A surface wave of scale 1 (Footfalls' particle scale, the Rifthollow's
 ## step): its amplitude and wavelength (m); the wavelength grows with the
 ## square root of the scale.
@@ -159,6 +166,9 @@ func _physics_process(_delta: float) -> void:
 		if not seen.has(id): _water.erase(id)
 	ripples.publish(LiquidRipples.clock())
 
+func _process(_delta: float) -> void:
+	ripples.show_clock(LiquidRipples.clock())
+
 ## One body: a wake step wherever it has moved a step on since the last one.
 func _follow(world: GeneratedWorld, body: Node3D, weight: float, seen: Dictionary) -> void:
 	var id := body.get_instance_id()
@@ -178,13 +188,21 @@ func _follow(world: GeneratedWorld, body: Node3D, weight: float, seen: Dictionar
 		return
 	if way.length()<WAKE_STEP*size: return
 	var seconds := maxf(float(now-int(last[1]))/1000.0,0.001)
-	var steps := int(last[2])+1
 	var speed := clampf(way.length()/seconds,SPEED.x,SPEED.y)
 	var pace := smoothstep(PACE.x,PACE.y,speed)
-	var travel := float(last[3])+way.length()
-	var ring := travel>=lerpf(RING_EVERY.x,RING_EVERY.y,pace)*size
-	_last[id] = [at,now,steps,0.0 if ring else travel]
-	_step(world,at,way.normalized(),speed,pace,weight,size,steps%BOW_EVERY==0,ring)
+	# A tick's way of several steps leaves each of them (30 Hz ticks: a run
+	# makes two a tick), as many as a 60 Hz tick left (PhysicsRate).
+	var count := clampi(int(way.length()/(WAKE_STEP*size)),1,STEPS_PER_TICK)
+	var steps := int(last[2])
+	var travel := float(last[3])
+	for index in range(count):
+		var point := from+way*(float(index+1)/float(count))
+		steps += 1
+		travel += way.length()/float(count)
+		var ring := travel>=lerpf(RING_EVERY.x,RING_EVERY.y,pace)*size
+		if ring: travel = 0.0
+		_step(world,Vector3(point.x,at.y,point.z),way.normalized(),speed,pace,weight,size,steps%BOW_EVERY==0,ring)
+	_last[id] = [at,now,steps,travel]
 
 ## One wake step at `at` of a body moving along `heading` at `speed`
 ## (`pace`: 0 slow to 1 at full pace); `bow` adds the bow wave and the
@@ -223,12 +241,13 @@ func _stand(world: GeneratedWorld, id: int, at: Vector3, weight: float, size: fl
 
 ## A body (`id`) at `at` in water whose surface lies at `level` (NAN: not in
 ## water) at `now` ms, its last wake step at `stepped` ms: its waterline this
-## frame, and a ring once it has stood a beat (true when it left one).
+## frame (moving within MOVING_MS of that step), and a ring once it has
+## stood a beat (true when it left one).
 func standing(id: int, at: Vector3, level: float, weight: float, now: int, stepped: int) -> bool:
 	if is_nan(level): return false
 	var size := sqrt(maxf(weight,0.0))
 	var surface := Vector3(at.x,level+LIFT_M,at.z)
-	ripples.body(surface,WATERLINE_RADIUS*size)
+	ripples.body(surface,WATERLINE_RADIUS*size,now-stepped<MOVING_MS)
 	var known: Array = _water.get(id,[level,now,at,stepped])
 	if now-maxi(stepped,int(known[3]))<int(STAND_RING_SECONDS*size*1000.0): return false
 	known[3] = now

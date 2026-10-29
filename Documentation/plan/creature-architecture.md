@@ -2304,7 +2304,8 @@ texel coordinates once `dr_creature_heat` adds it. What the draft lacks:
 - After the merge: the three creature tests in the suite (`e5f1f43c7`), the
   nine missing `.uid` files (`ae754ec8c`).
 - Not this package's: the fish (living water F1, 30 exports,
-  `creatures.md` §8.1c) are the fish chain's, their sheets released with F2.
+  `creatures.md` §8.1c) are the fish chain's, their sheets released with F2b
+  (2026-10-25, all 13 kinds on the user's word after the window A/B).
 - Left: 13.10 (the sampler branch built 2026-10-25; the slag's shader fire
   its own package later).
 

@@ -265,6 +265,15 @@ icon is the skill `.claude/skills/duskroot-icons`.
   Masters v7 and runtime atlas v7 (139 icons and the padlock; the 136 of v6
   byte-identical); the v6 runtime folder is removed, its backup and v7's
   (`2026-10-26_ability_icons_v7.zip`) lie in the archive.
+- Done 2026-10-27 (fish F6, creatures.md §8.1c): the fish's nine materials in
+  their own colours, eight individually painted element scales (user
+  2026-10-27: not one motif recoloured) and the fish bones. Sheets M8 (six
+  scales, all approved), M9 (moon and star scale, rejected: they read as the
+  moon and a crystal; fish bones in four takes, take 3 approved) and M10
+  (the moon and star scale again as scales, takes 1 and 4 approved). Masters
+  v8 and runtime atlas v8 (148 icons and the padlock; the 139 of v7
+  byte-identical); the v7 runtime folder is removed, its backup and v8's
+  (`2026-10-27_ability_icons_v8.zip`) lie in the archive.
 - The sounds and the figure's feedback of the new effects; effects on
   creatures and their place on the creature bars; other players' bars; a
   boss bar for the Ancients; the wheel's backing. The user leaves the

@@ -14,9 +14,10 @@ extends RefCounted
 ## vertical speed, its facing and the fall's top. Transient movement state:
 ## sent with the body's motion, never saved.
 
-## The sink speed (m/s; user 2026-10-24: 2.0); a faster fall is braked to
-## it at SINK_BRAKE (m/s^2), a slower one falls on to it.
-const SINK_SPEED := 2.0
+## The sink speed (m/s; user 2026-10-27 after the play test: 1.0, the glide
+## reached too little with 2.0 of 2026-10-24); a faster fall is braked to it
+## at SINK_BRAKE (m/s^2), a slower one falls on to it.
+const SINK_SPEED := 1.0
 const SINK_BRAKE := 40.0
 ## The glide's ground speed as a share of the walk speed (user: 50 %), the
 ## turn of its heading toward the input (degrees per second), and the time
@@ -41,8 +42,10 @@ var player
 ## The glide's clip must exist (a missing clip fails closed); a test of the
 ## mechanics alone clears it.
 var needs_clips := true
-## Which effect variant's poses the figure shows ("threads" or "wings"; the
-## user picks one on the effects, the other goes).
+## Which look the figure shows: its pose set and its rift lightning
+## (GlideLightning). "threads", the umbrella of rift threads, is the glide's
+## (user 2026-10-27, on the effects of both); "wings" stays for a later
+## flight (user 2026-10-27; reviews show it with `look`).
 var look := "threads"
 var active := false
 ## Seconds glided in the running glide (the clip reads it).

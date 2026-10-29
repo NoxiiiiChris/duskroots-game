@@ -24,11 +24,13 @@ extends SceneTree
 ##     every creature shader takes the water line, which is the surface
 ##     while the body swims (dr_creature_water, ActorWater.surface_line).
 ##
-## Run with `--fixed-fps 60` (one physics tick per frame).
+## Run with `--fixed-fps 30` (one physics tick per frame).
 
 const STAGE_APP := "res://tests/fixtures/swim_stage_app.gd"
 const STAGE := "res://tests/fixtures/swim_stage.gd"
-const DELTA := 1.0/60.0
+## The physics rate (project.godot physics/common; PhysicsRate).
+const FPS := 30
+const DELTA := 1.0/FPS
 const WAIT_FRAMES := 4000
 const WAIT_MSEC := 90000
 const QUIET_FRAMES := 30
@@ -37,10 +39,10 @@ const MOB_RADIUS := 0.3
 const MOB_HEIGHT := 0.8
 const WALK := 1.0
 const SHOVE := 7.0
-## Ticks a walk, a swim ashore and a settle are given.
-const WALK_TICKS := 180
-const SWIM_TICKS := 1200
-const SETTLE_TICKS := 20
+## Ticks a walk, a swim ashore and a settle are given (3 s, 20 s, 1/3 s).
+const WALK_TICKS := 3*FPS
+const SWIM_TICKS := 20*FPS
+const SETTLE_TICKS := FPS/3
 ## Every shader a creature is drawn with (CreatureLookProfile's sets).
 const TINT_SHADERS: Array[String] = ["res://art/shaders/character/dr_creature_crack_glow.gdshader","res://art/shaders/character/dr_creature_crack_halo.gdshader",
 	"res://art/shaders/character/dr_creature_palette_ramp.gdshader","res://art/shaders/character/dr_creature_unlit.gdshader",
@@ -65,10 +67,11 @@ const SLIME_ELEMENT := "nature"
 const SLIME_SEED := 7
 const NEWT_KIND := "kieselmolch"
 ## When the newt in the lake is struck (ticks after it is set in), the
-## blow's damage, and how long it is watched ashore (ticks).
-const STRIKE_AFTER := 10
+## blow's damage, and how long it is watched ashore (ticks). The ticks are
+## 1/6 s and 2 s.
+const STRIKE_AFTER := FPS/6
 const STRIKE_DAMAGE := 1.0
-const RESUME_TICKS := 120
+const RESUME_TICKS := 2*FPS
 
 var checks := 0
 var failures := 0
