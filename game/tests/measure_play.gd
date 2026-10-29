@@ -755,7 +755,7 @@ func run() -> void:
 		vitals.health = vitals.health_max
 		if profiled and now-profile_from>=profile_every*1000000.0:
 			# Closing the profiler prints its window; opening it again clears it.
-			print("PLAY profile to %.0f s over %d frames and %d ticks" % [(now-began)/1000000.0,profile_frames,profile_ticks])
+			print("PLAY profile to %.2f s over %d frames and %d ticks" % [(now-began)/1000000.0,profile_frames,profile_ticks])
 			EngineDebugger.profiler_enable(PROFILER,false)
 			EngineDebugger.profiler_enable(PROFILER,true)
 			print("PLAY census to %.0f s: %s" % [(now-began)/1000000.0,_census()])

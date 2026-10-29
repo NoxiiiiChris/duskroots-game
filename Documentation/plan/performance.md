@@ -1900,3 +1900,43 @@ warning was recorded, the display's state was not read. The A/B pairs are
 valid against each other; the one measuring date before the release reads
 the absolute numbers. The tiers' radii and rate are constants of
 `SimTiers` (A5 moves them into `server.toml` per server).
+
+**The hitches of play (2026-10-29, user order: render spikes, then the
+process scripts' spikes, then the physics ticks, each measured).** Readings
+in `~/godot-build/readings/2026-10-29/` (release, lake world
+`--seed=7545589205182893680 --start=-56,72`, 60 s walks). A reading's row
+runs from one process step to the next: its process, flush and render are
+the frame before's, its physics the next frame's; an engine iteration (what
+reaches the screen) is a row's physics with the next row's other phases
+(reduce by iteration, never by row, when phases are paired).
+
+1. Render spikes. A probe release build with the compile print and the
+   frame probe (`DUSK_FRAME_PROBE`) read no shader compiled in play over two
+   walks; the 73 ms render spike of one walk did not recur (the largest
+   21.8 ms). The flock's two shaders are drawn instanced by the warm-up
+   (`RenderWarmup.INSTANCED`, `ffee1e687`).
+2. Process scripts after every chunk crossing: 5 to 10 ms more for about 7
+   frames. Attributed with 0.1 s script profiler windows
+   (`measure_play.gd --profile=0.1`, editor build `-d`; the window's end is
+   printed to 0.01 s since, `profile.py` read sub-second windows as empty
+   before): the
+   ring ahead planned the new row a chunk a frame
+   (`KindsAhead._drain`, budget 2 ms), and a chunk's plan was 5 to 8 ms,
+   almost all `FishHabitat`'s water scan. Now the fish plans are made on
+   workers (`FishSpawner.prepare`, `608c69e4a`). Per crossing, process
+   scripts without the world step: the worst frame 5.4 to 10.5 -> 2.0 to
+   3.1 ms, the 10 frames after it 24 to 64 -> 14 to 21 ms (three walks
+   before, one quiet walk after).
+3. Physics ticks. The tick's own cost is spread evenly (no period over 2 to
+   6 ticks: 3.6 to 3.9 ms mean). Before the change 55 of the 57 iterations
+   over 16.7 ms had a tick, 49 of them a world step over 1 ms as well: a
+   tick frame now leaves admission and jobs to the next frame without a
+   tick, which gets its budget on top (`WorldJobs.yields`, switch
+   `--no-tick-yield`; never at 30 fps and below, while loading or before
+   READY). Headless CPU A/B (3 alternating pairs, `--fixed-fps 120`, P-core
+   yardstick 0.087 to 0.099 ms; the walk not held to real time): tick
+   iterations p99 8.4 to 9.4 -> 7.1 to 7.3 ms, all iterations p99 6.5 to
+   7.1 -> 6.2 to 6.3 ms, iterations without a tick p99 1.9 to 2.4 -> 2.6 to
+   2.8 ms. The windowed A/B is owed: its first pair was void (the machine
+   in use and at thermal level 2 on one side, the display asleep on the
+   other); headless the world step is smaller than in a window.
