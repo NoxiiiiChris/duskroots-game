@@ -434,6 +434,8 @@ func _holds() -> void:
 		sent.append(face.key())
 		return answers.get(face.key(),{"ok":true})
 	hold.settling = func(column: Vector2i) -> bool: return rebuilt.has(column)
+	var cues: Array[bool] = []
+	hold.cue = func() -> void: cues.append(bool(tool.last_result.get("ok",false)))
 	var low := _top(Vector2i(1,1))
 	var up := _top(Vector2i(1,1))
 	up.band = Vector2i(GROUND,GROUND+2)
@@ -445,6 +447,7 @@ func _holds() -> void:
 	check(sent.size()==1,"the next cell waits for the pace")
 	hold.tick(RiftToolHold.BREAK_INTERVAL_S)
 	check(sent==[low.key(),up.key()],"then breaks, up the same column too")
+	check(cues==[true],"only the hold's first accepted cell confirms with the cue (user 2026-10-29)")
 	rebuilt[Vector2i(1,1)] = true
 	tool.anchor = _top(Vector2i(1,1))
 	hold.tick(RiftToolHold.BREAK_INTERVAL_S*2.0)
@@ -457,6 +460,7 @@ func _holds() -> void:
 	hold.tick(RiftToolHold.BREAK_INTERVAL_S)
 	hold.tick(RiftToolHold.BREAK_INTERVAL_S)
 	check(sent.count(refused.key())==1 and tool.message==tool.reason_text("protected"),"a refused cell is said once and not sent again")
+	check(cues==[true,false],"a refusal still knocks, once")
 	var busy := _top(Vector2i(3,3))
 	answers[busy.key()] = {"ok":false,"reason":"rate"}
 	tool.anchor = busy

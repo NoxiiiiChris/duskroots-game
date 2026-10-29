@@ -12,7 +12,9 @@ extends RefCounted
 ## (WorldEditing.settling): what collides there is the old state, and the
 ## structures' build of the chunk is not restarted under it. A refused cell
 ## is said once and not sent again until the aim moves on; the intent gate's
-## "rate" waits a beat and tries the cell again. Every way out ends the hold
+## "rate" waits a beat and tries the cell again. Only the hold's first
+## accepted cell confirms with the tool's cue (user 2026-10-29); the cells
+## after it sound with their own break, a refusal still knocks. Every way out ends the hold
 ## (`finish`): the release or a lost one, Esc or pad B, another mode, a menu
 ## or a panel, an undo, the body's hands taken.
 
@@ -23,16 +25,20 @@ var tool: RiftTool
 ## The open hold's gesture id ("" while none).
 var gesture := ""
 ## Test hooks: (face) -> result, breaking `face`; (column) -> bool, whether
-## `column`'s chunk is still rebuilt. Empty: the tool's own (an empty
+## `column`'s chunk is still rebuilt; () -> void, the tool's cue for the last
+## result. Empty: the tool's own (an empty
 ## Callable, not a default lambda: one that reads a member keeps this object
 ## alive).
 var breaks := Callable()
 var settling := Callable()
+var cue := Callable()
 ## Seconds until the next break may go.
 var _wait := 0.0
 ## The aimed cell last refused (its anchor) and the reason last said.
 var _refused: FaceAnchor = null
 var _said := ""
+## Whether the hold's first accepted cell has confirmed.
+var _confirmed := false
 
 func active() -> bool:
 	return not gesture.is_empty()
@@ -45,6 +51,7 @@ func begin() -> void:
 	_wait = 0.0
 	_refused = null
 	_said = ""
+	_confirmed = false
 	tick(0.0)
 
 ## While held (RiftTool._process, after the aim): the aimed cell once the
@@ -61,6 +68,10 @@ func tick(delta: float) -> void:
 	if bool(result.get("ok",false)):
 		_refused = null
 		_said = ""
+		if not _confirmed:
+			_confirmed = true
+			tool.last_result = result
+			_cue()
 		return
 	var reason := str(result.get("reason",""))
 	if reason=="rate": return
@@ -69,7 +80,7 @@ func tick(delta: float) -> void:
 		_said = reason
 		tool.last_result = result
 		tool.say(tool.reason_text(reason))
-		tool.result_sound()
+		_cue()
 
 ## Ends the hold (every way out): the water held back is solved once; what
 ## broke stays broken.
@@ -83,11 +94,14 @@ func _settling(column: Vector2i) -> bool:
 	if settling.is_valid(): return bool(settling.call(column))
 	return WorldEditing.settling(tool.world,column)
 
-## One cell broken inside the hold's undo step; an accepted break sounds.
+func _cue() -> void:
+	if cue.is_valid(): cue.call()
+	else: tool.result_sound()
+
+## One cell broken inside the hold's undo step.
 func _break(face: FaceAnchor) -> Dictionary:
 	tool.last_result = {}
 	tool.world.undo.begin(tool.actor(),gesture)
 	tool.breaker.submit(face,false)
 	tool.world.undo.end()
-	if bool(tool.last_result.get("ok",false)): tool.result_sound()
 	return tool.last_result
