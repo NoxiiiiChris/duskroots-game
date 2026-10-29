@@ -1,7 +1,8 @@
 extends RefCounted
 ## Shared by the ground cover review tools (capture_cover_looks.gd,
 ## capture_cover_props.gd): starts the world right in a biome, finds a pond
-## of it and hops the player there, shows one covered set as another
+## of it or open ground of its climate and hops the player there, shows one
+## covered set as another
 ## (review stage), and builds structures by the player (bench_cover.gd,
 ## test_cover_fingerprint.gd).
 
@@ -26,6 +27,11 @@ const READY_SECONDS := 90
 ## Pond search reach (chunk rings) and the stand-off in pond radii.
 const POND_CHUNKS := 30
 const POND_STAND := 1.9
+## Open-ground search (find_climate): reach (cells, as the start's own biome
+## search) and the clear patches tried in turn, widest first: a dry, level
+## (2*n+1)^2 patch of cells (TerrainSpots.near).
+const CLIMATE_SEARCH_CELLS := WorldGround.BIOME_SEARCH_CELLS
+const CLIMATE_CLEARS := [2,1]
 
 ## Starts the app's world right in `biome` (App.developer_spawn_biome) and
 ## waits until it is ready and its jobs (terrain, props, cover) are done,
@@ -56,6 +62,25 @@ static func find_pond(generator: TerracedWorldGenerator, around: Vector3, biome:
 					if pool.kind!="pond" or field.climate(cell.x,cell.y)!=biome: continue
 					var off := float(pool.radius)*POND_STAND
 					return Vector3(float(pool.x)+toward.x*off,float(pool.level)*TerracedWorldGenerator.STEP_METRES,float(pool.z)+toward.z*off)
+	return null
+
+## The climate of the cell under a point (what the generator makes of it:
+## grass, stone, ash, ...).
+static func climate_at(field: TerracedWorldGenerator.Field, at: Vector3) -> String:
+	var metres := TerrainPresenter.CELL_METRES
+	return field.climate(floori(at.x/metres),floori(at.z/metres))
+
+## The nearest open ground (TerrainSpots.near) of `biome`'s climate within
+## CLIMATE_SEARCH_CELLS of `around`; null without one. For a climate the
+## start's own search cannot place the player in: WorldGround.biome_point
+## wants a 7x7 patch of it within one step and no higher ground toward the
+## camera, which the uneven ground of the ash fields rarely gives.
+static func find_climate(generator: TerracedWorldGenerator, around: Vector3, biome: String) -> Variant:
+	var field := TerracedWorldGenerator.Field.new(generator)
+	for clear: int in CLIMATE_CLEARS:
+		# TerrainSpots.near answers `around` itself when it finds nothing.
+		var spot := TerrainSpots.near(generator,around,CLIMATE_SEARCH_CELLS,clear,Vector3.ZERO,0.0,TerracedWorldGenerator.ANY_LEVEL,biome)
+		if climate_at(field,spot)==biome: return spot
 	return null
 
 ## Hops the player there in steps so streaming keeps the ground resident,
