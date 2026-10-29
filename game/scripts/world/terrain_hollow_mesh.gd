@@ -105,7 +105,7 @@ static func _span(m: TerrainContourMesher, column: Vector2i, floor: int, ceiling
 		for point: Vector3 in tri: uvs.append(Vector2(TerrainContourMesher.FAR,point.z/tile))
 		var far := Vector2(u,TerrainContourMesher.FAR)
 		m.emit_full(floor_key,tri,Vector3.UP,floor_tone,uvs,[far,far,far],tile,true)
-		m.piece.floor.append_array(PackedVector3Array(tri))
+		TerrainContourTops.floor_face(m.piece.floor,tri[0],tri[1],tri[2])
 	var liquid: Variant = m.below.get(Vector3i(column.x,column.y,floor)) if not m.below.is_empty() else null
 	if liquid!=null: _liquid(m,low,high,ceiling,liquid)
 	var tone := Color.WHITE.darkened(WALL_TONE)

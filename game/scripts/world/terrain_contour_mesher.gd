@@ -462,8 +462,8 @@ func _bands(corners: Array) -> void:
 			var y := float(levels[band])*STEP
 			var fields_at := Vector3i(1+band if band>0 else own_low,shades+band,reals+band)
 			# Ground under flood water takes the lake-bed look: the part the
-			# flood water covers (at the lake level itself, the beach a trench
-			# cuts through, the mouth shows no sand bar; lower ground beside a
+			# flood water covers (ground below its level: the ground level
+			# with it stays dry shore, user 2026-10-29; lower ground beside a
 			# pool stays dry ground, and a stream on it keeps its water).
 			if int(levels[band])<=flood_level:
 				for covered: bool in [true,false]:

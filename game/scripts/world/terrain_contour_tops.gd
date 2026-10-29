@@ -12,6 +12,16 @@ const FAR := TerrainContourMesher.FAR
 const LAYER_SHIFT := TerrainContourMesher.LAYER_SHIFT
 const MATERIAL_MASK := TerrainContourMesher.MATERIAL_MASK
 const TRIANGLE := TerrainContourMesher.TRIANGLE
+## The floor's collision faces overlap their neighbours by this much (m,
+## outward in xz; user 2026-10-29): Godot Physics tests a ray against each
+## face with exact bounds, so a ray through an edge two faces share could
+## miss both, and the iso camera's ray, which meets every 0.25 m level on
+## such an edge again, then met no ground at all (the build look sweep of
+## 2026-10-27). A sharp corner moves at most FLOOR_MITRE times as far.
+const FLOOR_OVERLAP := 0.001
+const FLOOR_MITRE := 8.0
+## Twice the area (m²) below which a face is degenerate (kept as it is).
+const FLOOR_DEGENERATE := 1e-12
 
 ## Top material key of a band at `level` around `point`, or "" (biome look).
 static func key_at(m: TerrainContourMesher, point: Vector2, level: int) -> String:
@@ -78,7 +88,7 @@ static func triangle(m: TerrainContourMesher, p0: Vector3, p1: Vector3, p2: Vect
 
 ## One top triangle straight into the piece's packed arrays (no Arrays a
 ## triangle), wound front-facing along its geometric normal as emit_full
-## winds it, and into the floor's collision faces as given. `u`: UV2.x
+## winds it, and into the floor's collision faces (floor_face). `u`: UV2.x
 ## (u_of); `rims` (UV2.y), `shades` (COLOR.a) and `reals` (UV.x) per
 ## corner.
 static func emit(m: TerrainContourMesher, key: String, tone: Color, u: float, p0: Vector3, p1: Vector3, p2: Vector3, rims: Vector3, shades: Vector3, reals: Vector3) -> void:
@@ -123,7 +133,30 @@ static func emit(m: TerrainContourMesher, key: String, tone: Color, u: float, p0
 	normals.append(n)
 	normals.append(n)
 	normals.append(n)
-	var faces: PackedVector3Array = m.piece.floor
-	faces.append(p0)
-	faces.append(p1)
-	faces.append(p2)
+	floor_face(m.piece.floor,p0,p1,p2)
+
+## Appends one face of the floor's collision to `faces`, grown outward in
+## xz by FLOOR_OVERLAP (each corner along its bisector, mitre capped at
+## FLOOR_MITRE); a degenerate face as it is. No allocations (worker path).
+static func floor_face(faces: PackedVector3Array, p0: Vector3, p1: Vector3, p2: Vector3) -> void:
+	var turn := (p1.x-p0.x)*(p2.z-p0.z)-(p2.x-p0.x)*(p1.z-p0.z)
+	if absf(turn)<FLOOR_DEGENERATE:
+		faces.append(p0)
+		faces.append(p1)
+		faces.append(p2)
+		return
+	var side := 1.0 if turn>0.0 else -1.0
+	faces.append(_grown(p2,p0,p1,side))
+	faces.append(_grown(p0,p1,p2,side))
+	faces.append(_grown(p1,p2,p0,side))
+
+## The corner `at` between `before` and `after` moved out by FLOOR_OVERLAP
+## from both its edges; `side` is the face's turn in xz (+1 or -1).
+static func _grown(before: Vector3, at: Vector3, after: Vector3, side: float) -> Vector3:
+	var into := Vector2(at.x-before.x,at.z-before.z).normalized()
+	var out := Vector2(after.x-at.x,after.z-at.z).normalized()
+	var normal_in := Vector2(into.y,-into.x)*side
+	var normal_out := Vector2(out.y,-out.x)*side
+	var bisector := (normal_in+normal_out).normalized()
+	var reach := FLOOR_OVERLAP/maxf(bisector.dot(normal_in),1.0/FLOOR_MITRE)
+	return Vector3(at.x+bisector.x*reach,at.y,at.z+bisector.y*reach)
