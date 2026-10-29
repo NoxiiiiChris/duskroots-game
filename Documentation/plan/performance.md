@@ -1957,12 +1957,13 @@ scripts + flush + render + idle of row i+1, rows from 8 s on (`at_ms` >=
    then the GPU's render cost, then fish package 3). Profiled (editor `-d`,
    lake walk, 10 s windows; `profile.py`'s tables): a physics tick is
    mostly fish, `FishSwim.step` 3.4 ms, `FishFlock._physics_process` 1.2
-   ms, `FishBrain.think` 0.6 ms, `SimTiers` 0.4 ms a tick there. A fish on
-   screen past `SimTiers.BEAT_NEAR_M` (8 m) from the nearest player now
-   ticks at the middle rate (every 3 ticks, its picture eased between, as
-   a far fish's; its poses step on the world's beat anyway; a leap or snap
-   at full rate; user pick 2026-10-29, `--no-fish-beat-on-screen` leaves it
-   out). `bench_fish.gd` (release, headless, lake world, 120 fish, three
+   ms, `FishBrain.think` 0.6 ms, `SimTiers` 0.4 ms a tick there. A fish
+   past `SimTiers.BEAT_NEAR_M` (8 m) from the nearest player now ticks at
+   the middle rate (every 3 ticks, its picture eased between, as a far
+   fish's; its poses step on the world's beat anyway; a leap or snap at
+   full rate), on screen (user pick 2026-10-29 after the reading below)
+   and off it up to `MIDDLE_M` (the same day; not read on its own);
+   `--no-fish-beat` leaves it out. `bench_fish.gd` (release, headless, lake world, 120 fish, three
    clean alternating pairs; a first one, disturbed by a Blender render, left
    out): fish ticks a physics tick 73 to 81 -> 41 to 50, the fish's
    mind and body a tick 2.3 to 3.0 -> 1.5 to 1.9 ms (0.59 to 0.79 of

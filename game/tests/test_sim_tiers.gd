@@ -13,9 +13,9 @@ extends SceneTree
 ##     and coming back to full rate it neither jumps nor runs backwards;
 ##   * at full rate whatever the distance: its kind's wish, a boss, a
 ##     companion, one that fights (MobBars.engaged), one on screen;
-##   * a kind that keeps the beat on screen (a fish) ticks at the middle
-##     rate there past SimTiers.BEAT_NEAR_M, nearer and with the switch off
-##     at full rate, a plain one beside it at full rate;
+##   * a kind that keeps the beat (a fish) ticks at the middle rate past
+##     SimTiers.BEAT_NEAR_M, on screen and off it, nearer and with the
+##     switch off at full rate, a plain one beside it at full rate;
 ##   * the members of a group take the most active member's tier and one
 ##     slot; a real Glimmfalter swarm frozen far off stands still, clock and
 ##     centre, and goes on when the player comes (regression, Codex
@@ -79,7 +79,7 @@ class Walker extends Creature:
 		return full
 	func sim_group() -> Object:
 		return group
-	func sim_beat_on_screen() -> bool:
+	func sim_keeps_beat() -> bool:
 		return beat
 
 ## Reads a walker's picture after SimTiers placed it, as the frame draws it.
@@ -115,7 +115,7 @@ func run() -> void:
 	await _frozen()
 	await _picture()
 	await _full_rate()
-	await _beat_on_screen()
+	await _beat()
 	await _groups()
 	await _swarm()
 	await _fail_safe()
@@ -268,7 +268,7 @@ func _full_rate() -> void:
 	camera.look_at_from_position(Vector3(0.0,1.0,0.0),Vector3(0.0,10.0,0.0),Vector3.FORWARD)
 	await _free(walkers)
 
-func _beat_on_screen() -> void:
+func _beat() -> void:
 	player = Vector3.ZERO
 	var far := _walker(Vector3(0.0,0.0,BEAT_FAR_AT))
 	far.beat = true
@@ -285,13 +285,20 @@ func _beat_on_screen() -> void:
 	check(far.ticks-int(from[0])==2 and (far.sim_tier as SimTiers.Placement).tier==SimTiers.Tier.MIDDLE,"beat on screen: one past %.0f m ticks at the middle rate (%d ticks in %d)" % [SimTiers.BEAT_NEAR_M,far.ticks-int(from[0]),SimTiers.MIDDLE_EVERY*2])
 	check(near.ticks-int(from[1])==SimTiers.MIDDLE_EVERY*2,"beat on screen: one nearer ticks every physics tick")
 	check(plain.ticks-int(from[2])==SimTiers.MIDDLE_EVERY*2,"beat on screen: a plain one beside the far one ticks every physics tick")
-	SimTiers.beat_on_screen = false
+	SimTiers.keep_beat = false
 	await _ticks(SimTiers.DECIDE_EVERY+1)
 	var off_from := far.ticks
 	await _ticks(SimTiers.MIDDLE_EVERY)
 	check(far.ticks-off_from==SimTiers.MIDDLE_EVERY,"beat on screen: switched off it ticks every physics tick")
-	SimTiers.beat_on_screen = true
+	SimTiers.keep_beat = true
+	# Off screen (the camera looks up): past BEAT_NEAR_M at the middle rate, a plain one at full rate.
 	camera.look_at_from_position(Vector3(0.0,1.0,0.0),Vector3(0.0,10.0,0.0),Vector3.FORWARD)
+	check(not walkers.any(func(walker: Walker) -> bool: return SimTiers.on_screen(camera,walker.global_position,SimTiers.DEFAULT_HEAD_M)),"beat off screen: none of the three is on screen")
+	await _ticks(SimTiers.DECIDE_EVERY+SimTiers.MIDDLE_EVERY)
+	from = [far.ticks,near.ticks,plain.ticks]
+	await _ticks(SimTiers.MIDDLE_EVERY*2)
+	check(far.ticks-int(from[0])==2,"beat off screen: one past %.0f m ticks at the middle rate (%d ticks in %d)" % [SimTiers.BEAT_NEAR_M,far.ticks-int(from[0]),SimTiers.MIDDLE_EVERY*2])
+	check(near.ticks-int(from[1])==SimTiers.MIDDLE_EVERY*2 and plain.ticks-int(from[2])==SimTiers.MIDDLE_EVERY*2,"beat off screen: one nearer and a plain one within %.0f m tick every physics tick" % SimTiers.NEAR_M)
 	await _free(walkers)
 
 func _groups() -> void:
