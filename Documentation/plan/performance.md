@@ -1716,6 +1716,56 @@ are kept), so the cost a near fish has per tick (about 0.06 ms) remains:
 the global 30 Hz physics with interpolation (user 2026-10-27, its own
 package) halves the ticks it is paid in.
 
+**30 Hz physics with interpolation (2026-10-27, user decision as its own
+package).** `project.godot` `physics/common/physics_ticks_per_second=30`,
+`physics_interpolation=true`; `PhysicsRate` holds the policy. Pattern:
+Godot's own interpolation for the actors only (the player, every creature
+through `ActorContact.enter`, `MobProjectile`, `LightningBeast`); the app's
+branch is off, so the world, the camera, the HUD and the effects are placed
+each frame as before. Rejected: an own interpolation layer (SimTiers'
+picture easing for every body: a copy of the engine's, every new node would
+need it) and 30 Hz without interpolation (stairs on a 60 to 120 Hz display).
+Probed headless first: a node off under an interpolated body follows its
+drawn place; a node on that is written each frame with tick values is drawn
+like its source, one written with values that change every frame judders
+(the camera: off, it follows `get_global_transform_interpolated()`). Built:
+`reset_physics_interpolation()` at every teleport (`App.reset_position`,
+the safety snap, `WorldSpaces`, the respawn, the ladder and the rift
+passage that place the body each frame, scripted moves,
+`ActorContact.reset`, a projectile's launch, the beast's cast); a walker's
+pose step drawn at once (`ActorContact.stepped`, user pick: the step stays
+hard); SimTiers' middle tier drawn off (its own easing; user pick: still
+every third tick, now 10 Hz); followers read the drawn place (`MobBars`,
+`GroundCoverField`; `OverheadBubbles` and `CharacterLight` are drawn as
+placed); the waves' clock bound each frame, the wake's steps per tick's way
+(`LiquidWake.STEPS_PER_TICK`); tick-sized values kept per second
+(`FishSwim.COLUMN_S`, `PropTouches.MIN_SPEED`, `PlayerUnstuck.STILL_SPEED`).
+The player's body steps twice in a tick (`PhysicsRate.player_steps`, user
+pick 2026-10-27): at 30 Hz the doubled step sank it 3.2 cm over narrow
+holes and left a swim's push 7 cm short of a 0.75 m bank; at 60 steps a
+second its movement is the released one (`test_player_motion` with
+`-- --physics-60`: 59/0). `--physics-60` runs the game at 60 Hz without
+interpolation for an A/B. Tests run with `--fixed-fps 30`; their tick
+counts keep their seconds.
+
+Readings back to back under the `measuring` lock, 60 Hz (`--physics-60`)
+and 30 Hz alternating. `measure_play` on seed 1, 60 s walk, two pairs:
+physics scripts p99 16.1 / 16.1 -> 12.3 / 12.7 ms, max 42.3 / 33.2 -> 19.5
+/ 22.4 ms; frames over 33 ms 0.56 / 0.50 % -> 0.12 / 0.42 %; 1 % low 25.4 /
+28.0 -> 33.3 / 29.1 fps; mean 103.3 / 106.4 -> 109.7 / 98.1 fps (within the
+runs' spread); process scripts median 1.59 / 1.66 -> 1.75 / 1.96 ms.
+`bench_actors --quick` at the lake world (-56, 72) with the cap, four pairs:
+the machine ran in two speeds (fish 3.0 to 3.3 or 7.1 to 7.3 ms a tick at
+60 Hz for the same 116 to 120 fish), so the frame rates overlap (60 Hz 45
+to 73 fps, 30 Hz 59 to 145); the fish's physics a second fell from 179 to
+435 ms (mean 308) to 111 to 181 ms (mean 150). A fish's tick costs more at
+30 Hz (its mind thinks every 0.1 s and its columns are read every 0.1 s
+whatever the rate), its body's work halves. Uncapped (393 / 440 fish) one
+pair read 49.9 vs 38.0 fps and another 139.6 vs 136.7 fps: no reading. Open:
+the user's play test; `trace_creatures.gd`'s recordings (outside the repo)
+recorded anew at 30 Hz; a record of `test_player_motion` at 30 Hz is not
+needed while the player steps at 60 Hz.
+
 **Open.** The absolute frame times of the last readings (24 ms without the
 tiers) lie above an earlier reading the same day on the same code (10.0 ms
 at 17:16, before the hour of heavy load from other sessions); no thermal

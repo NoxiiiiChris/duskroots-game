@@ -18,7 +18,11 @@ extends SceneTree
 
 const CAPTURE_FLAG := "--capture"
 const SCREEN := Vector2i(1280,720)
-const DELTA := 1.0/60.0
+## The physics rate (project.godot physics/common; PhysicsRate).
+const FPS := 30
+const DELTA := 1.0/FPS
+## The steps a stirred bar's front is watched (2 s).
+const ROCK_TICKS := 2*FPS
 const KINDS := ["glutkaefer","eisschnepfe","kieselmolch","erzknacker","hohlspinne","glimmfalter","slime","elemental_earth"]
 
 var checks := 0
@@ -84,7 +88,7 @@ func run() -> void:
 	# The fill is liquid: its front rocks around the level, wider after a blow.
 	var fronts := {}
 	var widest := 0.0
-	for tick in range(120):
+	for tick in range(ROCK_TICKS):
 		bars.step(DELTA,Vector3.ZERO)
 		for row in range(4):
 			var front := bars.front_of(0.5,42.0,row,1.0,0.0)

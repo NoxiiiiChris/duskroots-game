@@ -86,6 +86,7 @@ func step(delta: float, way: Vector3, gait: String, look: Vector3, hurried: bool
 	mob.global_position.y = before.y
 	# The footing guard keeps it on its plate (plate edges are no collision).
 	var moved := contact.guard(before)
+	contact.stepped(stride)
 	var wanted := Vector2(stride.x,stride.z).length()
 	if grounded and wanted>0.0:
 		var made := Vector2(moved.x,moved.z).length()

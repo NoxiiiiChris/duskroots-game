@@ -207,7 +207,8 @@ func _draw() -> void:
 			bosses += 1
 			continue
 		if camera==null: continue
-		var over: Vector3 = (entry.body as Node3D).global_position+Vector3.UP*(float(entry.head)+HEAD_GAP)
+		# Over the head where it is drawn (PhysicsRate), not its tick pose.
+		var over: Vector3 = (entry.body as Node3D).get_global_transform_interpolated().origin+Vector3.UP*(float(entry.head)+HEAD_GAP)
 		if camera.is_position_behind(over): continue
 		var at := (camera.unproject_position(over)*stretch/p).round()
 		_bar(Vector2(at.x-roundf(BAR.x*0.5),at.y-BAR.y),BAR,SEGMENTS,entry,alpha,SYMBOL,TEXT_SIZE,p)

@@ -14,7 +14,7 @@ extends SceneTree
 ##     hops free after half a second; a body pressed into a wall or into a
 ##     pit's corner, or kept in a pit it cannot climb, never does.
 ##
-## Run with `--fixed-fps 60` (one physics tick per frame).
+## Run with `--fixed-fps 30` (one physics tick per frame).
 ## `-- --report` prints each scenario's numbers, `--only=<prefix>` runs the
 ## scenarios whose name starts with it, `--trace` prints their ticks.
 
@@ -24,26 +24,29 @@ const PlayerScript := preload("res://scripts/gameplay/player.gd")
 const REPORT_FLAG := "--report"
 const ONLY_FLAG := "--only="
 const TRACE_FLAG := "--trace"
-const DELTA := 1.0/60.0
+## The physics rate (project.godot physics/common; PhysicsRate).
+const FPS := 30
+const DELTA := 1.0/FPS
 const WAIT_FRAMES := 4000
 const WAIT_MSEC := 90000
 const QUIET_FRAMES := 30
 const QUIET_MSEC := 600
-const SETTLE_TICKS := 20
+## (a third of a second)
+const SETTLE_TICKS := FPS/3
 ## The run of a scenario (ticks), of a walk over a narrow pit (it ends
 ## before the next pit), of a body in a wide pit, and how often a jumping
-## one jumps.
-const RUN_TICKS := 300
-const PIT_TICKS := 110
-const WIDE_PIT_TICKS := 240
-const JUMP_EVERY := 40
+## one jumps (5 s, 11/6 s, 4 s, 2/3 s).
+const RUN_TICKS := 5*FPS
+const PIT_TICKS := 11*FPS/6
+const WIDE_PIT_TICKS := 4*FPS
+const JUMP_EVERY := 2*FPS/3
 ## Ticks of walking away after a scenario, and how far that must carry (m)
 ## or, inside a pit the body cannot leave, this share of the room it has;
 ## ticks waited for a jump to land first.
-const AWAY_TICKS := 60
+const AWAY_TICKS := FPS
 const AWAY_METRES := 0.5
 const AWAY_ROOM_SHARE := 0.8
-const LAND_TICKS := 90
+const LAND_TICKS := 3*FPS/2
 ## A tick's real ground travel may exceed the ground speed by this share
 ## (the easing's last step, a contact's slide).
 const SPEED_TOLERANCE := 0.05
@@ -59,6 +62,12 @@ const OUT_HEIGHT := 0.05
 const CLIFF_STEPS := 6
 ## How far before a narrow pit's middle the body starts its walk across (m).
 const NARROW_RUN_UP := 1.0
+## A slow motion's scale (UltTempo), the ticks a walk is given to come to
+## speed and measured over, and how far its way's share may be off.
+const TIME_SCALE := 0.5
+const SCALE_RAMP_TICKS := FPS
+const SCALE_TICKS := FPS/3
+const SCALE_TOLERANCE := 0.05
 const HELD_ACTIONS: Array[String] = ["move_left","move_right","move_up","move_down","sprint"]
 ## What a scenario checks.
 const SPEED := "speed"
@@ -97,7 +106,50 @@ func run() -> void:
 	if failures==0:
 		for scenario: Dictionary in _scenarios():
 			if str(scenario.name).begins_with(only): await _play(scenario)
+		if only.is_empty():
+			await _check_time_scale()
+			await _check_shown_speed()
 	await _end()
+
+## The speed the body shows (its gait's choice: walk or run) is its way's
+## over its step, not over the whole tick (regression, Codex 2026-10-28: a
+## step's solver speed came out halved, a sprint stayed in the walk).
+func _check_shown_speed() -> void:
+	var row: Vector4i = StepStage.HOLE_ROWS[0]
+	var player: CharacterBody3D = app.player
+	_release_all()
+	_place(StepStage.column_point(Vector2i(row.x-8,row.z),0))
+	for tick in range(SETTLE_TICKS): await physics_frame
+	_press(Vector3.RIGHT,false)
+	for tick in range(SCALE_RAMP_TICKS/2): await physics_frame
+	_press(Vector3.RIGHT,true)
+	for tick in range(SCALE_RAMP_TICKS): await physics_frame
+	var shown: Vector3 = player.get("_actual")
+	_release_all()
+	var speed := Vector2(shown.x,shown.z).length()
+	check(absf(speed-player.run_speed())<=player.run_speed()*SPEED_TOLERANCE,"sprinting on from a walk it shows its run's speed (%.2f m/s, run %.2f)" % [speed,player.run_speed()])
+
+## In slow motion the body's way a tick follows the time scale (regression,
+## Codex 2026-10-28: the share of the tick each of its steps moved by
+## counted the scale twice: a quarter of the way at half the scale).
+func _check_time_scale() -> void:
+	var row: Vector4i = StepStage.HOLE_ROWS[0]
+	var start := StepStage.column_point(Vector2i(row.x-8,row.z),0)
+	var ways: Array[float] = []
+	for scale: float in [1.0,TIME_SCALE]:
+		_release_all()
+		_place(start)
+		for tick in range(SETTLE_TICKS): await physics_frame
+		Engine.time_scale = scale
+		_press(Vector3.RIGHT,false)
+		for tick in range(SCALE_RAMP_TICKS): await physics_frame
+		var from: Vector3 = app.player.global_position
+		for tick in range(SCALE_TICKS): await physics_frame
+		ways.append(Vector2(app.player.global_position.x-from.x,app.player.global_position.z-from.z).length())
+		Engine.time_scale = 1.0
+	_release_all()
+	var share := ways[1]/maxf(ways[0],0.0001)
+	check(absf(share-TIME_SCALE)<=SCALE_TOLERANCE,"at a time scale of %.2f the body walks that share of its way a tick (%.3f: %.3f m against %.3f m)" % [TIME_SCALE,share,ways[1],ways[0]])
 
 func _start() -> void:
 	_stage = load(STAGE)

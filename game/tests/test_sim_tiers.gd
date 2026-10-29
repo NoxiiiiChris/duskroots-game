@@ -19,7 +19,7 @@ extends SceneTree
 ##     2026-10-26);
 ##   * fails toward full rate: a creature never joined, the tiers switched
 ##     off or gone (every picture back on its body).
-## Run with `--fixed-fps 60` (one physics tick per frame).
+## Run with `--fixed-fps 30` (one physics tick per frame).
 
 const FRAMES := 60
 const SETTLE := 3

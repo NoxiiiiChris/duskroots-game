@@ -30,7 +30,7 @@ extends SceneTree
 ##     lights (EffectLights.MAX_LIGHTS at most); a leap's splash and a ripple
 ##     are wired.
 ##
-## Run with `--fixed-fps 60` (one physics tick per frame).
+## Run with `--fixed-fps 30` (one physics tick per frame).
 
 const STAGE_APP := "res://tests/fixtures/swim_stage_app.gd"
 const STAGE := "res://tests/fixtures/swim_stage.gd"
@@ -38,7 +38,8 @@ const WAIT_FRAMES := 4000
 const WAIT_MSEC := 90000
 const QUIET_FRAMES := 30
 const QUIET_MSEC := 600
-const FPS := 60
+## The physics rate (project.godot physics/common; PhysicsRate).
+const FPS := 30
 ## The kinds the checks use: one of each band, a resting one, a jumper and
 ## one big enough to wade with its back out on the ramp.
 const SURFACE_KIND := "fish_rudd"
@@ -47,20 +48,21 @@ const BOTTOM_KIND := "fish_wels"
 const WADER_KIND := "fish_carp"
 ## The fastest sprinter (the Frosthecht, 4.8 m/s).
 const SPRINTER_KIND := "fish_pike"
-## Ticks a fish is given to settle into its band, to swim across the lake,
-## to evade, to leap.
-const SETTLE_TICKS := 600
-const SWIM_TICKS := 900
-const EVADE_TICKS := 180
-const LEAP_TICKS := 120
-## Ticks a fish is given to turn to its way while hovering, and to meet a
-## body head-on.
-const TURN_TICKS := 120
-const HEAD_ON_TICKS := 600
-## Tolerances: a height (m), a pace's share, ticks of a beat.
+## Ticks a fish is given (10 s, 15 s, 3 s, 2 s) to settle into its band, to
+## swim across the lake, to evade, to leap.
+const SETTLE_TICKS := 10*FPS
+const SWIM_TICKS := 15*FPS
+const EVADE_TICKS := 3*FPS
+const LEAP_TICKS := 2*FPS
+## Ticks a fish is given (2 s, 10 s) to turn to its way while hovering, and
+## to meet a body head-on.
+const TURN_TICKS := 2*FPS
+const HEAD_ON_TICKS := 10*FPS
+## Tolerances: a height (m), a pace's share, ticks of a beat (the 100 ms beat
+## one tick either side).
 const HEIGHT_TOLERANCE := 0.03
 const PACE_SHARE := 0.15
-const BEAT_TICKS := Vector2i(5,7)
+const BEAT_TICKS := Vector2i(2,4)
 ## The beat (ms) and the world's water level on the stage.
 const BEAT_MS := 100.0
 const SURFACE := 0.0
@@ -77,13 +79,13 @@ const LEAP_MARGIN := 0.05
 const WADE_FROM := 0.6
 ## The look's kinds (a glowing one, a glowing school), how deep its fish are
 ## held above and below the limit (m), the members of its school, the ticks
-## for the look to show and its tolerance.
+## for the look to show (0.5 s) and its tolerance.
 const GLOW_KIND := "fish_trout"
 const GLOW_SCHOOL_KIND := "fish_cave_tetra"
 const SHALLOW_M := 0.5
 const DEEP_M := 1.6
 const SCHOOL_LIT := 3
-const LOOK_TICKS := 30
+const LOOK_TICKS := FPS/2
 ## Glowing fish past the effect lights' budget.
 const BUDGET_EXTRA := 4
 const LOOK_TOLERANCE := 0.02

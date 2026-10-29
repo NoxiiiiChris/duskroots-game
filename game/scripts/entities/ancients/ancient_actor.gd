@@ -336,8 +336,11 @@ func _step_clip(delta: float) -> void:
 ## The pose's time is up: the body travels what its planted foot did in it,
 ## then the next pose, the loop's first, the walk's next phase or the end.
 func _leave_pose() -> void:
+	var before := global_position
 	if walk.phase in [AncientWalk.Phase.START,AncientWalk.Phase.LOOP,AncientWalk.Phase.STOP]: walk.travel(GaitMotion.pose_travel(data,clip,pose).y)
 	elif clip in runtime.get("travel_clips",[]): walk.carry(GaitMotion.pose_travel(data,clip,pose).y)
+	# A pose's travel is a step, drawn at once (ActorContact.stepped).
+	contact.stepped(global_position-before)
 	if walk.phase==AncientWalk.Phase.LOOP and walk.loop_pose_done(): return
 	var last: bool = pose+1>=data.timing_ms[clip].size()
 	if last and not bool(data.loop.get(clip,false)):

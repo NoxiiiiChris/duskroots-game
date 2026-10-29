@@ -567,7 +567,10 @@ func _move(way: Vector3, delta: float) -> void:
 	if contact!=null:
 		var steered := contact.steer(Vector2(way.x,way.z)/delta,way.length())*delta
 		way = Vector3(steered.x,0.0,steered.y)
-	if not way.is_zero_approx(): move_and_collide(way)
+	if way.is_zero_approx(): return
+	move_and_collide(way)
+	# A pose's way is a step, drawn at once (ActorContact.stepped).
+	reset_physics_interpolation()
 
 ## The hop's height with the pose shown; leaving and meeting the ground is heard.
 func _set_height(texels: float) -> void:

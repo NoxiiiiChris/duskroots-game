@@ -397,6 +397,8 @@ func _walk(delta: float) -> void:
 	global_position.y = before.y
 	# The footing guard keeps it on its plate (plate edges are no collision).
 	contact.guard(before)
+	# A pounce's way is a flight, eased between ticks; a walk's is a step.
+	if state!=State.POUNCE: contact.stepped(stride)
 	var heading := walker.heading()
 	# What reads its pace (cover particles, a hop's speed) sees the gait's.
 	velocity = heading*walker.speed_of(walker.gait) if not walker.gait.is_empty() else Vector3.ZERO

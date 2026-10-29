@@ -13,8 +13,9 @@ extends SceneTree
 ## not prove equality with live play, and the stage has no base (bed, seat,
 ## ladder), no tool, no mobs and no streamed terrain.
 ##
-## Run with `--fixed-fps 60`: one physics tick and one frame per iteration,
-## so the sprite's clips advance in step with the body.
+## Run with `--fixed-fps 60 ... -- --physics-60`: one physics tick and one
+## frame per iteration at the record's rate, so the sprite's clips advance
+## in step with the body.
 ## `-- --record[=<absolute path>]` writes the record instead of comparing.
 ## A new golden record is written only after the user accepted the changed
 ## movement in a play test (user 2026-10-10); date and reason go into the
@@ -87,6 +88,11 @@ func _process(delta: float) -> bool:
 	return false
 
 func run() -> void:
+	# The golden record is the movement at 60 ticks a second: it is compared
+	# with the developer switch back to that rate (`-- --physics-60`,
+	# PhysicsRate) until the user releases a record at 30 Hz after a play
+	# test (user 2026-10-27: global 30 Hz physics).
+	if PhysicsRate.old: Engine.physics_ticks_per_second = PhysicsRate.OLD_TICKS
 	# The engine does not hand its own switches on: the frames are measured.
 	for frame in range(PROBE_FRAMES): await process_frame
 	check(_odd_frames==0 and Engine.physics_ticks_per_second==TICK_RATE,

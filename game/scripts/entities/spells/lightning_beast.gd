@@ -82,6 +82,8 @@ static func height_of(beast_spec: SpellSpec) -> float:
 
 func _ready() -> void:
 	top_level = true
+	# It flies by the physics tick: drawn between its ticks (PhysicsRate).
+	PhysicsRate.actor(self)
 	look.name = "Look"
 	add_child(look)
 	set_physics_process(false)
@@ -122,6 +124,7 @@ func launch(by: Node3D, by_actor: String, spells: SpellAuthority, beast_spec: Sp
 	_lock(target,picked)
 	state = State.RUNNING
 	global_position = from
+	reset_physics_interpolation()
 	look.launch(spec,from,heading,sprites,cast_id)
 	set_physics_process(true)
 

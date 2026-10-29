@@ -15,34 +15,39 @@ extends SceneTree
 ##   * deep water's lids let the player in and keep a mob out;
 ##   * dry ground never swims.
 ##
-## Run with `--fixed-fps 60` (one physics tick per frame).
+## Run with `--fixed-fps 30` (one physics tick per frame).
 
 const STAGE_APP := "res://tests/fixtures/swim_stage_app.gd"
 const STAGE := "res://tests/fixtures/swim_stage.gd"
 const PlayerScript := preload("res://scripts/gameplay/player.gd")
-const DELTA := 1.0/60.0
+## The physics rate (project.godot physics/common; PhysicsRate).
+const FPS := 30
+const DELTA := 1.0/FPS
 const WAIT_FRAMES := 4000
 const WAIT_MSEC := 90000
 const QUIET_FRAMES := 30
 const QUIET_MSEC := 600
-const SETTLE_TICKS := 30
+## (half a second)
+const SETTLE_TICKS := FPS/2
 ## How close the floating body keeps to its float depth (m), how close a
 ## measured speed comes to the wanted one (share), how close a stamina
 ## drain comes to its rate (share).
 const FLOAT_TOLERANCE := 0.05
 const SPEED_TOLERANCE := 0.04
 const DRAIN_TOLERANCE := 0.15
-## Ticks a swim is measured over, after this many to reach its speed.
-const MEASURE_TICKS := 60
-const RAMP_UP_TICKS := 60
-const WALK_TICKS := 360
-const KICK_TICKS := 90
-## Ticks a swimmer placed near a bank swims toward it, so it touches it.
-const APPROACH_TICKS := 40
+## Ticks a swim is measured over, after this many to reach its speed (1 s,
+## 1 s), a walk (6 s) and a jump key's push (1.5 s).
+const MEASURE_TICKS := FPS
+const RAMP_UP_TICKS := FPS
+const WALK_TICKS := 6*FPS
+const KICK_TICKS := 3*FPS/2
+## Ticks a swimmer placed near a bank swims toward it, so it touches it (2/3 s).
+const APPROACH_TICKS := 2*FPS/3
 ## Stamina left before the empty swim, and the ticks it swims in two halves
-## (both inside the recovery's delay once the bar is empty).
+## (both inside the recovery's delay once the bar is empty; half a second
+## each).
 const ALMOST_EMPTY := 1.0
-const EMPTY_TICKS := 30
+const EMPTY_TICKS := FPS/2
 const FALL_HEIGHT := 4.0
 ## A spot of plain ground far from all water.
 const DRY_SPOT := Vector3(4.0,0.0,4.0)

@@ -23,7 +23,9 @@ extends SceneTree
 ##     take_steady takes none; a blow without `status_mobs` changes nothing
 ##     for creatures (the mobs' blows as before).
 
-const FRAME := 1.0/60.0
+## The physics tick (project.godot physics/common; PhysicsRate): the bolt is
+## flown by hand at the tick its preview traces with.
+const FRAME := 1.0/30.0
 const MOB_RADIUS := 0.4
 
 ## A creature stand-in: it records what reaches it.

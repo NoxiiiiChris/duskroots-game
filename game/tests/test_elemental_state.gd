@@ -1,6 +1,6 @@
 extends SceneTree
 ## A warden's running fight handed to a late joiner (A4.8 boss rooms BR5,
-## user 2026-10-25), headless at a fixed 60 frames a second:
+## user 2026-10-25), headless at a fixed 30 frames a second:
 ##   * its state (ElementalState: mind, body, hands, fight, encounter), taken
 ##     in the middle of an attack and given to a fresh warden at the same
 ##     place, goes on alike: for each attack of the earth and the flame warden
@@ -47,7 +47,7 @@ func check(ok: bool, message: String) -> void:
 func run() -> void:
 	await process_frame
 	if not is_equal_approx(root.get_process_delta_time(),1.0/float(Engine.physics_ticks_per_second)):
-		print("ELEMENTAL STATE: run with --fixed-fps 60 (the fights step in frames)")
+		print("ELEMENTAL STATE: run with --fixed-fps 30 (the fights step in frames)")
 		quit(1)
 		return
 	var impacts := Traces.TraceImpacts.new()

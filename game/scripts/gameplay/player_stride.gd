@@ -38,7 +38,8 @@ const MAX_POSES_PER_STEP := 4
 ## A body that moved further than this in one step was set there (respawn).
 const TELEPORT_M := 1.0
 ## The feet's ground spot may lie this far behind or ahead of the body along
-## its way before it is pulled along (m): the body's way inside one physics step.
+## its way before it is pulled along (m): the body's way inside one of its
+## steps (60 a second at any physics rate, PhysicsRate.player_steps).
 const ANCHOR_SLACK_M := 0.12
 ## A body slower than this stands (m/s): a stop begins once it does.
 const STOPPED_PACE := 0.1

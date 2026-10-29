@@ -18,8 +18,9 @@ extends Node
 ## A creature asks at the top of its tick (step). Fail-safe: one this node
 ## has not placed in this tick, one in a world without it, and every one in a
 ## headless run (the tests; a server until A5 gives every player its sim
-## distance) runs at full rate. The global physics rate stays 60 Hz; the
-## player, projectiles and blows are no creatures and are never tiered.
+## distance) runs at full rate. The global physics rate is 30 Hz (user
+## 2026-10-27, PhysicsRate); the player, projectiles and blows are no
+## creatures and are never tiered.
 ## Scheduling only: what a creature does in its tick is its own.
 
 enum Tier {NEAR,MIDDLE,FROZEN}
@@ -29,7 +30,8 @@ const NODE_NAME := "SimTiers"
 ## The radii on the ground (m, user 2026-10-26: near the picture at the
 ## default zoom with its corners, middle to three chunks), the way past a
 ## radius a creature must come to change its tier back (no flapping at the
-## line), and every how many physics ticks a middle one ticks (user: 3).
+## line), and every how many physics ticks a middle one ticks (user: 3;
+## 2026-10-27 at 30 Hz still 3: every 100 ms, the world's beat).
 const NEAR_M := 24.0
 const MIDDLE_M := 48.0
 const HYSTERESIS_M := 1.0
@@ -173,6 +175,7 @@ func _physics_process(_delta: float) -> void:
 		var placed: Placement = creature.sim_tier
 		var tier: int = groups[placed.group] if placed.group!=0 else own[creature]
 		if tier==Tier.MIDDLE and placed.tier!=Tier.MIDDLE: placed.from = creature.global_position
+		if (tier==Tier.MIDDLE)!=(placed.tier==Tier.MIDDLE): _drawn_by(creature,tier)
 		placed.tier = tier
 		placed.placed = frame
 		if tier==Tier.MIDDLE or placed.offset!=Vector3.ZERO: _moving[creature.get_instance_id()] = true
@@ -274,6 +277,14 @@ func _show(creature: Creature, placed: Placement) -> void:
 	if placed.offset==Vector3.ZERO: placed.based = false
 
 ## Every creature back at full rate, its picture where its body stands.
+## Who draws `creature` between its ticks at `tier`: a middle one's picture
+## this node eases (_process), its body drawn where its tick left it; at
+## full rate and frozen the engine draws it between its physics ticks
+## (PhysicsRate). Either way it starts where it stands.
+static func _drawn_by(creature: Creature, tier: int) -> void:
+	creature.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF if tier==Tier.MIDDLE else Node.PHYSICS_INTERPOLATION_MODE_ON
+	creature.reset_physics_interpolation()
+
 func _release_all() -> void:
 	for id: int in _placed:
 		var creature := instance_from_id(id) as Creature
@@ -281,6 +292,7 @@ func _release_all() -> void:
 		var placed: Placement = _placed[id]
 		placed.offset = Vector3.ZERO
 		_show(creature,placed)
+		if placed.tier==Tier.MIDDLE: _drawn_by(creature,Tier.NEAR)
 		creature.sim_tier = null
 	_placed.clear()
 	_moving.clear()

@@ -148,6 +148,11 @@ func _write(data: PackedFloat32Array) -> void:
 func texture() -> ImageTexture:
 	return _texture
 
+## The shaders' clock at `now`, each drawn frame: the waves run on smoothly
+## between the physics ticks that publish their sources (PhysicsRate).
+func show_clock(now: float) -> void:
+	_bind(CLOCK,now)
+
 ## Sets the global shader parameter `parameter` (a test records it: the
 ## headless renderer keeps no globals).
 func _bind(parameter: StringName, value: Variant) -> void:

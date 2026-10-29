@@ -317,7 +317,15 @@ ones):
 - step sound by surface plus dust, snow or splash;
 - water (wading) and lava by one rule;
 - steps and falls are animated, no teleporting; companions teleport only at a
-  really far distance.
+  really far distance;
+- drawn between the physics ticks (30 Hz with Godot's physics interpolation
+  since 2026-10-27, `PhysicsRate`, `performance.md` §10): every creature is
+  switched on as it enters (`ActorContact.enter`), a walker's pose step is
+  drawn at once (`ActorContact.stepped`, user 2026-10-27: the step stays
+  hard, the planted foot never slides), a teleport too (`ActorContact.reset`);
+  a middle-tier creature is drawn where its tick left it and eased by
+  `SimTiers`. What follows a creature each frame (bars, bubbles, the cover's
+  push) reads where it is drawn (`get_global_transform_interpolated`).
 
 **Abilities act on the world, also as gameplay:** damage and knockback, cover
 and props react, terrain changes, water and lava react. Ancients only on the

@@ -168,7 +168,8 @@ func _process(delta: float) -> void:
 	var seen := {}
 	for index in range(mini(actors.size(),MAX_ACTORS)):
 		var actor: Node3D = actors[index]
-		var feet := actor.global_position
+		# Where it is drawn, between its physics ticks (PhysicsRate).
+		var feet := actor.get_global_transform_interpolated().origin
 		var push := float(actor.get_meta(PUSH_RADIUS_META,PUSH_METRES))
 		var id := actor.get_instance_id()
 		seen[id] = true
@@ -189,8 +190,9 @@ func _process(delta: float) -> void:
 		# Its contact shadow (shrinks while airborne) falls on the grass.
 		var shadow := actor.get("contact_shadow") as Node3D
 		if shadow!=null and shadow.is_inside_tree() and shadow.visible:
-			var at := shadow.global_position
-			var scale := shadow.global_transform.basis.get_scale()
+			var drawn := shadow.get_global_transform_interpolated()
+			var at := drawn.origin
+			var scale := drawn.basis.get_scale()
 			shadows[index] = Vector4(at.x,at.z,scale.x*0.5,scale.z*0.5)
 			widths[index] = maxf(push,scale.x*0.5)*SPRITE_WIDTH_SHARE
 		if actor.has_meta(DEPTH_WIDTH_META): widths[index] = float(actor.get_meta(DEPTH_WIDTH_META))
@@ -482,7 +484,12 @@ static func _body_height(actor: Node3D) -> float:
 ## How high a creature lifts its sprite above its feet (m).
 static func _sprite_lift(actor: Node3D) -> float:
 	var visual := actor.get("visual") as Node3D
-	return visual.position.y if visual!=null else 0.0
+	if visual==null: return 0.0
+	# Its height over its parent where both are drawn (PhysicsRate): a lift
+	# set at the ticks changes smoothly from frame to frame.
+	var parent := visual.get_parent() as Node3D
+	if parent==null: return visual.position.y
+	return visual.get_global_transform_interpolated().origin.y-parent.get_global_transform_interpolated().origin.y
 
 ## One burst of a set's "burst" tones thrown aside
 ## at `at`; the emitter frees itself when done.

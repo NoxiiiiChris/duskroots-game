@@ -59,6 +59,8 @@ static func head_of(actor: Node3D) -> float:
 	return DEFAULT_HEAD
 
 func _init() -> void:
+	# Animated each frame on its actor's drawn place: drawn as placed (PhysicsRate).
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	bubble = WorldBubble.new()
 	bubble.name = "Bubble"
 	bubble.art = BubbleArt.shared()

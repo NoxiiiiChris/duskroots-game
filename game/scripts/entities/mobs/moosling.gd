@@ -393,6 +393,7 @@ func _walk(delta: float, distance: float) -> void:
 	slide()
 	# The way really made, after the footing guard (plate edges are no collision).
 	var made := contact.guard(before)
+	contact.stepped(stride)
 	var heading := walker.heading()
 	# What reads its pace (cover particles, a hop's speed) sees the gait's.
 	velocity = heading*walker.speed_of(walker.gait) if not walker.gait.is_empty() else Vector3.ZERO

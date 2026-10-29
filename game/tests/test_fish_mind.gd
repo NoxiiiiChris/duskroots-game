@@ -24,7 +24,7 @@ extends SceneTree
 ##     while it fits, else it waits; the nearer group takes the farther's
 ##     place when the player comes near it, and a fish eaten stays gone when
 ##     its group comes back (regression, 3 fps in a world of many lakes).
-## Run with `--fixed-fps 60` (one physics tick per frame).
+## Run with `--fixed-fps 30` (one physics tick per frame).
 
 const STAGE_APP := "res://tests/fixtures/swim_stage_app.gd"
 const STAGE := "res://tests/fixtures/swim_stage.gd"
@@ -32,7 +32,8 @@ const WAIT_FRAMES := 4000
 const WAIT_MSEC := 90000
 const QUIET_FRAMES := 30
 const QUIET_MSEC := 600
-const FPS := 60
+## The physics rate (project.godot physics/common; PhysicsRate).
+const FPS := 30
 ## The kinds the checks use.
 const LONE_KIND := "fish_perch"
 const RESTING_KIND := "fish_wels"
@@ -43,31 +44,34 @@ const HUNTING_KIND := "fish_pike"
 const BY_DAY := 720
 const AT_NIGHT := 1320
 ## Ticks given to roam, to flee and come back, to lie down, to leap, for a
-## school to form, burst and gather, for a hunt, for a stranded fish.
-const ROAM_TICKS := 1200
-const TWIN_TICKS := 600
+## school to form, burst and gather, for a hunt, for a stranded fish (20 s,
+## 10 s, the flee time, 25 s, 10 s, 8 s, 15 s, 1 s, 25 s, 15 s, 1 s).
+const ROAM_TICKS := 20*FPS
+const TWIN_TICKS := 10*FPS
 const FLEE_TICKS := int(FishBrain.FLEE_S*FPS)
-const BACK_TICKS := 1500
-const REST_TICKS := 600
-const LEAP_TICKS := 480
-const SCHOOL_TICKS := 900
-const BURST_TICKS := 60
-const GATHER_TICKS := 1500
-const HUNT_TICKS := 900
-const SNAP_TICKS := 60
+const BACK_TICKS := 25*FPS
+const REST_TICKS := 10*FPS
+const LEAP_TICKS := 8*FPS
+const SCHOOL_TICKS := 15*FPS
+const BURST_TICKS := FPS
+const GATHER_TICKS := 25*FPS
+const HUNT_TICKS := 15*FPS
+const SNAP_TICKS := FPS
 ## The snap's body stands this far onto the shelf, the Frosthecht starts
 ## this far before it (m); the body's radius and height (m).
 const SNAP_MOB_IN := 0.25
 const SNAP_FROM := 1.6
 const MOB_RADIUS := 0.3
 const MOB_HEIGHT := 1.2
-const STRANDED_TICKS := 120
+const STRANDED_TICKS := 2*FPS
 ## The cap's test: a cap of two groups' worth less two, groups of four, a
 ## margin within the basin's and the lake's distance (about 17 m).
 const CAP_TEST := 6
 const CAP_GROUP := 4
 const CAP_MARGIN_M := 4.0
-const CAP_TICKS := int(FishSpawner.BALANCE_S*FPS)+5
+## The player is held the balance time and about 0.1 s over (5 ticks at 60 Hz,
+## 3 at 30 Hz).
+const CAP_TICKS := int(FishSpawner.BALANCE_S*FPS)+3
 ## A school keeps within this of its middle (m) and this aligned (the mean
 ## facing's length); it has burst when its spread grew by BURST_GROWTH.
 const SCHOOL_KEEP_M := 2.5

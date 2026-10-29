@@ -124,6 +124,8 @@ func _ready() -> void:
 	# Keep the project identifier stable for existing user:// saves.
 	get_window().title = "Duskroot"
 	Bindings.install()
+	# Only the actors are drawn between the physics ticks (PhysicsRate).
+	PhysicsRate.apply(self)
 	# Settings first: controls, audio and display are applied before the
 	# world, the player, audio playback or the menu exist.
 	# Test runners (SceneTree scripts) never read or write the player's file.
@@ -283,6 +285,7 @@ func open_world(target: WorldDescriptor, element: String = "") -> bool:
 		world_root.spawn_anchor_found.connect(_on_spawn_anchor)
 	player = Player.new()
 	player.name = "LocalRifthollow"
+	PhysicsRate.actor(player)
 	add_child(player)
 	player.actor_id = session.actor_id
 	session.voice_player(player)
@@ -471,6 +474,7 @@ func reset_position() -> void:
 	player.safe_spawn = player.position
 	player.velocity = Vector3.ZERO
 	last_safe_position = player.position
+	player.reset_physics_interpolation()
 
 ## The world found its spawn anchor (on a worker, SpawnSearch): the waiting
 ## player is parked over it, as open_world parks them.
@@ -502,6 +506,7 @@ func _physics_process(_delta: float) -> void:
 		player.position = last_safe_position
 		player.fall_watch.forget()
 		player.velocity = Vector3.ZERO
+		player.reset_physics_interpolation()
 
 ## One step of the open load request: the player is placed as soon as the
 ## spawn ground is verified; play starts when the job has finished every
@@ -547,13 +552,15 @@ func _process(delta: float) -> void:
 	if load_job!=null: load_job.poll()
 	_hide_loading_world()
 	if started and player!=null:
-		focus = focus.lerp(player.position+Vector3(0,0,-1),1.0-exp(-4.5*delta))
+		# The camera follows the figure where it is drawn (PhysicsRate).
+		var drawn := player.get_global_transform_interpolated().origin
+		focus = focus.lerp(drawn+Vector3(0,0,-1),1.0-exp(-4.5*delta))
 		var ult_framing := UltFraming.of(self,false)
 		if riftweave!=null and riftweave.framing.active():
 			# The Rissgeflecht frames the figure: its zoom and a shift, in steps.
 			camera.size = riftweave.framing.size(zoom_target)
 			var axes := camera.global_transform.basis
-			camera_shift = riftweave.framing.shift(axes.x,axes.y,camera.size,player.position,focus)
+			camera_shift = riftweave.framing.shift(axes.x,axes.y,camera.size,drawn,focus)
 		elif ult_framing!=null and ult_framing.active():
 			# An ult's moment keeps its whole spell in the picture (UltFraming).
 			var view := get_viewport().get_visible_rect().size

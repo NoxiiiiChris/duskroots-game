@@ -76,13 +76,14 @@ const WALL_MASK := PhysicsLayers.CLIFFS|PhysicsLayers.SOLID_PROPS|PhysicsLayers.
 const STILL_SPEED := 0.01
 const STILL_STEP := 0.001
 ## The water's surface over a 0.5 m terrain column it swims over or looks at
-## is read again after COLUMN_TICKS (the water model moves slowly), at most
+## is read again after COLUMN_S (the water model moves slowly), at most
 ## COLUMN_MEMORY of them kept; the bed is always read by a ray at the point
 ## itself (an edge under water can lie inside a terrain column, Codex
 ## 2026-10-26), under it where it stands kept as long while it has not moved
-## (a dug or filled bed shows within COLUMN_TICKS). Fish performance, user 2026-10-26: four column reads
-## a tick were most of a fish's cost.
-const COLUMN_TICKS := 6
+## (a dug or filled bed shows within COLUMN_S). Fish performance, user 2026-10-26: four column reads
+## a tick were most of a fish's cost. Counted in physics ticks (column_ticks:
+## 6 at 60 Hz, 3 at 30 Hz; PhysicsRate).
+const COLUMN_S := 0.1
 const COLUMN_MEMORY := 8
 ## Its jump's top: the belly this many body lengths over the surface.
 const JUMP_LENGTHS := 1.0
@@ -192,29 +193,33 @@ func takes(at: Vector3) -> bool:
 func _deep_enough(water: Vector2) -> bool:
 	return not is_nan(water.x) and water.x-water.y>=belly()+BELLY_CLEARANCE
 
+## The physics ticks of COLUMN_S at the physics rate.
+static func column_ticks() -> int:
+	return maxi(1,roundi(COLUMN_S*float(Engine.physics_ticks_per_second)))
+
 ## column() at `at` with the surface of its terrain column as read within
-## COLUMN_TICKS, the bed read at `at` itself.
+## COLUMN_S, the bed read at `at` itself.
 func _water_at(at: Vector3) -> Vector2:
 	return _under(at,_kept_surface(at))
 
 ## The column under it at `at`: the bed read there last while it has not
-## moved since and it was read within COLUMN_TICKS, else read anew.
+## moved since and it was read within COLUMN_S, else read anew.
 func _here(at: Vector3) -> Vector2:
 	var level := _kept_surface(at)
 	if is_nan(level): return Vector2(NAN,NAN)
-	if Engine.get_physics_frames()-_bed_frame>=COLUMN_TICKS or Vector2(at.x-_bed_here.x,at.z-_bed_here.y).length()>STILL_STEP: _keep_bed(at,_bed_at(at,level))
+	if Engine.get_physics_frames()-_bed_frame>=column_ticks() or Vector2(at.x-_bed_here.x,at.z-_bed_here.y).length()>STILL_STEP: _keep_bed(at,_bed_at(at,level))
 	return Vector2(NAN,NAN) if is_nan(_bed_here.z) else Vector2(level,_bed_here.z)
 
 func _keep_bed(at: Vector3, bed: float) -> void:
 	_bed_here = Vector3(at.x,at.z,bed)
 	_bed_frame = Engine.get_physics_frames()
 
-## _surface() of the terrain column `at` lies in, as read within COLUMN_TICKS.
+## _surface() of the terrain column `at` lies in, as read within COLUMN_S.
 func _kept_surface(at: Vector3) -> float:
 	var key := TerrainEdits.column_at(at.x,at.z)
 	var frame := Engine.get_physics_frames()
 	var held: Variant = _columns.get(key)
-	if held!=null and frame-int(held[1])<COLUMN_TICKS: return float(held[0])
+	if held!=null and frame-int(held[1])<column_ticks(): return float(held[0])
 	if _columns.size()>=COLUMN_MEMORY: _columns.clear()
 	var level := _surface(at)
 	_columns[key] = [level,frame]

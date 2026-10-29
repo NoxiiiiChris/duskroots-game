@@ -298,10 +298,10 @@ commands = [
     # A4.8 boss rooms BR5: a warden fights from its data alone where nothing
     # is drawn, the very fight of one that is shown (the creature trace's
     # scenario, its lines compared), its splinters flying unseen.
-    ('elemental-unseen-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_elemental_unseen.gd']),
+    ('elemental-unseen-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_elemental_unseen.gd']),
     # A4.8 boss rooms BR5: a warden's running fight handed to a late joiner
     # goes on as the host's; states that do not fit are refused whole.
-    ('elemental-state-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_elemental_state.gd']),
+    ('elemental-state-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_elemental_state.gd']),
     # A4.8: everything drawn in the world goes with the cave view and the
     # Riss-Sog (world pieces, the particle pool, creatures by their ground,
     # followed pieces, the creature shaders' raster line).
@@ -488,32 +488,34 @@ commands = [
     # from there.
     ('spawn-place-tests', ['--headless', '--script', 'res://tests/test_spawn_place.gd']),
     # The player's trajectory (player simulation plan, P1): scripted input on
-    # a fixed stage against the golden record; one tick per frame.
-    ('player-motion-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_motion.gd']),
+    # a fixed stage against the golden record; one tick per frame at the
+    # record's 60 ticks (PhysicsRate.OLD_SWITCH; the body steps at 60 a
+    # second at the game's 30 Hz too).
+    ('player-motion-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_motion.gd', '--', '--physics-60']),
     # Movement package II: the step hop, narrow holes and caught bodies on
     # real terrain, and swimming; one tick per frame.
-    ('player-step-speed-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_step_speed.gd']),
-    ('player-swim-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_swim.gd']),
+    ('player-step-speed-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_player_step_speed.gd']),
+    ('player-swim-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_player_swim.gd']),
     # The mobs' part of it (2026-10-25): narrow holes walked over by every
     # mob; deep water's lids, a shoved mob floating sunk and paddling ashore
     # past blocked banks (a real Slime too), the water form, the tint.
-    ('mob-footing-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_mob_footing.gd']),
-    ('mob-water-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_mob_water.gd']),
+    ('mob-footing-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_mob_footing.gd']),
+    ('mob-water-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_mob_water.gd']),
     # Living water (fish F1/F2, 2026-10-25): every fish export loads with its
     # forms, swim table and released sheets; the swimming body keeps its band,
     # the beat and the water (banks, wading, head-on bodies, a leap's reach).
     ('fish-library-tests', ['--headless', '--script', 'res://tests/test_fish_libraries.gd']),
-    ('fish-swim-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_fish_swim.gd']),
+    ('fish-swim-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_swim.gd']),
     # Where wild fish live (F3): the chunk plan by the waters table, a cave's
     # lake for the cave kinds only, the spawner settling them in their band.
-    ('fish-habitat-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_fish_habitat.gd']),
+    ('fish-habitat-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_habitat.gd']),
     # A fish's mind and its school (F4): roaming, fleeing and coming back,
     # rest by day, leaps, a school's shape, a predator's meal.
-    ('fish-mind-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_fish_mind.gd']),
+    ('fish-mind-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_mind.gd']),
     # A fish's health, hits and drops (F6): classes by length, the fall's
     # bones and scale, the nine materials and their icons, blows, the aim and
     # flights finding a fish, its flight, defeat and credit; its sounds.
-    ('fish-vitals-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_fish_vitals.gd']),
+    ('fish-vitals-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_vitals.gd']),
     # The fish stage (F7): the nearest lake with a deep part, its shore, every
     # form in groups within reach, no mob or wild fish, predators fed.
     ('fish-stage-tests', ['--headless', '--script', 'res://tests/test_fish_stage.gd']),
@@ -521,7 +523,7 @@ commands = [
     # tick, the middle every third in even slots going as far, frozen beyond
     # and woken, the picture eased with no jump, the exemptions, groups in
     # step, full rate when the tiers are off or gone.
-    ('sim-tier-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_sim_tiers.gd']),
+    ('sim-tier-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_sim_tiers.gd']),
     # The rescue hop's way (regression, Codex 2026-10-24): a low ceiling
     # flattens it, a wall between rules the place out.
     ('player-unstuck-arc-tests', ['--headless', '--script', 'res://tests/test_player_unstuck_arc.gd']),
@@ -547,7 +549,7 @@ commands = [
     # The spell resolver: focus-form shapes, modifiers, a cast's snapshot, spell numbers in texts.
     ('spell-resolver-tests', ['--headless', '--script', 'res://tests/test_spell_resolver.gd']),
     ('spell-bolt-tests', ['--headless', '--script', 'res://tests/test_spell_bolt.gd']),
-    ('spell-cast-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_spell_cast.gd']),
+    ('spell-cast-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_spell_cast.gd']),
     ('spell-sprites-tests', ['--headless', '--script', 'res://tests/test_spell_sprites.gd']),
     ('spell-fx-tests', ['--headless', '--script', 'res://tests/test_spell_fx.gd']),
     # The rift lightning: its look, its leader, beats built ahead, steady past the flash budget.
