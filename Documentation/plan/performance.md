@@ -1908,7 +1908,11 @@ in `~/godot-build/readings/2026-10-29/` (release, lake world
 runs from one process step to the next: its process, flush and render are
 the frame before's, its physics the next frame's; an engine iteration (what
 reaches the screen) is a row's physics with the next row's other phases
-(reduce by iteration, never by row, when phases are paired).
+(reduce by iteration, never by row, when phases are paired). The counts
+below: iteration i = physics scripts + physics server of row i + process
+scripts + flush + render + idle of row i+1, rows from 8 s on (`at_ms` >=
+8000), "with a tick" by row i's `ticks`, its world step row i+1's
+`step_ms`; the CSVs of each label beside its log.
 
 1. Render spikes. A probe release build with the compile print and the
    frame probe (`DUSK_FRAME_PROBE`) read no shader compiled in play over two
