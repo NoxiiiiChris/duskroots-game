@@ -471,6 +471,10 @@ commands = [
     # A4.8 part 8 package 8: faces on a seed's real walls (a natural wall
     # drawn inside its columns is a side face of its rock, not the crown).
     ('face-anchor-tests', ['--headless', '--script', 'res://tests/test_face_anchor.gd']),
+    # A4.8 phase end audio (user 2026-10-29): the falls' landings, the steam,
+    # fill and drain sounds, and the cave's and deep ground's ambience.
+    ('a48-sound-tests', ['--headless', '--script', 'res://tests/test_a48_sounds.gd']),
+    ('cave-ambience-tests', ['--headless', '--script', 'res://tests/test_cave_ambience.gd']),
     # Locomotion rework (complete 2026-10-09): each mob led through its gaits
     # outside a world (paces against its gait table, only planned clips, turns,
     # changes, its fight); the Slime's also guards its forms and both shaders.
