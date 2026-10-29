@@ -65,9 +65,10 @@ static func create(size: Vector2, strong_core: bool = false) -> ContactShadow:
 	return shadow
 
 ## height: owner elevation above ground in metres. The ellipse shrinks and
-## fades in hard steps (pixel look), never smoothly.
-func follow(height: float) -> void:
+## fades in hard steps (pixel look), never smoothly; never fainter than the
+## step `faintest` (FADES).
+func follow(height: float, faintest: int = FADES.size()-1) -> void:
 	var shrink := clampf(1.0-height*0.35,0.45,1.0)
 	scale = Vector3(base_size.x*shrink,1,base_size.y*shrink)
-	var fade := 0 if height<0.35 else (1 if height<1.2 else 2)
+	var fade := mini(0 if height<0.35 else (1 if height<1.2 else 2),faintest)
 	material_override = material(strong,fade)

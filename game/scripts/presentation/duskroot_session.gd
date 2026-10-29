@@ -33,8 +33,9 @@ const SOLO_ACTOR := "local"
 var actor_id := SOLO_ACTOR
 ## The climate whose water and open air chill (TerracedWorldGenerator.BIOMES).
 const COLD_CLIMATE := "snow"
-## The notes for an edge the pull-up did not grab (PlayerLedge.refused).
-const LEDGE_NOTES := {PlayerLedge.NO_ROOM:"LEDGE_NO_ROOM",PlayerLedge.TOO_HIGH:"LEDGE_TOO_HIGH",PlayerLedge.NO_ENERGY:"TOOL_NO_ENERGY"}
+## The notes for an edge the pull-up did not grab (PlayerLedge.refused) and
+## for wings the flight did not open (PlayerFlight.refused).
+const LEDGE_NOTES := {PlayerLedge.NO_ROOM:"LEDGE_NO_ROOM",PlayerLedge.TOO_HIGH:"LEDGE_TOO_HIGH",PlayerLedge.NO_ENERGY:"TOOL_NO_ENERGY",PlayerFlight.UNDERGROUND:"FLIGHT_UNDERGROUND"}
 ## The wind shown here (WorldWind): eased towards what the authority's seed,
 ## minute and weather ask for; scripts that move with the air read it here.
 var wind := WorldWind.new()
@@ -212,6 +213,9 @@ func _physics_process(delta: float) -> void:
 			return vitals.rift_energy if vitals!=null else 0.0
 		app.player.unlocks = MovementUnlocks.from_switch()
 		app.player.ledge.refused.connect(_on_ledge_refused)
+		# The flight's wings stay shut under ground (user 2026-10-29).
+		app.player.flight.refused.connect(_on_ledge_refused)
+		app.player.flight.underground = func() -> bool: return PlayerFlight.below_ground(app.spaces!=null and app.spaces.in_cave(),app.world_root,app.player.global_position)
 	if not app.player.fell.is_connected(_on_player_fell): app.player.fell.connect(_on_player_fell)
 	if not world.player_hurt.is_connected(_on_player_hurt):
 		world.player_hurt.connect(_on_player_hurt)

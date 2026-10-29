@@ -16,6 +16,8 @@ const SPRITE_SHADER := preload("res://art/shaders/character/dr_character_sprite.
 const OCCLUDED_SHADER := preload("res://art/shaders/character/dr_character_occluded.gdshader")
 ## Farthest drop the ground blob shadow follows (m).
 const SHADOW_REACH := 6.0
+## The faintest step of that shadow while the body flies (ContactShadow.FADES).
+const FLIGHT_SHADOW_FADE := 1
 const IDLE_BREATH_CYCLES_PER_SECOND := 0.32
 ## The optical recoil (spells improvement plan, package 4a; user 2026-10-21):
 ## as a projectile leaves the hand the drawing jolts this many whole texels on
@@ -111,7 +113,9 @@ func report_missing_assets_once() -> void:
 
 ## The blob shadow stays on the ground under the player (A4 shadow decision
 ## 2026-09-27): airborne it lies where the feet will land and shrinks and
-## fades in steps with the height; beyond SHADOW_REACH it is gone.
+## fades in steps with the height; beyond SHADOW_REACH it is gone. In flight
+## it marks the ground under the body down to the flight's reach, never
+## fainter than its middle step (user 2026-10-29: a marker on the ground).
 func update_contact_shadow() -> void:
 	if player.contact_shadow==null: return
 	if player.grounded() and (not player.jump_active or player.jump_windup):
@@ -120,13 +124,14 @@ func update_contact_shadow() -> void:
 		player.contact_shadow.follow(0.0)
 		return
 	var from: Vector3 = player.global_position+Vector3.UP*0.1
-	var query := PhysicsRayQueryParameters3D.create(from,from+Vector3.DOWN*SHADOW_REACH,PhysicsLayers.GROUND|PhysicsLayers.STRUCTURES,[player.get_rid()])
+	var flying: bool = player.flight.active
+	var query := PhysicsRayQueryParameters3D.create(from,from+Vector3.DOWN*(PlayerFlight.GROUND_REACH if flying else SHADOW_REACH),PhysicsLayers.GROUND|PhysicsLayers.STRUCTURES,[player.get_rid()])
 	var hit: Dictionary = player.get_world_3d().direct_space_state.intersect_ray(query)
 	player.contact_shadow.visible = not hit.is_empty()
 	if hit.is_empty(): return
 	var ground: Vector3 = hit.position
 	player.contact_shadow.global_position.y = ground.y+0.03
-	player.contact_shadow.follow(player.global_position.y-ground.y)
+	player.contact_shadow.follow(player.global_position.y-ground.y,FLIGHT_SHADOW_FADE if flying else ContactShadow.FADES.size()-1)
 
 func sync_occlusion() -> void:
 	if not player.visual_assets_ready or outline==null or player.visual==null:

@@ -1,0 +1,534 @@
+extends SceneTree
+## The rift wings' flight (movement package III, user 2026-10-29,
+## plan/flight.md), headless in the real app on LedgeStage with runtime v8's
+## wing clips:
+##   * locked (no unlock), a second press in the air opens nothing;
+##   * unlocked, the second press in the air opens the wings (no beat, no
+##     beat's cost), ends the jump's arc and hangs the wings' lightning;
+##     a press on the ground is a jump as ever;
+##   * beats lift the body for 8 rift energy each, never higher than 12 m
+##     over the ground under it; presses closer than the beat interval are
+##     no beat;
+##   * the held key sinks at 1 m/s; the flight drains 3 rift energy a second;
+##     it flies at most 6 m/s;
+##   * in flight the camera aims between the figure and the ground, and the
+##     ground shadow marks the ground far below;
+##   * the key let go folds the wings and the body dives; caught by a beat it
+##     lands softly; folded down to the ground it is hurt from where the
+##     wings folded;
+##   * an empty pool, a staggering blow, water and coming under ground end
+##     it; under ground the wings never open (refused); under ground is a
+##     cave's space or a tunnel's roof, never the open land above it;
+##   * folded, a press without a beat's energy keeps them folded (Codex
+##     2026-10-29);
+##   * the held jump key from the tower still glides with the umbrella, and
+##     a fresh press opens the wings instead;
+##   * the rift tool rests in flight;
+##   * the unlocks keep the flight in their data.
+##
+## Run with `--fixed-fps 60`. Its waits are seconds counted in physics ticks
+## at the rate the run has (30 Hz, or 60 with `-- --physics-60`).
+
+const STAGE_APP := "res://tests/fixtures/ledge_stage_app.gd"
+const STAGE := "res://tests/fixtures/ledge_stage.gd"
+const WAIT_FRAMES := 4000
+const WAIT_MSEC := 90000
+const QUIET_FRAMES := 30
+const QUIET_MSEC := 600
+const SETTLE_S := 0.5
+## Open level ground west of the blocks, flown along +z.
+const OPEN := Vector3(4.0,0.0,4.0)
+## The time from a jump's take-off (its crouch done) to the press that opens
+## the wings (s).
+const OPEN_AFTER_S := 0.15
+## Beats are pressed this far apart (s; over PlayerFlight.BEAT_INTERVAL).
+const BEAT_EVERY_S := 0.35
+## Beats pressed toward the height limit, and how close the top comes to it.
+const CLIMB_BEATS := 16
+const LIMIT_SLACK := 0.2
+const LIMIT_REACHED := 1.0
+## The hold measured after a climb: settle, then measure (s).
+const HOLD_SETTLE_S := 1.0
+const HOLD_MEASURE_S := 0.6
+const SINK_TOLERANCE := 0.05
+const DRAIN_TOLERANCE := 0.15
+const ENERGY_TOLERANCE := 0.3
+## The ground speed: input held this long, then measured (s).
+const SPEED_SETTLE_S := 1.0
+const SPEED_SLACK := 0.05
+## The tunnel of the under-ground check: floor and ceiling (steps) and how
+## far over its floor or roof a body is put (steps).
+const TUNNEL_FLOOR := 20
+const TUNNEL_CEILING := 30
+const TUNNEL_LIFT := 4
+## Rift energy under a beat's cost.
+const LOW_ENERGY := 4.0
+## A dive is folded at about this height (m) and let fall.
+const DIVE_HEIGHT := 8.0
+const DOWN_S := 20.0
+const HEALTH_TOLERANCE := 0.5
+## The camera aims at least this far under the flying figure (m) at DIVE_HEIGHT.
+const CAMERA_UNDER := 2.0
+## Seconds the camera is given to ease toward its aim.
+const CAMERA_EASE_S := 1.0
+const LOOK_REST_S := 0.7
+const HELD_ACTIONS: Array[String] = ["move_left","move_right","move_up","move_down","sprint","jump"]
+
+var checks := 0
+var failures := 0
+var app: Node
+var _stage: GDScript
+var _refusals: Array[StringName] = []
+## Rift energy the body was granted (counted where it asks for it).
+var _spent := 0.0
+var _spender: Callable
+var _reader: Callable
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error("FAIL: "+message)
+
+func run() -> void:
+	await _start()
+	if failures==0:
+		_check_data()
+		_check_below_ground()
+		await _check_locked()
+		await _check_open()
+		await _check_climb()
+		await _check_hold_and_speed()
+		await _check_dive()
+		await _check_ends()
+		await _check_underground()
+		await _check_glide_kept()
+	await _end()
+
+func _start() -> void:
+	_stage = load(STAGE)
+	app = Node3D.new()
+	app.set_script(load(STAGE_APP))
+	root.add_child(app)
+	await process_frame
+	check(str(app.catalogue_root).begins_with("user://duskroot_test_runs"),"a test run never uses the player's worlds")
+	app.begin()
+	var waited := Time.get_ticks_msec()
+	for frame in range(WAIT_FRAMES):
+		await process_frame
+		if app.started or Time.get_ticks_msec()-waited>WAIT_MSEC: break
+	check(app.world_ready and app.started and app.world_root.get_script()==_stage,"the stage is open and play has started")
+	await _ticks(_count(SETTLE_S))
+	check(app.player.unlocks!=null and not app.player.unlocks.flight,"without the test switch the flight is locked")
+	for clip: String in [app.player.flight.clip(),app.player.flight.opening()]:
+		for facing: String in OctantFacing.DIRECTIONS:
+			check(app.player.visual.sprite_frames.has_animation(clip+"_"+facing),"the clip %s_%s exists" % [clip,facing])
+	app.player.flight.refused.connect(func(reason: StringName) -> void: _refusals.append(reason))
+	_spender = app.player.rift_spender
+	_reader = app.player.rift_reader
+	check(_spender.is_valid() and _reader.is_valid(),"the session hands the body its rift energy")
+	app.player.rift_spender = func(cost: float) -> bool:
+		var granted: bool = _spender.call(cost)
+		if granted: _spent += cost
+		return granted
+
+func _end() -> void:
+	_release_all()
+	if app!=null:
+		for player: Node in app.find_children("*","AudioStreamPlayer",true,false)+app.find_children("*","AudioStreamPlayer3D",true,false):
+			player.call("stop")
+		app.queue_free()
+	app = null
+	_stage = null
+	var quiet_from := Time.get_ticks_msec()
+	var frame := 0
+	while frame<QUIET_FRAMES or Time.get_ticks_msec()-quiet_from<QUIET_MSEC:
+		frame += 1
+		await process_frame
+	print("PLAYER FLIGHT TESTS: %d checks, %d failures" % [checks,failures])
+	quit(1 if failures else 0)
+
+# --- the checks -----------------------------------------------------------------
+
+## The unlocks carry the flight in their data; a record without it is refused.
+func _check_data() -> void:
+	var open := MovementUnlocks.all()
+	check(open.flight,"everything open includes the flight")
+	var back := MovementUnlocks.from_data(open.as_data())
+	check(back!=null and back.flight and back.glide and back.pullup_tier==MovementUnlocks.MAX_TIER,"the flight survives the unlocks' data")
+	check(MovementUnlocks.from_data({"pullup_tier":0,"glide":false,"flight":"yes"})==null,"a flight that is no bool is refused")
+
+## Under ground: a cave's space, or a tunnel's roof over the feet; the
+## land above the tunnel and a world without hollows are open air.
+func _check_below_ground() -> void:
+	var world := GeneratedWorld.new()
+	var authority := TerrainEditAuthority.new()
+	authority.hollows = TerrainHollows.new()
+	var column := Vector2i(10,10)
+	authority.hollows.set_spans(column,PackedInt32Array([TUNNEL_FLOOR,TUNNEL_CEILING]),1)
+	world.authority = authority
+	world.ground = WorldGround.create(world)
+	var x := (float(column.x)+0.5)*TerrainEdits.COLUMN_METRES
+	var z := (float(column.y)+0.5)*TerrainEdits.COLUMN_METRES
+	var inside := Vector3(x,float(TUNNEL_FLOOR+TUNNEL_LIFT)*TerrainEdits.STEP_METRES,z)
+	var above := Vector3(x,float(TUNNEL_CEILING+TUNNEL_LIFT)*TerrainEdits.STEP_METRES,z)
+	check(PlayerFlight.below_ground(false,world,inside),"in a tunnel under its roof the body is under ground")
+	check(not PlayerFlight.below_ground(false,world,above),"on the land above the tunnel it is not")
+	check(PlayerFlight.below_ground(true,world,above),"in a cave's space it is")
+	check(not PlayerFlight.below_ground(false,app.world_root,OPEN),"a world without hollows is open air")
+	world.free()
+
+## Locked: the second press in the air opens nothing.
+func _check_locked() -> void:
+	_unlock(false,false)
+	await _place(OPEN)
+	var opened: int = app.player.flight.opened
+	await _take_off()
+	check(app.player.flight.opened==opened and not app.player.flight.active,"locked: a second press in the air opens no wings")
+	await _until_grounded(_count(DOWN_S))
+
+## The second press opens the wings: no beat and its cost, the jump's arc
+## ends, the wings' lightning hangs under the player.
+func _check_open() -> void:
+	_unlock(true,false)
+	_rest()
+	await _place(OPEN)
+	var player = app.player
+	var opened: int = player.flight.opened
+	var beats: int = player.flight.beats
+	var before := _spent
+	await _take_off()
+	check(player.flight.opened==opened+1 and player.flight.active and player.flight.spread(),"the second press in the air opens the wings")
+	check(player.flight.beats==beats,"opening the wings is no beat")
+	check(_spent-before<PlayerFlight.BEAT_COST*0.5,"opening the wings costs no beat (spent %.2f)" % (_spent-before))
+	check(not player.jump_active,"the flight ends the jump's arc")
+	# The rift tool rests in flight (the stage builds none: a bare one asks
+	# the same gate that drops a stroke let go in the air, Codex 2026-10-29).
+	var tool := RiftTool.new()
+	tool.app = app
+	check(tool._body_refused() and tool.message==DuskrootLocale.t("TOOL_FLYING"),"in flight the rift tool rests (%s)" % tool.message)
+	await _ticks(2)
+	var look := player.get_node_or_null(GlideLightning.NODE_NAME) as GlideLightning
+	check(look!=null and look.shape()==look.wings,"the flight hangs the wings' rift lightning under the player")
+	await _until_grounded(_count(DOWN_S))
+	check(not player.flight.active,"the ground ends the flight")
+	check(not tool._body_refused(),"landed, the rift tool works again")
+	tool.free()
+	if look!=null:
+		await _ticks(_count(LOOK_REST_S))
+		check(look.phase==GlideLightning.Phase.IDLE,"landed, the wings tear and rest dark")
+	# A press on the ground stays a jump.
+	opened = player.flight.opened
+	await _press_jump()
+	await _ticks(2)
+	check(player.flight.opened==opened and player.jump_active,"a press on the ground is a jump")
+	await _until_grounded(_count(DOWN_S))
+
+## Beats lift the body for their energy up to the height limit, and no
+## higher; a beat too soon is none.
+func _check_climb() -> void:
+	_unlock(true,false)
+	_rest()
+	await _place(OPEN)
+	await _take_off()
+	Input.action_press("jump")
+	var player = app.player
+	# One beat: its cost and its lift.
+	var beats: int = player.flight.beats
+	var before := _spent
+	await _press_jump()
+	await _ticks(1)
+	check(player.flight.beats==beats+1 and player.velocity.y>0.0,"a beat lifts the body (%.2f m/s)" % player.velocity.y)
+	var drained := PlayerFlight.ENERGY_PER_SECOND/float(Engine.physics_ticks_per_second)*2.0
+	check(absf(_spent-before-PlayerFlight.BEAT_COST)<=drained+ENERGY_TOLERANCE,"a beat costs %.0f rift energy (spent %.2f)" % [PlayerFlight.BEAT_COST,_spent-before])
+	# A press right after it is no beat.
+	await _press_jump()
+	await _ticks(1)
+	check(player.flight.beats==beats+1,"a press closer than the beat interval is no beat")
+	# Toward the limit with energy to spare.
+	_free_energy()
+	var top := 0.0
+	for beat in range(CLIMB_BEATS):
+		await _ticks(_count(BEAT_EVERY_S))
+		await _press_jump()
+		top = maxf(top,player.global_position.y)
+	for tick in range(_count(BEAT_EVERY_S*2.0)):
+		await physics_frame
+		top = maxf(top,player.global_position.y)
+	check(top<=PlayerFlight.MAX_HEIGHT+LIMIT_SLACK,"the wings lift no higher than %.0f m over the ground (top %.2f)" % [PlayerFlight.MAX_HEIGHT,top])
+	check(top>=PlayerFlight.MAX_HEIGHT-LIMIT_REACHED,"beats reach the height limit (top %.2f)" % top)
+	_real_energy()
+	_release_all()
+	await _until_grounded(_count(DOWN_S))
+
+## The held key sinks at 1 m/s and drains 3 a second; with input it flies
+## at 6 m/s, never faster; the camera aims under the figure and the shadow
+## marks the ground.
+func _check_hold_and_speed() -> void:
+	_unlock(true,false)
+	_rest()
+	await _place(OPEN)
+	await _climb_to(DIVE_HEIGHT)
+	var player = app.player
+	await _ticks(_count(HOLD_SETTLE_S))
+	var from := _spent
+	var sink: Array[float] = []
+	for tick in range(_count(HOLD_MEASURE_S)):
+		await physics_frame
+		sink.append(-player.velocity.y)
+	var seconds := float(_count(HOLD_MEASURE_S))/float(Engine.physics_ticks_per_second)
+	var want := PlayerFlight.ENERGY_PER_SECOND*seconds
+	check(absf(_spent-from-want)<=want*DRAIN_TOLERANCE+ENERGY_TOLERANCE*0.5,"the flight drains %.2f rift energy in %.2f s (%.2f)" % [want,seconds,_spent-from])
+	check(not sink.is_empty() and absf(sink.min()-PlayerFlight.SINK_SPEED)<SINK_TOLERANCE and absf(sink.max()-PlayerFlight.SINK_SPEED)<SINK_TOLERANCE,"spread wings sink at %.1f m/s (%s..%s)" % [PlayerFlight.SINK_SPEED,sink.min(),sink.max()])
+	await _ticks(_count(CAMERA_EASE_S))
+	var y: float = player.global_position.y
+	check(app.focus.y<y-CAMERA_UNDER,"in flight the camera aims under the figure (focus %.2f, figure %.2f)" % [app.focus.y,y])
+	var shadow: ContactShadow = player.contact_shadow
+	check(shadow!=null and shadow.visible and absf(shadow.global_position.y-ContactShadow.GROUND_LIFT)<0.1,"the shadow marks the ground %.1f m under the flying figure" % y)
+	check(shadow!=null and shadow.material_override==ContactShadow.material(false,PlayerFigure.FLIGHT_SHADOW_FADE),"in flight the shadow is no fainter than its middle step")
+	_press(Vector3.BACK)
+	await _ticks(_count(SPEED_SETTLE_S))
+	var flat: Array[float] = []
+	for tick in range(_count(HOLD_MEASURE_S)):
+		await physics_frame
+		flat.append(Vector2(player.velocity.x,player.velocity.z).length())
+	check(not flat.is_empty() and absf(flat.min()-PlayerFlight.SPEED)<SPEED_SLACK and flat.max()<=PlayerFlight.SPEED+SPEED_SLACK,"it flies at %.1f m/s (%s..%s)" % [PlayerFlight.SPEED,flat.min(),flat.max()])
+	_release_all()
+	await _until_grounded(_count(DOWN_S))
+
+## Let go, the wings fold and the body dives; a beat catches it and the
+## landing is soft; folded to the ground it is hurt from the fold.
+func _check_dive() -> void:
+	_unlock(true,false)
+	_rest()
+	_free_energy()
+	await _place(OPEN)
+	var before := _vitals().health
+	await _climb_to(DIVE_HEIGHT)
+	var player = app.player
+	Input.action_release("jump")
+	await _ticks(_count(PlayerFlight.FOLD_AFTER+0.1))
+	check(player.flight.active and player.flight.folded and player.velocity.y<-PlayerFlight.SINK_SPEED,"let go, the wings fold and the body dives (%.2f m/s)" % player.velocity.y)
+	await _press_jump()
+	await _ticks(1)
+	check(player.flight.spread(),"a press beats the folded wings open again")
+	# Folded again, a press without a beat's energy keeps them folded.
+	_real_energy()
+	Input.action_release("jump")
+	await _ticks(_count(PlayerFlight.FOLD_AFTER+0.1))
+	_vitals().rift_energy = LOW_ENERGY
+	_refusals.clear()
+	await _press_jump()
+	await _ticks(1)
+	check(player.flight.folded and _refusals.size()==1 and _refusals[0]==PlayerFlight.NO_ENERGY,"folded, a press without a beat's energy keeps the wings folded (%s)" % [_refusals])
+	_free_energy()
+	await _ticks(_count(PlayerFlight.BEAT_INTERVAL))
+	await _press_jump()
+	await _ticks(1)
+	check(player.flight.spread(),"with energy a press opens them again")
+	await _until_grounded(_count(DOWN_S))
+	check(absf(before-_vitals().health)<HEALTH_TOLERANCE,"a dive caught by the wings lands softly (lost %.2f)" % (before-_vitals().health))
+	# Folded down to the ground: hurt from where the wings folded.
+	_rest()
+	await _place(OPEN)
+	before = _vitals().health
+	await _climb_to(DIVE_HEIGHT)
+	Input.action_release("jump")
+	# The fall counts from the highest point after the wings folded.
+	var top: float = player.global_position.y
+	for tick in range(_count(DOWN_S)):
+		await physics_frame
+		top = maxf(top,player.global_position.y)
+		if player.grounded(): break
+	await _ticks(2)
+	check(not player.flight.active,"the dive ends on the ground")
+	await _ticks(_count(SETTLE_S))
+	var lost: float = before-_vitals().health
+	var want: float = FallDamage.share(top,FallDamage.Ground.HARD)*_vitals().health_max
+	check(lost>HEALTH_TOLERANCE and absf(lost-want)<=_vitals().health_max*0.06,"folded from %.1f m the dive costs about %.1f (%.1f)" % [top,want,lost])
+	_real_energy()
+	_rest()
+
+## An empty pool, a staggering blow, water and coming under ground end it.
+func _check_ends() -> void:
+	_unlock(true,false)
+	var player = app.player
+	var step := 1.0/float(Engine.physics_ticks_per_second)
+	# An empty pool: the wings tear, the body falls.
+	_rest()
+	await _place(OPEN)
+	await _climb_to(DIVE_HEIGHT*0.5)
+	_vitals().rift_energy = 0.5
+	await _ticks(_count(0.5))
+	check(not player.flight.active,"an empty pool ends the flight")
+	await _until_grounded(_count(DOWN_S))
+	# A staggering blow.
+	_rest()
+	await _place(OPEN)
+	await _take_off()
+	player.status.staggered = true
+	player.flight.update(step)
+	check(not player.flight.active,"a staggering blow tears the wings")
+	player.status.staggered = false
+	await _until_grounded(_count(DOWN_S))
+	# Water under the feet.
+	_rest()
+	await _place(OPEN)
+	await _take_off()
+	player.water_level = player.global_position.y+0.1
+	player.flight.update(step)
+	check(not player.flight.active,"touching water ends the flight")
+	await _until_grounded(_count(DOWN_S))
+	# Coming under ground.
+	_rest()
+	await _place(OPEN)
+	await _take_off()
+	player.flight.underground = func() -> bool: return true
+	player.flight.update(step)
+	check(not player.flight.active,"under ground the flight ends")
+	player.flight.underground = Callable()
+	await _until_grounded(_count(DOWN_S))
+
+## Under ground the wings do not open: the press is refused.
+func _check_underground() -> void:
+	_unlock(true,false)
+	_rest()
+	await _place(OPEN)
+	var player = app.player
+	player.flight.underground = func() -> bool: return true
+	var opened: int = player.flight.opened
+	_refusals.clear()
+	await _take_off()
+	check(player.flight.opened==opened and _refusals.size()==1 and _refusals[0]==PlayerFlight.UNDERGROUND,"under ground the wings do not open (%s)" % [_refusals])
+	player.flight.underground = Callable()
+	await _until_grounded(_count(DOWN_S))
+
+## Unlocked beside the glide: the held key from the tower glides with the
+## umbrella; let go and pressed anew, the wings open and the glide ends.
+func _check_glide_kept() -> void:
+	_unlock(true,true)
+	_rest()
+	var player = app.player
+	var face := LedgeStage.tower_face()
+	await _place(Vector3(face.x-0.6,LedgeStage.tower_height(),face.z))
+	var glides: int = player.glide.opened
+	var flights: int = player.flight.opened
+	_press(Vector3.RIGHT)
+	await _ticks(_count(0.05))
+	await _press_jump()
+	await _until_below(LedgeStage.tower_height()-2.0,_count(DOWN_S))
+	await _ticks(_count(0.3))
+	check(player.glide.active and player.glide.opened==glides+1 and player.flight.opened==flights,"the held key from the tower glides with the umbrella")
+	Input.action_release("jump")
+	await _ticks(2)
+	await _press_jump()
+	await _ticks(1)
+	check(player.flight.active and player.flight.opened==flights+1 and not player.glide.active,"pressed anew, the wings open and the glide ends")
+	_release_all()
+	await _until_grounded(_count(DOWN_S))
+	_rest()
+
+# --- helpers --------------------------------------------------------------------
+
+func _unlock(flight: bool, glide: bool) -> void:
+	var open := MovementUnlocks.new()
+	open.flight = flight
+	open.glide = glide
+	app.player.unlocks = open
+
+func _vitals() -> PlayerVitalsState:
+	return app.session.world.player_vitals(app.session.actor_id)
+
+## Full health and energy again.
+func _rest() -> void:
+	var vitals := _vitals()
+	vitals.health = vitals.health_max
+	vitals.rift_energy = vitals.rift_energy_max
+
+## Energy without end (counted all the same), and the authority's again.
+func _free_energy() -> void:
+	app.player.rift_spender = func(cost: float) -> bool:
+		_spent += cost
+		return true
+	app.player.rift_reader = func() -> float: return PlayerVitalsState.DEFAULT_MAX
+
+func _real_energy() -> void:
+	app.player.rift_spender = func(cost: float) -> bool:
+		var granted: bool = _spender.call(cost)
+		if granted: _spent += cost
+		return granted
+	app.player.rift_reader = _reader
+
+## A jump, then the press that opens the wings once in the air (after the
+## jump's crouch, OPEN_AFTER_S off the ground).
+func _take_off() -> void:
+	await _press_jump()
+	for tick in range(_count(DOWN_S)):
+		await physics_frame
+		if not app.player.grounded() and not app.player.jump_windup: break
+	await _ticks(_count(OPEN_AFTER_S))
+	await _press_jump()
+	await _ticks(1)
+
+## Opens the wings and beats up to `height` over the ground, the key held.
+func _climb_to(height: float) -> void:
+	await _take_off()
+	Input.action_press("jump")
+	for beat in range(CLIMB_BEATS):
+		if app.player.global_position.y>=height: break
+		await _press_jump()
+		await _ticks(_count(BEAT_EVERY_S))
+
+func _until_grounded(most: int) -> void:
+	await _ticks(2)
+	for tick in range(most):
+		await physics_frame
+		if app.player.grounded(): break
+	_release_all()
+	await _ticks(_count(SETTLE_S))
+
+func _until_below(height: float, most: int) -> void:
+	for tick in range(most):
+		await physics_frame
+		if app.player.global_position.y<height: return
+
+func _place(at: Vector3) -> void:
+	_release_all()
+	app.player.reset_local_animation_state()
+	app.player.position = at
+	app.player.velocity = Vector3.ZERO
+	app.last_safe_position = at
+	await _ticks(_count(SETTLE_S))
+
+func _ticks(count: int) -> void:
+	for tick in range(count): await physics_frame
+
+## `seconds` in physics ticks at the run's rate (one at least).
+func _count(seconds: float) -> int:
+	return maxi(1,roundi(seconds*float(Engine.physics_ticks_per_second)))
+
+## Presses the move keys whose screen vector points along the world heading.
+func _press(heading: Vector3) -> void:
+	var screen := CardinalFacing.world_to_screen(heading.normalized()).normalized()
+	if screen.x>0.0: Input.action_press("move_right",screen.x)
+	if screen.y>0.0: Input.action_press("move_down",screen.y)
+	if screen.x<0.0: Input.action_press("move_left",-screen.x)
+	if screen.y<0.0: Input.action_press("move_up",-screen.y)
+
+## A jump press as an event, right after a physics tick (at 30 Hz a press
+## pushed between two ticks is lost), and the key held as a real key is (a
+## pushed event alone does not hold it).
+func _press_jump() -> void:
+	await physics_frame
+	var event := InputEventAction.new()
+	event.action = "jump"
+	event.pressed = true
+	root.push_input(event)
+	Input.action_press("jump")
+
+func _release_all() -> void:
+	for action: String in HELD_ACTIONS:
+		if InputMap.has_action(action): Input.action_release(action)

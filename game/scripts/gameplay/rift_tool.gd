@@ -392,12 +392,16 @@ func end_break() -> void:
 
 ## True (and said) while the body's hands are taken and the tool rests: in
 ## deep water until the tread-water clips come (user 2026-10-23,
-## PlayerSwim.TOOL_IN_WATER), and while it climbs a ledge (user 2026-10-24;
-## a glide keeps the tool as a jump does).
+## PlayerSwim.TOOL_IN_WATER), while it climbs a ledge (user 2026-10-24;
+## a glide keeps the tool as a jump does) and while it flies on the rift
+## wings (PlayerFlight, user 2026-10-29).
 func _body_refused() -> bool:
 	if app==null or app.player==null: return false
 	if app.player.ledge.active():
 		say(DuskrootLocale.t("TOOL_CLIMBING"))
+		return true
+	if app.player.flight.active:
+		say(DuskrootLocale.t("TOOL_FLYING"))
 		return true
 	if PlayerSwim.TOOL_IN_WATER or not app.player.swim.active: return false
 	say(DuskrootLocale.t("TOOL_SWIMMING"))

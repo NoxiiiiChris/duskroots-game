@@ -1299,6 +1299,10 @@
   "en": "Not while climbing",
   "de": "Nicht beim Klettern"
  },
+ "TOOL_FLYING": {
+  "en": "Not while flying",
+  "de": "Nicht beim Fliegen"
+ },
  "LEDGE_NO_ROOM": {
   "en": "No room up there",
   "de": "Kein Platz"
@@ -1306,6 +1310,10 @@
  "LEDGE_TOO_HIGH": {
   "en": "Too high to pull up",
   "de": "Zu hoch"
+ },
+ "FLIGHT_UNDERGROUND": {
+  "en": "No room to fly down here",
+  "de": "Hier unten kein Platz zum Fliegen"
  },
  "TOOL_PLOT_OVERLAP": {
   "en": "Too close to another plot",

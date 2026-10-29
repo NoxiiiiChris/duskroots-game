@@ -1,7 +1,7 @@
 class_name PlayerShow
 extends RefCounted
 ## Step 6 of the player's tick (split out of player.gd 2026-10-24): who owns
-## the sprite this tick (a fate, a tumble, a ledge climb, a glide, the air
+## the sprite this tick (a fate, a tumble, a ledge climb, a flight, a glide, the air
 ## poses, the seat, the
 ## strike, the cast, the stagger, or the gait with its overlays), and the
 ## feet set down where the pose shown has them.
@@ -30,7 +30,7 @@ func sprite(delta: float, moved: Vector3, actual: Vector3, moving: bool) -> void
 	# layer starts fresh when locomotion returns.
 	if player.jump_active or player.jump_landing or player.fall_active or player.fall_landing or player.step_hop_active \
 			or player.step_land_active or player.sitting or player.action_locked or player.status.staggered \
-			or player.ledge.active() or player.glide.active:
+			or player.ledge.active() or player.glide.active or player.flight.active:
 		player.clips.interrupt()
 	if not player.ledge.active(): player.air_poses.end_ledge()
 	if player.fate.active():
@@ -39,6 +39,8 @@ func sprite(delta: float, moved: Vector3, actual: Vector3, moving: bool) -> void
 		player.tumble.update(delta)
 	elif player.ledge.active():
 		player.air_poses.ledge()
+	elif player.flight.active:
+		player.air_poses.flight()
 	elif player.glide.active:
 		player.air_poses.glide()
 	elif player.jump_active or player.jump_landing:

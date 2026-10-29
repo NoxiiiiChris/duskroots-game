@@ -3,7 +3,8 @@ extends RefCounted
 ## The airborne poses of the player's figure, moved out of player.gd
 ## (2026-09-30, file size): the jump clip driven by its phases and the
 ## vertical speed, the ledge-fall hold and landings, the step hop, the ledge
-## pull-up and the glide (movement package II, 2026-10-24). The
+## pull-up and the glide (movement package II, 2026-10-24), the rift
+## wings' flight (movement package III, 2026-10-29). The
 ## Player owns the state (jump_*, fall_*, step_* and their phases,
 ## PlayerPhases); these only pick frames and end the landings.
 
@@ -90,12 +91,27 @@ func end_ledge() -> void:
 ## The glide (PlayerGlide): its opening by the time glided, then its loop;
 ## its look's lightning (GlideLightning) follows the glide by itself.
 func glide() -> void:
+	_spread(player.glide,1.0)
+
+## The flight (PlayerFlight, user 2026-10-29): the wings' opening and loop
+## as the glide shows them, the loop faster while a beat shows; folded, the
+## dive in the jump's falling pose.
+func flight() -> void:
+	var flyer: PlayerFlight = player.flight
+	if flyer.folded:
+		_dive()
+		return
+	_spread(flyer,PlayerFlight.BEAT_SHOW_SPEED if flyer.beat_shown() else 1.0)
+
+## An air part's spread look (`part`: PlayerGlide or PlayerFlight, with
+## clip(), opening() and elapsed): its opening by the time since it opened,
+## then its loop at `speed`; the look's lightning follows by itself.
+func _spread(part, speed: float) -> void:
 	if not is_instance_valid(_glide_look): _glide_look = GlideLightning.attach(player)
-	var glider: PlayerGlide = player.glide
-	var opening: String = glider.opening()+"_"+player.facing
+	var opening: String = part.opening()+"_"+player.facing
 	if player.visual.sprite_frames.has_animation(opening):
 		var count: int = player.visual.sprite_frames.get_frame_count(opening)
-		var shown := timed_frame(opening,[0,count-1],glider.elapsed)
+		var shown := timed_frame(opening,[0,count-1],part.elapsed)
 		if not shown[1]:
 			if player.visual.animation!=opening:
 				player.visual.animation = opening
@@ -103,11 +119,21 @@ func glide() -> void:
 			player.visual.pause()
 			player.visual.set_frame_and_progress(int(shown[0]),0.0)
 			return
-	var held: String = glider.clip()+"_"+player.facing
+	var held: String = part.clip()+"_"+player.facing
 	if not player.visual.sprite_frames.has_animation(held): return
-	player.visual.speed_scale = 1.0
+	player.visual.speed_scale = speed
 	if player.visual.animation!=held or not player.visual.is_playing():
 		player.visual.play(held)
+
+## The wings folded: the jump clip's falling pose.
+func _dive() -> void:
+	var clip: String = "jump_"+player.facing
+	if not player.visual.sprite_frames.has_animation(clip): return
+	if player.visual.animation!=clip:
+		player.visual.animation = clip
+	player.visual.speed_scale = 1.0
+	player.visual.pause()
+	player.visual.set_frame_and_progress(int(AssetCatalog.clip_phases("characters",_character,"jump").get("fall_hold",0)),0.0)
 
 func fall(delta: float) -> void:
 	var clip: String = "fall_"+player.facing

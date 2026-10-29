@@ -5,9 +5,9 @@ extends SpellLightning
 ## Dragon-Storm, with real light, on the spells' lightning, no copy; user
 ## 2026-10-27: rift turquoise, it grows in beats, tears into sparks when it
 ## ends, a soft light, sparks trickling from its edges, a soft veil, an
-## after-image of its edges; the umbrella is the glide's, the wings wait for
-## a later flight). It hangs under the player and draws the shape of the
-## look the glide shows (GlideCanopy for "threads", GlideWings for "wings")
+## after-image of its edges; the umbrella is the glide's, the wings the
+## flight's: PlayerFlight, user 2026-10-29). It hangs under the player and
+## draws the shape of the look the glide or the flight shows (GlideCanopy for "threads", GlideWings for "wings")
 ## as SpellLightning's fractal bolts with their forks and fibrils,
 ## anew on every beat (the world's 100 ms), built over the frames before the
 ## beat shows (LightningBeat) and posed for that moment: the figure's facing
@@ -118,13 +118,20 @@ func _setup(element_id: String, lit: bool) -> void:
 	add_child(_world)
 	if light!=null: light.omni_range = GLIDE_LIGHT_RANGE
 
-## The shape of the look the glide shows.
+## The shape of the look the glide or the flight shows.
 func shape() -> GlideShape:
-	return wings if player.glide.look=="wings" else canopy
+	return wings if _air().look=="wings" else canopy
+
+## The air part whose look shows: the flight while it flies, else the glide
+## (both have look, elapsed, clip(), opening() and spread()); a figure
+## without a flight shows its glide.
+func _air():
+	var flyer = player.get("flight")
+	return flyer if flyer!=null and flyer.active else player.glide
 
 func _process(delta: float) -> void:
 	if PictureHold.held(self): return
-	var gliding: bool = player.glide.active and player.visual!=null and player.visual.visible
+	var gliding: bool = _air().spread() and player.visual!=null and player.visual.visible
 	match phase:
 		Phase.IDLE:
 			if not gliding: return
@@ -204,7 +211,7 @@ func _pose(ahead: float, camera: Camera3D) -> GlideShape:
 	posed.forward = heading.normalized() if heading.length_squared()>0.000001 else Vector3.FORWARD
 	posed.up = Vector3.UP
 	posed.side = posed.forward.cross(Vector3.UP).normalized()
-	posed.age = player.glide.elapsed+ahead
+	posed.age = _air().elapsed+ahead
 	posed.share = clampf(float(_phase_beats+1)/float(OPEN_BEATS),0.0,1.0) if phase==Phase.OPENING else 1.0
 	var shown := _frame_ahead(ahead)
 	posed.hands = _hands(shown,camera)
@@ -212,9 +219,9 @@ func _pose(ahead: float, camera: Camera3D) -> GlideShape:
 	return posed
 
 ## The animation and frame the figure shows `ahead` s from now: the glide's
-## opening by the time glided, then its loop.
+## or the wings' opening by the time since it opened, then its loop.
 func _frame_ahead(ahead: float) -> Array:
-	var glider: PlayerGlide = player.glide
+	var glider = _air()
 	var frames: SpriteFrames = player.visual.sprite_frames if player.visual!=null else null
 	var opening: String = glider.opening()+"_"+player.facing
 	var held: String = glider.clip()+"_"+player.facing
@@ -231,7 +238,8 @@ func _frame_ahead(ahead: float) -> Array:
 	var into := maxf(time-opened,0.0)
 	if player.visual.animation==held and player.visual.is_playing():
 		frame = player.visual.frame
-		into = player.visual.frame_progress*player.clip_frame_seconds(held,frame)+ahead
+		# A flight's beat plays the loop faster (PlayerFlight.BEAT_SHOW_SPEED).
+		into = player.visual.frame_progress*player.clip_frame_seconds(held,frame)+ahead*player.visual.speed_scale
 	for step in range(count*2):
 		var seconds: float = player.clip_frame_seconds(held,frame)
 		if seconds<=0.0 or into<seconds: break
@@ -258,7 +266,7 @@ func _lift(shown: Array) -> float:
 	var data := PlayerCast.character_hands(player.CHARACTER_ID)
 	var now := _hands_height(PlayerCast.frame_hands(data,str(shown[0]),int(shown[1])))
 	if is_nan(now) or player.visual==null: return 0.0
-	var held: String = player.glide.clip()+"_"+player.facing
+	var held: String = _air().clip()+"_"+player.facing
 	var sum := 0.0
 	var count := 0
 	while true:

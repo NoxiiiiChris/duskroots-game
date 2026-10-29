@@ -16,6 +16,9 @@ const CAMERA_MIN_SIZE := 14.5
 const CAMERA_MAX_SIZE := 24.0
 const CAMERA_ZOOM_STEP := 1.2
 const CAMERA_ZOOM_SMOOTHING := 10.0
+## In flight the camera aims this share of the way from the figure down to
+## the ground under it (user 2026-10-29: the height stays readable).
+const CAMERA_FLIGHT_GROUND_SHARE := 0.5
 ## Between the tool layer (110) and the HUD's and menus' (120).
 const RIFTWEAVE_LAYER := 115
 var world_root: WorldRoot
@@ -556,7 +559,9 @@ func _process(delta: float) -> void:
 	if started and player!=null:
 		# The camera follows the figure where it is drawn (PhysicsRate).
 		var drawn := player.get_global_transform_interpolated().origin
-		focus = focus.lerp(drawn+Vector3(0,0,-1),1.0-exp(-4.5*delta))
+		var aim := drawn
+		if player.flight.active and not is_nan(player.flight.ground_y): aim.y = lerpf(drawn.y,player.flight.ground_y,CAMERA_FLIGHT_GROUND_SHARE)
+		focus = focus.lerp(aim+Vector3(0,0,-1),1.0-exp(-4.5*delta))
 		var ult_framing := UltFraming.of(self,false)
 		if riftweave!=null and riftweave.framing.active():
 			# The Rissgeflecht frames the figure: its zoom and a shift, in steps.
