@@ -128,6 +128,11 @@ func busy() -> bool:
 func in_cave() -> bool:
 	return not rift.is_empty()
 
+## The open cave's way out (its exit gate), null outside a cave.
+func way_out() -> Variant:
+	if not in_cave() or gates==null or gates.fixed.is_empty(): return null
+	return gates.fixed[0].origin
+
 ## The folder of a cave's edits and structures ("" in an unsaved world).
 func cave_folder(id: String) -> String:
 	if app.descriptor==null: return ""

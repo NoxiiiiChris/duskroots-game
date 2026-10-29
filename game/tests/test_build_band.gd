@@ -291,6 +291,8 @@ func _breaks() -> void:
 	check(keeps.ok and authority.height(column)==PILLAR-4 and authority.hollows.spans(column)==PackedInt32Array([4,6]),"a roof of TerrainHollows.ROOF over the niche holds")
 	var through := _terrain(authority,{"op":TerrainHollowOps.BREAK,"targets":[[column.x,column.y,PILLAR-6,PILLAR-4]]})
 	check(through.ok and authority.height(column)==4 and authority.hollows.spans(column).is_empty(),"a top broken onto the niche's roof falls into it: %d %s" % [authority.height(column),str(authority.hollows.spans(column))])
+	check((lowered.opened as Array).is_empty() and (niche.opened as Array).is_empty() and (keeps.opened as Array).is_empty() and through.opened==[column],
+		"only the break that falls into the niche below reports its roof opened (the ground caving in, user 2026-10-29)")
 	# Water (package 8, user 2026-10-27): a scoop gathers it and edits
 	# nothing; a break under it takes the bed like any ground.
 	var revision := authority.revision()
