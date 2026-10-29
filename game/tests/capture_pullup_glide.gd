@@ -14,11 +14,24 @@ extends SceneTree
 ## from its side, its back and its front), at noon and at night, the jump
 ## key held for HOLD_FRAMES and then let go (the look tears in the air):
 ##   glide_<look>_<time>_<heading>
-## `--glide-only` (after `--`) skips the climbs.
+## `--glide-only` (after `--`) skips the climbs, `--climb-only` the glides.
+## `--fine-frames=<dir>` (review only, user 2026-10-29: more pull-up poses at
+## the 100 ms beat) shows the pull-ups with the frames in
+## <dir>/fine_<clip>/<direction>/frame_NN.png and their phases, in memory
+## only: no asset, registry or file of the game changes.
+## Each run also writes <run>.json: the figure's middle on each shot (its
+## share of the picture) and, for a glide, the shots it opened and was let go.
 ## Usage: Godot --path game --fixed-fps 60 --script res://tests/capture_pullup_glide.gd [-- --glide-only]
 ## Writes artifacts/pullup-glide/<run>_<nn>.png (1280x800).
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
+const AssetCatalog := preload("res://scripts/assets/asset_loader.gd")
+## The review's finer pull-ups: their phases over the frames and a frame's
+## length (s).
+const FINE_ARG := "--fine-frames="
+const FINE_PHASES := {"pullup_low":{"grab":[0,1],"pull":[2,5],"mantle":[6,9]},"pullup_high":{"grab":[0,0],"hang":[1,3],"pull":[4,8],"mantle":[9,12]}}
+const FINE_FRAME_S := 0.1
+const WALL_FACINGS: Array[String] = ["north-east","south-east","south-west","north-west"]
 const BIOME := "grass"
 const ZOOM := 12.0
 const NOON := 720
@@ -84,6 +97,8 @@ func run() -> void:
 	app.zoom_target = ZOOM
 	app.camera.size = ZOOM
 	app.player.unlocks = MovementUnlocks.all()
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with(FINE_ARG): _fine_frames(arg.trim_prefix(FINE_ARG))
 	# The stage's block is free: no matter, no rift energy.
 	world.authority.cost_check = func(_intent: Dictionary, _planned: Dictionary, _matter: Dictionary) -> String: return ""
 	var home := TerrainEdits.column_at(app.player.position.x,app.player.position.z)
@@ -107,6 +122,9 @@ func run() -> void:
 			await _raise_to(centre,ground+int(climb[1]))
 			for side: String in SIDES:
 				await _climb("climb_%s_%s" % [climb[0],side],centre,ground,SIDES[side])
+	if "--climb-only" in OS.get_cmdline_user_args():
+		quit(0)
+		return
 	_place(spot)
 	for i in range(SETTLE_FRAMES): await physics_frame
 	await _raise_to(centre,ground+TOWER)
@@ -177,13 +195,16 @@ func _climb(run: String, centre: Vector2i, ground: int, heading: Vector3) -> voi
 	root.push_input(event)
 	var began := Engine.get_process_frames()
 	var shots := 0
+	var marks := {"figure":[]}
 	while Engine.get_process_frames()-began<CLIMB_FRAMES:
 		await process_frame
 		if app.player.ledge.climbs>0 and not app.player.ledge.active(): _release()
 		if int(Engine.get_process_frames()-began)>=shots*SHOT_EVERY:
+			(marks.figure as Array).append(_seen())
 			await _shoot("%s_%02d" % [run,shots])
 			shots += 1
 	_release()
+	_write_marks(run,marks)
 	print("%s: %d climbs, at %s" % [run,app.player.ledge.climbs,app.player.position])
 	app.player.ledge.climbs = 0
 
@@ -213,16 +234,41 @@ func _glide(run: String, centre: Vector2i, level: int, heading: Vector3) -> void
 			marks.release = shots
 		if app.player.glide.active and int(marks.open)<0: marks.open = shots
 		if int(Engine.get_process_frames()-began)>=shots*GLIDE_SHOT_EVERY:
-			# Where the figure's middle is on the shot (its share of the picture).
-			var seen: Vector2 = app.camera.unproject_position(app.player.global_position+Vector3.UP)/root.get_visible_rect().size
-			(marks.figure as Array).append([seen.x,seen.y])
+			(marks.figure as Array).append(_seen())
 			await _shoot("%s_%03d" % [run,shots])
 			shots += 1
 	_release()
 	print("%s: %d shots, view %s, picture %s" % [run,shots,root.get_visible_rect().size,root.get_texture().get_size()])
+	_write_marks(run,marks)
+	print("%s: glided %d, at %s" % [run,app.player.glide.opened,app.player.position])
+
+## Where the figure's middle is on the shot (its share of the picture).
+func _seen() -> Array:
+	var seen: Vector2 = app.camera.unproject_position(app.player.global_position+Vector3.UP)/root.get_visible_rect().size
+	return [seen.x,seen.y]
+
+func _write_marks(run: String, marks: Dictionary) -> void:
 	var file := FileAccess.open("%s/%s.json" % [directory,run],FileAccess.WRITE)
 	if file!=null: file.store_string(JSON.stringify(marks))
-	print("%s: glided %d, at %s" % [run,app.player.glide.opened,app.player.position])
+
+## The review's finer pull-ups (`--fine-frames=<dir>`): the player's pull-up
+## animations get the frames in `dir` at FINE_FRAME_S each and the registry
+## entry, in memory, their phases.
+func _fine_frames(dir: String) -> void:
+	var frames: SpriteFrames = app.player.visual.sprite_frames
+	var phases: Dictionary = AssetCatalog.entry("characters",app.player.CHARACTER_ID).get("clip_phases",{})
+	for clip: String in FINE_PHASES:
+		phases[clip] = FINE_PHASES[clip]
+		for facing: String in WALL_FACINGS:
+			var animation := "%s_%s" % [clip,facing]
+			var speed := frames.get_animation_speed(animation)
+			frames.clear(animation)
+			var index := 0
+			while FileAccess.file_exists("%s/fine_%s/%s/frame_%02d.png" % [dir,clip,facing,index]):
+				var image := Image.load_from_file("%s/fine_%s/%s/frame_%02d.png" % [dir,clip,facing,index])
+				frames.add_frame(animation,ImageTexture.create_from_image(image),FINE_FRAME_S*speed)
+				index += 1
+			print("fine frames: %s %d" % [animation,index])
 
 func _place(at: Vector3) -> void:
 	_release()

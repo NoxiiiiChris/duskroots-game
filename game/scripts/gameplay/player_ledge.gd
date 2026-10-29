@@ -351,12 +351,14 @@ func _finish() -> void:
 	player.support_y = _stand.y
 	player.jump_cooldown = PlayerJump.COOLDOWN
 
-## Where the body is at `share` (0..1) of the running phase.
+## Where the body is at `share` (0..1) of the running phase: it starts and
+## stops softly in each (user 2026-10-29: the figure goes with it).
 func _target(share: float) -> Vector3:
+	var eased := smoothstep(0.0,1.0,share)
 	match phase:
-		Phase.GRAB: return _start.lerp(_hang,share)
-		Phase.PULL: return _hang.lerp(_rise,share)
-		Phase.MANTLE: return _rise.lerp(_stand,share)
+		Phase.GRAB: return _start.lerp(_hang,eased)
+		Phase.PULL: return _hang.lerp(_rise,eased)
+		Phase.MANTLE: return _rise.lerp(_stand,eased)
 	return _hang
 
 ## The length of phase `name` (s): from the clip's phases once it has them,
