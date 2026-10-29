@@ -115,6 +115,10 @@ func press() -> bool:
 	player.jump_phase = PlayerPhases.Jump.NONE
 	player.jump_motion = Vector3.ZERO
 	player.glide.stop()
+	# The rift tool rests in flight (user 2026-10-29): a strike or a spell held
+	# from the ground ends as a stagger ends it (the tool drops its hold).
+	player.strike.reset()
+	player.cast.reset()
 	_read_ground()
 	player.fall_watch.hold_top()
 	return true

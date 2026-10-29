@@ -83,7 +83,38 @@ Named constants of `PlayerFlight`; the user tunes them on the capture.
 - **Tests**: the mechanics on the ledge stage (opening by a fresh press,
   beats, the height limit, speed, cost and an empty pool, folding and the
   fall's top, staggers, water, under ground, the glide unchanged).
-- **Review**: a windowed capture for the user.
+- **Review**: a windowed capture for the user (`capture_flight.gd`).
+
+### 4.1 As built (2026-10-29, branch `claude/rift-wings-flight-287827`)
+
+- `PlayerFlight` (`game/scripts/gameplay/player_flight.gd`): `press()` is
+  asked before the jump by the body's `receive_intent`; `update`, `steer`
+  and `vertical` run in the body's step beside the glide's. Opening the
+  wings ends the jump's arc, closes a glide of the same tick, and ends a
+  strike or a spell held from the ground (the tool drops its hold as after
+  a stagger). The opening press is no beat; a beat at the height limit
+  lifts nothing and costs nothing.
+- **Folded wings stay folded until a paid beat** (Codex 2026-10-29): the key
+  held after a press refused for too little energy does not spread them; the
+  dive and its fall go on.
+- **Under ground** (`PlayerFlight.below_ground`): a cave's space
+  (`WorldSpaces.in_cave`) **or a tunnel dug into the overworld**
+  (`WorldGround.roofed`, Codex 2026-10-29); a structure's roof is not ground.
+  The underworld (A4.82) joins here when it is built.
+- The rift tool's refusal `TOOL_FLYING` ("Nicht beim Fliegen") sits in
+  `RiftTool._body_refused` beside the climbing one, so a stroke begun on the
+  ground and let go in the air is dropped like one let go while climbing.
+- The look: `PlayerAirPoses.flight()` shows the wings' opening and loop as
+  the glide shows them (the loop twice as fast for 0.4 s after a beat), the
+  jump clip's falling pose while folded; `GlideLightning` follows the flight
+  while it flies (its glide sounds play for the wings until wing sounds
+  exist). The camera's aim is `App.CAMERA_FLIGHT_GROUND_SHARE`; the contact
+  shadow reaches down `PlayerFlight.GROUND_REACH` in flight and stays on its
+  middle fade step (`PlayerFigure.FLIGHT_SHADOW_FADE`).
+- `MovementUnlocks.flight` (a third field in its data; no saved record had
+  the old two). The key let go for `FOLD_AFTER` (0.3 s) folds the wings, so
+  a quick release between two beats keeps them spread.
+- Tests: `test_player_flight.gd` (suite row `player-flight-tests`).
 
 ## 5. Later packages
 
@@ -104,4 +135,9 @@ Named constants of `PlayerFlight`; the user tunes them on the capture.
 - The story quest's place and its tale.
 - The fast travel's map interaction, the arrival spot at a rune gate, and
   what other players see of a take-off and an arrival.
-- The ground marker's final look (the dev test uses a plain one).
+- The ground marker's final look (the dev test uses the contact shadow).
+- Whether a tunnel dug into the overworld counts as under ground (built so on
+  Codex's finding; the user's decision named caves and the underworld).
+- The co-op side: the server's movement plausibility (A5) must know the
+  flight's speed, height limit and energy; the flight's state is not yet
+  sent to other players (neither is the glide's).

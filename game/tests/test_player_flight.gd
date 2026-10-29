@@ -200,7 +200,18 @@ func _check_open() -> void:
 	var opened: int = player.flight.opened
 	var beats: int = player.flight.beats
 	var before := _spent
-	await _take_off()
+	await _press_jump()
+	for tick in range(_count(DOWN_S)):
+		await physics_frame
+		if not player.grounded() and not player.jump_windup: break
+	await _ticks(_count(OPEN_AFTER_S))
+	# A spell held from the ground (its body) ends when the wings open; set
+	# in the gap before the tick the press acts in.
+	await physics_frame
+	player.cast.active = true
+	_push_jump()
+	await _ticks(1)
+	check(not player.cast.active,"opening the wings ends a spell held from the ground")
 	check(player.flight.opened==opened+1 and player.flight.active and player.flight.spread(),"the second press in the air opens the wings")
 	check(player.flight.beats==beats,"opening the wings is no beat")
 	check(_spent-before<PlayerFlight.BEAT_COST*0.5,"opening the wings costs no beat (spent %.2f)" % (_spent-before))
@@ -523,6 +534,10 @@ func _press(heading: Vector3) -> void:
 ## pushed event alone does not hold it).
 func _press_jump() -> void:
 	await physics_frame
+	_push_jump()
+
+## The jump press and the held key, now.
+func _push_jump() -> void:
 	var event := InputEventAction.new()
 	event.action = "jump"
 	event.pressed = true

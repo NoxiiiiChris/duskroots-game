@@ -531,9 +531,13 @@ commands = [
     # until A6): the mechanics without their clips; one tick per frame.
     ('player-pullup-glide-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_pullup_glide.gd']),
     # The glide's rift lightning (GlideLightning: the thread umbrella, the
-    # wings kept for a later flight) on a stand-in figure: shapes, the glide
-    # clips' hand anchors, opening, holding, tearing and rest.
+    # wings the flight's) on a stand-in figure: shapes, the glide clips' hand
+    # anchors, opening, holding, tearing and rest.
     ('glide-lightning-tests', ['--headless', '--script', 'res://tests/test_glide_lightning.gd']),
+    # The rift wings' flight (movement package III, locked until its story
+    # quest): opening, beats, height limit, sink, speed, cost, dive and fall,
+    # what ends it, under ground, the tool's rest, the glide beside it.
+    ('player-flight-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_flight.gd']),
     # The scripted moves the base drives (a ladder's climb and its release),
     # on a test world: what the trajectory test's stage cannot show.
     ('scripted-move-tests', ['--headless', '--script', 'res://tests/test_scripted_moves.gd']),
