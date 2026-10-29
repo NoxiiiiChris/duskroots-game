@@ -3,8 +3,10 @@
     Blender --background <master.blend> --python tools/blender_pixel/seat_anchors.py -- --character firnhauer
 
 Prints SEAT_ANCHORS <json>: {"clips": {clip: {direction: [[x, y, depth] per key pose]}},
-"tilt": {clip: [[pitch, roll] per key pose]}, "fit_rms_m": {clip: the worst fit of its poses}} for every clip
-character.json "mount" names ("clips": fnmatch patterns). The seat ("mount" "seat") is a point on the body
+"tilt": {clip: [[pitch, roll] per key pose]}, "fit_rms_m": {clip: the worst fit of its poses},
+"points": {name: {clip: {direction: [[x, y, depth] per key pose]}}}} for every clip character.json "mount" names
+("clips": fnmatch patterns); "mount" "points" are further anchors at a bone's "end" ("head" or "tail") in the
+clips each lists (the Firnhauer's trunk scoop, where the rider stands while the trunk lifts them). The seat ("mount" "seat") is a point on the body
 ("at_m": master metres in the rest pose, the figure facing south) that moves with the skin under it: the
 vertices of "mount" "mesh" within "radius_m" of it are fitted rigidly (Kabsch) from the rest pose to each
 posed frame, and the fit carries the point and turns its axes:
@@ -109,6 +111,22 @@ def measure(character: str) -> dict:
                 x, y, depth = _pixel(scene, cam, profile, turn @ point)
                 poses.append([round(x, 1), round(y, 1), round((anchor_depth - depth) / metres_per_px, 1)])
             out["clips"][clip][direction] = poses
+    out["points"] = {}
+    for name, point in setup.get("points", {}).items():
+        bone = rig.pose.bones[point["bone"]]
+        out["points"][name] = {}
+        for clip in point["clips"]:
+            spec = char["animations"][clip]
+            creature_rig.show_action(rig, bpy.data.actions[spec["action"]])
+            out["points"][name][clip] = {}
+            for direction in spec.get("directions") or profile["direction_order"]:
+                br.set_direction(root, profile, direction)
+                poses = []
+                for frame in spec["sample_frames"]:
+                    scene.frame_set(frame)
+                    x, y, depth = _pixel(scene, cam, profile, rig.matrix_world @ getattr(bone, point["end"]))
+                    poses.append([round(x, 1), round(y, 1), round((anchor_depth - depth) / metres_per_px, 1)])
+                out["points"][name][clip][direction] = poses
     br.set_direction(root, profile, "S")
     return out
 

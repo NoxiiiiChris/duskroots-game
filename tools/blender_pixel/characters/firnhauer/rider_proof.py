@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 import math
 import shutil
+import time
 import subprocess
 import sys
 from pathlib import Path
@@ -42,7 +43,16 @@ import seat_anchor_data  # noqa: E402
 CREATURE = "firnhauer"
 RIDER = "rifthollow"
 RIDER_PROFILE = "duskroot_pixel_rider_0079"
-PROOF_CLIPS = ["stance", "walk", "amble", "charge", "turn_left", "turn_right"]
+PROOF_CLIPS = ["stance", "walk", "amble", "charge", "turn_left", "turn_right", "mount_up", "dismount"]
+SCOOP = "scoop"          # character.json mount points: the trunk's step
+SEAT = "seat"
+SETTLE_CLASS = "lean1_sway0_bob1"   # arriving in the seat from the climb: leaned forward and sunk in
+# per rider phase of a mount clip (character.json spec game "rider"): the stand-in's picture (None: the seat's
+# pose class), its anchor and its facing against the mount's (degrees of the profile's direction angles; None:
+# the variant's, acting in the saddle). Facing the mount while it stands in front and is lifted, turned aside
+# while it climbs over, facing ahead from the seat on (user 2026-10-29: the first stand-in stood stiffly)
+PHASES = {"ground": ("stand", SCOOP, 180), "step": ("step", SCOOP, 180), "lift": ("lift", SCOOP, 180),
+          "climb": ("climb", SCOOP, 90), "settle": (SETTLE_CLASS, SEAT, 0), SEAT: (None, SEAT, None)}
 OUT = REPO / "build" / "rider_proof" / CREATURE
 PAD = 2   # px kept round the figures when a direction's frames are cropped
 # the rider's facing against the Firnhauer's, in degrees of the profile's direction angles (acting in the saddle)
@@ -77,16 +87,18 @@ def render_rider(step_px: float) -> Path:
     man = json.loads((raw / "manifest.json").read_text())
     order = prof["direction_order"]
     style = {**char["style"], "bands": char["bands"]}
-    shots = [(key, d) for key in man["classes"] for d in order]
-    # one call: every class shares one palette
-    _, final, _ = pixelpost.process_frames([Path(man["classes"][k]["frames"][d]) for k, d in shots], prof,
+    sources = {**man["classes"], **man["poses"]}
+    shots = [(key, d) for key in sources for d in order]
+    # one call: every class and the standing rider share one palette
+    _, final, _ = pixelpost.process_frames([Path(sources[k]["frames"][d]) for k, d in shots], prof,
                                            char.get("palette"), style)
     # the rider's light steps are never read here: only the depth of its pixels
     frame = creature_cplus.Frame({**char, "light": {"steps": [[0.0, 1.0]]}}, prof, man["data"])
     result = {"profile": RIDER_PROFILE, "master": gait_preview.master_stamp(char), "pose": man["pose"],
-              "seat": man["seat"], "classes": {}}
+              "seat": man["seat"], "contact": {name: entry["contact"] for name, entry in man["poses"].items()},
+              "classes": {}}
     for (key, d), img in zip(shots, final):
-        entry = man["classes"][key]
+        entry = sources[key]
         body = frame.reduce(entry["frames"][d], entry["data"][d], prof["frame_anchor"][1])
         depths = {p: mount_depth.depth_px(info["depth"], frame.cam, frame.m_px) for p, info in body.items()}
         tok = prof["direction_file_tokens"][d]
@@ -193,6 +205,25 @@ def stale_inputs(char: dict, anchors: dict, rider_man: dict) -> list[str]:
     return faults
 
 
+def placements(spec: dict, seats: list, scoop: list | None, rider_man: dict, turned):
+    """Per pose of a clip: which rider picture, at which anchor, with which contact of the rider, facing which
+    direction. A mount clip names its rider phase per pose (game "rider", PHASES): on the ground in front (standing
+    at the step's spot of the nearest pose on the step), on the trunk's step (its feet at the scoop anchor), or in
+    the seat; any other clip keeps the rider in the seat. `turned(deg)` is the rider's direction turned by deg
+    against the mount's."""
+    phases = spec.get("game", {}).get("rider") or [SEAT] * len(seats)
+    on_step = [i for i, phase in enumerate(phases) if PHASES[phase][1] == SCOOP and phase != "ground"]
+
+    def place(i: int, key: str, variant_turn: float) -> tuple[str, list, list, str]:
+        picture, anchor, turn = PHASES[phases[i]]
+        direction = turned(variant_turn if turn is None else turn)
+        if anchor == SEAT:
+            return picture or key, seats[i], rider_man["seat"][direction], direction
+        k = i if phases[i] != "ground" else min(on_step, key=lambda j: abs(j - i))
+        return picture, scoop[k], rider_man["contact"][picture][direction], direction
+    return place
+
+
 def page() -> Path:
     char, prof = build.load(CREATURE)
     step = char["mount"]["depth_step_px"]
@@ -211,6 +242,7 @@ def page() -> Path:
     frames = OUT / "frames"
     shutil.rmtree(frames, ignore_errors=True)
     data = {"title": "Firnhauer · Reit-Probe", "directions": prof["direction_order"], "clips": {},
+            "build": time.time_ns(),   # in every frame URL: Safari keeps the old pictures of a rebuilt page otherwise
             "variants": list(VARIANTS) + [PLAIN]}
     for clip in PROOF_CLIPS:
         spec = char["animations"][clip]
@@ -224,23 +256,25 @@ def page() -> Path:
             tok = prof["direction_file_tokens"][d]
             files = sorted((pixel / "main" / clip / tok).glob("*.png"))
             seats = anchors["clips"][clip][d]
-            facing = {v: by_angle[(angles[d] + turn) % 360] for v, turn in VARIANTS.items()}
             mounts = [Image.open(f).convert("RGBA") for f in files]
             depths = [Image.open(pixel / mount_depth.DEPTH_DIR / clip / tok / f.name).convert("L") for f in files]
+            place = placements(spec, seats, anchors.get("points", {}).get(SCOOP, {}).get(clip, {}).get(d), rider_man,
+                               lambda turn, d=d: by_angle[(angles[d] + turn) % 360])
             boxes = [m.getbbox() for m in mounts]
-            for i, seat in enumerate(seats):
-                for v, rd in facing.items():
-                    r = riders[classes[v][i], rd][0].getbbox()
-                    c = rider_man["seat"][rd]
-                    dx, dy = round(seat[0] - c[0]), round(seat[1] - c[1])
+            for i in range(len(seats)):
+                for v, turn in VARIANTS.items():
+                    key, at, contact, rd = place(i, classes[v][i], turn)
+                    r = riders[key, rd][0].getbbox()
+                    dx, dy = round(at[0] - contact[0]), round(at[1] - contact[1])
                     boxes.append((r[0] + dx, r[1] + dy, r[2] + dx, r[3] + dy))
             box = _box(boxes, mounts[0].size)
             folder = frames / clip / d
             folder.mkdir(parents=True, exist_ok=True)
-            for i, (m, md, seat) in enumerate(zip(mounts, depths, seats)):
+            for i, (m, md) in enumerate(zip(mounts, depths)):
                 m.crop(box).save(folder / f"{PLAIN}_{i:02d}.webp", "WEBP", lossless=True, method=4)
-                for v, rd in facing.items():
-                    img, mask = composite(m, md, *riders[classes[v][i], rd], seat, rider_man["seat"][rd], step)
+                for v, turn in VARIANTS.items():
+                    key, at, contact, rd = place(i, classes[v][i], turn)
+                    img, mask = composite(m, md, *riders[key, rd], at, contact, step)
                     img.crop(box).save(folder / f"{v}_{i:02d}.webp", "WEBP", lossless=True, method=4)
                     if v == "with":
                         mask.crop(box).save(folder / f"{MASK}_{i:02d}.webp", "WEBP", lossless=True, method=4)
@@ -281,7 +315,7 @@ const D=__DATA__;
 const clipSel=document.getElementById('clip'),varSel=document.getElementById('variant'),zoomSel=document.getElementById('zoom');
 Object.keys(D.clips).forEach(c=>clipSel.add(new Option(c,c)));
 const imgs={};
-function img(clip,dir,v,pose){const k=clip+'/'+dir+'/'+v+'_'+String(pose).padStart(2,'0');if(!imgs[k]){const i=new Image();i.src='frames/'+k+'.webp';imgs[k]=i;}return imgs[k];}
+function img(clip,dir,v,pose){const k=clip+'/'+dir+'/'+v+'_'+String(pose).padStart(2,'0');if(!imgs[k]){const i=new Image();i.src='frames/'+k+'.webp?v='+D.build;imgs[k]=i;}return imgs[k];}
 let players=[],running=true,ready=false,generation=0;
 function NAMES(key){const m=key.match(/lean(-?\d)_sway(-?\d)_bob(-?\d)/);if(!m)return key;
   return ({'-2':'weit zurück','-1':'zurück','0':'gerade','1':'vor','2':'weit vor'})[m[1]]+', '+

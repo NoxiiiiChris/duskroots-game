@@ -124,6 +124,33 @@ class SeatAnchorTests(unittest.TestCase):
         self.assertIn("idle_n: no seat measured", faults)
         self.assertIn("rig_stress: measured but not named in character.json mount", faults)
 
+    def test_points_are_checked_and_documented(self):
+        char = {**CHAR, "mount": {**CHAR["mount"], "points": {"scoop": {"bone": "SCOOP", "end": "tail",
+                                                                        "clips": ["walk"]}}}}
+        for tok in ("n", "s"):
+            self.post("walk", tok, 2)
+        anchors = self.anchors()
+        with mock.patch.object(seat_anchor_data, "_load", return_value=(char, PROF)):
+            self.assertIn("scoop: walk not measured", seat_anchor_data.check("x", anchors, self.pixel, ["walk"]))
+            anchors["points"] = {"scoop": {"walk": {"N": [[8.0, 6.0, 1.0], [25.0, 25.0, 1.0]],
+                                                    "S": [[8.0, 6.0, 1.0]] * 2}}}
+            faults = seat_anchor_data.check("x", anchors, self.pixel, ["walk"])
+            self.assertEqual(faults, ["scoop walk N pose 1: (25.0, 25.0) lies off the figure"])
+            doc = seat_anchor_data.document("x", "v1", anchors)
+        self.assertEqual(doc["points"]["scoop"]["walk"]["south"], [[8.0, 6.0, 1.0]] * 2)
+
+    def test_points_missing_a_direction_or_a_pose_are_faults(self):
+        char = {**CHAR, "mount": {**CHAR["mount"], "points": {"scoop": {"bone": "SCOOP", "end": "tail",
+                                                                        "clips": ["walk"]}}}}
+        anchors = self.anchors()
+        with mock.patch.object(seat_anchor_data, "_load", return_value=(char, PROF)):
+            anchors["points"] = {"scoop": {"walk": {}}}
+            self.assertIn("scoop walk: points for [], wanted ['N', 'S']",
+                          seat_anchor_data.check("x", anchors, self.pixel, []))
+            anchors["points"] = {"scoop": {"walk": {"N": [[8.0, 6.0, 1.0]], "S": [[8.0, 6.0, 1.0]] * 2}}}
+            self.assertIn("scoop walk ['N']: not one point per pose (2)",
+                          seat_anchor_data.check("x", anchors, self.pixel, []))
+
     def test_document_keys_directions_by_name_and_keeps_the_tilts(self):
         doc = seat_anchor_data.document("x", "v1", self.anchors())
         self.assertEqual(doc["clips"]["walk"]["tilt"], [[1.0, -2.0], [0.5, 2.0]])

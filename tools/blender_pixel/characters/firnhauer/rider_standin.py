@@ -14,7 +14,11 @@ torso leaning over them, then per class (steps as fine as the mount moves, user 
                      the head held up),
 each rendered at the riding profile's density in eight directions: the toon frame and its data pass
 (blender_render_rig.render_data). The seat contact (between the thigh roots, SEAT_DROP_M below them) is the
-pivot of every class, so one projected [x, y, depth] per direction serves them all. Writes <out>/manifest.json.
+pivot of every class, so one projected [x, y, depth] per direction serves them all. Beside the classes the
+standing rider (the Rifthollow's idle, its first key pose, the grip released) for the trunk lift, its contact
+the ground under its feet (the frame anchor), and the trunk lift's other poses (LIFT_POSES: a foot on the step,
+crouched gripping the trunk, a leg swinging over the neck), each with its feet's contact. Writes
+<out>/manifest.json.
 Only a placeholder for the proof: the rider's riding poses are the mount package's (after-alpha.md); the
 Rifthollow's master is opened and never saved.
 """
@@ -38,6 +42,18 @@ from hand_anchors import ANCHOR_EPS_PX, _pixel  # noqa: E402
 
 RIDER = "rifthollow"
 POSE_CLIP = "sit_chair"
+STAND_CLIP = "idle"                       # the base of the trunk lift's poses
+# the trunk lift's poses (user 2026-10-29: the first stand-in stood stiffly through the lift): standing in front,
+# a foot on the step, crouched and gripping the trunk while lifted, a leg swinging over the neck
+LIFT_POSES = ("stand", "step", "lift", "climb")
+# per pose: {bone: (x, y, z) armature-space move} of foot controls and the COG, {bone: (axis, deg)} turns, and the
+# wrists' grip (x mirrored, armature space; None: the arms hang as in the idle)
+LIFT_MOVES = {
+    "stand": ({}, {}, None),
+    "step": ({"IK_FOOT.L": (0.02, -0.12, 0.22)}, {"SPINE": (("X", 8.0),)}, (0.12, -0.22, 0.62)),
+    "lift": ({"COG": (0.0, 0.0, -0.12)}, {"SPINE": (("X", 18.0),)}, (0.08, -0.2, 0.42)),
+    "climb": ({"IK_FOOT.R": (-0.12, 0.15, 0.3)}, {"SPINE": (("X", 14.0), ("Z", 15.0))}, (0.14, -0.25, 0.8)),
+}
 LEANS, SWAYS, BOBS = (-2, -1, 0, 1, 2), (-2, -1, 0, 1, 2), (-1, 0, 1)
 SEAT_DROP_M = 0.05                        # the seat contact lies this far below the thigh roots' middle
 STRADDLE_FOOT_M = (0.137, -0.08, -0.193)  # each foot from its thigh root: out, forward (-Y), down
@@ -95,6 +111,35 @@ def _grip(rig) -> None:
         ik = rig.pose.bones[f"FOREARM.{side}"].constraints.new("IK")
         ik.target, ik.pole_target, ik.chain_count, ik.pole_angle = points["wrist"], points["elbow"], 2, 0.0
     bpy.context.view_layer.update()
+
+
+def _reach(rig, wrist: tuple | None) -> None:
+    """The grip's wrists moved to `wrist` (x mirrored, armature space) with the forearms' IK on, or the IK off."""
+    for side, out in (("L", 1.0), ("R", -1.0)):
+        for c in rig.pose.bones[f"FOREARM.{side}"].constraints:
+            c.mute = wrist is None
+        if wrist is not None:
+            empty = bpy.data.objects[f"STANDIN_wrist_{side}"]
+            empty.matrix_world = rig.matrix_world @ Matrix.Translation(Vector((out * wrist[0], wrist[1], wrist[2])))
+    bpy.context.view_layer.update()
+
+
+def _lift_pose(rig, action, frame: int, name: str) -> None:
+    """A trunk-lift pose on the idle's first key pose (LIFT_MOVES)."""
+    creature_rig.show_action(rig, action)
+    bpy.context.scene.frame_set(frame)
+    rig.animation_data.action = None
+    moves, turns, wrist = LIFT_MOVES[name]
+    for bone, (dx, dy, dz) in moves.items():
+        pb = rig.pose.bones[bone]
+        m = pb.matrix.copy()
+        m.translation = m.translation + Vector((dx, dy, dz))
+        pb.matrix = m
+        bpy.context.view_layer.update()
+    for bone, steps in turns.items():
+        for axis, deg in steps:
+            _turn(rig, bone, axis, deg)
+    _reach(rig, wrist)
 
 
 def _pose(rig, action, frame: int, contact: Vector, lean: int, sway: int, bob: int) -> None:
@@ -159,6 +204,19 @@ def main() -> None:
                     entry["frames"][d] = str(br.render_raw(scene, args.out / key / "toon" / f"{tok}.png"))
                     entry["data"][d] = str(br.render_data(scene, profile, args.out / key / "data" / f"{tok}.png"))
                 br.set_direction(root, profile, "S")
+    stand = char["animations"][STAND_CLIP]
+    manifest["poses"] = {}
+    for name in LIFT_POSES:
+        _lift_pose(rig, bpy.data.actions[stand["action"]], stand["sample_frames"][0], name)
+        entry = manifest["poses"][name] = {"frames": {}, "data": {}, "contact": {}}
+        for d in profile["direction_order"]:
+            br.set_direction(root, profile, d)
+            bpy.context.view_layer.update()
+            tok = profile["direction_file_tokens"][d]
+            entry["frames"][d] = str(br.render_raw(scene, args.out / name / "toon" / f"{tok}.png"))
+            entry["data"][d] = str(br.render_data(scene, profile, args.out / name / "data" / f"{tok}.png"))
+            entry["contact"][d] = [float(want[0]), float(want[1]), 0.0]   # the feet on the ground: the frame anchor
+        br.set_direction(root, profile, "S")
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "manifest.json").write_text(json.dumps(manifest, indent=1))
     print("RIDER_STANDIN", args.out / "manifest.json")

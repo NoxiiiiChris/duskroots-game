@@ -10,7 +10,8 @@ clips character.json "mount" names, every direction and pose of a posted clip, t
 rigidly enough to carry it (FIT_RMS_M), every seat inside its frame and on the figure (an opaque pixel within
 REACH_PX: the seat lies on the body's top), and every posted frame with its depth image. document() is the
 <version>/seat.json the game reads: per clip its tilt per pose and, per direction name, [x, y, depth] per
-runtime frame. The command line measures and checks the clips that are posted.
+runtime frame, and the further "points" (the trunk scoop) per clip and direction name. The command line measures
+and checks the clips that are posted.
 """
 from __future__ import annotations
 
@@ -29,7 +30,8 @@ from hand_anchor_data import DIR_NAMES, _opaque_near  # noqa: E402
 
 SCHEMA = 1
 REACH_PX = 6.0           # a seat lies at most this far from an opaque pixel (it sits on the crest's spikes)
-FIT_RMS_M = 0.05         # the skin under the seat may bend this much (master m RMS) round its rigid fit
+FIT_RMS_M = 0.07         # the skin under the seat may bend this much (master m RMS) round its rigid fit
+                         # (the Firnhauer's ice spikes 6.2 cm with the neck seat; about 4 px in the game)
 MAIN_LOOK = "main"
 
 
@@ -99,6 +101,32 @@ def check(character: str, anchors: dict, pixel: Path, clips: list[str] | None = 
                     faults.append(f"{clip} {d} pose {i}: the seat ({x}, {y}) lies off the figure")
                 if not (pixel / mount_depth.DEPTH_DIR / clip / tok / f.name).exists():
                     faults.append(f"{clip} {d} pose {i}: no depth image")
+    for name, point in char.get("mount", {}).get("points", {}).items():
+        measured = anchors.get("points", {}).get(name, {})
+        for clip in point["clips"]:
+            if clip not in measured:
+                faults.append(f"{name}: {clip} not measured")
+                continue
+            spec = char["animations"][clip]
+            wanted_dirs = sorted(spec.get("directions") or prof["direction_order"])
+            if sorted(measured[clip]) != wanted_dirs:
+                faults.append(f"{name} {clip}: points for {sorted(measured[clip])}, wanted {wanted_dirs}")
+                continue
+            short = [d for d, spots in measured[clip].items() if len(spots) != len(spec["sample_frames"])]
+            if short:
+                faults.append(f"{name} {clip} {short}: not one point per pose ({len(spec['sample_frames'])})")
+                continue
+            if clips is not None and clip not in clips:
+                continue
+            for d, spots in measured[clip].items():
+                files = sorted((pixel / MAIN_LOOK / clip / prof["direction_file_tokens"][d]).glob("*.png"))
+                if len(files) != len(spots):
+                    faults.append(f"{name} {clip} {d}: {len(spots)} points, {len(files)} posted frames")
+                    continue
+                for i, (f, (x, y, _depth)) in enumerate(zip(files, spots)):
+                    img = Image.open(f).convert("RGBA")
+                    if not (0.0 <= x < img.width and 0.0 <= y < img.height) or not _opaque_near(img, x, y, REACH_PX):
+                        faults.append(f"{name} {clip} {d} pose {i}: ({x}, {y}) lies off the figure")
     return faults
 
 
@@ -117,7 +145,10 @@ def document(character: str, version: str, anchors: dict) -> dict:
             "rest_tilt": rest,
             "clips": {clip: {"tilt": anchors["tilt"][clip],
                              **{DIR_NAMES[d]: seats for d, seats in directions.items()}}
-                      for clip, directions in anchors["clips"].items()}}
+                      for clip, directions in anchors["clips"].items()},
+            "points": {name: {clip: {DIR_NAMES[d]: spots for d, spots in directions.items()}
+                              for clip, directions in clips.items()}
+                       for name, clips in anchors.get("points", {}).items()}}
 
 
 def dumps(doc: dict) -> str:

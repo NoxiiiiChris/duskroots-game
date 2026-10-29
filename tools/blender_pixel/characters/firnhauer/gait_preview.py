@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import time
 import sys
 from pathlib import Path
 
@@ -179,6 +180,7 @@ def page(creature: str, rows: list[str] | None = None) -> Path:
                 img.crop(box).save(target, "WEBP", lossless=True, method=4)
                 crops[f"{clip}/{name}/{pose}"] = box
     data = {"title": f"{char['character']} · Fortbewegung", "frame": library["frame_size"],
+            "build": time.time_ns(),   # in every frame URL: Safari keeps the old pictures of a rebuilt page otherwise
             "pixel_size": library["pixel_size"], "elevation": library["camera_elevation_deg"],
             "directions": gait_review.DIRECTIONS, "angles": [gait_review.ANGLES[d] for d in gait_review.DIRECTIONS],
             "anchor": library["ground_anchor"], "planted": library["runtime"].get("foot_planted_m", gait_review.PLANTED_M),
@@ -213,7 +215,7 @@ D.sections.forEach((s,i)=>secSel.add(new Option(s.title,i)));
 D.directions.forEach((d,i)=>dirSel.add(new Option(d,i)));
 const PX=1/D.pixel_size, SIN=Math.sin(D.elevation*Math.PI/180), MARGIN=12;
 const imgs={};
-function img(clip,dir,pose){const k=clip+'/'+dir+'/'+pose;if(!imgs[k]){const i=new Image();i.src='frames/'+clip+'/'+dir+'/'+String(pose).padStart(2,'0')+'.webp';imgs[k]=i;}return imgs[k];}
+function img(clip,dir,pose){const k=clip+'/'+dir+'/'+pose;if(!imgs[k]){const i=new Image();i.src='frames/'+clip+'/'+dir+'/'+String(pose).padStart(2,'0')+'.webp?v='+D.build;imgs[k]=i;}return imgs[k];}
 // screen vector of a facing (degrees from east, clockwise on screen) for forward and right
 function axes(oct){const a=(D.angles[((oct%8)+8)%8])*Math.PI/180;return {f:[Math.cos(a),Math.sin(a)*SIN],r:[-Math.sin(a),Math.cos(a)*SIN]};}
 let players=[],running=true,ready=false,generation=0;

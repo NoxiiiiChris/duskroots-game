@@ -49,7 +49,8 @@
       "combat_built": "user 2026-10-27: stomp = a rear onto the hind legs, both forefeet raised and slammed into the snow together (the shockwave from the impact, about 10 poses); trumpet = in (head up, trunk steep, ears spread wide, mouth open, 4 poses), a threat hold the game keeps (the trunk bobbing, 4 poses; the trumpet sound on its first beat) and out (3 poses); the standing tusk swing as tusk_swing_l and tusk_swing_r (the head winds up to one side and sweeps the tusks to the other, about 8 poses each); charge_hit_l/r as decided before (the charge's planned stop with a tusk thrust); built and approved by the user 2026-10-29 on the clip review: trumpet_in 0.6 s, the trumpet hold 4 x 200 ms (game event sound_ms 0), trumpet_out 0.6 s; stomp 1.3 s (both forefeet raised about 0.3 game m, the slam at 800 ms: impact_ms); tusk_swing_l/r 1.0 s (the blow at 500 ms, the right one mirrors the left, combat.mirrored); charge_hit_l/r the charge's 12-pose stops with combat.CHARGE_HIT laid over the body (the thrust lands at 100 ms, a gait-table exit \"hit\" beside \"stop\"); the hit's deepest drop stays within the charge's own crouch (the planner refused a deeper one: its max_drop)",
       "frost_built": "user 2026-10-29: frost_breath as in (head up, a deep breath, the trunk aimed ahead), a hold the game keeps while the breath streams (the trunk sweeping slowly a little to either side) and out; ice_spikes: the head rears and both tusks come down onto the snow ahead, where the line of spikes starts (chosen over a forefoot and the trunk slapping down); the tusks stay on the surface (the rig's ground guard), the FX package's snow burst covers the contact; both clips are the body, cloud, crust and spikes come with the FX package; built and approved by the user 2026-10-29 on the clip review: frost_breath_in 0.8 s (the breath in held 300 ms), the hold 4 x 200 ms (game event breath_ms 0), frost_breath_out 0.6 s; ice_spikes 1.7 s, the tusks strike at 600 ms (impact_ms)",
       "end_built": "user 2026-10-29: hurt (a short flinch) and hurt_heavy (a stagger with a snort) for light and hard blows (chosen over one hurt clip); death of wild adults to the knees, then heavily onto the right flank, lying (chosen over sinking onto the belly and falling straight onto the flank); exhausted of tamed adults sagging onto the belly (in, a hold with heavy breathing, a laboured getting up; the lying posture shared with the rest package's lying down; chosen over standing exhausted); recovering as a tired idle of its own (head low, slow breaths, a snort; chosen over the base idle); the lying postures picked on a test sheet first; hurt, hurt_heavy and recovering approved 2026-10-29; the lying posture test sheet (A forelegs under the chest, B forelegs stretched forward, C on the flank): A picked for exhausted and the rest package's lying, the flank with the upper legs bent down to the snow (over C's stiff legs and a death ending on the belly); the test stills deleted after the pick; death and exhausted (in, hold, out) with recovering approved by the user 2026-10-29: death 2.5 s (falter, the forelegs buckle to the knees at a lean of 8 deg with the head held up, the hind legs give, the belly, a roll onto the right flank about the body's middle, still; down_ms 1500), exhausted_in 1.3 s, the hold 4 x 300 ms, exhausted_out 1.7 s (the rump stays at its lying height while the chest rises; every foot that moves is lifted); the builds refused a deeper kneel (the head's ground guard) and a steeper rise (the hind legs' reach) first",
-      "rest_built": "user 2026-10-29: dozing standing by day as doze_in (the head sinks, the trunk hangs slack, the ears droop, a hind foot rests), a hold the game keeps (a slow sway) and doze_out (a short startle with an ear flap; chosen over one loop); lying down at night calmly into belly posture A (the exhausted clips' posture), lying asleep with the trunk curled before the chest and standing up calmer than the laboured rise (chosen over sleeping on the flank, which reads close to death); built and approved by the user 2026-10-29 on the clip review: doze_in 1.2 s, the doze hold 4 x 500 ms, doze_out 0.5 s; lie_down 1.6 s, lying 4 x 500 ms, stand_up 1.6 s"
+      "rest_built": "user 2026-10-29: dozing standing by day as doze_in (the head sinks, the trunk hangs slack, the ears droop, a hind foot rests), a hold the game keeps (a slow sway) and doze_out (a short startle with an ear flap; chosen over one loop); lying down at night calmly into belly posture A (the exhausted clips' posture), lying asleep with the trunk curled before the chest and standing up calmer than the laboured rise (chosen over sleeping on the flank, which reads close to death); built and approved by the user 2026-10-29 on the clip review: doze_in 1.2 s, the doze hold 4 x 500 ms, doze_out 0.5 s; lie_down 1.6 s, lying 4 x 500 ms, stand_up 1.6 s",
+      "herd_built": "user 2026-10-29: the alarm as one call clip after the scent (head and trunk up, a hard blast, a forefoot stamp; chosen over in/hold/out); the ring round the calves as ring_in, a hold the game keeps (weight swaying, a low rumble) and ring_out; one trunk greeting for the herd and the player (chosen over two); mounting with the rider in front of the head (chosen over beside the left foreleg): the trunk comes down, curls its tip into a step, lifts the rider in an arc over the tusks to the neck seat, dismounting the way back; per pose the clip names where the rider is (game.rider: ground, scoop, seat) and the scoop anchor (mount points) where the step is; alarm, ring and greet approved 2026-10-29; the first mounting proof's rider stood stiffly through the lift (user: unnatural and stiff), so the rider phases are finer (ground, step, lift, climb, settle, seat) and the stand-in gets a pose per phase (a foot on the step, crouched gripping the trunk, a leg swinging over the neck); mounting and dismounting approved by the user 2026-10-29 on the rider proof (the stand-in in a pose per phase, facing the mount until it climbs): mount_up 2.7 s, dismount 2.3 s"
     },
     "fx": {
       "clips": "environment attacks with modelled effects: stomp shockwave (snow and ground clumps, crack star, snow dust), ice_spikes (a line of ice crystals breaking out of the ground ahead), frost_breath (a modelled frost cloud from the trunk and an ice crust; freezes puddles and stream edges for a while), the charge impact (snow clumps, ice splinters, a dust cloud)",
@@ -62,8 +63,8 @@
       "saddle": "its own sprite at the seat anchor: a rigid saddle (for instance a fur pad lashed over the crest) rendered per direction and tilt step, covered by the depth image; designed in the mount package, the Firnhauer's frames stay as approved. Chosen over a saddle layer in the master and riding without a saddle",
       "saddle_gives": "the unlock (no riding without the saddle imprint) and acting in the saddle: the rider turns, aims and casts independent of the mount's facing (rider directions per mount direction)",
       "density": "the rider's riding poses are rendered at the mount's density (0.0079 m per game pixel): rider and mount are one picture of equal pixels and the rider follows the anchor pixel-exactly; the rider's pixel size changes visibly at mounting. Chosen over the rider at its own density and the Firnhauer at the player's density",
-      "seat": "on the neck right behind the head, like a mahout: the head and trunk in front, the crest behind as a backdrop; the default for the proof and the mount package, movable later without a render",
-      "mount_up": "the trunk lifts the rider onto the seat and sets them down at dismounting: a clip of its own with a second anchor at the trunk scoop, built with the herd clips' trunk greeting",
+      "seat": "on the neck right behind the head, like a mahout: the head and trunk in front, the crest behind as a backdrop; the default for the proof and the mount package, movable later without a render; moved 15 cm back on the neck and 5 cm up (y -1.70, user 2026-10-29) so it follows the skin in the clips with big head motions (mount.seat note); the fit limit seat_anchor_data.FIT_RMS_M is 7 cm (ice spikes 6.2 cm)",
+      "mount_up": "the trunk lifts the rider onto the seat and sets them down at dismounting: a clip of its own with a second anchor at the trunk scoop, built with the herd clips' trunk greeting; built and approved 2026-10-29 (herd.py mount_up, dismount): per pose game.rider names the rider's phase (ground, step, lift, climb, settle, seat), the scoop anchor (mount points scoop) the step's spot per frame",
       "proof": "before the anchor and the depth image go into the export: a stand-in rider (the Rifthollow's sit pose at the Firnhauer's density) at the anchor over walk, amble, charge and the turns in eight directions, a review page in Safari (characters/firnhauer/rider_proof.py); approved by the user 2026-10-27 after two rounds (the first rider was too stiff, the second too coarse in its steps); the 584 re-rendered frames of the proof clips are pixel-identical to the approved gait frames",
       "rider_motion": "pose classes from the seat data (user 2026-10-27, chosen over rider clips per gait and both): per mount frame the game picks one of a few riding poses rendered once per mount kind: 5 lean steps with the seat's pitch, 5 sway steps with its roll (both turned into the rider's own facing when it turns in the saddle) and 3 bob steps (stretched as the seat falls away, upright, sunk in as it rises); a step per 2.5 deg pitch, 0.75 deg roll and 0.3 cm rise (the finer steps were the user's call: 'genauso fein wie das Reittier'), the outermost steps 8 deg lean (+6 deg torso), 5 deg sway and a rounded back; the stand-in grips the crest ahead and leans over it",
       "order": "riding readiness and its proof first, then the keyed clips in the decisions' order, the calf's clips at the end"
@@ -76,11 +77,11 @@
     "seat": {
       "at_m": [
         0.05,
-        -1.85,
-        4.9
+        -1.7,
+        4.95
       ],
-      "radius_m": 0.45,
-      "note": "on the neck right behind the head, on top of the crest's crystals there (the top of the body 4.83-4.99 m at y -1.9 to -1.8, probe 2026-10-27), on the body's middle; it moves with the skin within radius_m (neck, head and front spine weights)"
+      "radius_m": 0.3,
+      "note": "on the neck behind the head, on top of the crest's crystals there; it moves with the skin within radius_m. Moved 15 cm back and 5 cm up from y -1.85 (user 2026-10-29): there the skin under a 45 cm patch also hangs on the head and bent up to 12.6 cm round its rigid fit in the clips with big head motions (ice spikes, the charge hits, trumpet); here every clip but ice_spikes (6.2 cm) stays within 5 cm"
     },
     "rest_clip": "stance",
     "depth_step_px": 4,
@@ -90,7 +91,18 @@
     "except": [
       "rig_stress",
       "style_idle"
-    ]
+    ],
+    "points": {
+      "scoop": {
+        "bone": "SCOOP",
+        "end": "tail",
+        "clips": [
+          "mount_up",
+          "dismount"
+        ],
+        "note": "the trunk's curled tip, the step the rider stands on while the trunk lifts them (decisions.riding mount_up)"
+      }
+    }
   },
   "source_model": {
     "file": "art/blender/creatures/firnhauer/source/firnhauer_adult_smartrig_source.glb",
@@ -9650,6 +9662,488 @@
           0,
           0,
           0
+        ]
+      }
+    },
+    "alarm": {
+      "action": "FIRNHAUER_ALARM",
+      "frame_start": 1,
+      "frame_end": 20,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        200,
+        100,
+        100,
+        200,
+        100,
+        100,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "head up",
+        "trunk up, ears wide",
+        "the call",
+        "the call rings",
+        "forefoot up",
+        "stamp",
+        "settling",
+        "settling",
+        "settling",
+        "stance"
+      ],
+      "frame_count_rationale": "the lead animal's alarm call after the scent (user 2026-10-29: one call clip), 1.5 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "events": {
+          "sound_ms": 300,
+          "stamp_ms": 700
+        }
+      }
+    },
+    "ring_in": {
+      "action": "FIRNHAUER_RING_IN",
+      "frame_start": 1,
+      "frame_end": 6,
+      "sample_frames": [
+        1,
+        3,
+        5
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "head lowers",
+        "tusks forward",
+        "ring"
+      ],
+      "frame_count_rationale": "into the ring round the calves (user 2026-10-29: in, hold, out), 0.6 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "ring": {
+      "action": "FIRNHAUER_RING",
+      "frame_start": 1,
+      "frame_end": 8,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        300,
+        300,
+        300,
+        300
+      ],
+      "frame_semantics": [
+        "holding",
+        "weight to the right",
+        "rumble",
+        "weight to the left"
+      ],
+      "frame_count_rationale": "the hold the game keeps while the herd rings the calves, 1.2 s; a low rumble on the first beat",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "events": {
+          "sound_ms": 0
+        }
+      }
+    },
+    "ring_out": {
+      "action": "FIRNHAUER_RING_OUT",
+      "frame_start": 1,
+      "frame_end": 6,
+      "sample_frames": [
+        1,
+        3,
+        5
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "head rises",
+        "trunk uncurls",
+        "stance"
+      ],
+      "frame_count_rationale": "out of the ring, 0.6 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "greet": {
+      "action": "FIRNHAUER_GREET",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        200,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        200
+      ],
+      "frame_semantics": [
+        "trunk lifts",
+        "reaching",
+        "reaching",
+        "touch",
+        "curl",
+        "curl",
+        "curl",
+        "withdraw",
+        "lowering",
+        "lowering",
+        "settling",
+        "stance"
+      ],
+      "frame_count_rationale": "the trunk greeting for the herd and the player (user 2026-10-29: one clip), 1.4 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "events": {
+          "touch_ms": 300
+        }
+      }
+    },
+    "mount_up": {
+      "action": "FIRNHAUER_MOUNT_UP",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        300,
+        300,
+        200,
+        200,
+        200,
+        200,
+        300,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "trunk lowers",
+        "trunk reaches down",
+        "the step offered",
+        "the rider steps on",
+        "lifting",
+        "lifting",
+        "over the tusks",
+        "at the seat",
+        "the rider climbs on",
+        "trunk returns",
+        "trunk returns",
+        "stance"
+      ],
+      "frame_count_rationale": "mounting (user 2026-10-29: the rider in front of the head; decisions.riding mount_up), 2.7 s; game.rider names what the rider does per pose (ground, step, lift, climb, settle, seat), the scoop anchor (mount points) where the step is",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "events": {
+          "step_on_ms": 700,
+          "step_off_ms": 1800
+        },
+        "rider": [
+          "ground",
+          "ground",
+          "ground",
+          "step",
+          "lift",
+          "lift",
+          "lift",
+          "climb",
+          "settle",
+          "seat",
+          "seat",
+          "seat"
+        ]
+      }
+    },
+    "dismount": {
+      "action": "FIRNHAUER_DISMOUNT",
+      "frame_start": 1,
+      "frame_end": 20,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        300,
+        300,
+        200,
+        200,
+        200,
+        200,
+        300,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "trunk rises",
+        "trunk at the seat",
+        "the rider steps on",
+        "lowering",
+        "over the tusks",
+        "lowering",
+        "the step at the ground",
+        "the rider steps off",
+        "trunk returns",
+        "stance"
+      ],
+      "frame_count_rationale": "dismounting, the mount_up way back, 2.3 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "events": {
+          "step_on_ms": 500,
+          "step_off_ms": 1600
+        },
+        "rider": [
+          "seat",
+          "settle",
+          "climb",
+          "lift",
+          "lift",
+          "lift",
+          "lift",
+          "step",
+          "ground",
+          "ground"
         ]
       }
     }
