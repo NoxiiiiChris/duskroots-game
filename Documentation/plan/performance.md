@@ -1766,6 +1766,59 @@ the user's play test; `trace_creatures.gd`'s recordings (outside the repo)
 recorded anew at 30 Hz; a record of `test_player_motion` at 30 Hz is not
 needed while the player steps at 60 Hz.
 
+**The fish's cost split (2026-10-27 to 29, user order after the 30 Hz
+readings: "die Ergebnisse sind Mist").** `bench_fish.gd` (reworked: `--at`,
+the fish run by hand right after SimTiers has placed them, as in play: a
+first version ran them before the placing and was refused by Codex; each
+part of a step timed with one lap's own cost taken off,
+`FishSwim.profiling`; the reads counted and timed alone; the near fish
+counted by the picture; a yardstick). The readings run headless with
+`--fixed-fps` in the background (no window: a window behind others or a
+sleeping display is slowed by macOS, one night's readings crawled at 0.3
+fps and were dropped). This machine changes its speed up to twice between
+runs (the same untouched part, `move_and_slide`, read 2.0 to 3.8 µs a fish
+tick), so the parts are compared as shares of the body, which held steady
+from run to run. Lake world (-56, 72), capped (115 to 120 fish, 84 to 104
+near, 15 to 31 middle).
+
+| share of the body's step | 30 Hz (3 runs) | 30 Hz with the levers (3 runs) | 60 Hz (1 run) |
+|---|---|---|---|
+| here (the column under it) | 17 % | 16 to 17 % | 12 % |
+| evade (the bodies round it) | 15 to 16 % | 11 % | 18 % |
+| loops (the beat, the way) | 12 % | 13 % | 10 % |
+| ahead (the water ahead) | 21 % | 22 % | 21 % |
+| keep_in (the bank's hold) | 11 to 12 % | 13 % | 14 % |
+| aim (its height) | 7 to 8 % | 8 % | 9 % |
+| move_and_slide | 5 to 6 % | 5 to 6 % | 6 % |
+| after (the bed after the move) | 9 to 10 % | 10 to 11 % | 12 % |
+| of all: the reads (bed rays, surface reads) | 29 to 33 % | 28 to 31 % | 27 % |
+| of them the surface reads' lava check | 8 % | 6 to 8 % | 5 % |
+
+Per fish tick, headless: the body 33 to 60 µs and the mind 4.6 to 6.9 µs
+at 30 Hz, 26 and 2.3 µs at 60 Hz (the machine's speed swings these);
+2.3 to 2.4 bed rays and 0.7 surface reads a fish tick at 30 Hz, 0.3 at
+60 Hz (the column is read every 0.1 s whatever the rate); the evasion
+scanned 5 bodies a fish tick (4 actors and the player) and found none
+within reach in any run. Near fish outside the picture (windowed
+readings): 4 to 12 of 94 to 107, all between 16 and 24 m.
+
+What it says, measured: the fish's cost is its own GDScript and its
+queries spread over many parts, none dominant; the reads are about a
+third, `move_and_slide` about a twentieth; a narrower radius outside the
+picture touches a tenth of the near fish at this lake. Two levers were
+tried (user pick 2026-10-28; `--no-fish-levers` leaves the kept one out),
+three pairs alternating against the parts they leave untouched (loops,
+aim, move_and_slide): the bodies round a fish gathered with their places
+and radii once a physics tick (a body is looked at closely only when its
+place this tick lies within reach plus GATHER_SLACK_M; none within reach
+answers at once, `CLEAR`): the evasion 0.62 -> 0.42 of them, kept; the
+surfaces read shared by every fish of a world for the same 0.1 s: 0.70 ->
+0.57 surface reads a fish tick, taken out again (Codex 2026-10-28: a fish
+in a flooded tunnel under a lake would share the lake's column; its gain
+was a few hundredths of the body). Both together: the body 4.00 -> 3.80
+(5 % less). The bench checks itself (no frozen fish ticked, every tick
+standing for one to three, the middle fish's ticks) and fails otherwise.
+
 **Open.** The absolute frame times of the last readings (24 ms without the
 tiers) lie above an earlier reading the same day on the same code (10.0 ms
 at 17:16, before the hour of heavy load from other sessions); no thermal

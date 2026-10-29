@@ -85,6 +85,14 @@ const STILL_STEP := 0.001
 ## 6 at 60 Hz, 3 at 30 Hz; PhysicsRate).
 const COLUMN_S := 0.1
 const COLUMN_MEMORY := 8
+## The bodies round the fish are gathered with their places once a physics
+## tick (a body that went this far since is still found, m), and no body
+## within reach answers at once (fish performance, user 2026-10-28, measured
+## in bench_fish: the evasion 0.62 -> 0.42 of the untouched parts).
+const GATHER_SLACK_M := 1.0
+const CLEAR := {"ceiling":INF,"fronts":[]}
+## The developer switch that leaves these out (a reading's comparison).
+const OFF_SWITCH := "--no-fish-levers"
 ## Its jump's top: the belly this many body lengths over the surface.
 const JUMP_LENGTHS := 1.0
 ## A leap's phases each end on the first tick past their time: its reach
@@ -101,6 +109,8 @@ var loops: BeatLoops
 ## the bed it read under it last (x, z, bed) with the frame it was read in.
 var _world: WorldRoot
 var _columns := {}
+## Whether the gathered bodies are used (the switch).
+static var levers := not (OFF_SWITCH in OS.get_cmdline_user_args())
 var _bed_here := Vector3(NAN,NAN,NAN)
 var _bed_frame := -1
 ## Its export's swim table (library.json runtime.swim) and its kind's body
@@ -167,6 +177,7 @@ func column(at: Vector3) -> Vector2:
 func _surface(at: Vector3) -> float:
 	if not is_instance_valid(_world): _world = WorldRoot.of(fish)
 	if _world==null: return NAN
+	if profiling: surface_reads += 1
 	var level := _world.water_level_at(at)
 	return NAN if is_nan(level) or _world.lava_at(at) else level
 
@@ -181,6 +192,7 @@ func _under(at: Vector3, level: float) -> Vector2:
 ## 2026-10-26).
 func _bed_at(at: Vector3, level: float) -> float:
 	if is_nan(level): return NAN
+	if profiling: bed_rays += 1
 	var ray := PhysicsRayQueryParameters3D.create(Vector3(at.x,level,at.z),Vector3(at.x,level-BED_DEPTH,at.z),BED_MASK,[fish.get_rid()])
 	var hit := fish.get_world_3d().direct_space_state.intersect_ray(ray)
 	return NAN if hit.is_empty() else float(hit.position.y)
@@ -192,6 +204,34 @@ func takes(at: Vector3) -> bool:
 
 func _deep_enough(water: Vector2) -> bool:
 	return not is_nan(water.x) and water.x-water.y>=belly()+BELLY_CLEARANCE
+
+## A review's split of the steps' time (bench_fish), gathered only while
+## `profiling` (off in play: one test a part): µs and laps by part (a part
+## holds the reads made inside it), and the reads and bodies counted.
+static var profiling := false
+static var profile: Dictionary = {}      # part -> µs
+static var laps: Dictionary = {}         # part -> count
+static var bed_rays := 0
+static var surface_reads := 0
+static var evade_bodies := 0
+static var evade_near := 0
+
+## Adds the µs since `from` (Time.get_ticks_usec) to `part` and one lap;
+## returns the time now.
+static func lap(part: StringName, from: int) -> int:
+	var now := Time.get_ticks_usec()
+	profile[part] = int(profile.get(part,0))+now-from
+	laps[part] = int(laps.get(part,0))+1
+	return now
+
+## Clears the split.
+static func reset_profile() -> void:
+	profile.clear()
+	laps.clear()
+	bed_rays = 0
+	surface_reads = 0
+	evade_bodies = 0
+	evade_near = 0
 
 ## The physics ticks of COLUMN_S at the physics rate.
 static func column_ticks() -> int:
@@ -248,11 +288,14 @@ func settle() -> bool:
 ## One physics step: it swims as its mind wants (Fish.wanted_*).
 func step(delta: float) -> void:
 	if delta<=0.0: return
+	var t := Time.get_ticks_usec() if profiling else 0
 	var at := fish.global_position
 	var water := _here(at)
 	surface = water.x
+	if profiling: t = lap(&"here",t)
 	if jump!=Jump.NONE:
 		_jump(delta,water)
+		if profiling: lap(&"jump",t)
 		return
 	if is_nan(water.x) or water.x-water.y<belly():
 		if not aground: stranded.emit(at)
@@ -263,11 +306,14 @@ func step(delta: float) -> void:
 	aground = false
 	if snapping:
 		_snap(delta)
+		if profiling: lap(&"snap",t)
 		return
 	var mode := fish.wanted_mode if loops.table.modes.has(fish.wanted_mode) else HOVER
 	var evade := _evade(at,water)
 	var fronts: Array = evade.fronts
+	if profiling: t = lap(&"evade",t)
 	loops.play(delta,mode,_way(fronts))
+	if profiling: t = lap(&"loops",t)
 	# On along its facing at the shown clip's pace: none while it faces a body it
 	# cannot dive under, none toward water that does not take it within its stop.
 	var heading := forward()
@@ -276,15 +322,19 @@ func step(delta: float) -> void:
 	var pace := pace_of(loops.clip)
 	# Holding its place it looks ahead no further (nothing to stop for).
 	blocked = (pace>0.0 or speed>STILL_SPEED) and not _deep_enough(_water_at(at+heading*(length()*0.5+AHEAD_M+speed*speed/(2.0*ACCELERATION)+speed*delta)))
+	if profiling: t = lap(&"ahead",t)
 	var target := heading*(0.0 if blocked or _faces_into(heading,fronts) else pace)
 	glide = glide.move_toward(Vector2(target.x,target.z),ACCELERATION*delta)
 	glide = _keep_in(at,_hold_off(glide,fronts),delta)
+	if profiling: t = lap(&"keep_in",t)
 	var y := (water.y+belly()+BELLY_CLEARANCE) if mode==REST else minf(_aim_y(water),float(evade.ceiling))
 	y = maxf(y,water.y+belly()+BELLY_CLEARANCE)
 	var rate := pace_of(SWIM)*RISE_SHARE
 	var rise := clampf((y-at.y)/delta,-rate,rate)
 	fish.velocity = Vector3(glide.x,rise,glide.y)
+	if profiling: t = lap(&"aim",t)
 	fish.slide()
+	if profiling: t = lap(&"move_and_slide",t)
 	# On the same spot the bed under it is the one just read; where it moved
 	# it is read there and kept for its next step (_here).
 	var now_at := fish.global_position
@@ -292,6 +342,7 @@ func step(delta: float) -> void:
 	var bed := _bed_here.z
 	if not is_nan(bed): fish.global_position.y = maxf(now_at.y,bed+belly()+BELLY_CLEARANCE)
 	_show_surface(water)
+	if profiling: lap(&"after",t)
 
 ## Its belly never touches the bed: where the bed rises faster than it
 ## rises (a ramp, a bank), it is lifted over it at once.
@@ -444,9 +495,21 @@ func _evade(at: Vector3, water: Vector2) -> Dictionary:
 	var fronts: Array[Dictionary] = []
 	var floor_y := water.y+belly()+BELLY_CLEARANCE
 	var bodies: Array = _actors(fish.get_tree()) if fish.is_inside_tree() else []
+	if profiling: evade_bodies += bodies.size()+1
 	var reach := length()
+	# The first body its gathered place puts within reach, the player by its own.
+	var first := 0
+	if levers:
+		first = bodies.size()
+		for index in range(bodies.size()):
+			if _may_reach(at,index,reach):
+				first = index
+				break
+		var player := fish.player
+		if first==bodies.size() and (not is_instance_valid(player) or Vector2(at.x-player.global_position.x,at.z-player.global_position.z).length()>reach+PlayerScript.BODY_RADIUS): return CLEAR
 	# The player after the actors (no array built a fish a tick, fish performance).
-	for index in range(bodies.size()+1):
+	for index in range(first,bodies.size()+1):
+		if levers and index<bodies.size() and not _may_reach(at,index,reach): continue
 		var other: Variant = bodies[index] if index<bodies.size() else fish.player
 		if not is_instance_valid(other): continue
 		var near := other as Node3D
@@ -455,6 +518,7 @@ func _evade(at: Vector3, water: Vector2) -> Dictionary:
 		var flat := Vector3(at.x-near.global_position.x,0.0,at.z-near.global_position.z)
 		# Out of reach first, the tree's visibility only near (it walks the parents).
 		if flat.length()>reach+radius: continue
+		if profiling: evade_near += 1
 		# A hidden body is not there (ActorContact.occupants).
 		if not near.is_visible_in_tree(): continue
 		var span := _span(near)
@@ -471,8 +535,10 @@ func _evade(at: Vector3, water: Vector2) -> Dictionary:
 	return {"ceiling":ceiling,"fronts":fronts}
 
 ## The bodies of ActorContact's group, gathered once a physics frame for
-## every fish (fish performance, user 2026-10-26).
+## every fish (fish performance, user 2026-10-26), with their places and
+## radii then (x, z, radius each; user 2026-10-28).
 static var _bodies: Array = []
+static var _places := PackedFloat32Array()
 static var _bodies_frame := -1
 
 static func _actors(tree: SceneTree) -> Array:
@@ -480,7 +546,22 @@ static func _actors(tree: SceneTree) -> Array:
 	if frame!=_bodies_frame:
 		_bodies_frame = frame
 		_bodies = tree.get_nodes_in_group(ActorContact.GROUP)
+		_places.resize(_bodies.size()*3)
+		for index in range(_bodies.size()):
+			var body := _bodies[index] as Node3D
+			var place := body.global_position if body!=null else Vector3(INF,0.0,INF)
+			_places[index*3] = place.x
+			_places[index*3+1] = place.z
+			_places[index*3+2] = float(body.get_meta(ActorContact.RADIUS_META,0.0)) if body!=null else 0.0
 	return _bodies
+
+## Whether body `index` of the gathered may lie within `reach` of `at`: its
+## place this frame, GATHER_SLACK_M for its way since.
+static func _may_reach(at: Vector3, index: int, reach: float) -> bool:
+	var dx := at.x-_places[index*3]
+	var dz := at.z-_places[index*3+1]
+	var within := reach+_places[index*3+2]+GATHER_SLACK_M
+	return dx*dx+dz*dz<=within*within
 
 ## The way it turns to: its mind's, but an escape goes first: nothing of it
 ## toward a body it cannot dive under, and away from each such body.
