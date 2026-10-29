@@ -1,7 +1,7 @@
 """Firnhauer Blender Actions (keying in tools/blender_pixel/creature_actions.py).
 
 The stance every clip stands on, the rig gate's stress poses, the pose-style test idle (keyed pose by pose,
-below; the base idle keys the same poses), the other keyed clips (idles.py) and every clip in which the
+below; the base idle keys the same poses), the other keyed clips (idles.py, combat.py) and every clip in which the
 mammoth moves: the gaits with their starts, stops, curves and changes and
 the turns on the spot, planned in gaits.py as functions of time and sampled at the 100 ms beat (locomotion
 quality rule, user 2026-10-01/02). Pose parts, bone axes, the stance and the gate's poses: poses.py (the calf
@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import creature_actions as ca  # noqa: E402
 
-poses, idles = ca.local_modules(HERE, ["poses", "idles"])
+poses, idles, combat = ca.local_modules(HERE, ["poses", "idles", "combat"])
 CHAR = json.loads((HERE / "character.json").read_text())
 PREFIX = CHAR["prefix"]
 ANIMS = CHAR["animations"]
@@ -36,7 +36,7 @@ PLANNED = "plan" in CHAR["rig_setup"]
 gaits = ca.local_modules(HERE, ["gaits"])[0] if PLANNED else None
 GATE_CLIPS = ("stance", "rig_stress")
 BASE_IDLE = "idle"   # the pose-style test idle as approved (user 2026-10-27): the same poses, exported
-KEYED = {BASE_IDLE: lambda body: style_idle(body), **idles.CLIPS}   # keyed clip -> its poses (idles.py)
+KEYED = {BASE_IDLE: lambda body: style_idle(body), **idles.CLIPS, **combat.CLIPS}   # keyed clip -> its poses
 
 
 def style_idle(body) -> list[dict]:

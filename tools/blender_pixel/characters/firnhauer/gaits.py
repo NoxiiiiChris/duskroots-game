@@ -20,6 +20,10 @@ stance.
 
 The gait parts (footfalls, Gait, the ride, the turn's lead, the planner) are shared with the calf:
 gait_parts.py.
+
+The charge's hits (charge_hit_l/r, user decision: a tusk thrust as the charge's planned stop, no foot
+slides): each is the charge's stop after that strike with combat.CHARGE_HIT laid over the body, an exit "hit"
+beside "stop" in the gait table (the Erzknacker's ram is the pattern).
 """
 from __future__ import annotations
 
@@ -32,6 +36,7 @@ TOOLS = HERE.parents[1]
 for _path in (str(TOOLS), str(HERE)):
     if _path not in sys.path:
         sys.path.insert(0, _path)
+import combat  # noqa: E402
 import creature_gait as cg  # noqa: E402
 import creature_gait_kit as kit  # noqa: E402
 import gait_parts as parts  # noqa: E402
@@ -45,11 +50,33 @@ STYLE = parts.STYLE
 _PROFILE = json.loads((TOOLS / "profiles" / f"{CHAR['profile']}.json").read_text())
 GAME_PER_MASTER = cg.game_per_master(CHAR, _PROFILE)
 GAITS = parts.adult_gaits(GAME_PER_MASTER)
+HIT_GAIT = "charge"
+
+
+def _with_hits(plan: kit.Kit, body: poses.Body) -> kit.Kit:
+    """The charge's hits: the stop after each strike, its feet running out unchanged, with the tusk thrust laid
+    over the body pose by pose; the blow lands on combat.CHARGE_HIT_IMPACT_POSE."""
+    gait = plan.gaits[HIT_GAIT]
+    beat_ms = int(round(BEAT * 1000))
+    for side, strike in kit.EXITS:
+        stop = plan.clips[f"{HIT_GAIT}_stop_{side}"]
+        if stop.poses != len(combat.CHARGE_HIT):
+            raise ValueError(f"{HIT_GAIT}_hit_{side}: the stop has {stop.poses} poses, CHARGE_HIT "
+                             f"{len(combat.CHARGE_HIT)}")
+        plan.add(f"{HIT_GAIT}_hit_{side}",
+                 kit.Clip(plan.stop(gait, strike, stop.motion.duration), stop.poses, False, HIT_GAIT,
+                          strike=strike, body=tuple(body.p(**pose) for pose in combat.CHARGE_HIT),
+                          events={"impact_ms": beat_ms * combat.CHARGE_HIT_IMPACT_POSE,
+                                  "recovery_ms": beat_ms * stop.poses},
+                          why="the charge's hit: the feet run out as in the stop after this strike while the head "
+                              "goes in low with the tusks forward, drives in, tosses up and the body comes to rest"))
+    return plan
 
 
 def kit_for(amp: float = STYLE) -> kit.Kit:
-    """The adult's planned clips at a pose-style level (amp: poses.Body)."""
-    return parts.planner(poses.Body(CHAR, amp=amp), GAITS, PREFIX)
+    """The adult's planned clips at a pose-style level (amp: poses.Body), with the charge's hits."""
+    body = poses.Body(CHAR, amp=amp)
+    return _with_hits(parts.planner(body, GAITS, PREFIX), body)
 
 
 KIT = kit_for()
@@ -58,8 +85,15 @@ pose_at, travel, specs, check = KIT.pose_at, KIT.travel, KIT.specs, KIT.check
 
 
 def runtime() -> dict:
-    """The gait table the game walks by (creature_gait_kit.Kit.runtime) and when a foot counts as standing."""
-    return {**KIT.runtime(), "foot_planted_m": parts.FOOT_PLANTED_M}
+    """The gait table the game walks by (creature_gait_kit.Kit.runtime) with the charge's exit "hit" beside
+    its "stop", and when a foot counts as standing."""
+    table = KIT.runtime()
+    for side, _strike in kit.EXITS:
+        exits = [e for e in table["gaits"][HIT_GAIT]["exits"].values() if e["stop"] == f"{HIT_GAIT}_stop_{side}"]
+        if len(exits) != 1:
+            raise ValueError(f"{HIT_GAIT}: {len(exits)} exits stop with {HIT_GAIT}_stop_{side}")
+        exits[0]["hit"] = f"{HIT_GAIT}_hit_{side}"
+    return {**table, "foot_planted_m": parts.FOOT_PLANTED_M}
 
 
 if __name__ == "__main__":

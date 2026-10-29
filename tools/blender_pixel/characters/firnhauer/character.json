@@ -46,7 +46,7 @@
       "frame_counts": "the pose counts named in the questions are proposals; each clip's count is set from its phases at build and shown",
       "idles_built": "user 2026-10-27: the base idle is the pose-style test idle as approved (its 8 poses, 300 ms each); graze as graze_in, a graze loop the game holds and graze_out; snow_shower's snow is a modelled effect (snow lumps and clouds like the dust clouds, sucked up, blown over back and crest, falling) built in the FX package, the clip is the body; scent and twitch as proposed (10 x 200 ms, 6 x 100 ms); built and approved by the user 2026-10-27 on the clip review (gait_preview.py page with rows: idle, graze_in+graze*2+graze_out, snow_shower, scent, twitch+idle+twitch); the raised trunk of scent and the snow shower rises from its root (poses.Body.p trunk_lift, TRUNK_LIFT_SHARE), the curl alone only rolled the tip forward",
       "trunk_helicopter_built": "user 2026-10-27: in (the trunk rises, 3 poses), a loop the game holds for 2 to 3 rounds (the trunk circles once, 8 poses of 100 ms) and out (3 poses); the body bobs, the ears flap; built and approved by the user 2026-10-27 (clip review: idle, in, three rounds, out, idle): in 3 x 200 ms, the loop 8 x 100 ms (the trunk swings 20 deg to either side and lifts 4 deg more at the top, the body bobs twice a round), out 3 x 200 ms",
-      "combat_built": "user 2026-10-27: stomp = a rear onto the hind legs, both forefeet raised and slammed into the snow together (the shockwave from the impact, about 10 poses); trumpet = in (head up, trunk steep, ears spread wide, mouth open, 4 poses), a threat hold the game keeps (the trunk bobbing, 4 poses; the trumpet sound on its first beat) and out (3 poses); the standing tusk swing as tusk_swing_l and tusk_swing_r (the head winds up to one side and sweeps the tusks to the other, about 8 poses each); charge_hit_l/r as decided before (the charge's planned stop with a tusk thrust)"
+      "combat_built": "user 2026-10-27: stomp = a rear onto the hind legs, both forefeet raised and slammed into the snow together (the shockwave from the impact, about 10 poses); trumpet = in (head up, trunk steep, ears spread wide, mouth open, 4 poses), a threat hold the game keeps (the trunk bobbing, 4 poses; the trumpet sound on its first beat) and out (3 poses); the standing tusk swing as tusk_swing_l and tusk_swing_r (the head winds up to one side and sweeps the tusks to the other, about 8 poses each); charge_hit_l/r as decided before (the charge's planned stop with a tusk thrust); built and approved by the user 2026-10-29 on the clip review: trumpet_in 0.6 s, the trumpet hold 4 x 200 ms (game event sound_ms 0), trumpet_out 0.6 s; stomp 1.3 s (both forefeet raised about 0.3 game m, the slam at 800 ms: impact_ms); tusk_swing_l/r 1.0 s (the blow at 500 ms, the right one mirrors the left, combat.mirrored); charge_hit_l/r the charge's 12-pose stops with combat.CHARGE_HIT laid over the body (the thrust lands at 100 ms, a gait-table exit \"hit\" beside \"stop\"); the hit's deepest drop stays within the charge's own crouch (the planner refused a deeper one: its max_drop)"
     },
     "fx": {
       "clips": "environment attacks with modelled effects: stomp shockwave (snow and ground clumps, crack star, snow dust), ice_spikes (a line of ice crystals breaking out of the ground ahead), frost_breath (a modelled frost cloud from the trunk and an ice crust; freezes puddles and stream edges for a while), the charge impact (snow clumps, ice splinters, a dust cloud)",
@@ -1562,6 +1562,606 @@
         "body": 1.3
       },
       "pose_style_level": "deutlich (user 2026-10-26)"
+    },
+    "idle": {
+      "action": "FIRNHAUER_IDLE",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+      ],
+      "frame_semantics": [
+        "stance",
+        "breathing in",
+        "weight to the right, trunk swings",
+        "trunk curls, the left ear flaps",
+        "breathing out",
+        "weight to the left, trunk back",
+        "the scoop opens, the right ear flaps",
+        "settling"
+      ],
+      "frame_count_rationale": "the pose-style test idle as approved (user 2026-10-27): 8 held poses of 300 ms, a 2.4 s breath",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "graze_in": {
+      "action": "FIRNHAUER_GRAZE_IN",
+      "frame_start": 1,
+      "frame_end": 8,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "neck lowers",
+        "trunk reaches down",
+        "scoop opens",
+        "at the snow"
+      ],
+      "frame_count_rationale": "from the stance down to the snow in 0.8 s; ends on the graze loop's base pose",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "graze": {
+      "action": "FIRNHAUER_GRAZE",
+      "frame_start": 1,
+      "frame_end": 28,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        300,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "sweep left",
+        "through",
+        "sweep right",
+        "back",
+        "left again",
+        "right again",
+        "pluck",
+        "tug",
+        "to the mouth",
+        "chew",
+        "chew",
+        "chew",
+        "chew, lowering",
+        "back to the snow"
+      ],
+      "frame_count_rationale": "the loop the game holds while grazing (user 2026-10-27: in, loop, out): two sweeps, pluck and tug, the bite to the mouth (held 300 ms) and three chews, 2.9 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "graze_out": {
+      "action": "FIRNHAUER_GRAZE_OUT",
+      "frame_start": 1,
+      "frame_end": 8,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "head lifts",
+        "trunk rises",
+        "a touch past the stance",
+        "stance"
+      ],
+      "frame_count_rationale": "from the snow back to the stance in 0.8 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "snow_shower": {
+      "action": "FIRNHAUER_SNOW_SHOWER",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        300,
+        200,
+        200,
+        300,
+        200,
+        200,
+        100,
+        100,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "down to the snow",
+        "scoop opens",
+        "suck (held)",
+        "lift",
+        "over the head",
+        "blow (held)",
+        "sweep right",
+        "sweep left",
+        "shake",
+        "shake back",
+        "settle",
+        "stance"
+      ],
+      "frame_count_rationale": "the body of the snow shower (user 2026-10-27: the snow is a modelled effect of the FX package), 2.4 s; the suck and the blow held 300 ms, the shake in two quick poses",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "scent": {
+      "action": "FIRNHAUER_SCENT",
+      "frame_start": 1,
+      "frame_end": 20,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "trunk rises",
+        "ears spread",
+        "trunk high",
+        "sniff left",
+        "sniff right",
+        "sniff left",
+        "sniff right",
+        "trunk lowers",
+        "down",
+        "stance"
+      ],
+      "frame_count_rationale": "trunk up, four sniffs to either side, back down, 2.0 s (user 2026-10-27, as proposed); the alarm's lead-in",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "twitch": {
+      "action": "FIRNHAUER_TWITCH",
+      "frame_start": 1,
+      "frame_end": 12,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "ear flaps out",
+        "ear flaps back",
+        "out again",
+        "settling",
+        "tail settles",
+        "stance"
+      ],
+      "frame_count_rationale": "one ear flaps, the tail's tuft swishes, 0.6 s (user 2026-10-27, as proposed)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "trunk_helicopter_in": {
+      "action": "FIRNHAUER_TRUNK_HELICOPTER_IN",
+      "frame_start": 1,
+      "frame_end": 6,
+      "sample_frames": [
+        1,
+        3,
+        5
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "trunk rises",
+        "starts to swing",
+        "swung to its left"
+      ],
+      "frame_count_rationale": "joy (tamed adults only, user 2026-10-27: in, loop, out): the trunk rises into the circle's first pose in 0.6 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "trunk_helicopter": {
+      "action": "FIRNHAUER_TRUNK_HELICOPTER",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "left",
+        "left, rising",
+        "up",
+        "right, rising",
+        "right",
+        "right, sinking",
+        "down",
+        "left, sinking"
+      ],
+      "frame_count_rationale": "one circle of the trunk in 8 poses of 100 ms (user 2026-10-27); the game holds two or three rounds",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "trunk_helicopter_out": {
+      "action": "FIRNHAUER_TRUNK_HELICOPTER_OUT",
+      "frame_start": 1,
+      "frame_end": 6,
+      "sample_frames": [
+        1,
+        3,
+        5
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "the swing runs out",
+        "trunk lowers",
+        "stance"
+      ],
+      "frame_count_rationale": "back to the stance in 0.6 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0
+        ]
+      }
     },
     "stance": {
       "action": "FIRNHAUER_STANCE",
@@ -7608,254 +8208,8 @@
       },
       "travel": true
     },
-    "idle": {
-      "action": "FIRNHAUER_IDLE",
-      "frame_start": 1,
-      "frame_end": 16,
-      "sample_frames": [
-        1,
-        3,
-        5,
-        7,
-        9,
-        11,
-        13,
-        15
-      ],
-      "fps": 10,
-      "loop": true,
-      "frame_durations_ms": [
-        300,
-        300,
-        300,
-        300,
-        300,
-        300,
-        300,
-        300
-      ],
-      "frame_semantics": [
-        "stance",
-        "breathing in",
-        "weight to the right, trunk swings",
-        "trunk curls, the left ear flaps",
-        "breathing out",
-        "weight to the left, trunk back",
-        "the scoop opens, the right ear flaps",
-        "settling"
-      ],
-      "frame_count_rationale": "the pose-style test idle as approved (user 2026-10-27): 8 held poses of 300 ms, a 2.4 s breath",
-      "pose_style": {
-        "body": 1.3
-      },
-      "pose_style_level": "deutlich (user 2026-10-26)",
-      "game": {
-        "height_px": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "movement_weights": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      }
-    },
-    "graze_in": {
-      "action": "FIRNHAUER_GRAZE_IN",
-      "frame_start": 1,
-      "frame_end": 8,
-      "sample_frames": [
-        1,
-        3,
-        5,
-        7
-      ],
-      "fps": 10,
-      "loop": false,
-      "frame_durations_ms": [
-        200,
-        200,
-        200,
-        200
-      ],
-      "frame_semantics": [
-        "neck lowers",
-        "trunk reaches down",
-        "scoop opens",
-        "at the snow"
-      ],
-      "frame_count_rationale": "from the stance down to the snow in 0.8 s; ends on the graze loop's base pose",
-      "pose_style": {
-        "body": 1.3
-      },
-      "pose_style_level": "deutlich (user 2026-10-26)",
-      "game": {
-        "height_px": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "movement_weights": [
-          0,
-          0,
-          0,
-          0
-        ]
-      }
-    },
-    "graze": {
-      "action": "FIRNHAUER_GRAZE",
-      "frame_start": 1,
-      "frame_end": 28,
-      "sample_frames": [
-        1,
-        3,
-        5,
-        7,
-        9,
-        11,
-        13,
-        15,
-        17,
-        19,
-        21,
-        23,
-        25,
-        27
-      ],
-      "fps": 10,
-      "loop": true,
-      "frame_durations_ms": [
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        300,
-        200,
-        200,
-        200,
-        200,
-        200
-      ],
-      "frame_semantics": [
-        "sweep left",
-        "through",
-        "sweep right",
-        "back",
-        "left again",
-        "right again",
-        "pluck",
-        "tug",
-        "to the mouth",
-        "chew",
-        "chew",
-        "chew",
-        "chew, lowering",
-        "back to the snow"
-      ],
-      "frame_count_rationale": "the loop the game holds while grazing (user 2026-10-27: in, loop, out): two sweeps, pluck and tug, the bite to the mouth (held 300 ms) and three chews, 2.9 s",
-      "pose_style": {
-        "body": 1.3
-      },
-      "pose_style_level": "deutlich (user 2026-10-26)",
-      "game": {
-        "height_px": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "movement_weights": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      }
-    },
-    "graze_out": {
-      "action": "FIRNHAUER_GRAZE_OUT",
-      "frame_start": 1,
-      "frame_end": 8,
-      "sample_frames": [
-        1,
-        3,
-        5,
-        7
-      ],
-      "fps": 10,
-      "loop": false,
-      "frame_durations_ms": [
-        200,
-        200,
-        200,
-        200
-      ],
-      "frame_semantics": [
-        "head lifts",
-        "trunk rises",
-        "a touch past the stance",
-        "stance"
-      ],
-      "frame_count_rationale": "from the snow back to the stance in 0.8 s",
-      "pose_style": {
-        "body": 1.3
-      },
-      "pose_style_level": "deutlich (user 2026-10-26)",
-      "game": {
-        "height_px": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "movement_weights": [
-          0,
-          0,
-          0,
-          0
-        ]
-      }
-    },
-    "snow_shower": {
-      "action": "FIRNHAUER_SNOW_SHOWER",
+    "charge_hit_l": {
+      "action": "FIRNHAUER_CHARGE_HIT_L",
       "frame_start": 1,
       "frame_end": 24,
       "sample_frames": [
@@ -7875,38 +8229,34 @@
       "fps": 10,
       "loop": false,
       "frame_durations_ms": [
-        200,
-        200,
-        300,
-        200,
-        200,
-        300,
-        200,
-        200,
         100,
         100,
-        200,
-        200
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
       ],
       "frame_semantics": [
-        "down to the snow",
-        "scoop opens",
-        "suck (held)",
-        "lift",
-        "over the head",
-        "blow (held)",
-        "sweep right",
-        "sweep left",
-        "shake",
-        "shake back",
-        "settle",
-        "stance"
+        "strike_HL",
+        "stand_FR-HL",
+        "strike_FL",
+        "stand_FL-HL",
+        "strike_HR",
+        "stand_FL-HL-HR",
+        "strike_FR",
+        "stand_FR-HL-HR",
+        "stand_FR-HL.2",
+        "stand_FR-HL.3",
+        "strike_FL.2",
+        "stand_FL-FR-HL"
       ],
-      "frame_count_rationale": "the body of the snow shower (user 2026-10-27: the snow is a modelled effect of the FX package), 2.4 s; the suck and the blow held 300 ms, the shake in two quick poses",
-      "pose_style": {
-        "body": 1.3
-      },
-      "pose_style_level": "deutlich (user 2026-10-26)",
+      "frame_count_rationale": "the charge's hit: the feet run out as in the stop after this strike while the head goes in low with the tusks forward, drives in, tosses up and the body comes to rest",
       "game": {
         "height_px": [
           0,
@@ -7935,11 +8285,231 @@
           0,
           0,
           0
+        ],
+        "events": {
+          "impact_ms": 100,
+          "recovery_ms": 1200
+        }
+      },
+      "travel": true
+    },
+    "charge_hit_r": {
+      "action": "FIRNHAUER_CHARGE_HIT_R",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "strike_HR",
+        "stand_FL-HR",
+        "strike_FR",
+        "stand_FR-HR",
+        "strike_HL",
+        "stand_FR-HL-HR",
+        "strike_FL",
+        "stand_FL-HL-HR",
+        "stand_FL-HR.2",
+        "stand_FL-HR.3",
+        "strike_FR.2",
+        "stand_FL-FR-HR"
+      ],
+      "frame_count_rationale": "the charge's hit: the feet run out as in the stop after this strike while the head goes in low with the tusks forward, drives in, tosses up and the body comes to rest",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "events": {
+          "impact_ms": 100,
+          "recovery_ms": 1200
+        }
+      },
+      "travel": true
+    },
+    "trumpet_in": {
+      "action": "FIRNHAUER_TRUMPET_IN",
+      "frame_start": 1,
+      "frame_end": 8,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "head lifts",
+        "trunk thrown up",
+        "ears spread wide",
+        "threat"
+      ],
+      "frame_count_rationale": "into the threat in 0.6 s (user 2026-10-27: in, hold, out)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0
         ]
       }
     },
-    "scent": {
-      "action": "FIRNHAUER_SCENT",
+    "trumpet": {
+      "action": "FIRNHAUER_TRUMPET",
+      "frame_start": 1,
+      "frame_end": 8,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "trumpet (the sound)",
+        "trunk bobs",
+        "mouth closing",
+        "trunk bobs back"
+      ],
+      "frame_count_rationale": "the threat hold the game keeps while it threatens, 0.8 s a round; the trumpet sound on the first beat",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "events": {
+          "sound_ms": 0
+        }
+      }
+    },
+    "trumpet_out": {
+      "action": "FIRNHAUER_TRUMPET_OUT",
+      "frame_start": 1,
+      "frame_end": 6,
+      "sample_frames": [
+        1,
+        3,
+        5
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "trunk lowers",
+        "ears fold",
+        "stance"
+      ],
+      "frame_count_rationale": "out of the threat in 0.6 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "stomp": {
+      "action": "FIRNHAUER_STOMP",
       "frame_start": 1,
       "frame_end": 20,
       "sample_frames": [
@@ -7957,76 +8527,10 @@
       "fps": 10,
       "loop": false,
       "frame_durations_ms": [
+        100,
         200,
         200,
         200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200
-      ],
-      "frame_semantics": [
-        "trunk rises",
-        "ears spread",
-        "trunk high",
-        "sniff left",
-        "sniff right",
-        "sniff left",
-        "sniff right",
-        "trunk lowers",
-        "down",
-        "stance"
-      ],
-      "frame_count_rationale": "trunk up, four sniffs to either side, back down, 2.0 s (user 2026-10-27, as proposed); the alarm's lead-in",
-      "pose_style": {
-        "body": 1.3
-      },
-      "pose_style_level": "deutlich (user 2026-10-26)",
-      "game": {
-        "height_px": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "movement_weights": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      }
-    },
-    "twitch": {
-      "action": "FIRNHAUER_TWITCH",
-      "frame_start": 1,
-      "frame_end": 12,
-      "sample_frames": [
-        1,
-        3,
-        5,
-        7,
-        9,
-        11
-      ],
-      "fps": 10,
-      "loop": false,
-      "frame_durations_ms": [
         100,
         100,
         100,
@@ -8035,20 +8539,28 @@
         100
       ],
       "frame_semantics": [
-        "ear flaps out",
-        "ear flaps back",
-        "out again",
-        "settling",
-        "tail settles",
+        "gather",
+        "rear",
+        "top",
+        "held",
+        "coming down",
+        "slam (the shockwave)",
+        "sink",
+        "rise",
+        "settle",
         "stance"
       ],
-      "frame_count_rationale": "one ear flaps, the tail's tuft swishes, 0.6 s (user 2026-10-27, as proposed)",
+      "frame_count_rationale": "the rear and the slam of both forefeet (user 2026-10-27), 1.3 s; the impact on the slam pose",
       "pose_style": {
         "body": 1.3
       },
       "pose_style_level": "deutlich (user 2026-10-26)",
       "game": {
         "height_px": [
+          0,
+          0,
+          0,
+          0,
           0,
           0,
           0,
@@ -8062,51 +8574,20 @@
           0,
           0,
           0,
-          0
-        ]
-      }
-    },
-    "trunk_helicopter_in": {
-      "action": "FIRNHAUER_TRUNK_HELICOPTER_IN",
-      "frame_start": 1,
-      "frame_end": 6,
-      "sample_frames": [
-        1,
-        3,
-        5
-      ],
-      "fps": 10,
-      "loop": false,
-      "frame_durations_ms": [
-        200,
-        200,
-        200
-      ],
-      "frame_semantics": [
-        "trunk rises",
-        "starts to swing",
-        "swung to its left"
-      ],
-      "frame_count_rationale": "joy (tamed adults only, user 2026-10-27: in, loop, out): the trunk rises into the circle's first pose in 0.6 s",
-      "pose_style": {
-        "body": 1.3
-      },
-      "pose_style_level": "deutlich (user 2026-10-26)",
-      "game": {
-        "height_px": [
+          0,
+          0,
           0,
           0,
           0
         ],
-        "movement_weights": [
-          0,
-          0,
-          0
-        ]
+        "events": {
+          "impact_ms": 800,
+          "recovery_ms": 1300
+        }
       }
     },
-    "trunk_helicopter": {
-      "action": "FIRNHAUER_TRUNK_HELICOPTER",
+    "tusk_swing_l": {
+      "action": "FIRNHAUER_TUSK_SWING_L",
       "frame_start": 1,
       "frame_end": 16,
       "sample_frames": [
@@ -8120,10 +8601,10 @@
         15
       ],
       "fps": 10,
-      "loop": true,
+      "loop": false,
       "frame_durations_ms": [
-        100,
-        100,
+        200,
+        200,
         100,
         100,
         100,
@@ -8132,16 +8613,16 @@
         100
       ],
       "frame_semantics": [
-        "left",
-        "left, rising",
-        "up",
-        "right, rising",
-        "right",
-        "right, sinking",
-        "down",
-        "left, sinking"
+        "wind up to its right",
+        "wound",
+        "strike",
+        "the blow, sweeping to its left",
+        "follow-through",
+        "return",
+        "settle",
+        "stance"
       ],
-      "frame_count_rationale": "one circle of the trunk in 8 poses of 100 ms (user 2026-10-27); the game holds two or three rounds",
+      "frame_count_rationale": "the standing tusk swing to its left (user 2026-10-27: a clip per side), 1.0 s; the blow on the sweep",
       "pose_style": {
         "body": 1.3
       },
@@ -8166,31 +8647,50 @@
           0,
           0,
           0
-        ]
+        ],
+        "events": {
+          "impact_ms": 500,
+          "recovery_ms": 1000
+        }
       }
     },
-    "trunk_helicopter_out": {
-      "action": "FIRNHAUER_TRUNK_HELICOPTER_OUT",
+    "tusk_swing_r": {
+      "action": "FIRNHAUER_TUSK_SWING_R",
       "frame_start": 1,
-      "frame_end": 6,
+      "frame_end": 16,
       "sample_frames": [
         1,
         3,
-        5
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
       ],
       "fps": 10,
       "loop": false,
       "frame_durations_ms": [
         200,
         200,
-        200
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
       ],
       "frame_semantics": [
-        "the swing runs out",
-        "trunk lowers",
+        "wind up to its left",
+        "wound",
+        "strike",
+        "the blow, sweeping to its right",
+        "follow-through",
+        "return",
+        "settle",
         "stance"
       ],
-      "frame_count_rationale": "back to the stance in 0.6 s",
+      "frame_count_rationale": "the mirror of tusk_swing_l, 1.0 s; the blow on the sweep",
       "pose_style": {
         "body": 1.3
       },
@@ -8199,13 +8699,27 @@
         "height_px": [
           0,
           0,
+          0,
+          0,
+          0,
+          0,
+          0,
           0
         ],
         "movement_weights": [
           0,
           0,
+          0,
+          0,
+          0,
+          0,
+          0,
           0
-        ]
+        ],
+        "events": {
+          "impact_ms": 500,
+          "recovery_ms": 1000
+        }
       }
     }
   },
@@ -8308,7 +8822,8 @@
               "slow": "charge_to_slow_l",
               "walk": "charge_to_walk_l",
               "amble": "charge_to_amble_l"
-            }
+            },
+            "hit": "charge_hit_l"
           },
           "4": {
             "stop": "charge_stop_r",
@@ -8318,7 +8833,8 @@
               "slow": "charge_to_slow_r",
               "walk": "charge_to_walk_r",
               "amble": "charge_to_amble_r"
-            }
+            },
+            "hit": "charge_hit_r"
           }
         },
         "hop_turn": true
