@@ -248,6 +248,114 @@ them; the next frames (19 to 21 ms) carry the physics tick's scripts (4.4
 to 6.9 ms), process scripts up to 9 ms and a world step up to 4.5 ms
 together; the GPU was 82 to 95 % busy.
 
+## Package 3 design (2026-10-29, user: build packages 3 to 7)
+
+Inputs: the node map inside the fish folder and the inventory outside it
+(session notes `fish_node_map_package3_2026-10-29.md`,
+`fish_node_inventory_method2_2026-10-29.md`). Facts it rests on: a fish is
+found by no physics query (layer 0) and by two groups only (SimTiers'
+`sim_tiered`, WorldImpacts' quarry); it builds no ActorContact; walls are
+its only collision (`move_and_slide` against `WALL_MASK`); its look under
+the flock is the flock's (`CreatureLook.present` never runs there; a fish
+sets no lift).
+
+1. **`FishBody` (RefCounted): the fish as data, and the one thing every
+   rule talks to.** It holds what the rules read and write today on the
+   node, under the same names (`global_position`, `velocity`, `facing`,
+   the `wanted_*`, `data`, `traits`, `kind`, `form`, `size`, `player`,
+   `swim`, `mind`, `look`, `vitals`, `entity`, `head`, `spec`, `sim_tier`),
+   its pose (clip, pose, animation, frame, paused) and an `alive` flag, and
+   the methods the rules call (`show_pose`, `turn_to`, `beat_clip`,
+   `slide`, `take_hit`, `give_vitals`, `sim_group`, `sim_full`,
+   `sim_keeps_beat`) with the signal `defeated`. FishSwim, FishLeap,
+   FishBrain, FishSchool, FishLook and FishVitals are typed on it instead of
+   `Fish`; their bodies of code stay as they are.
+2. **Two paths, one rulebook.** The data path (default once built and
+   tested): the manager owns the bodies. The node path (`--fish-nodes`
+   until the user's acceptance, then deleted): `Fish` (the node) owns a
+   `FishBody` and is its adapter: before the body's tick it takes the
+   node's place, after it gives the place back, and its sprite shows the
+   body's pose.
+3. **Moving against walls (`FishBody.slide`) by a mover.** The node path's
+   mover is the node's `move_and_slide` (the place and velocity handed over
+   and read back: today's sweep). The data path's mover is a body made in
+   the physics server (kinematic, no layer, `WALL_MASK`, the fish's
+   sphere), moved by `body_test_motion` and its slides along the normals,
+   as `move_and_slide` in floating mode does (its slide count and margin);
+   `bench_fish --slide-costs` read the server body at the cost of a node's
+   slide. A parity test runs both movers through the same walls.
+4. **The manager is the flock.** `FishFlock` (one per world) keeps the
+   bodies, ticks them at priority 0 through a child ticker (SimTiers places
+   at -1000 before; the feed stays at 1000 after) in the order SimTiers
+   gives, hands each its tick's world (the space for the bed rays, the
+   actors' snapshot FishSwim gathers once a tick) and draws them as today;
+   between ticks the MultiMesh interpolates from its own buffers (as now).
+5. **SimTiers places data too.** Its subjects become duck-typed objects:
+   a node joins by its group as now, a body by a registry the manager fills
+   (`SimTiers.join_data`, `leave_data`); what only a node has (its physics
+   interpolation, its picture's offset) is done for nodes alone, the flock
+   eases a body's picture itself (as for middle fish now). `BeatLoops.body`
+   likewise.
+6. **Life and release.** A body is retired by its manager (`alive` false,
+   its school, mind, look and swim let go, its server body freed): no
+   RefCounted cycle outlives it (fish <-> swim, mind, look; the loops'
+   body). `FishSpawner.alive`, `FishSchool` and the minds' prey read
+   `alive` instead of `is_instance_valid` and `is_queued_for_deletion`.
+7. **What package 4 and 5 bring** (named here so package 3 leaves them
+   room): blows, aim and projectiles find bodies through the manager
+   (`WorldImpacts.targets`); health bars, damage numbers, the rest loop's
+   sound and the glow light get a node anchor on demand that the manager
+   moves; the spawner makes bodies on the data path. Until package 5 the
+   game runs the node path; package 3's tests drive bodies on a stage.
+
+Package 3's tests: the fish tests on the node path unchanged and green
+(the adapter), a body ticked by the manager on a test stage swimming,
+leaping and resting as a node does (same seed, same places within a small
+tolerance, poses identical), the movers' parity at walls, SimTiers placing
+bodies (tiers, slots, the beat), nothing left after a retire (object count).
+
+**Codex's read of this design (2026-10-29, "sound with changes"),
+binding for the build** (each point checked in the code):
+
+- *Tick place.* Bodies tick where the fish nodes tick today: after the
+  player, the spawner and the actors in the tree's order (the nodes are the
+  spawner's children under `Mobs/Fishes`), so the ticker is the spawner's
+  last child, not a child of `FishFlock` under the world (that would run
+  before the player, `app.gd:279,312`). The evasion keeps its live checks
+  on the actors (`fish_swim.gd:471`); only the preselection is gathered
+  once a tick, as now.
+- *The server mover copies floating `move_and_slide` exactly* (engine
+  source): up to 6 slides, margin 0.001, recovery counted as a collision
+  and done with no motion too, the stop angle 15 degrees plus 0.01 rad with
+  short travel taken back, the first slide along the normalised tangent with
+  the motion left, later ones the projected remainder, a stop on motion
+  against the start; the stored `velocity` is not projected along a wall in
+  floating mode; SimTiers' span scaling of the velocity before and after as
+  in `Creature.slide`. No platform motion (`platform_wall_layers` 0).
+- *Presentation and world access are injected in package 3 already*: the
+  glow light, the rest loop's anchor, the passes and the tree's actors are
+  needed when a fish is made and presented (`fish_look.gd:85,102`,
+  `fish_swim.gd:188`, `fish_leap.gd:144`), so the manager hands them in;
+  the native swim (`fish_native.gd:26` and its wrapper) moves along.
+- *Blows* (package 4) cover every way, not only `WorldImpacts.targets`:
+  `strike` finds quarry itself (`_in_blow`, `world_impacts.gd:124`), and
+  `CombatAim`, `MobProjectile` and the lightning beast cast to `Node3D`
+  (`combat_aim.gd:115`, `mob_projectile.gd:453`, `lightning_beast.gd:295`).
+- *SimTiers*: one placement and one fight identity per fish (the adapter
+  and its body never get two slots; `MobBars.engaged` keys by the node
+  anchor, so a hit fish must map back), a tick order that does not depend
+  on who was due for a new decision, and no `Creature`-typed array or cast
+  left on the shared path.
+- *Retire* cuts every reference at once: school membership (school ->
+  member -> mind -> school), back references, connections bound to the
+  body itself, its sound loop and light; also when the world is torn down
+  and when a spawn fails; WeakRef users read `alive` as well.
+- *Tests against today, not against each other*: reference traces of the
+  node fish recorded before the rules change (places, velocities, poses,
+  tiers per tick on a fixed stage, a moving player and actor, tier
+  changes on, walls at angles and corners), compared after; retire tested
+  with a school, a hunt, a health bar and the rest loop.
+
 ## Open
 
 - Settled 2026-10-29: a glowing fish's glow and halo were white
