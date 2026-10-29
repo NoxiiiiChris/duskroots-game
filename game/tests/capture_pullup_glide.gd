@@ -19,6 +19,9 @@ extends SceneTree
 ## the 100 ms beat) shows the pull-ups with the frames in
 ## <dir>/fine_<clip>/<direction>/frame_NN.png and their phases, in memory
 ## only: no asset, registry or file of the game changes.
+## `--window-screen=<n>` keeps the capture in a window of 1280x800 on screen
+## n, whatever the player's display settings say (a full-screen window on
+## macOS stands in a Space of its own, where it is hardly drawn).
 ## Each run also writes <run>.json: the figure's middle on each shot (its
 ## share of the picture) and, for a glide, the shots it opened and was let go.
 ## Usage: Godot --path game --fixed-fps 60 --script res://tests/capture_pullup_glide.gd [-- --glide-only]
@@ -32,6 +35,8 @@ const FINE_ARG := "--fine-frames="
 const FINE_PHASES := {"pullup_low":{"grab":[0,1],"pull":[2,5],"mantle":[6,9]},"pullup_high":{"grab":[0,0],"hang":[1,3],"pull":[4,8],"mantle":[9,12]}}
 const FINE_FRAME_S := 0.1
 const WALL_FACINGS: Array[String] = ["north-east","south-east","south-west","north-west"]
+const SCREEN_ARG := "--window-screen="
+const WINDOW_SIZE := Vector2i(1280,800)
 const BIOME := "grass"
 const ZOOM := 12.0
 const NOON := 720
@@ -85,11 +90,13 @@ func run() -> void:
 	app = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame
+	_windowed()
 	if not await CoverSpot.start_in(self,app,BIOME):
 		push_error("The world did not get ready")
 		quit(1)
 		return
 	world = app.world_root
+	_windowed()
 	app.session.time_frozen = true
 	app.session.world.state.minute = NOON
 	for actor: Node in get_nodes_in_group(GroundCoverField.ACTOR_GROUP):
@@ -188,7 +195,9 @@ func _climb(run: String, centre: Vector2i, ground: int, heading: Vector3) -> voi
 	_place(start)
 	for i in range(SETTLE_FRAMES): await physics_frame
 	_press(heading)
-	for i in range(RUN_UP): await process_frame
+	# The jump goes in right after a physics tick (pushed between two ticks
+	# of the 30 Hz physics it can be missed).
+	for i in range(RUN_UP): await physics_frame
 	var event := InputEventAction.new()
 	event.action = "jump"
 	event.pressed = true
@@ -217,7 +226,9 @@ func _glide(run: String, centre: Vector2i, level: int, heading: Vector3) -> void
 	_place(top)
 	for i in range(SETTLE_FRAMES): await physics_frame
 	_press(heading)
-	for i in range(RUN_UP): await process_frame
+	# The jump goes in right after a physics tick (pushed between two ticks
+	# of the 30 Hz physics it can be missed).
+	for i in range(RUN_UP): await physics_frame
 	var event := InputEventAction.new()
 	event.action = "jump"
 	event.pressed = true
@@ -241,6 +252,18 @@ func _glide(run: String, centre: Vector2i, level: int, heading: Vector3) -> void
 	print("%s: %d shots, view %s, picture %s" % [run,shots,root.get_visible_rect().size,root.get_texture().get_size()])
 	_write_marks(run,marks)
 	print("%s: glided %d, at %s" % [run,app.player.glide.opened,app.player.position])
+
+## The capture in a window on the screen `--window-screen` names (none: as
+## the settings have it).
+func _windowed() -> void:
+	for arg: String in OS.get_cmdline_user_args():
+		if not arg.begins_with(SCREEN_ARG): continue
+		var screen := clampi(int(arg.trim_prefix(SCREEN_ARG)),0,DisplayServer.get_screen_count()-1)
+		root.mode = Window.MODE_WINDOWED
+		root.current_screen = screen
+		root.size = WINDOW_SIZE
+		var usable := DisplayServer.screen_get_usable_rect(screen)
+		root.position = usable.position+(usable.size-WINDOW_SIZE)/2
 
 ## Where the figure's middle is on the shot (its share of the picture).
 func _seen() -> Array:

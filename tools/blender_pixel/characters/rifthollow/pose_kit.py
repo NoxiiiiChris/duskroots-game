@@ -162,6 +162,22 @@ def _run_phase(a: str, b: str, phase: int):
     return pose
 
 
+def between(a: dict, b: dict, t: float) -> dict:
+    """The pose `t` (0..1) of the way from pose `a` to pose `b`: every channel of every bone mixed, a channel
+    one pose leaves out taken at rest (loc and rot 0, scale 1), as a key leaves it (pull-up poses at the
+    100 ms beat, user 2026-10-29)."""
+    out = {}
+    for bone in set(a) | set(b):
+        ca, cb = a.get(bone, {}), b.get(bone, {})
+        mixed = {}
+        for chan in set(ca) | set(cb):
+            rest = (1.0, 1.0, 1.0) if chan == "scale" else (0.0, 0.0, 0.0)
+            va, vb = ca.get(chan, rest), cb.get(chan, rest)
+            mixed[chan] = tuple(x + (y - x) * t for x, y in zip(va, vb))
+        out[bone] = mixed
+    return out
+
+
 # Timeline frames between two stepped keys (24 fps authoring, >= 2 apart).
 KEY_SPACING = 3
 

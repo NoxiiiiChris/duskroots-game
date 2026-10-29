@@ -5,11 +5,12 @@ four world-axis diagonals a wall can face (as the ladder); the glides render in 
 set per effect variant (threads: arms raised to hold an umbrella of rift threads; wings: arms spread back
 under wings of rift energy); the user picks one and the other goes. The head (centre 0.94 m, radius 0.34 m)
 is wider than the arms reach: hands that grip above stand out sideways beside it (the ladder's lesson).
-Stepped keys 3 timeline frames apart; phases in character.json.
+Stepped keys 3 timeline frames apart; phases in character.json. The pull-ups run at the 100 ms beat
+(LOW_STEPS, HIGH_STEPS: in-betweens mixed from the approved poses, user 2026-10-29).
 """
 from __future__ import annotations
 
-from pose_kit import _arm, _foot, _limb, spaced_keys
+from pose_kit import _arm, _foot, _limb, between, spaced_keys
 
 # --- PULL-UP LOW (tier 1, edges up to 1.5 m): hands on the edge, the push up, a knee on the edge, standing.
 # The feet hang off the ground while the hands carry the body (the game lifts it).
@@ -108,9 +109,17 @@ WINGS_IN_POSES = [
 ]
 WINGS_POSES = [_wings(1.0), _wings(0.0), _wings(-1.0), _wings(0.0)]
 
+# --- The pull-ups at the world's 100 ms beat (user 2026-10-29 after the play test, variant A: the approved poses
+# above with in-betweens mixed from them, reviewed on a mock render and in the game): low 10 poses (grab 2, pull 4,
+# mantle 4), high 13 (grab 1, hang 3, pull 5, mantle 4); the approved poses stay as they were.
+L, H = LOW_POSES, HIGH_POSES
+LOW_STEPS = [L[0], between(L[0], L[1], 0.2), between(L[0], L[1], 0.4), between(L[0], L[1], 0.6),
+             between(L[0], L[1], 0.8), L[1], between(L[1], L[2], 0.5), L[2], between(L[2], L[3], 0.5), L[3]]
+HIGH_STEPS = [H[0], H[1], between(H[1], H[2], 0.5), H[2], between(H[2], H[3], 0.5), H[3], between(H[3], H[4], 1 / 3),
+              between(H[3], H[4], 2 / 3), H[4], between(H[4], H[5], 0.5), H[5], between(H[5], H[6], 0.5), H[6]]
 KEYS = {
-    "RIFTHOLLOW_PULLUP_LOW": spaced_keys(LOW_POSES),
-    "RIFTHOLLOW_PULLUP_HIGH": spaced_keys(HIGH_POSES),
+    "RIFTHOLLOW_PULLUP_LOW": spaced_keys(LOW_STEPS),
+    "RIFTHOLLOW_PULLUP_HIGH": spaced_keys(HIGH_STEPS),
     "RIFTHOLLOW_GLIDE_THREADS_IN": spaced_keys(THREADS_IN_POSES),
     "RIFTHOLLOW_GLIDE_THREADS": spaced_keys(THREADS_POSES),
     "RIFTHOLLOW_GLIDE_WINGS_IN": spaced_keys(WINGS_IN_POSES),

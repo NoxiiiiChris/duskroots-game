@@ -26,7 +26,7 @@ extends SceneTree
 
 const AssetCatalog := preload("res://scripts/assets/asset_loader.gd")
 const CHARACTER := "rifthollow"
-const FRAMES := "res://assets/runtime/characters/rifthollow/v7/animations/%s/%s/frame_%02d.png"
+const FRAMES := "res://assets/runtime/characters/rifthollow/v8/animations/%s/%s/frame_%02d.png"
 const DIRECTIONS := ["north","north-east","east","south-east","south","south-west","west","north-west"]
 const LOOKS := ["threads","wings"]
 ## The frames of the opening and the loop, their seconds, and the sprite's fps.

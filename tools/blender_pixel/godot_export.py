@@ -81,6 +81,9 @@ CLIP_APPROVALS.update({name: "User pose approval 2026-10-16 (spells v1 cast clip
                              "style deutlich)" for name in CLIPS_2026_10_16_CAST})
 CLIP_APPROVALS.update({name: "User pose approval 2026-10-24 (movement package II, review 2: pull-ups in the four wall "
                              "diagonals, both glide pose sets, style neutral)" for name in CLIPS_2026_10_24_CLIMB})
+CLIP_APPROVALS.update({name: "User approval 2026-10-29 (after the play test: the pull-up at the 100 ms beat, in-betweens "
+                             "mixed from the approved poses, reviewed on a mock render and in the game; runtime v8)"
+                       for name in ["pullup_low", "pullup_high"]})
 # The hold walk's planned clips (its loop, start, stops and turns, the changes with the walk, the held step turns).
 HOLD_WALK_CLIPS = [name for name, clip in GAITS.CLIPS.items() if "cast_hold_walk" in (clip.gait, clip.into) or clip.held]
 CLIP_APPROVALS.update({name: "User approval 2026-10-16 (spells v1 hold walk: planned at 1.0 m/s, the hold pose's arms, "
