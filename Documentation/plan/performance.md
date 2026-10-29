@@ -1937,6 +1937,15 @@ reaches the screen) is a row's physics with the next row's other phases
    yardstick 0.087 to 0.099 ms; the walk not held to real time): tick
    iterations p99 8.4 to 9.4 -> 7.1 to 7.3 ms, all iterations p99 6.5 to
    7.1 -> 6.2 to 6.3 ms, iterations without a tick p99 1.9 to 2.4 -> 2.6 to
-   2.8 ms. The windowed A/B is owed: its first pair was void (the machine
-   in use and at thermal level 2 on one side, the display asleep on the
-   other); headless the world step is smaller than in a window.
+   2.8 ms. Windowed A/B (3 alternating pairs, display awake, no input,
+   thermal 0, yardstick 0.094 to 0.097 ms; an earlier pair was void: the
+   machine in use on one side, the display asleep on the other), by
+   iteration: tick iterations p95 14.6 to 16.5 -> 12.4 to 14.7 ms, all
+   iterations p99 14.6 to 16.5 -> 13.1 to 16.2 ms (lower in every pair),
+   iterations over 16.7 ms 40, 6 and 60 -> 39, 6 and 6; iterations without
+   a tick p99 10.4 to 11.2 -> 11.8 to 13.4 ms (the carried budget's jobs
+   and their uploads land there); p99.9 17.7 to 17.8 -> 16.6 to 18.0 ms,
+   mixed. The rows' own "1 % low" reads lower with the yield (51 to 62
+   against 61 to 67 fps): a row pairs one frame's process and render with
+   the next frame's tick, so it stacks what the yield moved apart; it is
+   not what reaches the screen.
