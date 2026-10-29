@@ -2,9 +2,10 @@
 
 The calf has the adult's bone scheme on guide points of its own (characters/firnhauer/rig_scheme.py) and keys
 the adult's poses (characters/firnhauer/poses.py) on its rig, their distances scaled by gaits.CALF_SCALE (user
-2026-10-25: the adult's pose and gait modules at scale 0.42): the stance, the rig gate's stress poses and every
-clip in which it moves, planned in gaits.py (the adult's gait parts at the calf's paces). Every clip is keyed
-as it is ("_fixed"; the pose style is the pose parts' amplitude, see characters/firnhauer/actions.py).
+2026-10-25: the adult's pose and gait modules at scale 0.42): the stance, the rig gate's stress poses, the
+keyed clips (the adult's it takes over and its own, calf_clips.py) and every clip in which it moves, planned in
+gaits.py (the adult's gait parts at the calf's paces). Every clip is keyed as it is ("_fixed"; the pose style is
+the pose parts' amplitude, see characters/firnhauer/actions.py).
 
 A rig without rig_setup.plan (the first build, before plan_measure.py has measured it, or rig_scheme.py
 switching to the other rig) keys every clip on the rig's rest pose and loads no gaits:
@@ -20,13 +21,18 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import creature_actions as ca  # noqa: E402
 
-poses, = ca.local_modules(HERE.parent / "firnhauer", ["poses"])
+poses, idles, endings, rest, herd = ca.local_modules(HERE.parent / "firnhauer",
+                                                    ["poses", "idles", "endings", "rest", "herd"])
+calf_clips, = ca.local_modules(HERE, ["calf_clips"])
 CHAR = json.loads((HERE / "character.json").read_text())
 ANIMS = CHAR["animations"]
 PLANNED = "plan" in CHAR["rig_setup"]
 GATE_CLIPS = ("stance", "rig_stress")
 # the gaits are planned on rig_setup.plan: a rig being measured (no plan yet) builds without them
 gaits = ca.local_modules(HERE, ["gaits"])[0] if PLANNED else None
+ADULT_CLIPS = {"idle": idles.idle, **idles.CLIPS, **endings.CLIPS, **rest.CLIPS, **herd.CLIPS}
+# keyed clip -> its poses: the adult's it takes over, then its own (an own clip replaces the adult's of its name)
+KEYED = {**{name: ADULT_CLIPS[name] for name in calf_clips.TAKEN}, **calf_clips.CLIPS}
 
 
 def action_keys(style: dict | None = None) -> dict[str, dict[int, dict]]:
@@ -35,6 +41,14 @@ def action_keys(style: dict | None = None) -> dict[str, dict[int, dict]]:
         return {spec["action"]: ca.keyed([{}] * len(spec["sample_frames"])) for spec in ANIMS.values()}
     fixed = lambda poses_: [{**pose, "_fixed": True} for pose in poses_]  # noqa: E731
     keys = {ANIMS["rig_stress"]["action"]: ca.keyed(fixed(poses.stress_poses(poses.Body(CHAR, gaits.CALF_SCALE))))}
+    for name, clip_poses in KEYED.items():
+        if name in ANIMS:
+            level = float((style or ANIMS[name].get("pose_style") or {}).get("body", 1.0))
+            made = clip_poses(poses.Body(CHAR, gaits.CALF_SCALE, amp=level))
+            if len(made) != len(ANIMS[name]["frame_durations_ms"]):
+                raise ValueError(f"{name}: {len(made)} poses, character.json times "
+                                 f"{len(ANIMS[name]['frame_durations_ms'])} (run calf_clips.py)")
+            keys[ANIMS[name]["action"]] = ca.keyed(fixed(made))
     amp = float((style or {}).get("body", gaits.STYLE))
     plan = gaits.KIT if amp == gaits.STYLE else gaits.kit_for(amp)
     for name, clip in gaits.KIT.clips.items():
@@ -52,6 +66,7 @@ def planned_frames() -> dict[str, list[int]]:
     if not PLANNED:
         return {}
     clips = [*GATE_CLIPS, *(name for name, clip in gaits.CLIPS.items() if clip.motion)]
+    clips += [name for name in KEYED if name in ANIMS]
     return {ANIMS[clip]["action"]: ANIMS[clip]["sample_frames"] for clip in clips}
 
 

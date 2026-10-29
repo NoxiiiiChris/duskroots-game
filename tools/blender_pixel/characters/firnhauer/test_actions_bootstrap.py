@@ -37,26 +37,26 @@ class BootstrapTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
 
     def tearDown(self) -> None:
-        for name in ("poses", "gaits", "fh_actions_bootstrap"):
+        for name in ("poses", "gaits", "idles", "combat", "frost", "endings", "rest", "herd", "calf_clips",
+                     "fh_actions_bootstrap"):
             sys.modules.pop(name, None)
         self.tmp.cleanup()
 
     def _copy(self, creature: str) -> Path:
-        """The creature's actions.py beside its character.json without the plan, and a gaits.py that fails
-        on import; the adult's poses.py where the actions look for it."""
+        """The creature's modules beside its character.json without the plan, and a gaits.py that fails
+        on import; the adult's pose and clip modules where the actions look for them."""
         src = TOOLS / "characters" / creature
         dst = self.root / creature
-        dst.mkdir()
-        shutil.copy(src / "actions.py", dst / "actions.py")
+        dst.mkdir(exist_ok=True)
+        for folder, into in ((src, dst), (HERE, self.root / "firnhauer")):
+            into.mkdir(exist_ok=True)
+            for module in folder.glob("*.py"):
+                if not module.name.startswith("test_") and module.name != "gaits.py":
+                    shutil.copy(module, into / module.name)
+            (into / "gaits.py").write_text(GAITS_TRAP)
         char = json.loads((src / "character.json").read_text())
         del char["rig_setup"]["plan"]
         (dst / "character.json").write_text(json.dumps(char))
-        (dst / "gaits.py").write_text(GAITS_TRAP)
-        adult = self.root / "firnhauer"
-        adult.mkdir(exist_ok=True)
-        shutil.copy(HERE / "poses.py", adult / "poses.py")
-        if not (adult / "gaits.py").exists():
-            (adult / "gaits.py").write_text(GAITS_TRAP)
         return dst
 
     def _check(self, creature: str) -> None:

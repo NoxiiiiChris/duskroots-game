@@ -75,9 +75,10 @@ def recovering(body) -> list[dict]:
 
 
 def _exact(body, metres: float) -> float:
-    """A drop the rig shows as named at any pose-style level (Body.p scales offsets by its amp): a lying body
-    must reach the snow, not sink below it."""
-    return metres / body.amp
+    """A lying or kneeling depth the rig shows as named at any pose-style level (Body.p scales offsets by its
+    amp): a lying body must reach the snow, not sink below it. A rig of other proportions than the adult's
+    (the calf: a lower belly against its legs) scales it by its character.json pose_fit lying_depth."""
+    return metres * float(body.char.get("pose_fit", {}).get("lying_depth", 1.0)) / body.amp
 
 
 # belly posture A (user pick 2026-10-29 on the test sheet, over the forelegs stretched forward): the forelegs

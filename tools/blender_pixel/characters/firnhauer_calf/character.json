@@ -33,7 +33,10 @@
       "from_adult": "taken over scaled: all idles (base, graze, snow_shower, scent, twitch), dozing standing, the trunk greeting, hurt and exhausted in/hold/out",
       "own": "trunk_helicopter (very rare), a squeaky alarm call of its own, hide under the mother (in/hold/out), suckle (loop), play buck (rare), plop down (instead of the adult's lie down) with the lying loop and stand up",
       "end": "never defeated (EnduringVitals): hurt, flees under the mother, rests exhausted and recovers",
-      "pose_style": "deutlich for the gaits and for the keyed clips (user 2026-10-26, pose-style test sheet of walk and idle in neutral, deutlich and stark): the pose parts' amplitude 1.3 (poses.Body.amp; it scales the offsets from the stance, never the stance or the feet, so a gait keeps its pace); gaits: gaits.STYLE, keyed clips: their animation's pose_style body"
+      "pose_style": "deutlich for the gaits and for the keyed clips (user 2026-10-26, pose-style test sheet of walk and idle in neutral, deutlich and stark): the pose parts' amplitude 1.3 (poses.Body.amp; it scales the offsets from the stance, never the stance or the feet, so a gait keeps its pace); gaits: gaits.STYLE, keyed clips: their animation's pose_style body",
+      "more_from_adult": "user 2026-10-29: the calf also takes the adult's recovering, hurt_heavy and clear_patch (chosen with the recommended two)",
+      "timing": "user 2026-10-29: the taken clips keep the adult's poses on the calf's rig and play about three quarters of their time on the 100 ms beat (calf_clips.calf_timing; chosen over the same tempo and playful variants); their game events stay on their poses",
+      "own_built": "user 2026-10-29: suckle with the mouth, the trunk laid back over the forehead (in 0.4 s, a loop of 8 x 200 ms, out 0.4 s; in and out added at the review); the play buck kicks both hind legs up and back while the forelegs stay, then a head shake (1.2 s, no lift-off; the first build needed a smaller pelvis lift for the hind legs' reach); it plops down hind end first onto the belly in one jolt (belly posture A, 0.8 s), lies like the adult and stands up a little wobbly (1.2 s); hiding under the mother ducked with a slight tremble (in 0.7 s, a hold of 4 x 200 ms, out 0.6 s); the squeak alarm with head and trunk up, no stamp (1.0 s); its own clips replace the adult's of the same role under the same names (alarm, lie_down, stand_up); the lying depth fits its higher belly (pose_fit lying_depth 1.1); all approved by the user 2026-10-29 on the calf's clip review"
     },
     "fx": "no environment attacks",
     "growing": "three stages rendered clean: calf 1.1 m (the calf model), juvenile about 1.8 m (the adult master built smaller and rendered on its own, like the fox juvenile), adult 2.6 m; the mount role is a later package",
@@ -1401,6 +1404,10 @@
         "why": "the scoop opened down folds up until its lip lies on the ground"
       }
     ]
+  },
+  "pose_fit": {
+    "lying_depth": 1.1,
+    "note": "the calf's lying and kneeling depths against the adult's (endings._exact): measured on the masters at the rig's rest 2026-10-29, the lowest belly point between the girdles' roots near the middle line stands 0.546 m (calf) and 1.189 m (adult) above the ground; at the stance (STANCE_DROP, the calf's at CALF_SCALE) that is 1.13 and 1.02 adult m, so the calf's belly comes down 1.1 times as far"
   },
   "animations": {
     "rig_stress": {
@@ -4544,6 +4551,1831 @@
         ]
       },
       "travel": true
+    },
+    "idle": {
+      "action": "FIRNHAUER_CALF_IDLE",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        200,
+        300,
+        200,
+        200,
+        200,
+        300,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "stance",
+        "breathing in",
+        "weight to the right, trunk swings",
+        "trunk curls, the left ear flaps",
+        "breathing out",
+        "weight to the left, trunk back",
+        "the scoop opens, the right ear flaps",
+        "settling"
+      ],
+      "frame_count_rationale": "the adult's idle on the calf with its poses, 1800 ms against the adult's 2400 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "graze_in": {
+      "action": "FIRNHAUER_CALF_GRAZE_IN",
+      "frame_start": 1,
+      "frame_end": 8,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        100,
+        200,
+        100
+      ],
+      "frame_semantics": [
+        "neck lowers",
+        "trunk reaches down",
+        "scoop opens",
+        "at the snow"
+      ],
+      "frame_count_rationale": "the adult's graze_in on the calf with its poses, 600 ms against the adult's 800 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "graze": {
+      "action": "FIRNHAUER_CALF_GRAZE",
+      "frame_start": 1,
+      "frame_end": 28,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        200,
+        100,
+        200,
+        100,
+        200,
+        100,
+        200,
+        100,
+        200,
+        200,
+        100,
+        200,
+        100,
+        200
+      ],
+      "frame_semantics": [
+        "sweep left",
+        "through",
+        "sweep right",
+        "back",
+        "left again",
+        "right again",
+        "pluck",
+        "tug",
+        "to the mouth",
+        "chew",
+        "chew",
+        "chew",
+        "chew, lowering",
+        "back to the snow"
+      ],
+      "frame_count_rationale": "the adult's graze on the calf with its poses, 2200 ms against the adult's 2900 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "graze_out": {
+      "action": "FIRNHAUER_CALF_GRAZE_OUT",
+      "frame_start": 1,
+      "frame_end": 8,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        100,
+        200,
+        100
+      ],
+      "frame_semantics": [
+        "head lifts",
+        "trunk rises",
+        "a touch past the stance",
+        "stance"
+      ],
+      "frame_count_rationale": "the adult's graze_out on the calf with its poses, 600 ms against the adult's 800 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "clear_patch": {
+      "action": "FIRNHAUER_CALF_CLEAR_PATCH",
+      "frame_start": 1,
+      "frame_end": 28,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        100,
+        200,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        200,
+        100,
+        200,
+        100
+      ],
+      "frame_semantics": [
+        "head lowers",
+        "scoop opens",
+        "wound up to its right",
+        "shove to its left",
+        "swept left",
+        "shove to its right",
+        "swept right",
+        "shove to its left",
+        "swept left",
+        "shove to its right",
+        "gathered under the chest",
+        "flung forward",
+        "rising",
+        "stance"
+      ],
+      "frame_count_rationale": "the adult's clear_patch on the calf with its poses, 1800 ms against the adult's 2400 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "events": {
+          "shove_ms": [
+            500,
+            700,
+            900,
+            1100
+          ],
+          "fling_ms": 1400
+        }
+      }
+    },
+    "snow_shower": {
+      "action": "FIRNHAUER_CALF_SNOW_SHOWER",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        100,
+        200,
+        200,
+        100,
+        300,
+        100,
+        200,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "down to the snow",
+        "scoop opens",
+        "suck (held)",
+        "lift",
+        "over the head",
+        "blow (held)",
+        "sweep right",
+        "sweep left",
+        "shake",
+        "shake back",
+        "settle",
+        "stance"
+      ],
+      "frame_count_rationale": "the adult's snow_shower on the calf with its poses, 1800 ms against the adult's 2400 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "scent": {
+      "action": "FIRNHAUER_CALF_SCENT",
+      "frame_start": 1,
+      "frame_end": 20,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        100,
+        200,
+        100,
+        200,
+        100,
+        200,
+        100,
+        200,
+        100
+      ],
+      "frame_semantics": [
+        "trunk rises",
+        "ears spread",
+        "trunk high",
+        "sniff left",
+        "sniff right",
+        "sniff left",
+        "sniff right",
+        "trunk lowers",
+        "down",
+        "stance"
+      ],
+      "frame_count_rationale": "the adult's scent on the calf with its poses, 1500 ms against the adult's 2000 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "twitch": {
+      "action": "FIRNHAUER_CALF_TWITCH",
+      "frame_start": 1,
+      "frame_end": 12,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "ear flaps out",
+        "ear flaps back",
+        "out again",
+        "settling",
+        "tail settles",
+        "stance"
+      ],
+      "frame_count_rationale": "the adult's twitch on the calf with its poses, 600 ms against the adult's 600 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "trunk_helicopter_in": {
+      "action": "FIRNHAUER_CALF_TRUNK_HELICOPTER_IN",
+      "frame_start": 1,
+      "frame_end": 6,
+      "sample_frames": [
+        1,
+        3,
+        5
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        100,
+        200
+      ],
+      "frame_semantics": [
+        "trunk rises",
+        "starts to swing",
+        "swung to its left"
+      ],
+      "frame_count_rationale": "the adult's trunk_helicopter_in on the calf with its poses, 500 ms against the adult's 600 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "trunk_helicopter": {
+      "action": "FIRNHAUER_CALF_TRUNK_HELICOPTER",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "left",
+        "left, rising",
+        "up",
+        "right, rising",
+        "right",
+        "right, sinking",
+        "down",
+        "left, sinking"
+      ],
+      "frame_count_rationale": "the adult's trunk_helicopter on the calf with its poses, 800 ms against the adult's 800 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "trunk_helicopter_out": {
+      "action": "FIRNHAUER_CALF_TRUNK_HELICOPTER_OUT",
+      "frame_start": 1,
+      "frame_end": 6,
+      "sample_frames": [
+        1,
+        3,
+        5
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        100,
+        200
+      ],
+      "frame_semantics": [
+        "the swing runs out",
+        "trunk lowers",
+        "stance"
+      ],
+      "frame_count_rationale": "the adult's trunk_helicopter_out on the calf with its poses, 500 ms against the adult's 600 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "doze_in": {
+      "action": "FIRNHAUER_CALF_DOZE_IN",
+      "frame_start": 1,
+      "frame_end": 8,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        300,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "head sinks",
+        "trunk slackens",
+        "ears droop",
+        "dozing"
+      ],
+      "frame_count_rationale": "the adult's doze_in on the calf with its poses, 900 ms against the adult's 1200 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "doze": {
+      "action": "FIRNHAUER_CALF_DOZE",
+      "frame_start": 1,
+      "frame_end": 8,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        400,
+        400,
+        300,
+        400
+      ],
+      "frame_semantics": [
+        "dozing",
+        "sway",
+        "deep breath",
+        "sway back"
+      ],
+      "frame_count_rationale": "the adult's doze on the calf with its poses, 1500 ms against the adult's 2000 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "doze_out": {
+      "action": "FIRNHAUER_CALF_DOZE_OUT",
+      "frame_start": 1,
+      "frame_end": 6,
+      "sample_frames": [
+        1,
+        3,
+        5
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        200
+      ],
+      "frame_semantics": [
+        "startle",
+        "ears flap",
+        "stance"
+      ],
+      "frame_count_rationale": "the adult's doze_out on the calf with its poses, 400 ms against the adult's 500 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "lying": {
+      "action": "FIRNHAUER_CALF_LYING",
+      "frame_start": 1,
+      "frame_end": 8,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        400,
+        400,
+        300,
+        400
+      ],
+      "frame_semantics": [
+        "asleep",
+        "breathing in",
+        "ear flick",
+        "breathing out"
+      ],
+      "frame_count_rationale": "the adult's lying on the calf with its poses, 1500 ms against the adult's 2000 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "greet": {
+      "action": "FIRNHAUER_CALF_GREET",
+      "frame_start": 1,
+      "frame_end": 24,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "trunk lifts",
+        "reaching",
+        "reaching",
+        "touch",
+        "curl",
+        "curl",
+        "curl",
+        "withdraw",
+        "lowering",
+        "lowering",
+        "settling",
+        "stance"
+      ],
+      "frame_count_rationale": "the adult's greet on the calf with its poses, 1200 ms against the adult's 1400 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "events": {
+          "touch_ms": 300
+        }
+      }
+    },
+    "hurt": {
+      "action": "FIRNHAUER_CALF_HURT",
+      "frame_start": 1,
+      "frame_end": 8,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "flinch",
+        "ears back",
+        "shaking it off",
+        "steady"
+      ],
+      "frame_count_rationale": "the adult's hurt on the calf with its poses, 400 ms against the adult's 400 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "hurt_heavy": {
+      "action": "FIRNHAUER_CALF_HURT_HEAVY",
+      "frame_start": 1,
+      "frame_end": 14,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "thrown back",
+        "staggers",
+        "steadying",
+        "sags, snorts",
+        "steadying",
+        "almost",
+        "steady"
+      ],
+      "frame_count_rationale": "the adult's hurt_heavy on the calf with its poses, 700 ms against the adult's 900 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "exhausted_in": {
+      "action": "FIRNHAUER_CALF_EXHAUSTED_IN",
+      "frame_start": 1,
+      "frame_end": 12,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        100,
+        200,
+        100,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "sway",
+        "forelegs give",
+        "on the knees",
+        "kneeling",
+        "hind legs sink",
+        "on the belly"
+      ],
+      "frame_count_rationale": "the adult's exhausted_in on the calf with its poses, 1000 ms against the adult's 1300 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "exhausted": {
+      "action": "FIRNHAUER_CALF_EXHAUSTED",
+      "frame_start": 1,
+      "frame_end": 8,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        200,
+        300,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "head in the snow",
+        "breathing in",
+        "puff",
+        "breathing out"
+      ],
+      "frame_count_rationale": "the adult's exhausted on the calf with its poses, 900 ms against the adult's 1200 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "exhausted_out": {
+      "action": "FIRNHAUER_CALF_EXHAUSTED_OUT",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        100,
+        200,
+        100,
+        200,
+        100,
+        200
+      ],
+      "frame_semantics": [
+        "head lifts",
+        "forelegs push",
+        "chest up",
+        "hind legs step in",
+        "hind legs push",
+        "forefeet step back",
+        "almost up",
+        "stance"
+      ],
+      "frame_count_rationale": "the adult's exhausted_out on the calf with its poses, 1300 ms against the adult's 1700 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "recovering": {
+      "action": "FIRNHAUER_CALF_RECOVERING",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        200,
+        300,
+        200,
+        200,
+        200,
+        300,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "head low",
+        "breathing in",
+        "full breath",
+        "holding",
+        "breathing out",
+        "snort",
+        "settling",
+        "settled"
+      ],
+      "frame_count_rationale": "the adult's recovering on the calf with its poses, 1800 ms against the adult's 2400 (user 2026-10-29: about three quarters of its time on the 100 ms beat)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "alarm": {
+      "action": "FIRNHAUER_CALF_ALARM",
+      "frame_start": 1,
+      "frame_end": 12,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        200,
+        200,
+        200,
+        200,
+        100
+      ],
+      "frame_semantics": [
+        "head up",
+        "the squeak",
+        "the squeak rings",
+        "ducks",
+        "ducked",
+        "stance"
+      ],
+      "frame_count_rationale": "the calf's squeak alarm (user 2026-10-29: head up, a short high squeak, ducked back, no stamp), 1.0 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "events": {
+          "sound_ms": 100
+        }
+      }
+    },
+    "hide_in": {
+      "action": "FIRNHAUER_CALF_HIDE_IN",
+      "frame_start": 1,
+      "frame_end": 8,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "sinking",
+        "ears back",
+        "crouching",
+        "hidden"
+      ],
+      "frame_count_rationale": "down into hiding under the mother (user 2026-10-29: head low, ears flat, tail tucked), 0.7 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "hide": {
+      "action": "FIRNHAUER_CALF_HIDE",
+      "frame_start": 1,
+      "frame_end": 8,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "pressed",
+        "trembling",
+        "trembling",
+        "trembling"
+      ],
+      "frame_count_rationale": "the hold under the mother the game keeps: pressed down, a slight tremble (user 2026-10-29: 4 x 200 ms)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "hide_out": {
+      "action": "FIRNHAUER_CALF_HIDE_OUT",
+      "frame_start": 1,
+      "frame_end": 8,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        100,
+        100,
+        200
+      ],
+      "frame_semantics": [
+        "rising",
+        "ear shake",
+        "ear shake",
+        "stance"
+      ],
+      "frame_count_rationale": "out of hiding: it rises and shakes its ears (user 2026-10-29), 0.6 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "suckle_in": {
+      "action": "FIRNHAUER_CALF_SUCKLE_IN",
+      "frame_start": 1,
+      "frame_end": 6,
+      "sample_frames": [
+        1,
+        3,
+        5
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        200
+      ],
+      "frame_semantics": [
+        "head lifts",
+        "trunk lays back",
+        "at the teat"
+      ],
+      "frame_count_rationale": "up to the teat under the mother's chest (user 2026-10-29: an in and an out round the loop), 0.4 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "suckle": {
+      "action": "FIRNHAUER_CALF_SUCKLE",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "pull",
+        "rest",
+        "pull",
+        "rest",
+        "pull",
+        "rest",
+        "pull",
+        "rest"
+      ],
+      "frame_count_rationale": "suckling under the mother's chest with the mouth, the trunk laid back over the forehead (user 2026-10-29: 8 x 200 ms)",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "suckle_out": {
+      "action": "FIRNHAUER_CALF_SUCKLE_OUT",
+      "frame_start": 1,
+      "frame_end": 6,
+      "sample_frames": [
+        1,
+        3,
+        5
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        200
+      ],
+      "frame_semantics": [
+        "head comes down",
+        "trunk drops",
+        "stance"
+      ],
+      "frame_count_rationale": "from the teat back to the stance (user 2026-10-29), 0.4 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "play_buck": {
+      "action": "FIRNHAUER_CALF_PLAY_BUCK",
+      "frame_start": 1,
+      "frame_end": 20,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        200,
+        100,
+        100,
+        100,
+        100,
+        100,
+        200,
+        100
+      ],
+      "frame_semantics": [
+        "crouch",
+        "kick",
+        "top",
+        "coming down",
+        "landed",
+        "head shake",
+        "head shake",
+        "head shake",
+        "settling",
+        "stance"
+      ],
+      "frame_count_rationale": "the rare play buck (user 2026-10-29: the hind legs kick up, the forelegs stay, a head shake; no lift-off), 1.2 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "events": {
+          "kick_ms": 100,
+          "land_ms": 500
+        }
+      }
+    },
+    "lie_down": {
+      "action": "FIRNHAUER_CALF_LIE_DOWN",
+      "frame_start": 1,
+      "frame_end": 14,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        200,
+        100
+      ],
+      "frame_semantics": [
+        "gather",
+        "hind legs give",
+        "rump down",
+        "plop",
+        "bounce",
+        "settling",
+        "lying"
+      ],
+      "frame_count_rationale": "the calf plops down onto its belly in one jolt, hind end first (user 2026-10-29: belly posture A, instead of the adult's calm lying down), 0.8 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "events": {
+          "down_ms": 300
+        }
+      }
+    },
+    "stand_up": {
+      "action": "FIRNHAUER_CALF_STAND_UP",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        100,
+        200,
+        100,
+        200,
+        100,
+        200,
+        100
+      ],
+      "frame_semantics": [
+        "lying",
+        "front pushes",
+        "tips over",
+        "hind step in",
+        "push, wobble",
+        "fore step",
+        "steadies",
+        "stance"
+      ],
+      "frame_count_rationale": "a little wobbly up from the belly (user 2026-10-29), 1.2 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
     }
   },
   "runtime": {
