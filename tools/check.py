@@ -516,6 +516,10 @@ commands = [
     # A fish's mind and its school (F4): roaming, fleeing and coming back,
     # rest by day, leaps, a school's shape, a predator's meal.
     ('fish-mind-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_mind.gd']),
+    # The reference trace of the fish as nodes (fish-manager.md package 3):
+    # a fixed scenario's places, velocities, poses and tiers tick by tick
+    # against the record made before the fish became data.
+    ('fish-trace-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_trace.gd']),
     # A fish's health, hits and drops (F6): classes by length, the fall's
     # bones and scale, the nine materials and their icons, blows, the aim and
     # flights finding a fish, its flight, defeat and credit; its sounds.
