@@ -57,9 +57,13 @@ static func submit(authority: TerrainEditAuthority, intent: Dictionary, feet: Ve
 	var next := authority.edits.revision+1
 	var changed: Array[Vector2i] = []
 	var hollowed: Array[Vector2i] = []
+	var opened: Array[Vector2i] = []
 	for column: Vector2i in dug:
 		if planned.has(column):
 			var top: int = planned[column]
+			# The top falls into a hollow that was there before: its roof is gone.
+			var before := authority.hollows.spans(column)
+			if not before.is_empty() and top<before[before.size()-1]: opened.append(column)
 			var runs := TerrainMatter.next_layers(authority,column,authority.height(column),top,"")
 			authority.edits.set_column(column,Vector3i(top,TerrainEdits.HARD,authority.water(column)),next)
 			authority.edits.set_layers(column,runs,next)
@@ -70,7 +74,7 @@ static func submit(authority: TerrainEditAuthority, intent: Dictionary, feet: Ve
 	authority.edits.revision = maxi(authority.edits.revision,next)
 	square(authority,str(intent.actor),changed,hollowed,next)
 	# The water walks the hollows too: a new tunnel may open to it.
-	return {"ok":true,"reason":"","revision":next,"changed":changed,"hollowed":hollowed,"flowed":authority.flow(changed+hollowed),
+	return {"ok":true,"reason":"","revision":next,"changed":changed,"hollowed":hollowed,"opened":opened,"flowed":authority.flow(changed+hollowed),
 		"matter":matter,"removed_props":removed_props,"actor":intent.actor}
 
 ## What a hollow or break intent would do, read only (shared by `submit` and

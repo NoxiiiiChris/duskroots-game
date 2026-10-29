@@ -32,6 +32,48 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_act_fall_land_hard": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_act_fall_land_hard/sfx_act_fall_land_hard_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_act_fall_land_hard/sfx_act_fall_land_hard_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_act_fall_land_hard/sfx_act_fall_land_hard_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_act_fall_land_hard/sfx_act_fall_land_hard_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_act_fall_land_light": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_act_fall_land_light/sfx_act_fall_land_light_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_act_fall_land_light/sfx_act_fall_land_light_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_act_fall_land_light/sfx_act_fall_land_light_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_act_fall_land_light/sfx_act_fall_land_light_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_act_fall_snow_thud": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_act_fall_snow_thud/sfx_act_fall_snow_thud_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_act_fall_snow_thud/sfx_act_fall_snow_thud_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_act_fall_snow_thud/sfx_act_fall_snow_thud_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_act_ground_collapse": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_act_ground_collapse/sfx_act_ground_collapse_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_act_ground_collapse/sfx_act_ground_collapse_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_act_ground_collapse/sfx_act_ground_collapse_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_act_harvest": {
   "bus": "SFX",
   "files": [
@@ -157,6 +199,15 @@
   "loop": true,
   "prio": "P"
  },
+ "sfx_amb_deep_echo": {
+  "bus": "Ambience",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_amb_deep_echo/sfx_amb_deep_echo_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_amb_deep_echo/sfx_amb_deep_echo_02.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_amb_desert_day": {
   "bus": "Ambience",
   "files": [
@@ -177,6 +228,14 @@
   "bus": "Ambience",
   "files": [
    "res://assets/runtime/audio/sfx/sfx_amb_desert_night/sfx_amb_desert_night_01.ogg"
+  ],
+  "loop": true,
+  "prio": "P"
+ },
+ "sfx_amb_gorge_wind_loop": {
+  "bus": "Ambience",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_amb_gorge_wind_loop/sfx_amb_gorge_wind_loop_01.ogg"
   ],
   "loop": true,
   "prio": "P"
@@ -2530,6 +2589,14 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_ply_fall_wind_loop": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_fall_wind_loop/sfx_ply_fall_wind_loop_01.ogg"
+  ],
+  "loop": true,
+  "prio": "P"
+ },
  "sfx_ply_glide_close": {
   "bus": "SFX",
   "files": [
@@ -4299,6 +4366,24 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_wx_drain_out": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_wx_drain_out/sfx_wx_drain_out_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_wx_drain_out/sfx_wx_drain_out_02.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_wx_fill_in": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_wx_fill_in/sfx_wx_fill_in_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_wx_fill_in/sfx_wx_fill_in_02.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_wx_lake_shore": {
   "bus": "Ambience",
   "files": [
@@ -4357,6 +4442,16 @@
   "loop": true,
   "prio": "P"
  },
+ "sfx_wx_splash_big": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_wx_splash_big/sfx_wx_splash_big_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_wx_splash_big/sfx_wx_splash_big_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_wx_splash_big/sfx_wx_splash_big_03.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_wx_splash_enter": {
   "bus": "SFX",
   "files": [
@@ -4366,6 +4461,14 @@
    "res://assets/runtime/audio/sfx/sfx_wx_splash_enter/sfx_wx_splash_enter_04.ogg"
   ],
   "loop": false,
+  "prio": "P"
+ },
+ "sfx_wx_steam_hiss_loop": {
+  "bus": "Ambience",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_wx_steam_hiss_loop/sfx_wx_steam_hiss_loop_01.ogg"
+  ],
+  "loop": true,
   "prio": "P"
  },
  "sfx_wx_stream": {

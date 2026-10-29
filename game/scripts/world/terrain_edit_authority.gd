@@ -44,7 +44,9 @@ extends RefCounted
 ## by interval: plot protection (`guards`) and a solid piece standing on the
 ## top it lowers (`bears`), so the ground over a tunnel that holds a chest
 ## may be cut.
-## A result's `hollowed` lists the columns whose hollows changed.
+## A result's `hollowed` lists the columns whose hollows changed, `opened`
+## those whose ground broke into a hollow below it (a tunnel's roof gone, the
+## ground caving in: WorldSounds; absent from a refusal and an undo).
 ## A4.8 tunnels, package 3 (user 2026-10-10): in a cave every dissolved
 ## column costs and yields at most `yield_cap` steps (CAVE_YIELD_STEPS, 2 m;
 ## 0 = the real volume, the overworld), for Dissolve and Graben alike.
@@ -394,7 +396,7 @@ func _apply(intent: Dictionary, planned: Dictionary, style: int, props: Array = 
 	var removed_props := drop_props(props,planned,next,changed)
 	if changed.is_empty() and removed_props.is_empty(): edits.revision = maxi(edits.revision,next)
 	TerrainHollowOps.square(self,str(intent.actor),changed,hollowed,next)
-	return {"ok":true,"reason":"","revision":next,"changed":changed,"hollowed":hollowed,"flowed":flow(changed),"matter":matter,"removed_props":removed_props,"actor":intent.actor}
+	return {"ok":true,"reason":"","revision":next,"changed":changed,"hollowed":hollowed,"opened":hollowed,"flowed":flow(changed),"matter":matter,"removed_props":removed_props,"actor":intent.actor}
 
 ## Something of the world marked for good without an edit (a cave's warden
 ## slain under the old rule, user 2026-10-16; since the boss rooms the mark
