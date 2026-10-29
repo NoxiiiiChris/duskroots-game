@@ -2111,6 +2111,18 @@
   "en": "Raspy",
   "de": "Rau"
  },
+ "TOOL_NO_TARGET": {
+  "en": "Nothing to aim at",
+  "de": "Kein Ziel"
+ },
+ "TOOL_RATE": {
+  "en": "Too fast",
+  "de": "Zu schnell"
+ },
+ "TOOL_NO_WATER": {
+  "en": "No water here",
+  "de": "Hier ist kein Wasser"
+ },
  "MAT_FISH_BONE": {
   "en": "Fish Bones",
   "de": "Gräten"

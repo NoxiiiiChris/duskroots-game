@@ -3,15 +3,15 @@ render_mode unshaded, blend_mul, cull_front, depth_test_disabled, depth_draw_nev
 // A burn mark on the ground (ults, Documentation/plan/ults.md; user 2026-10-20: the Dragon-Storm's
 // impact chars the ground under its glowing cracks and the mark fades after seconds; visual-finish
 // §16.5 W7: GL Compatibility has no Decal node, so a box rebuilds the ground under it from the depth
-// texture, as the water's depth does, terrain_water_surface.gdshaderinc). The box is a unit cube
-// scaled to the mark; a fragment finds the opaque ground behind it, keeps to the box and to faces
+// texture, dr_depth_surface.gdshaderinc, as the water's depth does). The box is a unit cube scaled
+// to the mark; a fragment finds the opaque ground behind it, keeps to the box and to faces
 // that look up (a figure or a cliff face standing in it is never charred), and multiplies it
 // darker in whole terrain texels (TerrainTexel, 32 a metre): a charred core, a scorched ring and
 // speckles at its ragged rim. `life` (1 fresh .. 0 gone) dithers it away texel by texel (user
 // 2026-10-21: allowed beside the rule of no see-through dithering, nothing turns see-through, the
 // mark itself crumbles in whole texels). It goes
 // with the cave and home cuts, the depth views and the Riss-Sog by its ground (`piece_foot`).
-uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
+#include "res://art/shaders/fx/dr_depth_surface.gdshaderinc"
 uniform float life : hint_range(0.0, 1.0) = 1.0;
 uniform float texel = 0.03125;
 uniform vec3 piece_foot = vec3(0.0);
@@ -36,10 +36,7 @@ float burn_hash(vec2 cell) {
 
 void fragment() {
 	if (piece_discards(piece_foot, FRAGCOORD.xy, false)) discard;
-	float raw = texture(depth_texture, SCREEN_UV).r;
-	// Compatibility: depth in [0, 1], NDC in [-1, 1].
-	vec4 view = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw * 2.0 - 1.0, 1.0);
-	vec3 world = (INV_VIEW_MATRIX * vec4(view.xyz / view.w, 1.0)).xyz;
+	vec3 world = depth_surface_world(SCREEN_UV, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 	vec3 local = (inverse(MODEL_MATRIX) * vec4(world, 1.0)).xyz;
 	if (any(greaterThan(abs(local), vec3(0.5)))) discard;
 	vec3 normal = normalize(cross(dFdy(world), dFdx(world)));

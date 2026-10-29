@@ -23,9 +23,22 @@ extends SceneTree
 ##                    build-rework.md §2.11) with its HUD, aimed by a held
 ##                    pointer at a small site: tool_block, tool_stair,
 ##                    tool_slope (the ghost on the ground's top), tool_row
-##                    (a drawn row of planks), tool_break (a held right
-##                    click on a wall's top band), tool_break_row (dragged
-##                    along it), tool_dig (Graben's track at the wall)
+##                    (a drawn row of planks), tool_break (a right click
+##                    held on a wall's top band: it breaks on, a cell each
+##                    beat, through the shot's wait), tool_dig (Graben's
+##                    track at the wall)
+##   --stage=wall     a natural cliff wall facing the camera (package 8): the
+##                    crystal on the aimed face and the cell projected on the
+##                    drawn rock, wall_place, wall_break (a right click held
+##                    through the shot's wait: it breaks on into the wall),
+##                    wall_top (its crown), wall_floor (the ground before
+##                    it); --biome=stone or snow finds walls
+##   --stage=water    the nearest lake shore (package 8): water_bed (the bed's
+##                    cell projected through the water), water_scoop
+##                    (Shift + right click: the water gathered), water_glass
+##                    (a glass block before the aimed cell), water_break (a
+##                    right click held on the bed digs on, the water held
+##                    back), water_filled (let go: the water fills the hole)
 ##   --stage=cave_tool  the cave stage with Graben's preview in the corridor:
 ##                    cave_tool_tool_dig (its frames, cut 1.5 m over the
 ##                    floor by the cave cut)
@@ -38,6 +51,8 @@ extends SceneTree
 ## Writes artifacts/build_rework/<stage>_<shot>.png (1280x800).
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
+## The wall and water stages (build_looks_terrain_stages.gd).
+const TerrainStages := preload("res://tests/build_looks_terrain_stages.gd")
 const VIEWPORT := Vector2i(1280,800)
 const SETTLE_FRAMES := 40
 ## A shot also waits this long (s): a window kept on top runs its frames
@@ -151,6 +166,8 @@ func run() -> void:
 	app.session.world.credit_matter(ACTOR,gains)
 	if stage in ["cave","cave_tool"]: await _cave()
 	elif stage=="tool": await _tool_stage()
+	elif stage=="wall": await TerrainStages.new(self).wall()
+	elif stage=="water": await TerrainStages.new(self).water()
 	else: await _surface()
 	quit(0)
 
@@ -413,14 +430,12 @@ func _tool_stage() -> void:
 		await _aim(Vector3(at.x,float(floor)*STEP,at.z))
 	await _shoot("tool_row")
 	tool.drop_stroke()
-	# The wall's top band held under right click, then dragged along it.
+	# The wall's top band under a held right click (RiftToolHold).
 	var top := world.authority.height(wall[0])+BLOCK*2
 	await _aim(_on_floor(wall[0],top))
 	tool.begin_break()
 	await _shoot("tool_break")
-	for index in range(1,wall.size()): await _aim(_on_floor(wall[index],top))
-	await _shoot("tool_break_row")
-	tool.drop_stroke()
+	tool.end_break()
 	tool.set_action(ModeWheel.DIG)
 	await _aim(_on_floor(ground,floor))
 	await _shoot("tool_dig")

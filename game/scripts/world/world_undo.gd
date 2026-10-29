@@ -58,12 +58,16 @@ func clear() -> void:
 # --- Recording ----------------------------------------------------------------
 
 ## Starts recording one action of `actor` (synchronous: end() follows before
-## anything else changes the world).
-func begin(actor: String) -> void:
+## anything else changes the world). `gesture` names a gesture of several
+## actions over many frames (a held right click breaking cell after cell,
+## A4.8 part 8 package 8; Codex 2026-10-27): each action is recorded alone,
+## with its own matter and energy change, and joins the actor's newest step
+## when that step is of the same gesture, so the gesture undoes as one.
+func begin(actor: String, gesture: String = "") -> void:
 	builds.terrain.edits.journal = {"columns":{},"props":[]}
 	builds.terrain.hollows.journal = {"columns":{}}
 	builds.layer.journal = {"plates":{},"pieces":{}}
-	_open = {"actor":actor,"matter":(matter_of.call(actor) as Dictionary).duplicate(),"energy":float(energy_of.call(actor))}
+	_open = {"actor":actor,"gesture":gesture,"matter":(matter_of.call(actor) as Dictionary).duplicate(),"energy":float(energy_of.call(actor))}
 
 ## Stops recording; keeps the step when the world changed (a new step
 ## clears the actor's redo steps). True when a step was kept.
@@ -99,15 +103,52 @@ func end() -> bool:
 			if str(entry[1]).begins_with(prefix): step.final = true
 	step["matter"] = _change(_open.matter,matter_of.call(actor))
 	step["energy"] = maxf(0.0,float(_open.energy)-float(energy_of.call(actor)))
+	step["gesture"] = str(_open.gesture)
 	_open = {}
 	if (step.columns as Dictionary).is_empty() and (step.hollows as Dictionary).is_empty() and (step.plates as Dictionary).is_empty() \
 			and (step.pieces as Dictionary).is_empty() and props.is_empty(): return false
 	var stack: Array = _undo.get(actor,[])
+	if not str(step.gesture).is_empty() and not stack.is_empty() and str((stack[-1] as Dictionary).get("gesture",""))==step.gesture and _joins(stack[-1],step):
+		_merge(stack[-1],step)
+		return true
 	stack.append(step)
 	if stack.size()>DEPTH: stack.pop_front()
 	_undo[actor] = stack
 	_redo[actor] = []
 	return true
+
+## True when `step` follows on from `into` seamlessly: everything both touch
+## stands now as `into` left it. Where another actor changed it between them
+## (Codex 2026-10-27) the step stays its own, so undoing the gesture never
+## takes that change back with it.
+static func _joins(into: Dictionary, step: Dictionary) -> bool:
+	for part: String in ["columns","hollows","plates","pieces"]:
+		var older: Dictionary = into[part]
+		var newer: Dictionary = step[part]
+		for key: Variant in newer:
+			if not older.has(key): continue
+			var left: Variant = (older[key] as Array)[1]
+			var found: Variant = (newer[key] as Array)[0]
+			if not (_same(left,found) if part=="plates" else left==found): return false
+	return true
+
+## Joins `step` into `into`, the older step of the same gesture: each
+## column, span, plate and piece keeps its first state before and takes the
+## last after, the props and the changes of matter and energy add up.
+static func _merge(into: Dictionary, step: Dictionary) -> void:
+	for part: String in ["columns","hollows","plates","pieces"]:
+		var older: Dictionary = into[part]
+		var newer: Dictionary = step[part]
+		for key: Variant in newer:
+			older[key] = [(older[key] as Array)[0],(newer[key] as Array)[1]] if older.has(key) else newer[key]
+	(into.props as Array).append_array(step.props)
+	into.final = bool(into.final) or bool(step.final)
+	var matter: Dictionary = into.matter
+	for id: String in step.matter:
+		var total := int(matter.get(id,0))+int(step.matter[id])
+		if total==0: matter.erase(id)
+		else: matter[id] = total
+	into.energy = float(into.energy)+float(step.energy)
 
 static func _change(before: Dictionary, after: Dictionary) -> Dictionary:
 	var result := {}

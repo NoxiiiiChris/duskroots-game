@@ -51,7 +51,7 @@ const float SECTORS_HELD = 16.0;
 const float GHOST_ALPHA = 0.3;
 #endif
 #ifdef AIM_DECAL
-uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
+#include "res://art/shaders/fx/dr_depth_surface.gdshaderinc"
 // How much a surface must face the box's up axis to wear the ring (its normal against it): only
 // the face itself and what lies flush with it, never a ledge, the ground before a wall or a blade
 // of grass (user 2026-10-25: the ring ran onto them as stripes); what covers the face shows the
@@ -64,11 +64,9 @@ const float DECAL_FACING = 0.7;
 void fragment() {
 	if (piece_discards(NODE_POSITION_WORLD, FRAGCOORD.xy, false)) discard;
 #ifdef AIM_DECAL
-	// The surface behind this pixel (Compatibility: depth in [0, 1], NDC in [-1, 1]), in the box's
-	// own space: a unit cube, its up axis the surface's at the impact, scaled `size` across.
-	float raw = texture(depth_texture, SCREEN_UV).r;
-	vec4 view = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw * 2.0 - 1.0, 1.0);
-	vec3 world = (INV_VIEW_MATRIX * vec4(view.xyz / view.w, 1.0)).xyz;
+	// The surface behind this pixel (dr_depth_surface.gdshaderinc), in the box's own space: a unit
+	// cube, its up axis the surface's at the impact, scaled `size` across.
+	vec3 world = depth_surface_world(SCREEN_UV, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 	vec3 local = (inverse(MODEL_MATRIX) * vec4(world, 1.0)).xyz;
 	if (any(greaterThan(abs(local), vec3(0.5)))) discard;
 	vec3 facing = normalize(cross(dFdy(world), dFdx(world)));

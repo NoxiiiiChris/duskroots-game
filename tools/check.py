@@ -250,6 +250,9 @@ commands = [
     # A4.8: the water model of edited terrain (determinism, undo, no damming,
     # lake gates, joins, save/load).
     ('water-model-tests', ['--headless', '--script', 'res://tests/test_water_model.gd']),
+    # A4.8: the gait reads the water model on open ground (a dug pit wades,
+    # a diverted stream's dried bed is plain ground, a lava pit is a pond).
+    ('water-gait-tests', ['--headless', '--script', 'res://tests/test_water_gait.gd']),
     # A4.8: no liquid standing past its ground (every surface edge and every
     # falling sheet of the generated chunk meshes, three seeds).
     ('water-fit-tests', ['--headless', '--script', 'res://tests/test_water_fit.gd']),
@@ -317,6 +320,11 @@ commands = [
     # tunnel and above it, footing and ground rays on the mesher's collision,
     # the way to the open air and its dark, the local tunnel view.
     ('tunnel-body-tests', ['--headless', '--script', 'res://tests/test_tunnel_bodies.gd']),
+    # The build look sweep's terrain findings (user 2026-10-29): rays through
+    # the floor collision's shared edges meet the ground (the faces overlap),
+    # and no flood water stands over the ground level with a lake's shore.
+    ('floor-edge-ray-tests', ['--headless', '--script', 'res://tests/test_floor_edge_rays.gd']),
+    ('shore-film-tests', ['--headless', '--script', 'res://tests/test_shore_film.gd']),
     # A4.8 tunnels, the tool Graben: the work on the wheel, corridor and
     # chamber cells, the aim's floor, the cave cap, props at a break-through.
     ('tunnel-dig-tests', ['--headless', '--script', 'res://tests/test_tunnel_dig.gd']),
@@ -460,6 +468,9 @@ commands = [
     # frames, every old entry reachable, nothing left of the old selection UI).
     ('mode-wheel-tests', ['--headless', '--script', 'res://tests/test_mode_wheel.gd']),
     ('build-band-tests', ['--headless', '--script', 'res://tests/test_build_band.gd']),
+    # A4.8 part 8 package 8: faces on a seed's real walls (a natural wall
+    # drawn inside its columns is a side face of its rock, not the crown).
+    ('face-anchor-tests', ['--headless', '--script', 'res://tests/test_face_anchor.gd']),
     # Locomotion rework (complete 2026-10-09): each mob led through its gaits
     # outside a world (paces against its gait table, only planned clips, turns,
     # changes, its fight); the Slime's also guards its forms and both shaders.

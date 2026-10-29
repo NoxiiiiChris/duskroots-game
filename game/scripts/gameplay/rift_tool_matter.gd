@@ -12,6 +12,15 @@ var tool: RiftTool
 ## Props/remnants the last accepted intent dissolved (for their effects).
 var fx_props: Array = []
 
+## The steps of rift energy a terrain edit's matter summary charges: the
+## removed steps, the scooped water and every dissolved prop.
+static func steps_of(summary: Dictionary) -> int:
+	return int(summary.removed_steps)+int(summary.water)+RiftTool.PROP_ENERGY_STEPS*(summary.props as Array).size()
+
+## The rift energy `steps` cost out of a pool of `energy_max`.
+static func energy_for(steps: int, energy_max: float) -> float:
+	return float(steps)*energy_max/RiftTool.DISSOLVE_STEPS_PER_POOL
+
 ## TerrainEditAuthority cost hook (atomic: checks everything, then charges).
 ## Removed steps, scooped water and dissolved props cost rift energy; built
 ## steps cost the intent's material 1:1 and are trimmed in stroke order to
@@ -37,11 +46,11 @@ func charge(intent: Dictionary, planned: Dictionary, summary: Dictionary) -> Str
 			else: planned[column] = now+take
 		summary = tool.world.authority.matter_of(intent,planned,summary.props,int(summary.water))
 		if planned.is_empty() and summary.props.is_empty() and int(summary.water)==0: return "material"
-	var steps := int(summary.removed_steps)+int(summary.water)+RiftTool.PROP_ENERGY_STEPS*(summary.props as Array).size()
+	var steps := steps_of(summary)
 	# A Bruchwelle's ring was paid by the spell (spells.md §1, user
 	# 2026-10-16): its dissolve takes no energy, its matter is credited.
 	var spell_paid: bool = intent.op=="set" and str(intent.get("fit",""))=="cut" and authority.spells.take_dissolve(actor,str(intent.get("intent_id","")))
-	var cost := 0.0 if spell_paid else float(steps)*vitals.rift_energy_max/RiftTool.DISSOLVE_STEPS_PER_POOL
+	var cost := 0.0 if spell_paid else energy_for(steps,vitals.rift_energy_max)
 	if cost>0.0 and vitals.rift_energy<cost: return "energy"
 	if not tool.world.builds.supply.pay(actor,summary.built): return "material"
 	if cost>0.0: authority.spend_rift_energy(actor,cost)

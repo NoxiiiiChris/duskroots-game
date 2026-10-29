@@ -48,6 +48,10 @@ const PROP_ENERGY_STEPS := 4
 const MESSAGE_SECONDS := 1.6
 ## Height (m) the crystal floats above the surface of the selected cell.
 const FOCUS_HOVER := 0.9
+## How far (m) the crystal floats before a side face's plane in Bauen: past
+## the block a ghost shows on it and the crystal's own reach (user
+## 2026-10-27: no crystal cutting the ghost).
+const FOCUS_SIDE_OFF := TerrainEdits.COLUMN_METRES+RiftFx.FOCUS_EXTENT
 ## Metres a terrain hit is pushed into the ground to pick its column.
 const AIM_INSET := 0.06
 
@@ -64,13 +68,11 @@ var using := false
 var target_point := Vector3.ZERO
 var target_column: Variant = null
 ## The face aimed at now (FaceAnchor, null for none), the one the press
-## aimed at (a row's start band), and the face a held right click breaks.
+## aimed at (a row's start band), and the face a held right click breaks
+## now (RiftToolHold).
 var anchor: FaceAnchor = null
 var start: FaceAnchor = null
 var breaking: FaceAnchor = null
-## The columns a held right click passed: its row, broken at the start
-## face's band (A4.8 part 8 package 6b).
-var break_path: Array[Vector2i] = []
 ## The stroke: grid cells in drawing order and the step its cells start on;
 ## the direction its stair steps and slopes rise (a StructureLayer.DIRS
 ## index, away from the figure at the press).
@@ -90,6 +92,7 @@ var _serial := 0
 ## The stroke, aim, matter and fight parts of the tool (split in A4.5).
 var strokes := RiftToolStroke.new()
 var breaker := RiftToolBreak.new()
+var hold := RiftToolHold.new()
 var aimer := RiftToolAim.new()
 var ledger := RiftToolMatter.new()
 var fight := RiftToolFight.new()
@@ -130,6 +133,7 @@ func configure(owner_app: Node) -> void:
 	app = owner_app
 	strokes.tool = self
 	breaker.tool = self
+	hold.tool = self
 	aimer.tool = self
 	ledger.tool = self
 	fight.tool = self
@@ -207,12 +211,14 @@ func toggle_grid() -> void:
 	say(DuskrootLocale.t("TOOL_GRID_ON" if grid_on else "TOOL_GRID_OFF"))
 	changed.emit()
 
-## True while the cursor column lies beyond the tool's reach (the
-## authorities refuse it with "range").
+## True while the column acted on lies beyond the tool's reach (the
+## authorities refuse it with "range"): the aimed solid column while
+## breaking, else the cursor column (a placement's air cell).
 func out_of_reach() -> bool:
 	if target_column==null or not terrain_mode(): return false
+	var acted: Vector2i = anchor.column if breaking!=null and anchor!=null else target_column
 	var feet: Vector3 = app.player.global_position
-	var middle := (Vector2(target_column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
+	var middle := (Vector2(acted)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
 	return Vector2(feet.x,feet.z).distance_to(middle)>TerrainEditAuthority.REACH_METRES
 
 ## R / pad LB: turns the piece being placed.
@@ -225,6 +231,8 @@ func rotate_build() -> void:
 ## player's newest tool step (WorldUndo intent).
 func step_back(back: bool) -> void:
 	if using or world.undo==null: return
+	# A hold breaking cell after cell ends first, so its step is whole.
+	end_break()
 	if _body_refused(): return
 	var result := world.submit_undo({"intent_id":intent_id("undo"),"actor":actor(),
 		"op":"undo" if back else "redo"})
@@ -301,8 +309,7 @@ func _cancel() -> void:
 	using = false
 	path.clear()
 	start = null
-	breaking = null
-	break_path.clear()
+	end_break()
 	if app!=null and app.audio!=null: app.audio.stop_loop(&"rift_lasso")
 
 ## Whether the tool is in a mode the ult key casts in (Kampf, Magie): there
@@ -334,7 +341,12 @@ func _begin() -> void:
 		"magic":
 			magic.press()
 		ModeWheel.BUILD,ModeWheel.DIG:
-			if target_column==null or (building() and anchor==null): return
+			# No row is drawn while a hold breaks.
+			if hold.active(): return
+			if target_column==null or (building() and anchor==null):
+				# Nothing aimed at in reach is said, not swallowed (2026-10-27).
+				if building(): say(reason_text("no_target"))
+				return
 			using = true
 			# Standing, the body turns to the focus and channels (user 2026-09-30).
 			app.player.face_toward(target_point-app.player.global_position)
@@ -359,36 +371,43 @@ func _end() -> void:
 		world.undo.begin(actor())
 		strokes.finish()
 		world.undo.end()
-		_result_sound()
+		result_sound()
 	_cancel()
 
-## Right click in Bauen pressed: the face aimed now is what its release
-## breaks (A4.8 part 8; not while a row is drawn); held and dragged, every
-## column the aim passes joins its row (`extend_break`).
+## Right click in Bauen pressed: the hold begins and breaks the aimed cell
+## at once, then on and on while held (RiftToolHold; A4.8 part 8 package 8,
+## user 2026-10-27: it replaces the row a drag broke). Not while a row is
+## drawn; nothing aimed at is said.
 func begin_break() -> void:
 	if using or not building() or _body_refused(): return
+	if anchor==null:
+		say(reason_text("no_target"))
+		return
 	breaking = anchor
-	break_path.clear()
-	if anchor!=null: break_path.append(anchor.column)
+	hold.begin()
 
-## While right click is held: the row grows to `column` along a grid line.
-func extend_break(column: Vector2i) -> void:
-	if breaking!=null: RiftToolStroke.extend_path(break_path,column)
+## Shift + right click in Bauen (pad: LB held + LT; user 2026-10-27): the
+## water standing at the aimed cell is gathered (TerrainScoop: the open water
+## over a top or before a wall, a tunnel's liquid); nothing is edited and no
+## undo step is kept.
+func scoop() -> void:
+	if using or hold.active() or not building() or _body_refused(): return
+	if anchor==null:
+		say(reason_text("no_target"))
+		return
+	var at := anchor.air_column
+	var intent := {"intent_id":intent_id("tool"),"actor":actor(),"center":[at.x,at.y],"size":1,"style":"hard","base_revision":world.authority.revision()}
+	intent.merge(RiftToolBreak.scoop_plan(anchor))
+	last_result = world.submit_edit(intent)
+	if last_result.ok: ledger.effects(last_result,"cut")
+	else: say(reason_text(str(last_result.reason)))
+	result_sound()
 
-## Right click let go: breaks the face aimed at the press, or the row at its
-## band (RiftToolBreak), one undo step.
+## Right click let go, or any other way out of the hold: what broke stays
+## broken, the water held back is solved once.
 func end_break() -> void:
-	var target := breaking
-	var row := break_path.duplicate()
 	breaking = null
-	break_path.clear()
-	if target==null or using or _body_refused(): return
-	last_result = {}
-	world.undo.begin(actor())
-	if row.size()>1: breaker.submit_row(target,row)
-	else: breaker.submit(target)
-	world.undo.end()
-	_result_sound()
+	hold.finish()
 
 ## True (and said) while the body's hands are taken and the tool rests: in
 ## deep water until the tread-water clips come (user 2026-10-23,
@@ -396,21 +415,23 @@ func end_break() -> void:
 ## a glide keeps the tool as a jump does) and while it flies on the rift
 ## wings (PlayerFlight, user 2026-10-29).
 func _body_refused() -> bool:
-	if app==null or app.player==null: return false
-	if app.player.ledge.active():
-		say(DuskrootLocale.t("TOOL_CLIMBING"))
-		return true
-	if app.player.flight.active:
-		say(DuskrootLocale.t("TOOL_FLYING"))
-		return true
-	if PlayerSwim.TOOL_IN_WATER or not app.player.swim.active: return false
-	say(DuskrootLocale.t("TOOL_SWIMMING"))
+	var busy := _body_busy()
+	if busy.is_empty(): return false
+	say(DuskrootLocale.t(busy))
 	return true
+
+## Why the body's hands are taken (its text key), "" when they are free.
+func _body_busy() -> String:
+	if app==null or app.player==null: return ""
+	if app.player.ledge.active(): return "TOOL_CLIMBING"
+	if app.player.flight.active: return "TOOL_FLYING"
+	if PlayerSwim.TOOL_IN_WATER or not app.player.swim.active: return ""
+	return "TOOL_SWIMMING"
 
 ## Confirm chime for an accepted stroke, a refusal knock otherwise (the
 ## edit itself sounds through WorldSounds).
-func _result_sound() -> void:
-	if app.audio==null or last_result.is_empty(): return
+func result_sound() -> void:
+	if app==null or app.audio==null or last_result.is_empty(): return
 	if last_result.get("ok",false): app.audio.play(&"sfx_rift_lasso_close")
 	elif str(last_result.get("reason",""))=="energy": app.audio.play(&"sfx_rift_energy_empty")
 	else: app.audio.play(&"sfx_bld_invalid")
@@ -434,7 +455,8 @@ static func reason_text(reason: String) -> String:
 		"occupied_structure":"TOOL_OCCUPIED_STRUCTURE","unsupported":"TOOL_UNSUPPORTED","one_core":"TOOL_ONE_CORE","underground":"TOOL_UNDERGROUND",
 		"plot_overlap":"TOOL_PLOT_OVERLAP","uneven":"TOOL_UNEVEN","level":"TOOL_LEVEL","tree":"TOOL_TREE","max_stage":"TOOL_MAX_STAGE",
 		"stale":"TOOL_STALE","no_landing":"TOOL_NO_LANDING",
-		"own_plot":"TOOL_OWN_PLOT","unknown_piece":"TOOL_UNKNOWN_PIECE","no_wall":"TOOL_NO_WALL",TerrainHollowOps.NOTHING:"TOOL_DIG_NOTHING"}.get(reason,"")
+		"own_plot":"TOOL_OWN_PLOT","unknown_piece":"TOOL_UNKNOWN_PIECE","no_wall":"TOOL_NO_WALL",TerrainHollowOps.NOTHING:"TOOL_DIG_NOTHING",
+		"no_target":"TOOL_NO_TARGET","rate":"TOOL_RATE",TerrainScoop.NO_WATER:"TOOL_NO_WATER"}.get(reason,"")
 	return DuskrootLocale.t(key) if not key.is_empty() else ""
 
 ## E at an Ancient trace (user 2026-09-26): the next tier-1 line of its
@@ -495,7 +517,14 @@ func _process(delta: float) -> void:
 		_far = not _far
 		RiftFx.recolor_focus(focus,RiftFx.OUT_OF_REACH if _far else element)
 	if using and target_column!=null: strokes.extend(target_column)
-	if breaking!=null and anchor!=null: extend_break(anchor.column)
+	if hold.active():
+		# The hold ends where breaking ends: another mode, the hands taken.
+		if not building() or not _body_busy().is_empty(): end_break()
+		else:
+			if anchor!=null: breaking = anchor
+			hold.tick(delta)
+	# The ghosts first: the crystal floats over the ghost drawn this frame.
+	ghosts.update()
 	var feet: Vector3 = app.player.global_position
 	var right: Vector3 = app.camera.global_transform.basis.x
 	right = Vector3(right.x,0.0,right.z).normalized()
@@ -503,8 +532,21 @@ func _process(delta: float) -> void:
 	var time := _clock
 	var hand := feet+right*0.75+Vector3.UP*(1.05+0.06*sin(time*2.2))
 	if digging() and target_column!=null:
-		# Graben: the crystal sits on the aimed wall, turned to it (RiftToolDig).
+		# Graben: the crystal floats before the aimed wall (RiftToolDig).
 		digger.place_focus(focus,0.04*sin(time*2.2))
+	elif building() and anchor!=null:
+		# Bauen (user 2026-10-27): the crystal goes with the pointer on the
+		# aimed face, over a floor, under a ceiling, before a side face on its
+		# normal past the block a ghost shows there, upright; its projection
+		# marks the cell.
+		var at := anchor.point
+		var normal := anchor.normal
+		var hover := FOCUS_HOVER
+		if anchor.face==FaceAnchor.Face.SIDE:
+			normal = BuildProjection.face_normal(anchor)
+			at[0 if normal.x!=0.0 else 2] = BuildProjection.plane(anchor)
+		elif anchor.face==FaceAnchor.Face.UP: hover = maxf(hover,ghosts.ghost_top-at.y+RiftFx.FOCUS_EXTENT)
+		RiftFx.place_focus(focus,at,normal,hover,FOCUS_SIDE_OFF,0.04*sin(time*2.2))
 	elif terrain_mode() and target_column!=null:
 		# The crystal floats centred over the selected cell (user 2026-09-28:
 		# not on the pointer, which may be hidden later), on its surface.
@@ -527,4 +569,3 @@ func _process(delta: float) -> void:
 	(focus.get_node("Crystal") as Node3D).rotation.y = time*0.7
 	beam.visible = using and terrain_mode()
 	if beam.visible: RiftFx.update_beam(beam,hand,focus.global_position)
-	ghosts.update()

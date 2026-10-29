@@ -228,9 +228,9 @@ func submit() -> void:
 		if not held.is_empty(): floors[column] = held[0]
 	tool.ledger.effects(tool.last_result,"cut",floors)
 
-## The crystal: on an aimed wall face, off it and turned to it (its tip into
-## the face); elsewhere it floats over the aimed cell's floor. `lift` is the
-## bob of the frame.
+## The crystal: before an aimed wall face, off it and upright (RiftFx.
+## place_focus); elsewhere it floats over the aimed cell's floor. `lift` is
+## the bob of the frame.
 func place_focus(focus: Node3D, lift: float) -> void:
 	var spot := start if tool.using and not start.is_empty() else aim
 	if spot.is_empty() or not bool(spot.wall):
@@ -240,9 +240,4 @@ func place_focus(focus: Node3D, lift: float) -> void:
 			(cell.y+0.5)*TerrainEdits.COLUMN_METRES)
 		return
 	var normal: Vector3 = spot.normal
-	var face := Vector3(normal.x,0.0,normal.z).normalized()
-	# The crystal's own up (its tip) points into the face.
-	var up := -face
-	var side := up.cross(Vector3.UP).normalized()
-	focus.basis = Basis(side,up,side.cross(up)).scaled(Vector3.ONE*RiftFx.FOCUS_SCALE)
-	focus.global_position = (spot.point as Vector3)+face*(WALL_OFF+lift)
+	RiftFx.place_focus(focus,spot.point,Vector3(normal.x,0.0,normal.z),RiftTool.FOCUS_HOVER,WALL_OFF,lift)
