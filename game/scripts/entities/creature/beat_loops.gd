@@ -14,7 +14,9 @@ extends RefCounted
 ## the creature's library (timing_ms).
 ## Pure rules on the table and the shown pose: the same runs on a host.
 
-var body: Creature
+## The creature it plays on (a Creature, or a FishBody): it answers beat_clip,
+## show_pose, turn_to and facing, the four things played here.
+var body: Object
 var table: Dictionary
 var timing: Dictionary
 ## The way of moving shown ("" while the creature shows its own clip).
@@ -30,7 +32,7 @@ var _next_mode := ""
 var _turn := 0
 var _variant := ""
 
-func _init(by: Creature, loops: Dictionary, timing_ms: Dictionary) -> void:
+func _init(by: Object, loops: Dictionary, timing_ms: Dictionary) -> void:
 	body = by
 	table = loops
 	timing = timing_ms

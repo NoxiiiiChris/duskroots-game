@@ -21,13 +21,13 @@ const PlayerScript := preload("res://scripts/gameplay/player.gd")
 ## Its fish, and its swim read through it (never held: a swim holds its
 ## leap, and two RefCounted holding each other are never freed; Codex
 ## 2026-10-29).
-var fish: Fish
+var fish: FishBody
 var swim: FishSwim:
 	get: return fish.swim
 var _ms := 0.0
 var _vy := 0.0
 
-func _init(owner: Fish) -> void:
+func _init(owner: FishBody) -> void:
 	fish = owner
 
 ## Whether it may leap now: a jumper, swimming near the surface, with water
@@ -141,14 +141,14 @@ func _water_under(from: Vector3, to: Vector3) -> bool:
 ## No body seen within its reach (its length past the body's edge) of its
 ## way from `from` to `to`: the player and ActorContact's bodies.
 func _clear_way(from: Vector3, to: Vector3) -> bool:
-	var bodies: Array = FishSwim._actors(fish.get_tree()).duplicate() if fish.is_inside_tree() else []
+	var bodies: Array = FishSwim._actors(fish.node.get_tree()).duplicate() if fish.node.is_inside_tree() else []
 	bodies.append(fish.player)
 	var start := Vector2(from.x,from.z)
 	var end := Vector2(to.x,to.z)
 	for other: Variant in bodies:
 		if not is_instance_valid(other): continue
 		var near := other as Node3D
-		if near==null or near==fish or not near.is_visible_in_tree(): continue
+		if near==null or near==fish.node or not near.is_visible_in_tree(): continue
 		var radius: float = PlayerScript.BODY_RADIUS if near==fish.player else float(near.get_meta(ActorContact.RADIUS_META,0.0))
 		var place := Vector2(near.global_position.x,near.global_position.z)
 		if place.distance_to(Geometry2D.get_closest_point_to_segment(place,start,end))<=swim.length()+radius: return false

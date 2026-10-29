@@ -15,6 +15,10 @@ extends Creature
 ## FishVitals: a blow finds it (WorldImpacts.QUARRY_GROUP, never a world
 ## actor: it keeps clear of bodies by its own rule) and it takes the hit by
 ## its own rule (take_hit).
+## The node is the adapter of its FishBody, which the rules talk to: it keeps
+## what only a node has (its sprite, its look, its collision shape, its
+## groups, the blows' entry, its bars and its tier in the simulation) and
+## hands the body's pose and its movement against the walls to them.
 
 ## It was defeated (its spawner takes it out of the water).
 signal defeated(fish: Fish)
@@ -33,40 +37,87 @@ const HALO_RADIUS := 1.0
 ## of it glows.
 const NO_GLOW := Vector3(-1.0,-1.0,-1.0)
 
-## Its kind ("fish_trout"), its form (a morph of its export's forms; "": the
-## first), its export's library.json and its kind's row of fish.json.
-var kind := ""
-var form := ""
-var data: Dictionary = {}
-var traits: Dictionary = {}
-## The player its body keeps clear of (the mobs it finds by their group).
-var player: Node3D
-## Its size against its kind's (FishHabitat.SIZE_SPREAD): its body, its
-## sprite and its paces scale with it.
-var size := 1.0
+## The fish as data (FishBody): every rule reads and writes it, this node is
+## its adapter (fish-manager.md package 3, the node path). Made with the node:
+## a stage sets a fish's wishes before it comes into the world. Before a tick
+## it takes this node's place and velocity (a test may have moved the node),
+## after it the node takes the body's.
+var body := FishBody.new()
+## Its sprite (the node's own: what only a node has).
 var visual := AnimatedSprite3D.new()
-var swim: FishSwim
-## What its mind wants: the way on the ground plane (zero: none), how it
-## swims (FishSwim's modes), where in its band (0 the top, 1 the bottom).
-var wanted_way := Vector3.ZERO
-var wanted_mode := FishSwim.HOVER
-var wanted_depth := FishSwim.BAND_MIDDLE
-## A height its mind wants its axis at outside its band (a hunt; NAN: its band).
-var wanted_height := NAN
-## Its mind (F4; null: its wishes are set from outside, as on a test stage),
-## how it is seen under water (F5) and its health (F6; null: unhurt, no
-## blow finds it).
-var mind: FishBrain
-var look: FishLook
-var vitals: FishVitals
-## The flock that draws it (FishFlock; null: its own sprite draws it).
-var flock: FishFlock
 ## Whether its health is shown (MobBars, from its first hit on).
 var _on_bars := false
-var _clip := ""
 var _look_state := CreatureLookState.new()
 ## fish.json, read once.
 static var _table: Dictionary = {}
+
+# --- the body's fields, read and written on the node too ---------------------------
+
+## Its kind ("fish_trout"), its form (a morph of its export's forms; "": the
+## first), its export's library.json and its kind's row of fish.json.
+var kind: String:
+	get: return body.kind
+	set(value): body.kind = value
+var form: String:
+	get: return body.form
+	set(value): body.form = value
+var data: Dictionary:
+	get: return body.data
+	set(value): body.data = value
+var traits: Dictionary:
+	get: return body.traits
+	set(value): body.traits = value
+## The player its body keeps clear of (the mobs it finds by their group).
+var player: Node3D:
+	get: return body.player
+	set(value): body.player = value
+## Its size against its kind's (FishHabitat.SIZE_SPREAD): its body, its
+## sprite and its paces scale with it.
+var size: float:
+	get: return body.size
+	set(value): body.size = value
+var swim: FishSwim:
+	get: return body.swim
+	set(value): body.swim = value
+## What its mind wants: the way on the ground plane (zero: none), how it
+## swims (FishSwim's modes), where in its band (0 the top, 1 the bottom).
+var wanted_way: Vector3:
+	get: return body.wanted_way
+	set(value): body.wanted_way = value
+var wanted_mode: String:
+	get: return body.wanted_mode
+	set(value): body.wanted_mode = value
+var wanted_depth: float:
+	get: return body.wanted_depth
+	set(value): body.wanted_depth = value
+## A height its mind wants its axis at outside its band (a hunt; NAN: its band).
+var wanted_height: float:
+	get: return body.wanted_height
+	set(value): body.wanted_height = value
+## Its mind (F4; null: its wishes are set from outside, as on a test stage),
+## how it is seen under water (F5) and its health (F6; null: unhurt, no
+## blow finds it).
+var mind: FishBrain:
+	get: return body.mind
+	set(value): body.mind = value
+var look: FishLook:
+	get: return body.look
+	set(value): body.look = value
+var vitals: FishVitals:
+	get: return body.vitals
+	set(value): body.vitals = value
+## The flock that draws it (FishFlock; null: its own sprite draws it).
+var flock: FishFlock:
+	get: return body.flock
+	set(value): body.flock = value
+
+## Its body stands for it in the tree, shows its pose and facing on this
+## node's sprite and moves by this node's slide.
+func _init() -> void:
+	body.node = self
+	body.posed = _show_pose
+	body.turned = _show_turn
+	body.slider = _slide_body
 
 ## Its kind and form, the player and its size, before it comes into the world.
 func configure(kind_id: String, morph: String, local_player: Node3D, individual_size: float = 1.0) -> void:
@@ -105,6 +156,8 @@ static func _read_table() -> Dictionary:
 	return _table
 
 func _ready() -> void:
+	# Placed before it came into the world (ActorContact.enter): the body takes its place.
+	_take_place()
 	collision_layer = 0
 	collision_mask = FishSwim.WALL_MASK
 	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
@@ -128,7 +181,8 @@ func _ready() -> void:
 	profile.sun_shadow = false
 	profile.casts_shadow = false
 	creature_look = CreatureLook.new(profile)
-	swim = FishNative.swim_for(self)
+	body.creature_look = creature_look
+	swim = FishNative.swim_for(body)
 	swim.size = size
 	var shape := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
@@ -139,7 +193,7 @@ func _ready() -> void:
 		_inert()
 		return
 	creature_look.pivot(facing)
-	look = FishLook.new(self)
+	look = FishLook.new(body)
 	# Drawn with every fish of its export by its world's flock, which also
 	# presents its looks each tick (fish-manager.md package 2).
 	var drawn_by := FishFlock.of(self)
@@ -155,6 +209,7 @@ func give_vitals(fish_id: String) -> void:
 	vitals = FishVitals.create(fish_id,kind,str(data.get("element","")),float(data.runtime.swim.length_m),size)
 	if vitals==null: return
 	entity = vitals.entity
+	body.entity = entity
 	set_meta(ActorContact.RADIUS_META,swim.length()*0.5)
 	add_to_group(WorldImpacts.QUARRY_GROUP)
 
@@ -184,47 +239,96 @@ func _physics_process(delta: float) -> void:
 	if swim==null: return
 	delta = SimTiers.step(self,delta)
 	if delta<=0.0: return
-	if mind!=null: mind.think(delta)
-	swim.step(delta)
+	tick(delta)
+
+## One tick of its body over `delta` (SimTiers' share): the body takes the
+## node's place and velocity, its mind looks round and its swim steps, the
+## node takes the body's.
+func tick(delta: float) -> void:
+	_take_place()
+	if body.mind!=null: body.mind.think(delta)
+	body.swim.step(delta)
+	_give_place()
 
 func _process(delta: float) -> void:
 	if creature_look==null or visual.sprite_frames==null or not visual.sprite_frames.has_animation(visual.animation): return
 	creature_look.present(_look_state)
 	if look!=null: look.present(delta)
 
-## Its school keeps in step (SimTiers); a leap and a snap run at full rate
-## (their reach counts ticks).
+## It leaves the world (freed or taken out of the tree): its body retires,
+## so none of the references between it and its parts outlives it. Not a
+## `_notification` override: that runs for every notification of every fish.
+func _exit_tree() -> void:
+	body.retire()
+
+## Puts it into its band where it is (FishSwim.settle, its spawner, before
+## its first tick) and takes the body's place; false when the water there
+## does not take it.
+func settle() -> bool:
+	_take_place()
+	var settled := body.swim.settle()
+	if settled: _give_place()
+	return settled
+
+## The body takes this node's place and velocity.
+func _take_place() -> void:
+	body.global_position = global_position
+	body.velocity = velocity
+
+## This node takes the body's place and velocity (a place left as it is is
+## not written again).
+func _give_place() -> void:
+	if global_position!=body.global_position: global_position = body.global_position
+	velocity = body.velocity
+
+## Its body's mover: this node's slide (move_and_slide over the ticks its
+## tier stands for) with the body's place and velocity handed over and read
+## back.
+func _slide_body() -> bool:
+	_give_place()
+	var collided := slide()
+	_take_place()
+	return collided
+
+## Its tier keeps in step with its school; a leap and a snap run at full rate
+## (their reach counts ticks); it keeps the world's beat (SimTiers).
 func sim_group() -> Object:
-	return mind.school if mind!=null else null
+	return body.sim_group()
 
 func sim_full() -> bool:
-	return swim!=null and (swim.jump!=FishSwim.Jump.NONE or swim.snapping)
+	return body.sim_full()
 
 func sim_keeps_beat() -> bool:
 	return true
 
 ## Shows it facing `direction` (an OctantFacing name), on the same pose.
 func turn_to(direction: String) -> void:
-	if direction==facing: return
-	facing = direction
-	if creature_look!=null: creature_look.pivot(facing)
-	if not _clip.is_empty() and visual.sprite_frames!=null:
-		var frame := visual.frame
-		visual.animation = _clip+"_"+facing
-		visual.frame = frame
+	body.turn_to(direction)
 
 ## Holds `pose` of `clip` (the beat's, not the sprite's clock).
 func show_pose(clip: String, pose: int) -> void:
-	_clip = clip
-	var animation := clip+"_"+facing
+	body.show_pose(clip,pose)
+
+## The clip shown (without its direction).
+func shown_clip() -> String:
+	return body.shown_clip()
+
+func beat_clip() -> String:
+	return body.beat_clip()
+
+## The body's pose on its sprite: `clip` for the facing it has.
+func _show_pose(clip: String, pose: int) -> void:
+	var animation := clip+"_"+body.facing
 	if visual.sprite_frames==null or not visual.sprite_frames.has_animation(animation): return
 	if visual.animation!=animation: visual.animation = animation
 	visual.pause()
 	visual.frame = pose
 
-## The clip shown (without its direction).
-func shown_clip() -> String:
-	return _clip
-
-func beat_clip() -> String:
-	return _clip
+## The body's new facing on its pivot and its sprite, on the same pose.
+func _show_turn() -> void:
+	facing = body.facing
+	if creature_look!=null: creature_look.pivot(facing)
+	if not body.shown_clip().is_empty() and visual.sprite_frames!=null:
+		var frame := visual.frame
+		visual.animation = body.shown_clip()+"_"+facing
+		visual.frame = frame

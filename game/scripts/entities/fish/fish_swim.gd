@@ -101,7 +101,7 @@ const JUMP_TICK_RESERVE := 3
 ## air, diving back in (the entry pose).
 enum Jump {NONE,TAKEOFF,AIR,ENTRY}
 
-var fish: Fish
+var fish: FishBody
 var loops: BeatLoops
 ## Its world (WorldRoot.of, found once while it is in the tree), the
 ## surfaces it read lately (terrain column -> [surface, physics frame]) and
@@ -143,7 +143,7 @@ var snapping := false
 var _snap_ms := 0.0
 var _bitten := false
 
-func _init(owner: Fish) -> void:
+func _init(owner: FishBody) -> void:
 	fish = owner
 	table = fish.data.runtime.swim
 	body = fish.traits
@@ -185,7 +185,7 @@ func column(at: Vector3) -> Vector2:
 ## The surface at `at`: the water model's and the courses' (ponds stay out,
 ## F3's habitat), NAN on dry ground and in lava.
 func _surface(at: Vector3) -> float:
-	if not is_instance_valid(_world): _world = WorldRoot.of(fish)
+	if not is_instance_valid(_world): _world = WorldRoot.of(fish.node)
 	if _world==null: return NAN
 	if profiling: surface_reads += 1
 	if lean_reads: return _world.swim_level_at(at)
@@ -205,11 +205,11 @@ func _bed_at(at: Vector3, level: float) -> float:
 	if is_nan(level): return NAN
 	if profiling: bed_rays += 1
 	if not lean_reads:
-		var anew := PhysicsRayQueryParameters3D.create(Vector3(at.x,level,at.z),Vector3(at.x,level-BED_DEPTH,at.z),BED_MASK,[fish.get_rid()])
-		var found := fish.get_world_3d().direct_space_state.intersect_ray(anew)
+		var anew := PhysicsRayQueryParameters3D.create(Vector3(at.x,level,at.z),Vector3(at.x,level-BED_DEPTH,at.z),BED_MASK,[(fish.node as CollisionObject3D).get_rid()])
+		var found := fish.node.get_world_3d().direct_space_state.intersect_ray(anew)
 		return NAN if found.is_empty() else float(found.position.y)
 	if _bed_ray==null: _bed_ray = PhysicsRayQueryParameters3D.create(Vector3.ZERO,Vector3.DOWN,BED_MASK)
-	if _space==null: _space = fish.get_world_3d().direct_space_state
+	if _space==null: _space = fish.node.get_world_3d().direct_space_state
 	_bed_ray.from = Vector3(at.x,level,at.z)
 	_bed_ray.to = Vector3(at.x,level-BED_DEPTH,at.z)
 	var hit := _space.intersect_ray(_bed_ray)
@@ -303,7 +303,7 @@ func settle() -> bool:
 	fish.global_position.y = band_y(column(at),fish.wanted_depth)
 	return true
 
-## One physics step: it swims as its mind wants (Fish.wanted_*).
+## One physics step: it swims as its mind wants (FishBody.wanted_*).
 func step(delta: float) -> void:
 	if delta<=0.0: return
 	var t := Time.get_ticks_usec() if profiling else 0
@@ -447,7 +447,7 @@ func _evade(at: Vector3, water: Vector2) -> Dictionary:
 	var ceiling := INF
 	var fronts: Array[Dictionary] = []
 	var floor_y := water.y+belly()+BELLY_CLEARANCE
-	var bodies: Array = _actors(fish.get_tree()) if fish.is_inside_tree() else []
+	var bodies: Array = _actors(fish.node.get_tree()) if fish.node.is_inside_tree() else []
 	if profiling: evade_bodies += bodies.size()+1
 	var reach := length()
 	# The first body its gathered place puts within reach, the player by its own.
@@ -466,7 +466,7 @@ func _evade(at: Vector3, water: Vector2) -> Dictionary:
 		var other: Variant = bodies[index] if index<bodies.size() else fish.player
 		if not is_instance_valid(other): continue
 		var near := other as Node3D
-		if near==null or near==fish: continue
+		if near==null or near==fish.node: continue
 		var radius: float = PlayerScript.BODY_RADIUS if near==fish.player else float(near.get_meta(ActorContact.RADIUS_META,0.0))
 		var flat := Vector3(at.x-near.global_position.x,0.0,at.z-near.global_position.z)
 		# Out of reach first, the tree's visibility only near (it walks the parents).

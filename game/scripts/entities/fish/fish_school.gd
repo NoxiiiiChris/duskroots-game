@@ -22,7 +22,7 @@ const W_SEPARATION := 1.5
 const W_ALIGNMENT := 0.5
 const W_COHESION := 1.0
 
-## Its members (untyped: a member freed meanwhile is no Fish to hold).
+## Its members' bodies (untyped: a member gone meanwhile is no body to hold).
 var members: Array = []
 var heading := Vector3.FORWARD
 var mode := FishSwim.SWIM
@@ -37,7 +37,7 @@ func _init(group_id: String) -> void:
 
 ## The way `member` wants now: the school's heading, kept apart from, facing
 ## as and close to the others.
-func way_for(member: Fish) -> Vector3:
+func way_for(member: FishBody) -> Vector3:
 	_look()
 	var spacing := member.swim.length()*SPACING
 	var away := Vector3.ZERO
@@ -45,8 +45,8 @@ func way_for(member: Fish) -> Vector3:
 	var middle := Vector3.ZERO
 	var others := 0
 	for other: Variant in members:
-		if other==member or not is_instance_valid(other): continue
-		var body := other as Fish
+		var body := other as FishBody
+		if other==member or body==null or not body.alive: continue
 		var flat := Vector3(member.global_position.x-body.global_position.x,0.0,member.global_position.z-body.global_position.z)
 		if flat.length()<spacing: away += (flat.normalized() if flat.length_squared()>0.0001 else heading.rotated(Vector3.UP,PI*0.5))*(spacing-flat.length())/spacing
 		facing += body.swim.forward()
@@ -80,17 +80,17 @@ func _look() -> void:
 ## Its first member still in the water (null: none): the one whose light
 ## and burst stand for the school (FishLook; a member gone meanwhile, eaten,
 ## defeated or stranded, hands them on at once, user 2026-10-29).
-func first() -> Fish:
+func first() -> FishBody:
 	for member: Variant in members:
 		if FishSpawner.alive(member): return member
 	return null
 
 ## The member furthest along its heading (null without members).
-func _lead() -> Fish:
-	var lead: Fish = null
+func _lead() -> FishBody:
+	var lead: FishBody = null
 	var best := -INF
 	for member: Variant in members:
-		var along := (member as Fish).global_position.dot(heading)
+		var along := (member as FishBody).global_position.dot(heading)
 		if along>best:
 			best = along
 			lead = member

@@ -51,8 +51,8 @@ var chunk_spawns: Dictionary = {} # chunk key -> Array[spawn_id]
 ## A school lives while any member does (its members may roam into other
 ## chunks), and a group spawned again joins its school.
 var schools: Dictionary = {}      # group id -> FishSchool
-## Its predators (few): every other fish asks them, not each other, whether
-## one hunts near (fish performance, user 2026-10-26).
+## Its predators' bodies (few): every other fish asks them, not each other,
+## whether one hunts near (fish performance, user 2026-10-26).
 var predators: Array = []
 ## The game's minute of the day (-1: none) and whether it rains: the
 ## director's (configure); a stage sets its own.
@@ -191,14 +191,14 @@ func spawn_group(key: String, group: Dictionary) -> Array[Fish]:
 		fish.name = "Fish_"+id.get_slice("@",1).replace(",","_").replace("-","n").replace(":","_")
 		fish.configure(str(group.kind),str(group.form),player,float(member.size))
 		ActorContact.enter(self,fish,Vector3(float(member.x),surface,float(member.z)))
-		if fish.swim==null or not fish.swim.settle():
+		if fish.swim==null or not fish.settle():
 			fish.queue_free()
 			continue
-		fish.mind = FishBrain.new(fish,self,school,id)
+		fish.mind = FishBrain.new(fish.body,self,school,id)
 		fish.give_vitals(id)
 		fish.defeated.connect(_on_defeated.bind(id))
-		if school!=null: school.members.append(fish)
-		if fish.mind.predator(): predators.append(fish)
+		if school!=null: school.members.append(fish.body)
+		if fish.mind.predator(): predators.append(fish.body)
 		fish.swim.stranded.connect(_on_stranded.bind(id))
 		fishes[id] = fish
 		chunk_spawns[key] = chunk_spawns.get(key,[])+[id]
@@ -240,35 +240,39 @@ func _on_blow_landed(blow: Dictionary, _report: Dictionary) -> void:
 	if world!=null and not is_nan(world.water_level_at(at)): noise(at)
 
 ## The nearest fish `hunter` may hunt: no predator, at most `share` of its
-## length, within `sight` (null for none).
-func prey_near(hunter: Fish, sight: float, share: float) -> Fish:
-	var best: Fish = null
+## length, within `sight` (its body; null for none).
+func prey_near(hunter: FishBody, sight: float, share: float) -> FishBody:
+	var best: FishBody = null
 	var nearest := sight
 	for other: Variant in fishes.values():
-		if not alive(other) or other==hunter: continue
-		var fish := other as Fish
-		if bool(fish.traits.get("predator",false)) or fish.swim.length()>hunter.swim.length()*share: continue
-		var far := fish.global_position.distance_to(hunter.global_position)
+		if not alive(other): continue
+		var prey := (other as Fish).body
+		if prey==hunter: continue
+		if bool(prey.traits.get("predator",false)) or prey.swim.length()>hunter.swim.length()*share: continue
+		var far := prey.global_position.distance_to(hunter.global_position)
 		if far<=nearest:
 			nearest = far
-			best = fish
+			best = prey
 	return best
 
 ## Where a hunting predator is within `radius` of `fish` (not finite: none).
-func hunter_near(fish: Fish, radius: float) -> Vector3:
+func hunter_near(fish: FishBody, radius: float) -> Vector3:
 	for other: Variant in predators:
-		if not is_instance_valid(other) or other==fish: continue
-		var hunter := other as Fish
+		var hunter := other as FishBody
+		if hunter==null or hunter==fish or not hunter.alive: continue
 		if hunter.mind!=null and hunter.mind.state==FishBrain.Mind.HUNT and hunter.global_position.distance_to(fish.global_position)<=radius: return hunter.global_position
 	return Vector3(NAN,NAN,NAN)
 
-## A predator eats `prey`: it is gone until its chunk is planned again.
-## False when it is no longer there to eat (another's bite took it first).
-func eat(prey: Fish) -> bool:
-	if not alive(prey) or not fishes.values().has(prey): return false
-	var at := prey.global_position
-	_drop(prey)
-	prey.queue_free()
+## A predator eats `prey` (its node or its body): it is gone until its chunk
+## is planned again. False when it is no longer there to eat (another's bite
+## took it first).
+func eat(prey: Variant) -> bool:
+	if not alive(prey): return false
+	var eaten := node_of(prey)
+	if not fishes.values().has(eaten): return false
+	var at := eaten.global_position
+	_drop(eaten)
+	eaten.queue_free()
 	var audio := AudioDirector.of(self)
 	if audio!=null: audio.play(SNAP_SOUND,at)
 	ate.emit(at)
@@ -295,9 +299,16 @@ func _on_defeated(fish: Fish, id: String) -> void:
 		if audio!=null and gains.has(FishVitals.SCALE_PREFIX+element): audio.play(SCALE_SOUND,at)
 	fell.emit(at,gains)
 
-## Whether `fish` is a fish still in the water (not freed, not going).
+## Whether `fish` (a Fish node or its FishBody) is a fish still in the water
+## (not freed, not going).
 static func alive(fish: Variant) -> bool:
-	return is_instance_valid(fish) and not (fish as Node).is_queued_for_deletion()
+	if not is_instance_valid(fish): return false
+	if fish is FishBody: return (fish as FishBody).is_alive()
+	return not (fish as Node).is_queued_for_deletion()
+
+## The Fish node of `fish` (a node or its body; null for a body without one).
+static func node_of(fish: Variant) -> Fish:
+	return (fish as FishBody).node as Fish if fish is FishBody else fish as Fish
 
 ## A fish left on dry ground (its water drained) is gone after STRANDED_S
 ## there; one that finds water again stays.

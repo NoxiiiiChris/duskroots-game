@@ -23,7 +23,7 @@ static var _native: GDScript
 static var _tried := false
 
 ## A fish's swim: the native one while wanted and loaded, else FishSwim.
-static func swim_for(fish: Fish) -> FishSwim:
+static func swim_for(fish: FishBody) -> FishSwim:
 	var native := native_swim() if wanted else null
 	return native.new(fish) if native!=null else FishSwim.new(fish)
 

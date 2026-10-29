@@ -65,7 +65,7 @@ const BITE_M := 0.25
 ## It looks round this often (s; its body swims every tick).
 const THINK_S := 0.1
 
-var fish: Fish
+var fish: FishBody
 var spawner: FishSpawner
 var school: FishSchool
 var state := Mind.ROAM
@@ -77,7 +77,7 @@ var roam_s := 0.0
 var calm_s := 0.0
 var hunger_s := 0.0
 var jump_wish_s := 0.0
-## What it flees from, where it fled from, the fish it hunts.
+## What it flees from, where it fled from, the fish (its body) it hunts.
 var threat := Vector3.ZERO
 var fled_from := Vector3.ZERO
 var prey: WeakRef
@@ -89,7 +89,7 @@ var _heard_at := Vector3.ZERO
 
 ## The mind of `body` (dressed, its swim there), its spawner's senses, its
 ## school (null: none) and its spawn id (its generator's seed).
-func _init(body: Fish, owner_spawner: FishSpawner, of_school: FishSchool, spawn_id: String) -> void:
+func _init(body: FishBody, owner_spawner: FishSpawner, of_school: FishSchool, spawn_id: String) -> void:
 	fish = body
 	spawner = owner_spawner
 	school = of_school
@@ -250,7 +250,7 @@ func _start_hunt() -> bool:
 ## Hunts its prey: at a sprint toward it, at its height; snaps once its snout
 ## is near; gives up when the prey is gone, out of sight or the hunt too long.
 func _hunt() -> void:
-	var target := prey.get_ref() as Fish if prey!=null else null
+	var target := prey.get_ref() as FishBody if prey!=null else null
 	if not FishSpawner.alive(target) or state_s>=HUNT_MAX_S or fish.global_position.distance_to(target.global_position)>SIGHT_M:
 		_fed(false)
 		return
@@ -264,7 +264,7 @@ func _hunt() -> void:
 ## Its snap bit at `at`: the prey whose middle lies within reach is eaten.
 func _on_bit(at: Vector3) -> void:
 	if state!=Mind.HUNT: return
-	var target := prey.get_ref() as Fish if prey!=null else null
+	var target := prey.get_ref() as FishBody if prey!=null else null
 	if FishSpawner.alive(target) and target.global_position.distance_to(at)<=target.swim.length()*0.5+BITE_M and spawner.eat(target): _fed(true)
 
 ## The hunt is over: hungry again later (sooner when it missed).

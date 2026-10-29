@@ -330,12 +330,15 @@ func _sample(fish: Array) -> Dictionary:
 			var count := roundi(span/delta)
 			sampled.spans[count] = int(sampled.spans.get(count,0))+1
 			if one.sim_tier!=null and one.sim_tier.tier==SimTiers.Tier.FROZEN: sampled.frozen += 1
+			# The node path's sync with its body (Fish.tick's) is left out of the times.
+			one._take_place()
 			var from := Time.get_ticks_usec()
 			if one.mind!=null: one.mind.think(span)
 			var mid := Time.get_ticks_usec()
 			one.swim.step(span)
 			sampled.mind += mid-from
 			sampled.swim += Time.get_ticks_usec()-mid
+			one._give_place()
 	root.add_child(after)
 	for tick in range(SAMPLE_TICKS): await after.ticked
 	after.queue_free()

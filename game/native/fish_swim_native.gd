@@ -78,8 +78,8 @@ func step(delta: float) -> void:
 ## there; each body within it is read here (seen, its height, the bed under
 ## it) and handed in.
 func _evade_core(at: Vector3, water: Vector2) -> void:
-	var inside := fish.is_inside_tree()
-	var bodies: Array = _actors(fish.get_tree()) if inside else []
+	var inside := fish.node.is_inside_tree()
+	var bodies: Array = _actors(fish.node.get_tree()) if inside else []
 	if profiling: evade_bodies += bodies.size()+1
 	var player := fish.player
 	var count := core.evade(at,water.y,_places if inside else PackedFloat32Array(),player.global_position if is_instance_valid(player) else FAR)
@@ -88,7 +88,7 @@ func _evade_core(at: Vector3, water: Vector2) -> void:
 		var other: Variant = bodies[index] if index<bodies.size() else player
 		if not is_instance_valid(other): continue
 		var near := other as Node3D
-		if near==null or near==fish: continue
+		if near==null or near==fish.node: continue
 		var radius: float = PlayerScript.BODY_RADIUS if near==player else float(near.get_meta(ActorContact.RADIUS_META,0.0))
 		if not core.within(at,near.global_position,radius): continue
 		if profiling: evade_near += 1

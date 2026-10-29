@@ -328,7 +328,7 @@ func _check_two_bites() -> void:
 	spawner.ate.connect(func(_at: Vector3) -> void: eaten[0] += 1)
 	for hunter: Fish in [first,second]:
 		hunter.mind.state = FishBrain.Mind.HUNT
-		hunter.mind.prey = weakref(prey)
+		hunter.mind.prey = weakref(prey.body)
 	first.mind._on_bit(prey.global_position)
 	second.mind._on_bit(prey.global_position)
 	check(eaten[0]==1 and first.mind.state==FishBrain.Mind.ROAM and second.mind.state==FishBrain.Mind.HUNT,"two bites on one prey in one frame eat it once and feed one (%d eaten)" % eaten[0])

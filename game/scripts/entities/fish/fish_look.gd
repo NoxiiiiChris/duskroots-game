@@ -57,7 +57,7 @@ const BURST_SOUND := &"sfx_cr_fish_burst"
 const REST_SOUND := &"sfx_cr_fish_rest_loop"
 const REST_EAR_M := 10.0
 
-var fish: Fish
+var fish: FishBody
 var light: OmniLight3D
 ## What it shows (line, share, cut): its passes' parameters, or the flock's
 ## values for it when FishFlock draws it (fish-manager.md package 2).
@@ -72,7 +72,7 @@ var _rest_key: StringName
 var _fled := false
 var _resting := false
 
-func _init(body: Fish) -> void:
+func _init(body: FishBody) -> void:
 	fish = body
 	var glow: Variant = fish.data.get("glow")
 	if glow is Array:
@@ -82,12 +82,12 @@ func _init(body: Fish) -> void:
 		light.omni_attenuation = LIGHT_ATTENUATION
 		light.shadow_enabled = false
 		light.visible = false
-		fish.add_child(light)
+		fish.node.add_child(light)
 	fish.swim.left_water.connect(_splash)
 	fish.swim.entered_water.connect(_splash)
 	fish.swim.broke_surface.connect(_ripple)
-	_rest_key = StringName("fish_rest_%d" % fish.get_instance_id())
-	fish.tree_exiting.connect(_quiet)
+	_rest_key = StringName("fish_rest_%d" % fish.node.get_instance_id())
+	fish.node.tree_exiting.connect(_quiet)
 
 ## Each frame after its look presented (each tick with its flock, which
 ## draws what `shown` holds): the water's colour and the cut by its depth,
@@ -123,7 +123,7 @@ func _light(seen: bool, share: float) -> void:
 	if light==null: return
 	var school: FishSchool = fish.mind.school if fish.mind!=null else null
 	var leads: bool = school==null or school.first()==fish
-	var camera := fish.get_viewport().get_camera_3d() if fish.is_inside_tree() else null
+	var camera := fish.node.get_viewport().get_camera_3d() if fish.node.is_inside_tree() else null
 	if not (seen and leads and camera!=null and CreatureLook.from_view(camera,fish.global_position)<=LIGHT_SIGHT):
 		EffectLights.want(light,0.0)
 		return
@@ -132,7 +132,7 @@ func _light(seen: bool, share: float) -> void:
 	EffectLights.want(light,LIGHT_ENERGY*(1.0-share))
 
 func _splash(at: Vector3) -> void:
-	var feet := Footfalls.of(fish)
+	var feet := Footfalls.of(fish.node)
 	if feet!=null: feet.splash(at,fish.swim.length()*SPLASH_WEIGHT,SPLASH_SOUND)
 
 ## A school bursts with one sound, its first member's as it takes flight; a
@@ -146,12 +146,12 @@ func _sounds() -> void:
 	var resting := mind.state==FishBrain.Mind.REST and is_instance_valid(fish.player) and fish.global_position.distance_to(fish.player.global_position)<=REST_EAR_M
 	if resting==_resting: return
 	_resting = resting
-	if resting: _audio.start_loop(_rest_key,REST_SOUND,fish)
+	if resting: _audio.start_loop(_rest_key,REST_SOUND,fish.node)
 	else: _audio.stop_loop(_rest_key)
 
 ## Whether its sounds have a director (found once; none on a stage without one).
 func _heard() -> bool:
-	if _audio==null or not is_instance_valid(_audio): _audio = AudioDirector.of(fish)
+	if _audio==null or not is_instance_valid(_audio): _audio = AudioDirector.of(fish.node)
 	return _audio!=null
 
 ## It leaves the world: its bubbles fade where it was.
@@ -162,7 +162,7 @@ func _quiet() -> void:
 ## A defeated fish's last sight: a water ring and bubbles at the surface over
 ## it (it is freed at once, as an eaten one).
 func vanish() -> void:
-	var feet := Footfalls.of(fish)
+	var feet := Footfalls.of(fish.node)
 	if feet==null: return
 	var scale := fish.swim.length()*RIPPLE_SCALE
 	feet.ripple(fish.global_position,scale)
@@ -170,5 +170,5 @@ func vanish() -> void:
 	if _heard(): _audio.play(VANISH_SOUND,fish.global_position)
 
 func _ripple(at: Vector3) -> void:
-	var feet := Footfalls.of(fish)
+	var feet := Footfalls.of(fish.node)
 	if feet!=null: feet.ripple(at,fish.swim.length()*RIPPLE_SCALE)
