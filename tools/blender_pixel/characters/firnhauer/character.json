@@ -45,7 +45,7 @@
       "pose_style": "deutlich for the gaits and for the keyed clips (user 2026-10-26, pose-style test sheet of walk and idle in neutral, deutlich and stark): the pose parts' amplitude 1.3 (poses.Body.amp; it scales the offsets from the stance, never the stance or the feet, so a gait keeps its pace); gaits: gaits.STYLE, keyed clips: their animation's pose_style body",
       "frame_counts": "the pose counts named in the questions are proposals; each clip's count is set from its phases at build and shown",
       "idles_built": "user 2026-10-27: the base idle is the pose-style test idle as approved (its 8 poses, 300 ms each); graze as graze_in, a graze loop the game holds and graze_out; snow_shower's snow is a modelled effect (snow lumps and clouds like the dust clouds, sucked up, blown over back and crest, falling) built in the FX package, the clip is the body; scent and twitch as proposed (10 x 200 ms, 6 x 100 ms); built and approved by the user 2026-10-27 on the clip review (gait_preview.py page with rows: idle, graze_in+graze*2+graze_out, snow_shower, scent, twitch+idle+twitch); the raised trunk of scent and the snow shower rises from its root (poses.Body.p trunk_lift, TRUNK_LIFT_SHARE), the curl alone only rolled the tip forward",
-      "trunk_helicopter_built": "user 2026-10-27: in (the trunk rises, 3 poses), a loop the game holds for 2 to 3 rounds (the trunk circles once, 8 poses of 100 ms) and out (3 poses); the body bobs, the ears flap",
+      "trunk_helicopter_built": "user 2026-10-27: in (the trunk rises, 3 poses), a loop the game holds for 2 to 3 rounds (the trunk circles once, 8 poses of 100 ms) and out (3 poses); the body bobs, the ears flap; built and approved by the user 2026-10-27 (clip review: idle, in, three rounds, out, idle): in 3 x 200 ms, the loop 8 x 100 ms (the trunk swings 20 deg to either side and lifts 4 deg more at the top, the body bobs twice a round), out 3 x 200 ms",
       "combat_built": "user 2026-10-27: stomp = a rear onto the hind legs, both forefeet raised and slammed into the snow together (the shockwave from the impact, about 10 poses); trumpet = in (head up, trunk steep, ears spread wide, mouth open, 4 poses), a threat hold the game keeps (the trunk bobbing, 4 poses; the trumpet sound on its first beat) and out (3 poses); the standing tusk swing as tusk_swing_l and tusk_swing_r (the head winds up to one side and sweeps the tusks to the other, about 8 poses each); charge_hit_l/r as decided before (the charge's planned stop with a tusk thrust)"
     },
     "fx": {
@@ -8060,6 +8060,148 @@
           0,
           0,
           0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "trunk_helicopter_in": {
+      "action": "FIRNHAUER_TRUNK_HELICOPTER_IN",
+      "frame_start": 1,
+      "frame_end": 6,
+      "sample_frames": [
+        1,
+        3,
+        5
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "trunk rises",
+        "starts to swing",
+        "swung to its left"
+      ],
+      "frame_count_rationale": "joy (tamed adults only, user 2026-10-27: in, loop, out): the trunk rises into the circle's first pose in 0.6 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "trunk_helicopter": {
+      "action": "FIRNHAUER_TRUNK_HELICOPTER",
+      "frame_start": 1,
+      "frame_end": 16,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_semantics": [
+        "left",
+        "left, rising",
+        "up",
+        "right, rising",
+        "right",
+        "right, sinking",
+        "down",
+        "left, sinking"
+      ],
+      "frame_count_rationale": "one circle of the trunk in 8 poses of 100 ms (user 2026-10-27); the game holds two or three rounds",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "trunk_helicopter_out": {
+      "action": "FIRNHAUER_TRUNK_HELICOPTER_OUT",
+      "frame_start": 1,
+      "frame_end": 6,
+      "sample_frames": [
+        1,
+        3,
+        5
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "the swing runs out",
+        "trunk lowers",
+        "stance"
+      ],
+      "frame_count_rationale": "back to the stance in 0.6 s",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
           0,
           0,
           0

@@ -1,13 +1,16 @@
 """The Firnhauer's idles, keyed pose by pose (pure Python; actions.py keys them, character.json holds their
 specs). User decisions 2026-10-27: the base idle is the pose-style test idle as approved (actions.style_idle);
 grazing is graze_in, a graze loop the game holds and graze_out; the snow shower's snow is a modelled effect of
-the FX package (this clip is the body); scent (also the alarm's lead-in) and twitch as proposed.
+the FX package (this clip is the body); scent (also the alarm's lead-in) and twitch as proposed; the trunk
+helicopter of joy as in, a loop and out.
 
 Every pose stands on the stance with all four feet planted (poses.Body.p); values are offsets from it at the
 clip's pose-style level (deutlich, poses.Body.amp). The trunk's curl is shared out from root to tip
 (poses.TRUNK_CURL_SHARE), so a curl of 30 degrees already lifts the tip above the head.
 """
 from __future__ import annotations
+
+import math
 
 # the head down at the snow, the scoop opened: graze_in ends here, the graze loop starts and ends near it and
 # graze_out leaves from it (the rig gate's graze stress pose)
@@ -140,6 +143,49 @@ def twitch(body) -> list[dict]:
     ]
 
 
+HELICOPTER_POSES = 8          # the loop's poses: the trunk circles once
+HELICOPTER = dict(swing=20.0, curl=8.0, curl_wave=6.0, lift=22.0, lift_wave=4.0, head_turn=5.0, neck_turn=3.0,
+                  drop=0.03, bob=0.015, ear_flap=8.0, roll=1.0, tail=10.0)   # the circle's sizes (deg, adult m)
+
+
+def trunk_helicopter_in(body) -> list[dict]:
+    """Joy (tamed adults; calves very rarely): the trunk rises and starts to swing (user 2026-10-27: in, a
+    loop the game holds for two or three rounds, out)."""
+    p = body.p
+    return [
+        p(head=(4, 0, 0), trunk=(4, 0), trunk_lift=10, ears=(0, 12), tail=(2, 4)),
+        p(drop=0.02, head=(7, 0, 2), trunk=(6, 10), trunk_lift=18, ears=(-2, 18), tail=(4, 8)),
+        p(drop=0.03, head=(9, 0, 4), trunk=(8, 18), trunk_lift=22, ears=(-2, 22), tail=(4, 10)),
+    ]
+
+
+def trunk_helicopter(body) -> list[dict]:
+    """The trunk circles once (to its left, up, to its right, down), the body bobbing twice, the ears flapping
+    in turn, the tail swinging along."""
+    h, out = HELICOPTER, []
+    for k in range(HELICOPTER_POSES):
+        a = 2.0 * math.pi * k / HELICOPTER_POSES
+        c, s = math.cos(a), math.sin(a)
+        out.append(body.p(drop=h["drop"] + h["bob"] * math.cos(2.0 * a), roll=h["roll"] * s,
+                          neck=(0, 0, h["neck_turn"] * c), head=(9, 0, h["head_turn"] * c),
+                          trunk=(h["curl"] + h["curl_wave"] * s, h["swing"] * c),
+                          trunk_lift=h["lift"] + h["lift_wave"] * s,
+                          ear_l=(-2, 22 + h["ear_flap"] * s), ear_r=(-2, 22 - h["ear_flap"] * s),
+                          tail=(4, h["tail"] * c)))
+    return out
+
+
+def trunk_helicopter_out(body) -> list[dict]:
+    """The swing runs out and the trunk comes down."""
+    p = body.p
+    return [
+        p(drop=0.02, head=(6, 0, 2), trunk=(6, 12), trunk_lift=14, ears=(-2, 16), tail=(3, 6)),
+        p(drop=0.01, head=(3, 0, 0), trunk=(4, 4), trunk_lift=6, ears=(0, 8), tail=(2, 2)),
+        p(),
+    ]
+
+
 # clip -> pose function; durations and the rest of each spec in character.json "animations"
 CLIPS = {"graze_in": graze_in, "graze": graze, "graze_out": graze_out, "snow_shower": snow_shower,
-         "scent": scent, "twitch": twitch}
+         "scent": scent, "twitch": twitch, "trunk_helicopter_in": trunk_helicopter_in,
+         "trunk_helicopter": trunk_helicopter, "trunk_helicopter_out": trunk_helicopter_out}
