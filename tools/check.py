@@ -411,6 +411,10 @@ commands = [
     # out of the tree at once and freed one a frame; a fallback, a shut and
     # the departures' release free what waits.
     ('chunk-departure-tests', ['--headless', '--script', 'res://tests/test_chunk_departures.gd']),
+    # A frame with a physics tick leaves the world's admission and jobs to
+    # the next frame without one, which gets its budget on top; never at
+    # 30 fps and below, while loading or with the switch off.
+    ('world-jobs-tests', ['--headless', '--script', 'res://tests/test_world_jobs.gd']),
     # The chunk cache in memory (plan item 3a): walking back takes a chunk's
     # mesh from the cache, a row equal to a fresh one; an entry that does not
     # fit fails closed into the mesher; the budget's order and lifetime.

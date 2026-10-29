@@ -271,6 +271,11 @@ func _process(_delta: float) -> void:
 	for key: String in runtime.update(ChunkRuntimeCoordinator.coord_for_position(focus)):
 		_detach(key)
 	var updated := Time.get_ticks_usec()
+	# A frame with a physics tick leaves admission and jobs to the next (WorldJobs.yields).
+	if jobs.yields():
+		last_step_ms = (updated-before)/1000.0
+		last_step_job = ["",0.0]
+		return
 	for row: Dictionary in runtime.collect():
 		_admit(row)
 	if not runtime.failed.is_empty():
