@@ -1,5 +1,5 @@
 """The Firnhauer's idles, keyed pose by pose (pure Python; actions.py keys them, character.json holds their
-specs). User decisions 2026-10-27: the base idle is the pose-style test idle as approved (actions.style_idle);
+specs). User decisions 2026-10-27: the base idle is the pose-style test idle as approved (idle);
 grazing is graze_in, a graze loop the game holds and graze_out; the snow shower's snow is a modelled effect of
 the FX package (this clip is the body); scent (also the alarm's lead-in) and twitch as proposed; the trunk
 helicopter of joy as in, a loop and out.
@@ -21,6 +21,25 @@ GRAZE = dict(drop=0.08, lean=5, withers=(-4, 0, 0), neck=(-6, 0, 0), head=(-12, 
 def _over(base: dict, **parts) -> dict:
     """`base` with some pose parts replaced (a new dict: a pose helper never hands out a shared one)."""
     return {**base, **parts}
+
+
+def idle(body) -> list[dict]:
+    """The pose-style test idle (rig gate decision: walk and idle in neutral, deutlich and stark): breathing,
+    a weight shift from side to side, the trunk swinging and curling, the ears flapping, the tail swishing.
+    The base idle keys the same poses (user 2026-10-27); the test clip itself (style_idle) is never exported."""
+    p = body.p
+    return [
+        p(),
+        p(drop=0.01, withers=(1, 0, 0), head=(1, 0, 0), trunk=(3, 4), ears=(0, 4), tail=(2, 6)),
+        p(drop=0.02, roll=0.8, withers=(2, 0, 0), head=(2, 0, 2), trunk=(6, 8), ear_l=(0, 10), ear_r=(0, 4),
+          tail=(3, 10), tail_wave=4),
+        p(drop=0.015, roll=1.0, head=(1, 0, 3), trunk=(5, 4), scoop=6, ear_l=(-2, 14), ear_r=(0, 6), tail=(2, 4),
+          tail_wave=6),
+        p(drop=0.005, roll=0.5, head=(0, 0, 1), trunk=(2, -2), ears=(0, 6), tail=(1, -4)),
+        p(roll=-0.6, head=(-1, 0, -2), trunk=(3, -8), ear_l=(0, 4), ear_r=(-2, 12), tail=(2, -10), tail_wave=-4),
+        p(drop=0.01, roll=-0.8, head=(-2, 0, -3), trunk=(6, -6), scoop=-8, ears=(0, 8), tail=(3, -6)),
+        p(drop=0.01, head=(0, 0, -1), trunk=(4, -2), ears=(0, 4), tail=(2, 0)),
+    ]
 
 
 def graze_in(body) -> list[dict]:
@@ -73,6 +92,43 @@ def graze_out(body) -> list[dict]:
           ears=(3, 3), tail=(1, 3)),
         p(drop=0.01, withers=(0, 0, 0), head=(2, 0, 0), trunk=(1, 0), ears=(0, 4)),
         p(head=(1, 0, 0), ears=(0, 2)),
+    ]
+
+
+def clear_patch(body) -> list[dict]:
+    """Standing, the trunk clears a spot before the forefeet (before grazing or for a bed; user 2026-10-29:
+    the trunk sweeps, one clip from stance to stance, about 2.4 s): down to the snow with the scoop opened wide,
+    four hard shoves to either side, larger than the graze's sweeps, the weight going into each, then the trunk
+    gathers under the chest and flings the last snow forward, and back up (the snow itself: the FX package)."""
+    p = body.p
+    low = dict(drop=0.09, lean=5, withers=(-4, 0, 0), neck=(-6, 0, 0), jaw=4, scoop=-30)
+
+    def side(k: float, swing: float, scoop: float = -32.0, **parts) -> dict:
+        """The trunk swept to its left (k = 1) or its right (k = -1): head, neck and the weight follow."""
+        return p(**_over(low, roll=-1.0 * k, neck=(-6, 0, 4 * k), head=(-12, 0, 6 * k), trunk=(4, swing * k),
+                         scoop=scoop, ears=(6, 6 + 4 * k), ear_r=(6, 6 - 4 * k), tail=(1, -4 * k), **parts))
+
+    return [
+        p(drop=0.03, lean=2, withers=(-2, 0, 0), neck=(-3, 0, 0), head=(-5, 0, 0), trunk=(-1, 0), scoop=-10,
+          ears=(3, 3)),                                                                    # head lowers
+        p(drop=0.06, lean=4, withers=(-3, 0, 0), neck=(-5, 0, 0), head=(-10, 0, 0), trunk=(1, 0), scoop=-22,
+          ears=(5, 5)),                                                                    # scoop opens
+        side(-1, 18, scoop=-30),                                                           # wound up to its right
+        side(1, 26, scoop=-34),                                                            # shove to its left
+        side(1, 30, scoop=-26, trunk_lift=4),                                              # swept, the tip lifts
+        side(-1, 26, scoop=-34),                                                           # shove to its right
+        side(-1, 30, scoop=-26, trunk_lift=4),
+        side(1, 26, scoop=-34),                                                            # left again
+        side(1, 30, scoop=-26, trunk_lift=4),
+        side(-1, 26, scoop=-34),                                                           # right again
+        # gathered under the chest: the head comes up a little so the drawn-back tip stays on the snow (the
+        # trunk's ground guard refused it at the sweeps' depth, first build 2026-10-29)
+        p(drop=0.07, lean=4, withers=(-3, 0, 0), neck=(-4, 0, 0), head=(-7, 0, 0), jaw=4, trunk=(1, 0), scoop=-30,
+          ears=(6, 4)),
+        p(drop=0.06, lean=2, withers=(-2, 0, 0), neck=(-3, 0, 0), head=(-5, 0, 0), jaw=6, trunk=(18, 0),
+          trunk_lift=6, scoop=16, ears=(2, 10), tail=(3, 0)),                              # flung forward
+        p(drop=0.02, head=(1, 0, 0), trunk=(6, 0), trunk_lift=2, scoop=4, ears=(0, 6), tail=(2, 2)),
+        p(),
     ]
 
 
@@ -186,6 +242,7 @@ def trunk_helicopter_out(body) -> list[dict]:
 
 
 # clip -> pose function; durations and the rest of each spec in character.json "animations"
-CLIPS = {"graze_in": graze_in, "graze": graze, "graze_out": graze_out, "snow_shower": snow_shower,
+CLIPS = {"graze_in": graze_in, "graze": graze, "graze_out": graze_out, "clear_patch": clear_patch,
+         "snow_shower": snow_shower,
          "scent": scent, "twitch": twitch, "trunk_helicopter_in": trunk_helicopter_in,
          "trunk_helicopter": trunk_helicopter, "trunk_helicopter_out": trunk_helicopter_out}

@@ -45,6 +45,7 @@
       "pose_style": "deutlich for the gaits and for the keyed clips (user 2026-10-26, pose-style test sheet of walk and idle in neutral, deutlich and stark): the pose parts' amplitude 1.3 (poses.Body.amp; it scales the offsets from the stance, never the stance or the feet, so a gait keeps its pace); gaits: gaits.STYLE, keyed clips: their animation's pose_style body",
       "frame_counts": "the pose counts named in the questions are proposals; each clip's count is set from its phases at build and shown",
       "idles_built": "user 2026-10-27: the base idle is the pose-style test idle as approved (its 8 poses, 300 ms each); graze as graze_in, a graze loop the game holds and graze_out; snow_shower's snow is a modelled effect (snow lumps and clouds like the dust clouds, sucked up, blown over back and crest, falling) built in the FX package, the clip is the body; scent and twitch as proposed (10 x 200 ms, 6 x 100 ms); built and approved by the user 2026-10-27 on the clip review (gait_preview.py page with rows: idle, graze_in+graze*2+graze_out, snow_shower, scent, twitch+idle+twitch); the raised trunk of scent and the snow shower rises from its root (poses.Body.p trunk_lift, TRUNK_LIFT_SHARE), the curl alone only rolled the tip forward",
+      "clear_patch_built": "user 2026-10-29: standing, the trunk sweeps the spot clear (chosen over a forefoot scraping first and the tusks ploughing): the head low, the scoop wide open, four hard shoves to either side, larger than the graze's, the weight going into each, the gathered snow flung forward; one clip from stance to stance (chosen over in/loop/out), strong (chosen over calm 3.2 s and quick 1.6 s); built and approved by the user 2026-10-29 on the clip review (rows: clear_patch, idle+clear_patch+idle, clear_patch+graze_in+graze+graze_out, clear_patch+lie_down+lying*2): 2.4 s in 14 poses, game events shove_ms [600, 900, 1200, 1500] and fling_ms 1900 for the FX package's snow and the scoop shove sound; the gathered pose before the fling lifts the head a little (the trunk's ground guard refused the sweeps' depth there on the first build)",
       "trunk_helicopter_built": "user 2026-10-27: in (the trunk rises, 3 poses), a loop the game holds for 2 to 3 rounds (the trunk circles once, 8 poses of 100 ms) and out (3 poses); the body bobs, the ears flap; built and approved by the user 2026-10-27 (clip review: idle, in, three rounds, out, idle): in 3 x 200 ms, the loop 8 x 100 ms (the trunk swings 20 deg to either side and lifts 4 deg more at the top, the body bobs twice a round), out 3 x 200 ms",
       "combat_built": "user 2026-10-27: stomp = a rear onto the hind legs, both forefeet raised and slammed into the snow together (the shockwave from the impact, about 10 poses); trumpet = in (head up, trunk steep, ears spread wide, mouth open, 4 poses), a threat hold the game keeps (the trunk bobbing, 4 poses; the trumpet sound on its first beat) and out (3 poses); the standing tusk swing as tusk_swing_l and tusk_swing_r (the head winds up to one side and sweeps the tusks to the other, about 8 poses each); charge_hit_l/r as decided before (the charge's planned stop with a tusk thrust); built and approved by the user 2026-10-29 on the clip review: trumpet_in 0.6 s, the trumpet hold 4 x 200 ms (game event sound_ms 0), trumpet_out 0.6 s; stomp 1.3 s (both forefeet raised about 0.3 game m, the slam at 800 ms: impact_ms); tusk_swing_l/r 1.0 s (the blow at 500 ms, the right one mirrors the left, combat.mirrored); charge_hit_l/r the charge's 12-pose stops with combat.CHARGE_HIT laid over the body (the thrust lands at 100 ms, a gait-table exit \"hit\" beside \"stop\"); the hit's deepest drop stays within the charge's own crouch (the planner refused a deeper one: its max_drop)",
       "frost_built": "user 2026-10-29: frost_breath as in (head up, a deep breath, the trunk aimed ahead), a hold the game keeps while the breath streams (the trunk sweeping slowly a little to either side) and out; ice_spikes: the head rears and both tusks come down onto the snow ahead, where the line of spikes starts (chosen over a forefoot and the trunk slapping down); the tusks stay on the surface (the rig's ground guard), the FX package's snow burst covers the contact; both clips are the body, cloud, crust and spikes come with the FX package; built and approved by the user 2026-10-29 on the clip review: frost_breath_in 0.8 s (the breath in held 300 ms), the hold 4 x 200 ms (game event breath_ms 0), frost_breath_out 0.6 s; ice_spikes 1.7 s, the tusks strike at 600 ms (impact_ms)",
@@ -1822,6 +1823,109 @@
           0,
           0
         ]
+      }
+    },
+    "clear_patch": {
+      "action": "FIRNHAUER_CLEAR_PATCH",
+      "frame_start": 1,
+      "frame_end": 28,
+      "sample_frames": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        100,
+        200,
+        100,
+        200,
+        100,
+        200,
+        100,
+        300,
+        100,
+        200,
+        200
+      ],
+      "frame_semantics": [
+        "head lowers",
+        "scoop opens",
+        "wound up to its right",
+        "shove to its left",
+        "swept left",
+        "shove to its right",
+        "swept right",
+        "shove to its left",
+        "swept left",
+        "shove to its right",
+        "gathered under the chest",
+        "flung forward",
+        "rising",
+        "stance"
+      ],
+      "frame_count_rationale": "standing, the trunk clears a spot before the forefeet (user 2026-10-29: the trunk sweeps, one clip from stance to stance, about 2.4 s): down, four hard shoves to either side, the gathered snow flung forward, up",
+      "pose_style": {
+        "body": 1.3
+      },
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": {
+        "height_px": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "movement_weights": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "events": {
+          "shove_ms": [
+            600,
+            900,
+            1200,
+            1500
+          ],
+          "fling_ms": 1900
+        }
       }
     },
     "snow_shower": {

@@ -1,7 +1,7 @@
 """Firnhauer Blender Actions (keying in tools/blender_pixel/creature_actions.py).
 
-The stance every clip stands on, the rig gate's stress poses, the pose-style test idle (keyed pose by pose,
-below; the base idle keys the same poses), the other keyed clips (idles.py, combat.py, frost.py, endings.py, rest.py, herd.py) and every clip in which the
+The stance every clip stands on, the rig gate's stress poses, the pose-style test idle (the base idle's
+poses, idles.idle), the keyed clips (idles.py, combat.py, frost.py, endings.py, rest.py, herd.py) and every clip in which the
 mammoth moves: the gaits with their starts, stops, curves and changes and
 the turns on the spot, planned in gaits.py as functions of time and sampled at the 100 ms beat (locomotion
 quality rule, user 2026-10-01/02). Pose parts, bone axes, the stance and the gate's poses: poses.py (the calf
@@ -37,27 +37,9 @@ PLANNED = "plan" in CHAR["rig_setup"]
 gaits = ca.local_modules(HERE, ["gaits"])[0] if PLANNED else None
 GATE_CLIPS = ("stance", "rig_stress")
 BASE_IDLE = "idle"   # the pose-style test idle as approved (user 2026-10-27): the same poses, exported
-KEYED = {BASE_IDLE: lambda body: style_idle(body), **idles.CLIPS, **combat.CLIPS,   # keyed clip -> its poses
+style_idle = idles.idle   # the pose-style test clip (never exported) keys the base idle's poses
+KEYED = {BASE_IDLE: idles.idle, **idles.CLIPS, **combat.CLIPS,   # keyed clip -> its poses
          **frost.CLIPS, **endings.CLIPS, **rest.CLIPS, **herd.CLIPS}
-
-
-def style_idle(body) -> list[dict]:
-    """The pose-style test idle (rig gate decision: walk and idle in neutral, deutlich and stark): breathing,
-    a weight shift from side to side, the trunk swinging and curling, the ears flapping, the tail swishing.
-    Never exported (no game block)."""
-    p = body.p
-    return [
-        p(),
-        p(drop=0.01, withers=(1, 0, 0), head=(1, 0, 0), trunk=(3, 4), ears=(0, 4), tail=(2, 6)),
-        p(drop=0.02, roll=0.8, withers=(2, 0, 0), head=(2, 0, 2), trunk=(6, 8), ear_l=(0, 10), ear_r=(0, 4),
-          tail=(3, 10), tail_wave=4),
-        p(drop=0.015, roll=1.0, head=(1, 0, 3), trunk=(5, 4), scoop=6, ear_l=(-2, 14), ear_r=(0, 6), tail=(2, 4),
-          tail_wave=6),
-        p(drop=0.005, roll=0.5, head=(0, 0, 1), trunk=(2, -2), ears=(0, 6), tail=(1, -4)),
-        p(roll=-0.6, head=(-1, 0, -2), trunk=(3, -8), ear_l=(0, 4), ear_r=(-2, 12), tail=(2, -10), tail_wave=-4),
-        p(drop=0.01, roll=-0.8, head=(-2, 0, -3), trunk=(6, -6), scoop=-8, ears=(0, 8), tail=(3, -6)),
-        p(drop=0.01, head=(0, 0, -1), trunk=(4, -2), ears=(0, 4), tail=(2, 0)),
-    ]
 
 
 def _amp(style: dict | None, spec: dict, default: float = 1.0) -> float:
