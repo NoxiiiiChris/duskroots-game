@@ -182,6 +182,45 @@ presence (0.17 ms a tick headless, 0.10 to 0.15 ms a frame windowed) that
 is what package 3 can take away, against a body of 36 to 57 µs and 2.9 ms
 of the fish's scripts a tick (their reads about a third, §10).
 
+## The reads (built 2026-10-29, user: the reads first, exact and tunnel-safe)
+
+`bench_fish.gd --read-costs` (lake world, every fish's place, µs a call)
+read a lava check at 10.2 to 11.9, of it the generator's cell 5.3 to 6.0
+and of that the chunk key alone (a `ChunkCoord` with its checks and a
+string) 3.7 to 3.9; the water level 4.7 to 6.4; the two together read the
+tunnel span and the column's liquid twice; a fish's bed ray made its query
+anew with the fish excluded (6.0 to 7.1 against 4.8 to 6.0 with one query
+kept). Built, each with the same answers (design refuted by Codex first:
+the key keeps the float32 rounding of a `Vector3`, a stream bed may read
+its owner's cell, every branch of both reads kept):
+
+- `ChunkRuntimeCoordinator.key_at(x, z)`: `key_for(coord_for_position)`'s
+  string kept per chunk coordinate (int64 keys, at most 4,096 kept); used by
+  `GeneratedWorld.chunk_cells` (`cell_at`), `has_ground`,
+  `WorldGround.pool_at` and the spawner (every caller of `cell_at` gains).
+- `WorldRoot.swim_level_at`: the water level unless lava (a stage keeps the
+  two calls); `GeneratedWorld` reads them together on open ground through
+  `WorldGait.swim_level` (one column, one liquid, the position's own cell
+  once), under a roof as before. `FishSwim._surface` uses it.
+- `FishSwim._bed_at`: one ray query for every fish, nothing excluded (a
+  fish is on no layer), its world's space kept.
+- `--no-lean-reads` (with `--no-key-memo`) reads as before, for an A/B.
+
+Proven: `test_swim_level.gd`: `key_at` equals `key_for` at chunk edges, a
+hair under them and at 2,000 random places, made and kept; `swim_level_at`
+equals the water level unless lava at 56,454 points round the lake world's
+start (2,136 in water) and round the nearest lava of seed 1 (`--find-lava`:
+1,026 in water, 887 on lava ground; no water stands over lava there, so
+that branch is the lava check's own, kept verbatim). The fish tests pass.
+
+Measured (`bench_fish --reads-ab`, lake world, headless, three runs of
+three pairs alternating in each run; one pair dropped, the parts both run
+alike moved 0.68 inside it): the parts holding the reads (here, ahead,
+keep_in, after) 0.80 of before (0.72 to 0.87), the body summed from its
+parts 0.85 (0.78 to 0.91), unsplit 0.82; 4.4 µs a fish tick saved (2.9 to
+7.4). The parts alike read 0.89 to 1.00 of before (as in the native A/B,
+cause not found).
+
 ## Open
 
 - Settled 2026-10-29: a glowing fish's glow and halo were white

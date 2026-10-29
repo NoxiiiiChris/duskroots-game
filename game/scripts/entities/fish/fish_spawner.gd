@@ -365,7 +365,7 @@ func on_evicted(key: String) -> void:
 	for id: String in fishes.keys():
 		# Untyped: a fish freed meanwhile is no Fish to assign.
 		var fish: Variant = fishes.get(id)
-		if is_instance_valid(fish) and ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position((fish as Fish).global_position))!=key: continue
+		if is_instance_valid(fish) and ChunkRuntimeCoordinator.key_at((fish as Fish).global_position.x,(fish as Fish).global_position.z)!=key: continue
 		if is_instance_valid(fish): (fish as Node).queue_free()
 		fishes.erase(id)
 		_stranded.erase(id)

@@ -112,6 +112,17 @@ var _columns := {}
 static var levers := not (OFF_SWITCH in OS.get_cmdline_user_args())
 var _bed_here := Vector3(NAN,NAN,NAN)
 var _bed_frame := -1
+## One ray query for every fish's bed (fish performance, user 2026-10-29:
+## made anew with the fish excluded it cost a fifth of a ray; a fish is on
+## no layer, Fish._ready, so nothing is excluded), and its world's space,
+## kept once it is in the world.
+static var _bed_ray: PhysicsRayQueryParameters3D
+var _space: PhysicsDirectSpaceState3D
+## The developer switch that reads as before (a reading's comparison: the
+## water level and the lava check apart, a bed ray's query made anew with the
+## fish excluded); with it ChunkRuntimeCoordinator.MEMO_OFF_SWITCH.
+const READS_SWITCH := "--no-lean-reads"
+static var lean_reads := not (READS_SWITCH in OS.get_cmdline_user_args())
 ## Its export's swim table (library.json runtime.swim) and its kind's body
 ## (fish.json: band, back_m, belly_m).
 var table: Dictionary
@@ -177,6 +188,7 @@ func _surface(at: Vector3) -> float:
 	if not is_instance_valid(_world): _world = WorldRoot.of(fish)
 	if _world==null: return NAN
 	if profiling: surface_reads += 1
+	if lean_reads: return _world.swim_level_at(at)
 	var level := _world.water_level_at(at)
 	return NAN if is_nan(level) or _world.lava_at(at) else level
 
@@ -192,8 +204,15 @@ func _under(at: Vector3, level: float) -> Vector2:
 func _bed_at(at: Vector3, level: float) -> float:
 	if is_nan(level): return NAN
 	if profiling: bed_rays += 1
-	var ray := PhysicsRayQueryParameters3D.create(Vector3(at.x,level,at.z),Vector3(at.x,level-BED_DEPTH,at.z),BED_MASK,[fish.get_rid()])
-	var hit := fish.get_world_3d().direct_space_state.intersect_ray(ray)
+	if not lean_reads:
+		var anew := PhysicsRayQueryParameters3D.create(Vector3(at.x,level,at.z),Vector3(at.x,level-BED_DEPTH,at.z),BED_MASK,[fish.get_rid()])
+		var found := fish.get_world_3d().direct_space_state.intersect_ray(anew)
+		return NAN if found.is_empty() else float(found.position.y)
+	if _bed_ray==null: _bed_ray = PhysicsRayQueryParameters3D.create(Vector3.ZERO,Vector3.DOWN,BED_MASK)
+	if _space==null: _space = fish.get_world_3d().direct_space_state
+	_bed_ray.from = Vector3(at.x,level,at.z)
+	_bed_ray.to = Vector3(at.x,level-BED_DEPTH,at.z)
+	var hit := _space.intersect_ray(_bed_ray)
 	return NAN if hit.is_empty() else float(hit.position.y)
 
 ## Whether water at `at` takes the fish: its belly clears the bed there with

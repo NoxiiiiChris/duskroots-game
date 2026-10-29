@@ -153,7 +153,7 @@ func open_spot_near(x: float, z: float, rings: int = 3) -> Dictionary:
 
 ## Pond or puddle whose rounded outline (plus margin, in metres) covers x, z.
 func pool_at(x: float, z: float, margin: float = 0.0) -> Dictionary:
-	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(Vector3(x,0,z)))
+	var key := ChunkRuntimeCoordinator.key_at(x,z)
 	if not world.terrain.has(key): return {}
 	for pool: Dictionary in world.terrain[key].get_meta("pools",[]):
 		if TerrainPools.distance(pool,x,z)*float(pool.radius)<margin: return pool

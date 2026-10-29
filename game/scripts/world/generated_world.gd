@@ -414,7 +414,7 @@ func cell_at(x: float, z: float) -> Dictionary:
 
 ## The cells of the resident chunk holding x, z (its own plus the ring).
 func chunk_cells(x: float, z: float) -> Dictionary:
-	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(Vector3(x,0,z)))
+	var key := ChunkRuntimeCoordinator.key_at(x,z)
 	return terrain[key].get_meta("cells",{}) if terrain.has(key) else {}
 
 ## Whether a 2 m cell holds an edited column.
@@ -446,13 +446,17 @@ func water_level_at(position: Vector3) -> float:
 func lava_at(position: Vector3) -> bool:
 	return ground.lava_at(position)
 
+## The water a swimmer swims in: water_level_at's, NAN in lava (WorldGait.swim_level).
+func swim_level_at(position: Vector3) -> float:
+	return WorldGait.swim_level(self,position)
+
 func lava_cell(x: float, z: float) -> bool:
 	return ground.lava_cell(x,z)
 
 ## Resident ground under a world position (streaming may lag behind sprinting).
 func has_ground(position: Vector3) -> bool:
 	if status!="READY": return true
-	return chunk_manager.can_traverse(ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(position)))
+	return chunk_manager.can_traverse(ChunkRuntimeCoordinator.key_at(position.x,position.z))
 
 # --- Terrain edits (WorldEditing) -------------------------------------------
 

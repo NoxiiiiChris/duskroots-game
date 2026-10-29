@@ -103,6 +103,45 @@ static func _on_terrain(world: GeneratedWorld, position: Vector3) -> bool:
 static func on_paving(world: GeneratedWorld, position: Vector3) -> bool:
 	return world.is_inside_tree() and GroundCoverProps.on_paving(world.get_tree(),position)
 
+## The water a swimmer swims in at `position` (WorldRoot.swim_level_at):
+## water_level's surface, NAN without water and inside lava
+## (WorldGround.lava_at). On open ground the two read the column, its
+## liquid and the position's own cell once (fish performance, user
+## 2026-10-29: the lava check read them again); every branch of each is
+## kept (a pool's level also over lava, the edits' water before a course's,
+## a stream bed's owner cell, the dry lava). Under a roof as they are.
+static func swim_level(world: GeneratedWorld, position: Vector3) -> float:
+	if world.ground.roofed(position):
+		var hollow := water_level(world,position)
+		return NAN if is_nan(hollow) or world.ground.lava_at(position) else hollow
+	var column := TerrainEdits.column_at(position.x,position.z)
+	var liquid: Variant = world.ground.liquid_at(column)
+	var water: int = world.authority.water(column)
+	var cell: Dictionary = {}
+	var have_cell := false
+	var level := NAN
+	var settled := false
+	if liquid!=null:
+		var value: Vector4i = liquid
+		if value.z&TerrainWater.FLAG_POOL: water = value.x
+		elif water==TerrainEdits.NO_WATER and value.z&TerrainWater.FLAG_LAVA==0:
+			level = TerrainContourStream.surface(value.x)
+			settled = true
+	elif water==TerrainEdits.NO_WATER:
+		cell = world.cell_at(position.x,position.z)
+		have_cell = true
+		var bed := _bed(world,position,cell)
+		if not bed.is_empty():
+			level = TerrainContourStream.surface(int(bed.level))
+			settled = true
+	if not settled: level = NAN if water==TerrainEdits.NO_WATER else float(water)*TerrainEdits.STEP_METRES
+	if is_nan(level): return NAN
+	# WorldGround.lava_at on open ground: the liquid's lava, else the cell's.
+	if liquid!=null and (liquid as Vector4i).z&TerrainWater.FLAG_LAVA:
+		return NAN if position.y<=TerrainContourStream.surface((liquid as Vector4i).x)+TerrainAsh.HEAT_HEIGHT else level
+	if not have_cell: cell = world.cell_at(position.x,position.z)
+	return NAN if TerrainAsh.burns(world,cell,position.y) else level
+
 ## Water surface height over `position` (NAN without water): a lake's or a
 ## pool's, and a brook's over its bed (TerrainContourStream.surface).
 static func water_level(world: GeneratedWorld, position: Vector3) -> float:

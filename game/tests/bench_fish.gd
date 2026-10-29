@@ -19,7 +19,9 @@ extends SceneTree
 ## prototype (FishNative; its library built) and first times AB_PAIRS pairs
 ## of FishSwim's GDScript step against the native one in this one run, the
 ## order swapped each pair (performance.md §10: this machine changes its
-## speed between runs). `--node-split` reads only where the fish's nodes
+## speed between runs); `--reads-ab` alike the fish's reads as before
+## (FishSwim.lean_reads and ChunkRuntimeCoordinator.memo off) against the
+## lean ones. `--node-split` reads only where the fish's nodes
 ## cost (fish-manager.md package 1): the frame time with the fish shown and
 ## swimming, hidden and swimming, hidden and still, in turn SPLIT_ROUNDS
 ## times, then with them gone (drawing, scripts with their nodes' calls, the
@@ -27,7 +29,9 @@ extends SceneTree
 ## is drawn. `--node-costs` reads only what a fish's node costs its tick
 ## (fish-manager.md, before package 3): each kind of call a swim step makes
 ## on its body and its sprite, timed on every fish, against the same on a
-## plain object's members.
+## plain object's members. `--read-costs` reads what a fish's reads are made
+## of (the water level, the lava check, the bed ray, each part timed alone
+## at every fish's place).
 ## Prints the counts and the times: ms per physics tick and per drawn frame,
 ## µs per fish tick. The times of the fish's own ticks need no picture: with
 ## `--headless --fixed-fps 30` (or 60 with `--physics-60`) it runs in the
@@ -58,6 +62,10 @@ const READ_ROUNDS := 30
 ## timed for what one more call costs (its GDScript side runs FishSwim's
 ## step through one).
 const AB_SWITCH := "--fish-native-ab"
+const READS_AB_SWITCH := "--reads-ab"
+## The parts the lean reads touch (they hold the reads) and those they do not.
+const READ_PARTS: Array[StringName] = [&"here",&"ahead",&"keep_in",&"after"]
+const NO_READ_PARTS: Array[StringName] = [&"evade",&"loops",&"aim",&"move_and_slide"]
 const AB_PAIRS := 3
 const TOUCHED: Array[StringName] = [&"evade",&"ahead",&"keep_in",&"aim"]
 const UNTOUCHED: Array[StringName] = [&"here",&"loops",&"move_and_slide",&"after"]
@@ -69,6 +77,7 @@ const SPLIT_SWITCH := "--node-split"
 ## The node costs: their switch and the rounds over every fish.
 const COSTS_SWITCH := "--node-costs"
 const COST_ROUNDS := 200
+const READS_SWITCH := "--read-costs"
 const SPLIT_ROUNDS := 3
 const SPLIT_FRAMES := 300
 const SPLIT_SETTLE := 30
@@ -138,6 +147,11 @@ func run() -> void:
 		await _node_costs(spawner)
 		quit(0)
 		return
+	if READS_SWITCH in OS.get_cmdline_user_args():
+		_phase("read costs")
+		await _read_parts(world,spawner)
+		quit(0)
+		return
 	_phase("rate")
 	var shown := await _rate() if drawn else NAN
 	# The same fish from here: the cap's turns (a group swapped for a nearer
@@ -158,6 +172,13 @@ func run() -> void:
 		if ab_faults.size()==1 and ab_faults[0]==NOT_NATIVE:
 			quit(1)
 			return
+	if READS_AB_SWITCH in OS.get_cmdline_user_args():
+		_phase("reads ab")
+		ab_faults.append_array(await _pairs(fish,tiers,"reads as before","lean reads",READ_PARTS,NO_READ_PARTS,func(on: bool) -> void:
+			FishSwim.lean_reads = on
+			ChunkRuntimeCoordinator.memo = on))
+		FishSwim.lean_reads = true
+		ChunkRuntimeCoordinator.memo = true
 	# First as they run in play (no split), then split part by part.
 	_phase("sample")
 	var times: Dictionary = await _sample(fish)
@@ -329,13 +350,23 @@ func _ab(fish: Array, tiers: Array) -> Array[String]:
 	if native==null or natives!=fish.size():
 		print("BENCH FISH: CHECK FAILED, %s (build: tools/native/build_fish_native.py)" % NOT_NATIVE)
 		return [NOT_NATIVE]
+	var faults := await _pairs(fish,tiers,"gdscript","native",TOUCHED,UNTOUCHED,func(on: bool) -> void: native.set("on",on))
+	if not bool(native.get("on")): faults.append("the native swim's switch did not take")
+	print("BENCH FISH AB: one more GDScript call costs %.3f us (the GDScript side's step runs through one)" % _call_cost())
+	return faults
+
+## AB_PAIRS pairs in this run of a sample and a split each, `toggle` called
+## with false (`off`) and true (`on`) in turn, the order swapped every pair
+## (a drift of the machine's speed falls on both). Prints each block and per
+## pair on over off: the body, the parts `touched` and the parts `alike`.
+## Returns the blocks' faults; leaves `toggle` on.
+func _pairs(fish: Array, tiers: Array, off: String, on_label: String, touched: Array[StringName], alike: Array[StringName], toggle: Callable) -> Array[String]:
 	var lap_us := _lap_cost()
 	var faults: Array[String] = []
 	var blocks := {false:[],true:[]}
 	for pair in range(AB_PAIRS):
 		for on: bool in ([false,true] if pair%2==0 else [true,false]):
-			native.set("on",on)
-			if bool(native.get("on"))!=on: faults.append("the native swim's switch did not take %s" % on)
+			toggle.call(on)
 			var times: Dictionary = await _sample(fish)
 			FishSwim.reset_profile()
 			FishSwim.profiling = true
@@ -347,15 +378,14 @@ func _ab(fish: Array, tiers: Array) -> Array[String]:
 			blocks[on].append({"body":body,"parts":parts})
 			var lines := []
 			for part: StringName in parts: lines.append("%s %.2f" % [part,float(parts[part])])
-			print("BENCH FISH AB: pair %d %s: body %.2f us per fish tick (mind %.2f, %d fish ticks); split (us per fish tick, %d): %s" % [pair+1,"native" if on else "gdscript",body,float(times.mind)/float(maxi(int(times.ticks),1)),int(times.ticks),int(split.ticks),", ".join(lines)])
-	native.set("on",true)
+			print("BENCH FISH AB: pair %d %s: body %.2f us per fish tick (mind %.2f, %d fish ticks); split (us per fish tick, %d): %s" % [pair+1,on_label if on else off,body,float(times.mind)/float(maxi(int(times.ticks),1)),int(times.ticks),int(split.ticks),", ".join(lines)])
+	toggle.call(true)
 	var ratios := []
 	for pair in range(AB_PAIRS):
-		var plain: Dictionary = blocks[false][pair]
-		var core: Dictionary = blocks[true][pair]
-		ratios.append("pair %d: body %.3f, computed parts %.3f, parts alike %.3f" % [pair+1,float(core.body)/maxf(float(plain.body),0.001),_sum(core.parts,TOUCHED)/maxf(_sum(plain.parts,TOUCHED),0.001),_sum(core.parts,UNTOUCHED)/maxf(_sum(plain.parts,UNTOUCHED),0.001)])
-	print("BENCH FISH AB: native over GDScript (computed parts %s, parts alike %s): %s" % [TOUCHED,UNTOUCHED,"; ".join(ratios)])
-	print("BENCH FISH AB: one more GDScript call costs %.3f us (the GDScript side's step runs through one)" % _call_cost())
+		var before: Dictionary = blocks[false][pair]
+		var after: Dictionary = blocks[true][pair]
+		ratios.append("pair %d: body %.3f, touched parts %.3f, parts alike %.3f" % [pair+1,float(after.body)/maxf(float(before.body),0.001),_sum(after.parts,touched)/maxf(_sum(before.parts,touched),0.001),_sum(after.parts,alike)/maxf(_sum(before.parts,alike),0.001)])
+	print("BENCH FISH AB: %s over %s (touched parts %s, parts alike %s): %s" % [on_label,off,touched,alike,"; ".join(ratios)])
 	return faults
 
 ## Where the fish's nodes cost (--node-split): the mean frame time with
@@ -450,6 +480,56 @@ func _node_costs(spawner: FishSpawner) -> void:
 	var lines := []
 	for label: String in costs: lines.append("%s %.3f" % [label,float(costs[label])-(0.0 if label=="an empty call (the loop)" else empty_us)])
 	print("BENCH FISH COSTS: %d fish x %d rounds; us a call less the loop's: %s" % [fish.size(),COST_ROUNDS,"; ".join(lines)])
+
+## What a fish's reads are made of (--read-costs): µs a call at every
+## fish's place over COST_ROUNDS rounds, each part alone: the tunnel's
+## span, the water model's liquid, the edits' water, the generator's cell,
+## its live lava, the whole water level and lava check, and a bed ray's
+## query made anew (with the fish excluded) against one made once.
+func _read_parts(world: GeneratedWorld, spawner: FishSpawner) -> void:
+	spawner.set_physics_process(false)
+	var fish: Array = spawner.fishes.values().filter(func(body: Variant) -> bool: return FishSpawner.alive(body))
+	for body: Variant in fish:
+		(body as Fish).set_physics_process(false)
+		(body as Fish).set_process(false)
+	await physics_frame
+	var places: Array[Vector3] = []
+	for body: Variant in fish: places.append((body as Fish).global_position)
+	var space := (fish[0] as Fish).get_world_3d().direct_space_state
+	var rid := (fish[0] as Fish).get_rid()
+	var reused := PhysicsRayQueryParameters3D.create(Vector3.ZERO,Vector3.DOWN,FishSwim.BED_MASK)
+	var calls := places.size()*COST_ROUNDS
+	var costs := {}
+	var timed := func(label: String, each: Callable) -> void:
+		var from := Time.get_ticks_usec()
+		for round_index in range(COST_ROUNDS):
+			for at: Vector3 in places: each.call(at)
+		costs[label] = float(Time.get_ticks_usec()-from)/float(calls)
+	timed.call("an empty call (the loop)",func(_at: Vector3) -> void: pass)
+	timed.call("roofed (the tunnel's span)",func(at: Vector3) -> void: world.ground.roofed(at))
+	timed.call("column_at",func(at: Vector3) -> void: TerrainEdits.column_at(at.x,at.z))
+	timed.call("liquid_at (the water model)",func(at: Vector3) -> void: world.ground.liquid_at(TerrainEdits.column_at(at.x,at.z)))
+	timed.call("authority.water (the edits)",func(at: Vector3) -> void: world.authority.water(TerrainEdits.column_at(at.x,at.z)))
+	timed.call("cell_at (the generator's cell)",func(at: Vector3) -> void: world.cell_at(at.x,at.z))
+	timed.call("chunk key made (coord and string)",func(at: Vector3) -> void: ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(at)))
+	timed.call("chunk key kept (key_at)",func(at: Vector3) -> void: ChunkRuntimeCoordinator.key_at(at.x,at.z))
+	timed.call("cell_at and live_lava",func(at: Vector3) -> void: TerrainAsh.live_lava(world,world.cell_at(at.x,at.z)))
+	timed.call("water_level_at (whole)",func(at: Vector3) -> void: world.water_level_at(at))
+	timed.call("lava_at (whole)",func(at: Vector3) -> void: world.lava_at(at))
+	timed.call("water level then lava, apart",func(at: Vector3) -> void:
+		var level := world.water_level_at(at)
+		var _swims := NAN if is_nan(level) or world.lava_at(at) else level)
+	timed.call("swim_level_at (together)",func(at: Vector3) -> void: world.swim_level_at(at))
+	timed.call("bed ray: query made anew, fish excluded",func(at: Vector3) -> void:
+		space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x,at.y+1.0,at.z),Vector3(at.x,at.y+1.0-FishSwim.BED_DEPTH,at.z),FishSwim.BED_MASK,[rid])))
+	timed.call("bed ray: one query, nothing excluded",func(at: Vector3) -> void:
+		reused.from = Vector3(at.x,at.y+1.0,at.z)
+		reused.to = Vector3(at.x,at.y+1.0-FishSwim.BED_DEPTH,at.z)
+		space.intersect_ray(reused))
+	var empty_us: float = costs["an empty call (the loop)"]
+	var lines := []
+	for label: String in costs: lines.append("%s %.3f" % [label,float(costs[label])-(0.0 if label=="an empty call (the loop)" else empty_us)])
+	print("BENCH FISH READS: %d fish places x %d rounds; us a call less the loop's: %s" % [places.size(),COST_ROUNDS,"; ".join(lines)])
 
 ## A state of the node split: their pictures shown or hidden, their ticks
 ## and frames run or held.

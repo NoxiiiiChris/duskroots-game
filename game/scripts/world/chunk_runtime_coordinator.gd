@@ -63,6 +63,38 @@ static func coord_for_position(position: Vector3) -> ChunkCoord:
 static func key_for(coord: ChunkCoord) -> String:
 	return WORLD+"/"+coord.key()
 
+## The key of the chunk holding `x`, `z`: key_for(coord_for_position) of
+## Vector3(x, 0, z), the same string, kept per chunk coordinate (fish
+## performance, user 2026-10-29: making it was most of a cell's lookup,
+## GeneratedWorld.cell_at); at most KEY_MEMORY kept, then begun anew.
+const KEY_MEMORY := 4096
+## The developer switch that makes every key anew (a reading's comparison).
+const MEMO_OFF_SWITCH := "--no-key-memo"
+static var memo := not (MEMO_OFF_SWITCH in OS.get_cmdline_user_args())
+static var _keys := {}
+static var _kept_keys := 0
+
+static func key_at(x: float, z: float) -> String:
+	var at := Vector3(x,0.0,z)
+	if not memo: return key_for(coord_for_position(at))
+	var column := floori(at.x/CHUNK_METRES)
+	var row := floori(at.z/CHUNK_METRES)
+	var held_row: Variant = _keys.get(column)
+	if held_row!=null:
+		var held: Variant = (held_row as Dictionary).get(row)
+		if held!=null: return held
+	var key := key_for(coord_for_position(at))
+	if _kept_keys>=KEY_MEMORY:
+		_keys.clear()
+		_kept_keys = 0
+		held_row = null
+	if held_row==null:
+		held_row = {}
+		_keys[column] = held_row
+	(held_row as Dictionary)[row] = key
+	_kept_keys += 1
+	return key
+
 ## Recenters the target set. Returns keys the owner must detach (evicted).
 func update(new_center: ChunkCoord) -> Array[String]:
 	var evicted: Array[String] = []
