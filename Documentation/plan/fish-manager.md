@@ -158,9 +158,34 @@ authority get none of the world's nodes from the App, so fish on them keep
 their sprites unless a test adds a flock (package 6 runs the fish tests on
 both paths); a reading with the display awake.
 
+## What package 3 can take away (readings 2026-10-29, user: measure first)
+
+`bench_fish.gd --node-costs` (lake world, 120 fish held still, 200 rounds
+each, headless, two runs alike): µs a call less the loop's own.
+
+| call | on a fish's node | on a plain object |
+|---|---|---|
+| `global_position` get | 0.108 | (place get and set) 0.059 |
+| `global_position` set | 0.239 to 0.243 | |
+| `velocity` get and set | 0.129 to 0.137 | 0.055 to 0.060 |
+| world space and RID (each bed ray) | 0.140 to 0.145 | |
+| `show_pose`, the same pose | 0.817 to 0.834 | (a pose's fields) 0.095 to 0.099 |
+| `move_and_slide`, still | 0.891 to 0.916 (moving: 2.1 to 2.4, §10's split) | |
+
+Counted in the code, a swimming fish's tick (nothing near it) makes about
+five `global_position` gets, one set, one or two velocity reads and one
+write, two to three bed rays, one `show_pose` and one `move_and_slide`.
+Derived from these (not measured as a whole): its node calls cost it about
+2 µs more than a plain object's fields would, `move_and_slide` 2.1 to 2.4
+µs that a shape cast would replace at a cost not read; with the nodes'
+presence (0.17 ms a tick headless, 0.10 to 0.15 ms a frame windowed) that
+is what package 3 can take away, against a body of 36 to 57 µs and 2.9 ms
+of the fish's scripts a tick (their reads about a third, §10).
+
 ## Open
 
-- The glow colour of a glowing fish keys only its cracks (`crack_colour`);
-  its emission and halo use `element_tint`, which no fish sets, so they show
-  white (read 2026-10-29, not decided): an art question for the user before
-  the port changes anything; the port keeps today's picture.
+- Settled 2026-10-29: a glowing fish's glow and halo were white
+  (`element_tint` unset; only its cracks keyed its glow colour); the user
+  picked them in its glow colour on a before/after capture
+  (`creatures.md` §8.1c F5). The flock copies the passes' values, so it
+  draws them so too.

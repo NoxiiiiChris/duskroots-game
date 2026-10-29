@@ -24,7 +24,10 @@ extends SceneTree
 ## swimming, hidden and swimming, hidden and still, in turn SPLIT_ROUNDS
 ## times, then with them gone (drawing, scripts with their nodes' calls, the
 ## nodes' presence); headless every frame is one physics tick and nothing
-## is drawn.
+## is drawn. `--node-costs` reads only what a fish's node costs its tick
+## (fish-manager.md, before package 3): each kind of call a swim step makes
+## on its body and its sprite, timed on every fish, against the same on a
+## plain object's members.
 ## Prints the counts and the times: ms per physics tick and per drawn frame,
 ## µs per fish tick. The times of the fish's own ticks need no picture: with
 ## `--headless --fixed-fps 30` (or 60 with `--physics-60`) it runs in the
@@ -63,6 +66,9 @@ const NOT_NATIVE := "not every fish swims with the native parts"
 ## The node split: its switch, its rounds, the frames read per state and the
 ## frames each state is given first.
 const SPLIT_SWITCH := "--node-split"
+## The node costs: their switch and the rounds over every fish.
+const COSTS_SWITCH := "--node-costs"
+const COST_ROUNDS := 200
 const SPLIT_ROUNDS := 3
 const SPLIT_FRAMES := 300
 const SPLIT_SETTLE := 30
@@ -125,6 +131,11 @@ func run() -> void:
 	if SPLIT_SWITCH in OS.get_cmdline_user_args():
 		_phase("node split")
 		await _node_split(app,spawner)
+		quit(0)
+		return
+	if COSTS_SWITCH in OS.get_cmdline_user_args():
+		_phase("node costs")
+		await _node_costs(spawner)
 		quit(0)
 		return
 	_phase("rate")
@@ -382,6 +393,63 @@ func _node_split(app: Node, spawner: FishSpawner) -> void:
 	var still: float = median.call(times[STILL])
 	print("BENCH FISH SPLIT: medians shown %.3f, hidden %.3f, still %.3f, gone %.3f ms a frame; yardstick %.3f / %.3f ms" % [shown,hidden,still,gone,yard_before,yard_after])
 	print("BENCH FISH SPLIT: drawing %.3f, scripts with their nodes' calls %.3f, the nodes' presence %.3f ms a frame" % [shown-hidden,hidden-still,still-gone])
+
+## A fish's place and velocity as a plain object holds them (the yardstick
+## of the node costs).
+class Plain:
+	var position := Vector3.ZERO
+	var velocity := Vector3.ZERO
+	var frame := 0
+	var animation := &""
+
+## What a fish's node costs its tick (--node-costs): µs a call, over
+## COST_ROUNDS rounds of every fish, held still (their ticks off), each kind
+## of call a swim step makes on its body and sprite (FishSwim.step,
+## Fish.show_pose, Creature.slide), and the same on a plain object.
+func _node_costs(spawner: FishSpawner) -> void:
+	spawner.set_physics_process(false)
+	var fish: Array = spawner.fishes.values().filter(func(body: Variant) -> bool: return FishSpawner.alive(body))
+	for body: Variant in fish:
+		(body as Fish).set_physics_process(false)
+		(body as Fish).set_process(false)
+	await physics_frame
+	var plain := Plain.new()
+	var calls := fish.size()*COST_ROUNDS
+	var costs := {}
+	var timed := func(label: String, each: Callable) -> void:
+		var from := Time.get_ticks_usec()
+		for round_index in range(COST_ROUNDS):
+			for body: Variant in fish: each.call(body)
+		costs[label] = float(Time.get_ticks_usec()-from)/float(calls)
+	var empty := func(_body: Variant) -> void: pass
+	timed.call("an empty call (the loop)",empty)
+	timed.call("global_position get",func(body: Variant) -> void: var _at: Vector3 = (body as Fish).global_position)
+	timed.call("global_position set",func(body: Variant) -> void:
+		var one := body as Fish
+		one.global_position = one.global_position)
+	timed.call("velocity get and set",func(body: Variant) -> void:
+		var one := body as Fish
+		one.velocity = one.velocity)
+	timed.call("world space and rid (a ray's)",func(body: Variant) -> void:
+		var one := body as Fish
+		var _space := one.get_world_3d().direct_space_state
+		var _rid := one.get_rid())
+	timed.call("show_pose (same pose)",func(body: Variant) -> void:
+		var one := body as Fish
+		one.show_pose(one.shown_clip(),one.visual.frame))
+	timed.call("move_and_slide (still)",func(body: Variant) -> void:
+		var one := body as Fish
+		one.velocity = Vector3.ZERO
+		one.move_and_slide())
+	timed.call("plain: place get and set",func(_body: Variant) -> void: plain.position = plain.position)
+	timed.call("plain: velocity get and set",func(_body: Variant) -> void: plain.velocity = plain.velocity)
+	timed.call("plain: pose (same)",func(_body: Variant) -> void:
+		if plain.animation!=&"swim_east": plain.animation = &"swim_east"
+		plain.frame = plain.frame)
+	var empty_us: float = costs["an empty call (the loop)"]
+	var lines := []
+	for label: String in costs: lines.append("%s %.3f" % [label,float(costs[label])-(0.0 if label=="an empty call (the loop)" else empty_us)])
+	print("BENCH FISH COSTS: %d fish x %d rounds; us a call less the loop's: %s" % [fish.size(),COST_ROUNDS,"; ".join(lines)])
 
 ## A state of the node split: their pictures shown or hidden, their ticks
 ## and frames run or held.

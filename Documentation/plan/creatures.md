@@ -224,7 +224,9 @@ Decided for the game (user 2026-10-24):
   its depth, a tenth of it just under the surface and 60 % at 1.2 m, and draws none of its pixels below 1.2 m: a
   hard edge, no raster (`depth_cut` in `dr_creature_water.gdshaderinc`, honoured by the crack glow and halo shaders
   the fish wear; far below and so off for every other creature). Picked from four variants (0.8 m/50 %, 1.2 m/60 %,
-  1.8 m/70 %, the whole fish hidden): B with the cut line. **Light:** a glowing form carries a real light in its
+  1.8 m/70 %, the whole fish hidden): B with the cut line. **Glow colour (user 2026-10-29, on
+  `artifacts/fish-glow/glow_bank_night.png`):** a glowing form's glow and halo take its glow colour
+  (`element_tint` on its passes, `Fish._ready`), as its cracks and its light do; they were white. **Light:** a glowing form carries a real light in its
   glow colour, energy 1.2 and 3 m reach, dimmed by the same share and dark below the limit, shown within 24 m of
   the point the camera looks at, through the one budget of every creature's effect lights (`EffectLights`, at most
   six shown); a school has one light (its first member's, reaching further per member). In
