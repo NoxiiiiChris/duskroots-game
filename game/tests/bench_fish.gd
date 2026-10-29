@@ -19,7 +19,12 @@ extends SceneTree
 ## prototype (FishNative; its library built) and first times AB_PAIRS pairs
 ## of FishSwim's GDScript step against the native one in this one run, the
 ## order swapped each pair (performance.md §10: this machine changes its
-## speed between runs).
+## speed between runs). `--node-split` reads only where the fish's nodes
+## cost (fish-manager.md package 1): the frame time with the fish shown and
+## swimming, hidden and swimming, hidden and still, in turn SPLIT_ROUNDS
+## times, then with them gone (drawing, scripts with their nodes' calls, the
+## nodes' presence); headless every frame is one physics tick and nothing
+## is drawn.
 ## Prints the counts and the times: ms per physics tick and per drawn frame,
 ## µs per fish tick. The times of the fish's own ticks need no picture: with
 ## `--headless --fixed-fps 30` (or 60 with `--physics-60`) it runs in the
@@ -55,6 +60,15 @@ const TOUCHED: Array[StringName] = [&"evade",&"ahead",&"keep_in",&"aim"]
 const UNTOUCHED: Array[StringName] = [&"here",&"loops",&"move_and_slide",&"after"]
 const CALL_ROUNDS := 200000
 const NOT_NATIVE := "not every fish swims with the native parts"
+## The node split: its switch, its rounds, the frames read per state and the
+## frames each state is given first.
+const SPLIT_SWITCH := "--node-split"
+const SPLIT_ROUNDS := 3
+const SPLIT_FRAMES := 300
+const SPLIT_SETTLE := 30
+const SHOWN := "shown"
+const HIDDEN := "hidden"
+const STILL := "still"
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -108,6 +122,11 @@ func run() -> void:
 		still = still+1 if world.terrain.size()==count else 0
 		count = world.terrain.size()
 	var spawner: FishSpawner = app.mobs.fishes
+	if SPLIT_SWITCH in OS.get_cmdline_user_args():
+		_phase("node split")
+		await _node_split(app,spawner)
+		quit(0)
+		return
 	_phase("rate")
 	var shown := await _rate() if drawn else NAN
 	# The same fish from here: the cap's turns (a group swapped for a nearer
@@ -157,7 +176,7 @@ func run() -> void:
 			if not FishSpawner.alive(body): continue
 			var one := body as Fish
 			if one.creature_look!=null and one.visual.sprite_frames!=null and one.visual.sprite_frames.has_animation(one.visual.animation): one.creature_look.present(one._look_state)
-			if one.look!=null: one.look.present()
+			if one.look!=null: one.look.present(get_root().get_process_delta_time())
 		look_us += Time.get_ticks_usec()-from
 	var looked_s := float(Time.get_ticks_usec()-looked_from)/1000000.0
 	var yard_after := _yardstick()
@@ -327,6 +346,59 @@ func _ab(fish: Array, tiers: Array) -> Array[String]:
 	print("BENCH FISH AB: native over GDScript (computed parts %s, parts alike %s): %s" % [TOUCHED,UNTOUCHED,"; ".join(ratios)])
 	print("BENCH FISH AB: one more GDScript call costs %.3f us (the GDScript side's step runs through one)" % _call_cost())
 	return faults
+
+## Where the fish's nodes cost (--node-split): the mean frame time with
+## the fish shown and swimming, hidden and swimming, hidden and still, in
+## turn (the order reversed every round), then with them gone; prints each
+## reading, the medians and their differences.
+func _node_split(app: Node, spawner: FishSpawner) -> void:
+	spawner.set_physics_process(false)
+	var fish: Array = spawner.fishes.values().filter(func(body: Variant) -> bool: return FishSpawner.alive(body))
+	var flocked := fish.filter(func(body: Variant) -> bool: return (body as Fish).flock!=null).size()
+	print("BENCH FISH SPLIT: %d fish (%d drawn by the flock), %d Hz physics, %s" % [fish.size(),flocked,Engine.physics_ticks_per_second,"drawn" if DisplayServer.get_name()!="headless" else "headless"])
+	_count(app,fish)
+	var yard_before := _yardstick()
+	var times := {SHOWN:[],HIDDEN:[],STILL:[]}
+	for round_index in range(SPLIT_ROUNDS):
+		var order: Array = [SHOWN,HIDDEN,STILL] if round_index%2==0 else [STILL,HIDDEN,SHOWN]
+		for state: String in order:
+			_split_state(fish,state)
+			for frame in range(SPLIT_SETTLE): await process_frame
+			var ms := await _frame_ms()
+			(times[state] as Array).append(ms)
+			print("BENCH FISH SPLIT: round %d %s %.3f ms a frame" % [round_index+1,state,ms])
+	_split_state(fish,STILL)
+	for body: Variant in fish:
+		if FishSpawner.alive(body): (body as Fish).queue_free()
+	for frame in range(SPLIT_SETTLE): await process_frame
+	var gone := await _frame_ms()
+	var yard_after := _yardstick()
+	var median := func(values: Array) -> float:
+		var sorted := values.duplicate()
+		sorted.sort()
+		return float(sorted[sorted.size()/2])
+	var shown: float = median.call(times[SHOWN])
+	var hidden: float = median.call(times[HIDDEN])
+	var still: float = median.call(times[STILL])
+	print("BENCH FISH SPLIT: medians shown %.3f, hidden %.3f, still %.3f, gone %.3f ms a frame; yardstick %.3f / %.3f ms" % [shown,hidden,still,gone,yard_before,yard_after])
+	print("BENCH FISH SPLIT: drawing %.3f, scripts with their nodes' calls %.3f, the nodes' presence %.3f ms a frame" % [shown-hidden,hidden-still,still-gone])
+
+## A state of the node split: their pictures shown or hidden, their ticks
+## and frames run or held.
+func _split_state(fish: Array, state: String) -> void:
+	for body: Variant in fish:
+		if not FishSpawner.alive(body): continue
+		var one := body as Fish
+		# The whole fish (its picture by its flock or its sprite, and its light).
+		one.visible = state==SHOWN
+		one.set_physics_process(state!=STILL)
+		one.set_process(state!=STILL and one.flock==null)
+
+## The mean wall time of SPLIT_FRAMES frames (ms).
+func _frame_ms() -> float:
+	var from := Time.get_ticks_usec()
+	for frame in range(SPLIT_FRAMES): await process_frame
+	return float(Time.get_ticks_usec()-from)/1000.0/float(SPLIT_FRAMES)
 
 ## The split of FishSwim.profile: µs per fish tick of each part less its
 ## laps' own cost.

@@ -416,6 +416,8 @@ func _configure_edit_authority() -> void:
 	world_root.add_child(LiquidWake.create(self,particles))
 	# The world's creatures simulated by their distance to the players.
 	world_root.add_child(SimTiers.create(func() -> Array: return [player.global_position] if is_instance_valid(player) and started else []))
+	# The fish's pictures, one MultiMesh per export (fish-manager.md).
+	world_root.add_child(FishFlock.create())
 	world_root.add_child(PlayerBodyFx.create(self,particles))
 	if world_root is GeneratedWorld:
 		var world_sounds := WorldSounds.new()

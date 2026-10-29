@@ -59,6 +59,8 @@ var wanted_height := NAN
 var mind: FishBrain
 var look: FishLook
 var vitals: FishVitals
+## The flock that draws it (FishFlock; null: its own sprite draws it).
+var flock: FishFlock
 ## Whether its health is shown (MobBars, from its first hit on).
 var _on_bars := false
 var _clip := ""
@@ -133,6 +135,12 @@ func _ready() -> void:
 		return
 	creature_look.pivot(facing)
 	look = FishLook.new(self)
+	# Drawn with every fish of its export by its world's flock, which also
+	# presents its looks each tick (fish-manager.md package 2).
+	var drawn_by := FishFlock.of(self)
+	if drawn_by!=null and drawn_by.add(self):
+		flock = drawn_by
+		set_process(false)
 
 ## Gives it its health (F6), its spawn's id `fish_id`'s: from then on blows
 ## find it, measured to its body's half length. Without its export's element
@@ -174,10 +182,10 @@ func _physics_process(delta: float) -> void:
 	if mind!=null: mind.think(delta)
 	swim.step(delta)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if creature_look==null or visual.sprite_frames==null or not visual.sprite_frames.has_animation(visual.animation): return
 	creature_look.present(_look_state)
-	if look!=null: look.present()
+	if look!=null: look.present(delta)
 
 ## Its school keeps in step (SimTiers); a leap and a snap run at full rate
 ## (their reach counts ticks).

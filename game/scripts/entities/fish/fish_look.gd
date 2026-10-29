@@ -59,10 +59,11 @@ const REST_EAR_M := 10.0
 
 var fish: Fish
 var light: OmniLight3D
-## The passes last given their parameters, what they were given (line, share,
-## cut) and the light's next look.
+## What it shows (line, share, cut): its passes' parameters, or the flock's
+## values for it when FishFlock draws it (fish-manager.md package 2).
+var shown := Vector3(INF,INF,INF)
+## The passes last given their parameters and the light's next look.
 var _passes: Array = []
-var _shown := Vector3(INF,INF,INF)
 var _light_in := 0.0
 ## The sounds' director (found once), its rest loop's key, and whether it
 ## fled and rested at the last look.
@@ -88,9 +89,10 @@ func _init(body: Fish) -> void:
 	_rest_key = StringName("fish_rest_%d" % fish.get_instance_id())
 	fish.tree_exiting.connect(_quiet)
 
-## Each frame after its look presented: the water's colour and the cut by
-## its depth, its light.
-func present() -> void:
+## Each frame after its look presented (each tick with its flock, which
+## draws what `shown` holds): the water's colour and the cut by its depth,
+## its light; `delta` the time since the last.
+func present(delta: float) -> void:
 	var surface := fish.swim.surface
 	var under := not is_nan(surface) and fish.swim.jump==FishSwim.Jump.NONE
 	var depth := surface-fish.global_position.y if under else 0.0
@@ -99,15 +101,17 @@ func present() -> void:
 	# New passes (its look bound anew) take everything at once.
 	if fish.creature_look.passes!=_passes:
 		_passes = fish.creature_look.passes.duplicate()
-		_shown = Vector3(INF,INF,INF)
-	if absf(now.x-_shown.x)>PARAM_STEP or absf(now.y-_shown.y)>PARAM_STEP or absf(now.z-_shown.z)>PARAM_STEP:
-		_shown = now
-		for pass_material: ShaderMaterial in fish.creature_look.passes:
-			pass_material.set_shader_parameter(WATER_LINE,now.x)
-			pass_material.set_shader_parameter(WATER_MIX,now.y)
-			pass_material.set_shader_parameter(DEPTH_CUT,now.z)
+		shown = Vector3(INF,INF,INF)
+	if absf(now.x-shown.x)>PARAM_STEP or absf(now.y-shown.y)>PARAM_STEP or absf(now.z-shown.z)>PARAM_STEP:
+		shown = now
+		# Drawn by its flock, its sprite's passes show nothing.
+		if fish.flock==null:
+			for pass_material: ShaderMaterial in _passes:
+				pass_material.set_shader_parameter(WATER_LINE,now.x)
+				pass_material.set_shader_parameter(WATER_MIX,now.y)
+				pass_material.set_shader_parameter(DEPTH_CUT,now.z)
 	_sounds()
-	_light_in -= fish.get_process_delta_time()
+	_light_in -= delta
 	if _light_in>0.0: return
 	_light_in = LIGHT_LOOK_S
 	_light(depth<=LIMIT_M,share)

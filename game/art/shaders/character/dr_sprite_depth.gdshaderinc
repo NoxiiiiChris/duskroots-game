@@ -12,7 +12,12 @@
 //   void fragment() { ... DEPTH = dr_sprite_depth(VERTEX, NODE_POSITION_WORLD,
 //       VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, depth_radius, 0.0); }
 
+#ifdef DR_FLOCK
+// A fish flock's instance (dr_fish_flock.gdshaderinc): set per instance in vertex().
+varying flat float depth_radius;
+#else
 uniform float depth_radius = 0.35;
+#endif
 
 // The pixel's view ray toward the camera (orthographic: along view z).
 vec3 dr_view_ray(vec3 view_pos, mat4 projection) {

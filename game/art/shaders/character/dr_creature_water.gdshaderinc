@@ -12,10 +12,18 @@
 // Usage: #include it, write DR_CREATURE_WATER_VERTEX in vertex() after the billboard, and in fragment()
 // take dr_creature_under_water() (0 dry, water_mix under water) for ALBEDO and EMISSION.
 
+#ifdef DR_FLOCK
+// A fish flock's instance (dr_fish_flock.gdshaderinc): set per instance in vertex().
+varying flat float water_line;
+uniform vec3 water_tint : source_color = vec3(0.254902, 0.576471, 0.643137);
+varying flat float water_mix;
+varying flat float depth_cut;
+#else
 uniform float water_line = -10000.0;
 uniform vec3 water_tint : source_color = vec3(0.254902, 0.576471, 0.643137);
 uniform float water_mix : hint_range(0.0, 1.0) = 0.5;
 uniform float depth_cut = -10000.0;
+#endif
 
 varying float dr_water_y;
 
