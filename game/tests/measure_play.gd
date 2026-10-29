@@ -15,6 +15,7 @@ extends SceneTree
 ## tools/perf/play/run_play.sh does it with the machine's state beside it.
 ## Usage: Godot --path game --script res://tests/measure_play.gd -- [options]
 ##   --seconds=<n>   the reading's length (120)
+##   --seed=<digits> the world's seed (1)
 ##   --cap=<n>       graphics/fps_cap (0: none)
 ##   --vsync         graphics/vsync on (off without it)
 ##   --mode=<m>      graphics/window_mode: windowed, fullscreen, exclusive_fullscreen
@@ -506,7 +507,7 @@ func run() -> void:
 	var drawn := not _flag("no-3d")
 	# A covered window stops drawing; a full screen has its own space.
 	if root.mode==Window.MODE_WINDOWED: DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
-	app.developer_seed = "1"
+	app.developer_seed = _option("seed","1")
 	app.open_world(null)
 	# The world start's length: each load phase as it finishes, from the request (the warm-up's end is
 	# the reveal).

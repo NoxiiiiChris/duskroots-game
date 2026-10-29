@@ -78,6 +78,9 @@ const SPLIT_SWITCH := "--node-split"
 const COSTS_SWITCH := "--node-costs"
 const COST_ROUNDS := 200
 const READS_SWITCH := "--read-costs"
+## The slide's costs (fish-manager.md package 3): a fish's move_and_slide
+## against a motion test of a body made in the physics server (no node).
+const SLIDE_SWITCH := "--slide-costs"
 const SPLIT_ROUNDS := 3
 const SPLIT_FRAMES := 300
 const SPLIT_SETTLE := 30
@@ -144,13 +147,15 @@ func run() -> void:
 		return
 	if COSTS_SWITCH in OS.get_cmdline_user_args():
 		_phase("node costs")
-		await _node_costs(spawner)
-		quit(0)
+		quit(0 if await _node_costs(spawner) else 1)
 		return
 	if READS_SWITCH in OS.get_cmdline_user_args():
 		_phase("read costs")
-		await _read_parts(world,spawner)
-		quit(0)
+		quit(0 if await _read_parts(world,spawner) else 1)
+		return
+	if SLIDE_SWITCH in OS.get_cmdline_user_args():
+		_phase("slide costs")
+		quit(0 if await _slide_costs(spawner) else 1)
 		return
 	_phase("rate")
 	var shown := await _rate() if drawn else NAN
@@ -435,10 +440,14 @@ class Plain:
 ## What a fish's node costs its tick (--node-costs): µs a call, over
 ## COST_ROUNDS rounds of every fish, held still (their ticks off), each kind
 ## of call a swim step makes on its body and sprite (FishSwim.step,
-## Fish.show_pose, Creature.slide), and the same on a plain object.
-func _node_costs(spawner: FishSpawner) -> void:
+## Fish.show_pose, Creature.slide), and the same on a plain object. False
+## without a fish at the place.
+func _node_costs(spawner: FishSpawner) -> bool:
 	spawner.set_physics_process(false)
 	var fish: Array = spawner.fishes.values().filter(func(body: Variant) -> bool: return FishSpawner.alive(body))
+	if fish.is_empty():
+		print("BENCH FISH: CHECK FAILED, no fish swims here (--at=)")
+		return false
 	for body: Variant in fish:
 		(body as Fish).set_physics_process(false)
 		(body as Fish).set_process(false)
@@ -480,15 +489,20 @@ func _node_costs(spawner: FishSpawner) -> void:
 	var lines := []
 	for label: String in costs: lines.append("%s %.3f" % [label,float(costs[label])-(0.0 if label=="an empty call (the loop)" else empty_us)])
 	print("BENCH FISH COSTS: %d fish x %d rounds; us a call less the loop's: %s" % [fish.size(),COST_ROUNDS,"; ".join(lines)])
+	return true
 
 ## What a fish's reads are made of (--read-costs): µs a call at every
 ## fish's place over COST_ROUNDS rounds, each part alone: the tunnel's
 ## span, the water model's liquid, the edits' water, the generator's cell,
 ## its live lava, the whole water level and lava check, and a bed ray's
-## query made anew (with the fish excluded) against one made once.
-func _read_parts(world: GeneratedWorld, spawner: FishSpawner) -> void:
+## query made anew (with the fish excluded) against one made once. False
+## without a fish at the place (nothing to read).
+func _read_parts(world: GeneratedWorld, spawner: FishSpawner) -> bool:
 	spawner.set_physics_process(false)
 	var fish: Array = spawner.fishes.values().filter(func(body: Variant) -> bool: return FishSpawner.alive(body))
+	if fish.is_empty():
+		print("BENCH FISH: CHECK FAILED, no fish swims here (--at=)")
+		return false
 	for body: Variant in fish:
 		(body as Fish).set_physics_process(false)
 		(body as Fish).set_process(false)
@@ -530,6 +544,81 @@ func _read_parts(world: GeneratedWorld, spawner: FishSpawner) -> void:
 	var lines := []
 	for label: String in costs: lines.append("%s %.3f" % [label,float(costs[label])-(0.0 if label=="an empty call (the loop)" else empty_us)])
 	print("BENCH FISH READS: %d fish places x %d rounds; us a call less the loop's: %s" % [places.size(),COST_ROUNDS,"; ".join(lines)])
+	return true
+
+## What a fish's slide costs (--slide-costs), µs a call over COST_ROUNDS
+## rounds of every fish held still, each moved a swim tick's way along its
+## facing and put back: its node's move_and_slide, and a motion test of a
+## body of its own made in the physics server (its sphere, the walls' mask,
+## no node; one test when nothing is hit) with the putting back timed alone.
+## False without a fish at the place (nothing to slide).
+func _slide_costs(spawner: FishSpawner) -> bool:
+	spawner.set_physics_process(false)
+	var fish: Array = spawner.fishes.values().filter(func(body: Variant) -> bool: return FishSpawner.alive(body))
+	if fish.is_empty():
+		print("BENCH FISH: CHECK FAILED, no fish swims here (--at=)")
+		return false
+	for body: Variant in fish:
+		(body as Fish).set_physics_process(false)
+		(body as Fish).set_process(false)
+	await physics_frame
+	var delta := 1.0/float(Engine.physics_ticks_per_second)
+	var space := (fish[0] as Fish).get_world_3d().space
+	var bodies: Array[RID] = []
+	var shapes: Array[RID] = []
+	for body: Variant in fish:
+		var one := body as Fish
+		var shape := PhysicsServer3D.sphere_shape_create()
+		PhysicsServer3D.shape_set_data(shape,maxf(one.swim.back(),one.swim.belly()))
+		var made := PhysicsServer3D.body_create()
+		PhysicsServer3D.body_set_mode(made,PhysicsServer3D.BODY_MODE_KINEMATIC)
+		PhysicsServer3D.body_add_shape(made,shape)
+		PhysicsServer3D.body_set_collision_layer(made,0)
+		PhysicsServer3D.body_set_collision_mask(made,FishSwim.WALL_MASK)
+		PhysicsServer3D.body_set_space(made,space)
+		PhysicsServer3D.body_set_state(made,PhysicsServer3D.BODY_STATE_TRANSFORM,one.global_transform)
+		bodies.append(made)
+		shapes.append(shape)
+	await physics_frame
+	var params := PhysicsTestMotionParameters3D.new()
+	params.recovery_as_collision = true
+	var result := PhysicsTestMotionResult3D.new()
+	var calls := fish.size()*COST_ROUNDS
+	var costs := {}
+	var hits := [0]
+	var from := Time.get_ticks_usec()
+	for round_index in range(COST_ROUNDS):
+		for body: Variant in fish:
+			var one := body as Fish
+			var at := one.global_position
+			one.global_position = at
+	costs["putting a node back"] = float(Time.get_ticks_usec()-from)/float(calls)
+	from = Time.get_ticks_usec()
+	for round_index in range(COST_ROUNDS):
+		for body: Variant in fish:
+			var one := body as Fish
+			var at := one.global_position
+			one.velocity = one.swim.forward()*one.swim.pace_of(FishSwim.SWIM)
+			one.move_and_slide()
+			one.global_position = at
+	costs["move_and_slide and putting back"] = float(Time.get_ticks_usec()-from)/float(calls)
+	from = Time.get_ticks_usec()
+	for round_index in range(COST_ROUNDS):
+		for index in range(fish.size()):
+			var one := fish[index] as Fish
+			var place := one.global_transform
+			params.from = place
+			params.motion = one.swim.forward()*one.swim.pace_of(FishSwim.SWIM)*delta
+			if PhysicsServer3D.body_test_motion(bodies[index],params,result): hits[0] += 1
+			else: place.origin += params.motion
+	costs["a server body's motion test"] = float(Time.get_ticks_usec()-from)/float(calls)
+	for index in range(bodies.size()):
+		PhysicsServer3D.free_rid(bodies[index])
+		PhysicsServer3D.free_rid(shapes[index])
+	var lines := []
+	for label: String in costs: lines.append("%s %.3f" % [label,float(costs[label])])
+	print("BENCH FISH SLIDE: %d fish x %d rounds (%d tests hit a wall); us a call: %s" % [fish.size(),COST_ROUNDS,hits[0],"; ".join(lines)])
+	return true
 
 ## A state of the node split: their pictures shown or hidden, their ticks
 ## and frames run or held.

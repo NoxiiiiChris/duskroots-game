@@ -221,6 +221,33 @@ parts 0.85 (0.78 to 0.91), unsplit 0.82; 4.4 µs a fish tick saved (2.9 to
 7.4). The parts alike read 0.89 to 1.00 of before (as in the native A/B,
 cause not found).
 
+## Package 3 paused; the real play readings (2026-10-29)
+
+`bench_fish.gd --slide-costs` (lake world, 120 fish, two runs): a node's
+`move_and_slide` about 1.45 µs (1.64 to 1.67 with putting the node back,
+0.20), a motion test of a body made in the physics server, no node, 1.50
+to 1.59 (no fish hit a wall): the slide without a node costs the same.
+With that, package 3 takes away about 2 µs of node calls a fish tick
+(derived) and the nodes' presence; the user asked what would really help
+and picked a real reading first: package 3 rests.
+
+`measure_play.gd` (new option `--seed=`), release template
+(`godot.release_paths`), display awake, uncapped, 60 s each
+(`~/godot-build/readings/2026-10-29/fish_2026-10-29_*`):
+
+| | fps mean | median frame | 1 % low | 0.1 % low | max frame |
+|---|---|---|---|---|---|
+| lake world, standing at the lake (about 120 fish) | 182 | 4.4 ms | 104 | 98 | 10.5 ms |
+| lake world, walking | 148 | 6.2 ms | 59 | 31 | 73 ms |
+| seed 1, walking | 193 | 4.5 ms | 76 | 49 | 32 ms |
+
+No frame over 16.7 ms standing at the lake: the fish are no longer the
+problem there. Walking, the four slowest frames are render spikes (63.8,
+39.7, 26.8, 23.2 ms of render) with no new chunk, texture or creature in
+them; the next frames (19 to 21 ms) carry the physics tick's scripts (4.4
+to 6.9 ms), process scripts up to 9 ms and a world step up to 4.5 ms
+together; the GPU was 82 to 95 % busy.
+
 ## Open
 
 - Settled 2026-10-29: a glowing fish's glow and halo were white
