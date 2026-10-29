@@ -14,6 +14,7 @@ test, then the alpha release (Steam Playtest app, date open).
 - Rifthollow: 31 clips plus the movement batch (wade, trudge, stagger,
   knockback, death, respawn, swim, the way through a rift); planned locomotion; runtime v6 (cast clips, hold walk, hand anchors).
 - World contact for every actor: `ActorContact`, `Footfalls`, `WorldImpacts`, `BlowHold`.
+- Flight with the rift wings (movement package III, `plan/flight.md`), in `main` since 2026-10-29: `PlayerFlight` behind `--rift-wings` (story unlock in A7.5, co-op with A5, fast travel as A5.5's last package), own clips in Rifthollow v8, wing sounds, dive key Ctrl / pad LT.
 - Locomotion rework, complete (2026-10-09): foundation, Moosling, Rifthollow, Fadenfuchs,
   Kiesel-Molch, Glutkäfer, Eisschnepfe, Slime (hops by a gait table, gel spit, v4;
   forms by element: sprout, magma, puddle, halo with a glow shader and real light).

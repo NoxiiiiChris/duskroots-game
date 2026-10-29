@@ -75,6 +75,8 @@ const DOWN_S := 20.0
 const HEALTH_TOLERANCE := 0.5
 ## The camera aims at least this far under the flying figure (m) at DIVE_HEIGHT.
 const CAMERA_UNDER := 2.0
+## Seconds the controls are off in flight (the map or a menu open).
+const MENU_S := 0.5
 ## Drawn frames the lightning is given to see a part change, and to open
 ## and hold.
 const LOOK_FRAMES := 4
@@ -318,6 +320,17 @@ func _check_hold_and_speed() -> void:
 	check(absf(_spent-from-want)<=want*DRAIN_TOLERANCE+ENERGY_TOLERANCE*0.5,"the flight drains %.2f rift energy in %.2f s (%.2f)" % [want,seconds,_spent-from])
 	check(not sink.is_empty() and absf(sink.min()-PlayerFlight.SINK_SPEED)<SINK_TOLERANCE and absf(sink.max()-PlayerFlight.SINK_SPEED)<SINK_TOLERANCE,"spread wings sink at %.1f m/s (%s..%s)" % [PlayerFlight.SINK_SPEED,sink.min(),sink.max()])
 	check(_shows(PlayerFlight.HOLD_CLIP),"the held key shows the hold clip (%s)" % player.visual.animation)
+	# The map or a menu open (controls off): the wings hold and it sinks on.
+	player.controls_enabled = false
+	await _ticks(_count(MENU_S))
+	check(player.flight.active and player.flight.spread() and player.velocity.y<0.0,"with the map or a menu open the wings stay spread and it sinks on (user 2026-10-29)")
+	player.controls_enabled = true
+	# The pad's dive (LT) is the tool's second button: in flight the tool leaves it.
+	check(InputMap.event_is_action(_trigger_left(),PlayerIntent.DIVE) and InputMap.event_is_action(_trigger_left(),"tool_second"),"LT is the pad's dive")
+	var input := RiftToolInput.new(RiftTool.new())
+	input.tool.app = app
+	check(not input.handle(_trigger_left()),"in flight the tool leaves LT to the dive")
+	input.tool.free()
 	await _ticks(_count(CAMERA_EASE_S))
 	var y: float = player.global_position.y
 	check(app.focus.y<y-CAMERA_UNDER,"in flight the camera aims under the figure (focus %.2f, figure %.2f)" % [app.focus.y,y])
@@ -677,6 +690,13 @@ func _push_jump() -> void:
 	event.pressed = true
 	root.push_input(event)
 	Input.action_press("jump")
+
+## The pad's left trigger pulled.
+func _trigger_left() -> InputEventJoypadMotion:
+	var motion := InputEventJoypadMotion.new()
+	motion.axis = JOY_AXIS_TRIGGER_LEFT
+	motion.axis_value = 1.0
+	return motion
 
 ## Whether the figure shows `state` (a clip without its facing).
 func _shows(state: String) -> bool:

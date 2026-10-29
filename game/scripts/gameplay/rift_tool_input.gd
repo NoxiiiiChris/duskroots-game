@@ -29,6 +29,12 @@ var back_fired := false
 func _init(owner_tool: RiftTool) -> void:
 	tool = owner_tool
 
+## The player flies on the rift wings (PlayerFlight).
+func _flying() -> bool:
+	var player: Variant = tool.app.get("player") if tool.app!=null else null
+	var flyer: Variant = (player as Object).get("flight") if player is Object else null
+	return flyer is PlayerFlight and (flyer as PlayerFlight).active
+
 ## Reads one input event of the active tool; true when the tool used it.
 func handle(event: InputEvent) -> bool:
 	if event is InputEventMouseMotion: tool.pad = false
@@ -43,6 +49,10 @@ func handle(event: InputEvent) -> bool:
 	elif tool.hold.active() and (event.is_action_pressed("menu") or event.is_action_pressed("tool_cancel")):
 		# A hold breaking cell after cell ends; what broke stays broken.
 		tool.end_break()
+	elif event.is_action("tool_second") and not second_held and _flying():
+		# In flight the second button is the pad's dive (LT, fly_dive; user
+		# 2026-10-29): the resting tool leaves it alone, without a note.
+		handled = false
 	elif event.is_action_released("tool_second") and second_held:
 		second_held = false
 		if tool.terrain_mode(): tool.end_break()

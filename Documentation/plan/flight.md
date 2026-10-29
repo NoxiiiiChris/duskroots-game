@@ -141,25 +141,39 @@ capture fault). Answers:
 | Sounds | **Own wing sounds** (rift electric and air): `sfx_ply_wings_open` 4, `_loop` 1 (15 s), `_close` 4, `_beat` 6, `_fold` 4, `_land` 4, all approved; the lightning plays open, loop and the tear when the flight opened it (silent closing when the wings fold or land: the poses sound those) |
 | Marker | **The contact shadow full and strong in flight** (it follows as on the ground, never shrinking or fading), down to the flight's ray reach |
 
+### 4.4 The open points settled before the merge (user 2026-10-29)
+
+| Topic | Decision |
+|---|---|
+| The pad's dive | **LT** held (also the tool's second button; in flight the resting tool leaves it to the dive, `RiftToolInput`). Chosen over B, R3 and Y |
+| Map or menu in flight | **The wings stay spread**: while the map or a panel that leaves the world running is open (controls off), the body sinks on and the energy drains; no dive meanwhile. A pause that stops the world (the single player's pause menu) holds the flight as it holds everything. Chosen over ending the flight with the free catch and over travelling out of a flight |
+| Where the wings awaken | **A silent rift on a peak**: its energy passes into the wings. **Every world places one, guaranteed, on a high peak within reach of the start** (about 300 to 600 m); it stays passable, only its glow is out. Chosen over a rune gate on the highest plateau, star traces of an Ancient, the nearest high silent rift and several peak rifts |
+| The quest's way | **A villager's tale and traces**: a villager tells of lights on the peak, traces (carvings, rift sparks) lead on; no markers, as the other loose story quests (story.md §1.2). Chosen over traces alone and the tale alone |
+| Other players | **With A5**: the flight's state (wings, poses, sounds) reaches the other players and the server's movement plausibility knows its speed, height limit and energy. Chosen over the look only with the fast travel |
+| Fast travel: choosing | **Clicking a target on the map** (M; an activated rune gate or the own core), then confirming. Chosen over a list at a rune gate and over both |
+| Fast travel: discovered | **A rune gate counts once activated at it with E** (it lights up and stays a target on the map), per player. Chosen over seen within the 40 m radius and over walked through |
+| Fast travel: arrival | **On the paved plaza in front of the gate** (beside the core for the core), from above on the wings. Chosen over stepping out of the gate and over a free spot round it |
+| Fast travel: what others see | **The wings and a rift light column** (rift turquoise, with a real light): take-off, the column, the arrival's column, the landing from above. Chosen over the wings alone and over a rift opening |
+| Fast travel: from where | **From the ground only** (outdoors, a full pool, no enemy near, §1) |
+| Fast travel in the roadmap | **The last package of A5.5** (the map is its choice); open by the test switch until the story quest of A7.5 unlocks the wings. Chosen over a phase of its own and over A7.5 |
+
 ## 5. Later packages
 
-- **Flight look**: built 2026-10-29 (§4.3); open: the player's packed 6s
-  sheets (the whole runtime, not the flight alone).
-- **Fast travel** (with or after A5.5): picking a rune gate or the core on
-  the map, the rift jump with the loading ring, the arrival from above, the
-  host's checks (destination discovered, full pool, outdoors, no enemy near),
-  each player alone.
-- **Unlock**: the story quest to a high place (with the story quests).
+- **A5**: the flight's state for the other players and the server's
+  movement plausibility (speed, height limit, energy, the dive, the catch).
+- **A4.82**: `PlayerFlight.below_ground` counts the underworld.
+- **A5.5, last package**: the fast travel (§4.4).
+- **A7.5**: the story quest to the silent peak rift, its guaranteed place
+  in the world generation, the unlock of the wings and the fast travel
+  (`MovementUnlocks.flight`, saved with the player then).
+- **Player sheets**: the player's packed 6s sheets (the whole runtime, not
+  the flight alone).
 - **Streaming**: whether chunks keep up at 6 m/s is read on the dev test;
   numbers are measured once before the alpha release
   ([performance-directive.md](performance-directive.md)).
 
 ## 6. Open
 
-- The story quest's place and its tale.
-- The fast travel's map interaction, the arrival spot at a rune gate, and
-  what other players see of a take-off and an arrival.
-- The dive key's gamepad button.
-- The co-op side: the server's movement plausibility (A5) must know the
-  flight's speed, height limit and energy; the flight's state is not yet
-  sent to other players (neither is the glide's).
+Nothing of the concept; the details of each later package (the light
+column's look, the quest's texts, the peak rift's look) are asked at its
+start.

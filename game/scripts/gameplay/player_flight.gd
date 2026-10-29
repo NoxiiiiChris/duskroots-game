@@ -167,8 +167,11 @@ func update(delta: float) -> void:
 	_read_ground()
 	# The dive key held folds the wings; let go, they open by themselves at no
 	# cost (user 2026-10-29 after the second play test).
-	if not player.intent.dive_held: _caught = false
-	var diving: bool = player.intent.dive_held and not _caught
+	# The map or a menu open (controls off): the wings stay spread and the body
+	# sinks on (user 2026-10-29); no dive meanwhile.
+	var dive_down: bool = player.intent.dive_held and player.controls_enabled
+	if not dive_down: _caught = false
+	var diving: bool = dive_down and not _caught
 	if diving and not folded:
 		folded = true
 		_folded_time = 0.0
@@ -315,10 +318,11 @@ func _may() -> bool:
 	return true
 
 ## What ends a running flight: the ground, water, a staggering blow, coming
-## under ground, a body taken by something else, or the unlock gone.
+## under ground, a body taken by something else, or the unlock gone (not the
+## map or a menu: the wings hold the body while they are open).
 func _ends() -> bool:
 	var unlocks: MovementUnlocks = player.unlocks
-	if unlocks==null or not unlocks.flight or not player.controls_enabled: return true
+	if unlocks==null or not unlocks.flight: return true
 	if player.grounded() or player.swim.active or _in_water() or player.status.staggered: return true
 	if player.action_locked or player.sitting or player.scripted: return true
 	if player.ledge.active() or player.unstuck.hopping() or player.fate.active(): return true
