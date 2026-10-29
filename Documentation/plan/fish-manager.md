@@ -356,6 +356,40 @@ binding for the build** (each point checked in the code):
   changes on, walls at angles and corners), compared after; retire tested
   with a school, a hunt, a health bar and the rest loop.
 
+## Package 3 build state and step 2's plan (2026-10-29)
+
+Built: the reference trace (`52d3aa40d`, `test_fish_trace.gd`, 111 checks);
+step 1 (`b46376128`): the rules typed on `FishBody`, `Fish` its adapter,
+the trace unchanged. Step 2, in three parts:
+
+- 2a `FishMover`: a server body (kinematic sphere, layer 0, `WALL_MASK`)
+  moved by `body_test_motion` exactly as floating `move_and_slide` (six
+  slides, margin 0.001, recovery as collision, the deepest collision's
+  normal, the stop under 15 degrees plus 0.01 rad with short travel taken
+  back, the first slide normalised to the motion left, later ones
+  projected, a stop against the velocity, the velocity kept; SimTiers'
+  span scaling as `Creature.slide`); a parity test of a CharacterBody3D
+  twin at walls, corners, a wedge, a slope, a pillar, around the stop
+  angle, at rest in contact, overlapping, spans 1 and 3.
+- 2b SimTiers places data subjects (registered by the manager) beside
+  its nodes, one placement and one slot each, node-only parts for nodes
+  only, a data subject fighting when its node anchor is engaged.
+- 2c the data path behind `--fish-data` until its tests pass (then the
+  default, the node path behind a switch until the user's acceptance):
+  the spawner makes bodies (the library, tables, spec, swim, mover, mind,
+  look as `Fish._ready` does, the export's passes made once per export,
+  the depth radius from the sphere), a ticker as the spawner's last child
+  ticks them in spawn order (SimTiers.step, mind, swim), a picture per
+  body under the names the flock reads off a sprite (frames, animation,
+  frame, offset by the pivot per facing, pixel size, scale, position), the
+  flock drawing nodes and bodies alike; `FishBody` reaches the tree
+  through the spawner for lookups (world, space, footfalls, sounds,
+  camera) and asks the manager for a node anchor only when it needs one
+  (a glow light, the rest loop); retire takes a body out of the ticker,
+  the flock, the tiers, frees its mover body, stops its loop and light.
+  Proof: the reference trace on the data path within its tolerance, the
+  fish tests on both paths.
+
 ## Open
 
 - Settled 2026-10-29: a glowing fish's glow and halo were white

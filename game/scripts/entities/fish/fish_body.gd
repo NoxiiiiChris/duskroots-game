@@ -59,6 +59,12 @@ var vitals: FishVitals
 var flock: FishFlock
 var creature_look: CreatureLook
 var entity: Entity
+## What SimTiers reads of a subject besides: the height its bar and bubble stand
+## over (m; 0: SimTiers takes DEFAULT_HEAD_M), its kind's traits (null: none),
+## and its place in the tiers (SimTiers writes it; null: full rate).
+var head := 0.0
+var spec: CreatureSpec
+var sim_tier: SimTiers.Placement
 
 ## Shows `pose` of `clip` for the facing now: (clip: String, pose: int).
 var posed: Callable
@@ -103,6 +109,10 @@ func sim_group() -> Object:
 
 func sim_full() -> bool:
 	return swim!=null and (swim.jump!=FishSwim.Jump.NONE or swim.snapping)
+
+## It keeps the world's beat, as a fish does: its poses step on it.
+func sim_keeps_beat() -> bool:
+	return true
 
 ## Whether it is a fish still in the water: not retired and not going (its
 ## node queued to be freed), as FishSpawner.alive reads a fish.

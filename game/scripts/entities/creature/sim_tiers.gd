@@ -15,6 +15,13 @@ extends Node
 ## ticks at the middle rate on screen too. The members of one group
 ## (Creature.sim_group: a fish school, a moth swarm) take the tier of the
 ## most active of them and one slot, so they keep in step.
+## A subject is a Creature node (it joins by its group) or a data subject (a
+## FishBody: no node, kept by its manager, joined with `join_data`): both are
+## duck-typed, a data subject has the same members and `alive` and `node` (the
+## node that stands for it, which MobBars keys its fight by) besides. What
+## only a node has (its physics interpolation, its picture's offset) is done
+## for nodes alone; a data subject gets the same Placement (from, ticked,
+## span, tier) and its drawer eases its picture itself (FishFlock).
 ##
 ## A creature asks at the top of its tick (step). Fail-safe: one this node
 ## has not placed in this tick, one in a world without it, and every one in a
@@ -27,6 +34,8 @@ extends Node
 enum Tier {NEAR,MIDDLE,FROZEN}
 
 const GROUP := &"sim_tiered"
+## The group of this node itself, so any node of the world finds it (of).
+const NODE_GROUP := &"sim_tiers"
 const NODE_NAME := "SimTiers"
 ## The radii on the ground (m, user 2026-10-26: near the picture at the
 ## default zoom with its corners, middle to three chunks), the way past a
@@ -78,16 +87,19 @@ static var keep_beat := not (BEAT_OFF_SWITCH in OS.get_cmdline_user_args())
 ## Where the players stand whose distance sets the tiers (a host's every
 ## player; none: everything at full rate).
 var viewers: Callable = func() -> Array: return []
-## Creature instance id -> its Placement; the ids whose picture is eased or
-## its offset still fading (_process looks at those alone).
+## Subject instance id -> its Placement; the ids of creature nodes whose
+## picture is eased or its offset still fading (_process looks at those alone).
 var _placed := {}
 var _moving := {}
+## Instance id -> the data subjects joined (join_data) and not yet left or
+## retired. The registry holds the subject; a node is never in it.
+var _data := {}
 ## Group instance id -> its slot and its members placed; the next slot handed out.
 var _group_slots := {}
 var _group_members := {}
 var _next_slot := 0
 
-## A creature's place in the tiers, renewed every DECIDE_EVERY physics ticks.
+## A subject's place in the tiers, renewed every DECIDE_EVERY physics ticks.
 class Placement extends RefCounted:
 	var tier := Tier.NEAR
 	var slot := 0
@@ -105,6 +117,9 @@ class Placement extends RefCounted:
 	var base := Vector2.ZERO
 	var based := false
 
+func _init() -> void:
+	add_to_group(NODE_GROUP)
+
 static func create(owner_viewers: Callable) -> SimTiers:
 	var tiers := SimTiers.new()
 	tiers.name = NODE_NAME
@@ -113,17 +128,43 @@ static func create(owner_viewers: Callable) -> SimTiers:
 	return tiers
 
 ## `body` is tiered from now (ActorContact.enter: every creature comes into
-## the world there); anything not a Creature is not.
+## the world there); anything not a Creature is not (a data subject joins with
+## `join_data`).
 static func join(body: Node) -> void:
 	if body is Creature: body.add_to_group(GROUP)
 
-## The delta `creature` ticks with now (call it at the top of its tick, and
-## its parts with their own tick, a slime's brain, with their creature):
-## `delta` at full rate, MIDDLE_EVERY of them in its slot (the ticks since
-## its last, at most that many), 0 when it does not tick this physics frame.
-## A creature not placed within DECIDE_EVERY ticks ticks at full rate.
-static func step(creature: Creature, delta: float) -> float:
-	var placed: Placement = creature.sim_tier
+## The SimTiers of the world `from` is in (the app gives each world its own,
+## beside its flock), null without one (a world with none runs every subject
+## at full rate, never by another world's). A node outside any world (a
+## test's) finds the first in the tree.
+static func of(from: Node) -> SimTiers:
+	if from==null or not from.is_inside_tree(): return null
+	var world := WorldRoot.of(from)
+	if world!=null: return world.get_node_or_null(NODE_NAME) as SimTiers
+	return from.get_tree().get_first_node_in_group(NODE_GROUP) as SimTiers
+
+## A data subject is placed from now, until it leaves or its `alive` is false.
+## It is no Node (a Creature node, or a node standing for the subject, joins
+## by `join`: one placement and one slot per subject).
+func join_data(subject: Object) -> void:
+	if not is_instance_valid(subject) or subject is Node: return
+	_data[subject.get_instance_id()] = subject
+
+## A data subject is placed no more: its placement, its group's share of the
+## slots and its `sim_tier` go (it ticks at full rate again).
+func leave_data(subject: Object) -> void:
+	if not is_instance_valid(subject) or not _data.erase(subject.get_instance_id()): return
+	_unplace(subject.get_instance_id())
+	subject.sim_tier = null
+
+## The delta `subject` (a Creature or a data subject) ticks with now (call it
+## at the top of its tick, and its parts with their own tick, a slime's brain,
+## with their creature): `delta` at full rate, MIDDLE_EVERY of them in its
+## slot (the ticks since its last, at most that many), 0 when it does not tick
+## this physics frame. A subject not placed within DECIDE_EVERY ticks ticks at
+## full rate.
+static func step(subject: Object, delta: float) -> float:
+	var placed: Placement = subject.sim_tier
 	var frame := Engine.get_physics_frames()
 	if placed==null or placed.placed<0 or frame-placed.placed>=DECIDE_EVERY or placed.tier==Tier.NEAR:
 		if placed!=null:
@@ -135,12 +176,12 @@ static func step(creature: Creature, delta: float) -> float:
 	if (frame+placed.slot)%MIDDLE_EVERY!=0: return 0.0
 	placed.span = clampi(frame-placed.ticked,1,MIDDLE_EVERY)
 	placed.ticked = frame
-	placed.from = creature.global_position
+	placed.from = subject.global_position
 	return delta*float(placed.span)
 
-## The physics ticks `creature`'s current tick stands for (1 at full rate).
-static func span_of(creature: Creature) -> int:
-	var placed: Placement = creature.sim_tier
+## The physics ticks `subject`'s current tick stands for (1 at full rate).
+static func span_of(subject: Object) -> int:
+	var placed: Placement = subject.sim_tier
 	return placed.span if placed!=null and placed.ticked==Engine.get_physics_frames() else 1
 
 func _physics_process(_delta: float) -> void:
@@ -148,29 +189,23 @@ func _physics_process(_delta: float) -> void:
 		if not _placed.is_empty(): _release_all()
 		return
 	var frame := Engine.get_physics_frames()
-	# The creatures due: a new one at once, the others in their slot.
-	var due: Array[Creature] = []
+	# The subjects due: a new one at once, the others in their slot.
+	var due: Array[Object] = []
 	var seen := {}
 	for node: Node in get_tree().get_nodes_in_group(GROUP):
 		var creature := node as Creature
 		if creature==null or not creature.is_inside_tree() or creature.is_queued_for_deletion(): continue
-		var id := creature.get_instance_id()
-		seen[id] = true
-		var placed: Placement = _placed.get(id)
-		if placed==null:
-			placed = Placement.new()
-			placed.ticked = frame-1
-			_placed[id] = placed
-			creature.sim_tier = placed
-			due.append(creature)
-		elif (frame+placed.slot)%DECIDE_EVERY==0 or frame-placed.placed>=DECIDE_EVERY:
-			due.append(creature)
+		_consider(creature,frame,seen,due)
+	for id: int in _data.keys():
+		var subject: Object = _data[id]
+		if is_instance_valid(subject) and subject.alive:
+			_consider(subject,frame,seen,due)
+			continue
+		# Retired (or freed): out of the registry, its placement goes below.
+		_data.erase(id)
+		if is_instance_valid(subject): subject.sim_tier = null
 	for id: int in _placed.keys():
-		if seen.has(id): continue
-		var gone: Placement = _placed[id]
-		if gone.group!=0: _leave(gone.group)
-		_placed.erase(id)
-		_moving.erase(id)
+		if not seen.has(id): _unplace(id)
 	if due.is_empty(): return
 	var players: Array = viewers.call()
 	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
@@ -179,20 +214,46 @@ func _physics_process(_delta: float) -> void:
 	# Each one's own tier, then its group's: the most active member's.
 	var own := {}
 	var groups := {}
-	for creature: Creature in due:
-		var placed: Placement = creature.sim_tier
-		_regroup(creature,placed)
-		var tier := _tier_of(creature,placed.tier,players,camera,fighting)
-		own[creature] = tier
+	for subject: Object in due:
+		var placed: Placement = subject.sim_tier
+		_regroup(subject,placed)
+		var tier := _tier_of(subject,placed.tier,players,camera,fighting)
+		own[subject] = tier
 		if placed.group!=0: groups[placed.group] = mini(int(groups.get(placed.group,Tier.FROZEN)),tier)
-	for creature: Creature in due:
-		var placed: Placement = creature.sim_tier
-		var tier: int = groups[placed.group] if placed.group!=0 else own[creature]
-		if tier==Tier.MIDDLE and placed.tier!=Tier.MIDDLE: placed.from = creature.global_position
-		if (tier==Tier.MIDDLE)!=(placed.tier==Tier.MIDDLE): _drawn_by(creature,tier)
+	for subject: Object in due:
+		var placed: Placement = subject.sim_tier
+		var tier: int = groups[placed.group] if placed.group!=0 else own[subject]
+		if tier==Tier.MIDDLE and placed.tier!=Tier.MIDDLE: placed.from = subject.global_position
+		# What only a creature node has: its interpolation mode and its picture's offset.
+		var creature := subject as Creature
+		if creature!=null and (tier==Tier.MIDDLE)!=(placed.tier==Tier.MIDDLE): _drawn_by(creature,tier)
 		placed.tier = tier
 		placed.placed = frame
-		if tier==Tier.MIDDLE or placed.offset!=Vector3.ZERO: _moving[creature.get_instance_id()] = true
+		if creature!=null and (tier==Tier.MIDDLE or placed.offset!=Vector3.ZERO): _moving[creature.get_instance_id()] = true
+
+## Marks `subject` (not retired, in the tree if a node) as seen this tick, gives
+## a new one its placement, and lists it in `due` when it is to be placed now.
+func _consider(subject: Object, frame: int, seen: Dictionary, due: Array[Object]) -> void:
+	var id := subject.get_instance_id()
+	seen[id] = true
+	var placed: Placement = _placed.get(id)
+	if placed==null:
+		placed = Placement.new()
+		placed.ticked = frame-1
+		_placed[id] = placed
+		subject.sim_tier = placed
+		due.append(subject)
+	elif (frame+placed.slot)%DECIDE_EVERY==0 or frame-placed.placed>=DECIDE_EVERY:
+		due.append(subject)
+
+## The placement under `id` is gone with its subject: its share of its group's
+## slot too.
+func _unplace(id: int) -> void:
+	var gone: Placement = _placed.get(id)
+	if gone==null: return
+	if gone.group!=0: _leave(gone.group)
+	_placed.erase(id)
+	_moving.erase(id)
 
 ## Each frame: a middle creature's picture between where its last tick began
 ## and where it stands, a picture's offset left fading out (the others have
@@ -216,11 +277,11 @@ func _process(delta: float) -> void:
 		_show(creature,placed)
 		if placed.tier!=Tier.MIDDLE and placed.offset==Vector3.ZERO: _moving.erase(id)
 
-## `creature`'s group now (Creature.sim_group) and its slot: its group's, or
-## one of its own.
-func _regroup(creature: Creature, placed: Placement) -> void:
-	var group := creature.sim_group()
-	var key := group.get_instance_id() if group!=null else 0
+## `subject`'s group now (sim_group) and its slot: its group's, or one of its
+## own.
+func _regroup(subject: Object, placed: Placement) -> void:
+	var group: Object = subject.sim_group()
+	var key: int = group.get_instance_id() if group!=null else 0
 	if placed.slotted and key==placed.group: return
 	if placed.group!=0: _leave(placed.group)
 	placed.group = key
@@ -237,25 +298,34 @@ func _leave(key: int) -> void:
 	_group_members.erase(key)
 	_group_slots.erase(key)
 
-## The tier `creature` (now in `was`) takes by itself.
-func _tier_of(creature: Creature, was: int, players: Array, camera: Camera3D, fighting: Dictionary) -> int:
-	if players.is_empty() or full_rate(creature,fighting): return Tier.NEAR
-	var at := creature.global_position
+## The tier `subject` (now in `was`) takes by itself.
+func _tier_of(subject: Object, was: int, players: Array, camera: Camera3D, fighting: Dictionary) -> int:
+	if players.is_empty() or full_rate(subject,fighting): return Tier.NEAR
+	var at: Vector3 = subject.global_position
 	var nearest := INF
 	for player: Vector3 in players: nearest = minf(nearest,Vector2(at.x-player.x,at.z-player.z).length())
-	var beat := keep_beat and creature.sim_keeps_beat() and nearest>BEAT_NEAR_M+(HYSTERESIS_M if was==Tier.NEAR else 0.0)
-	if camera!=null and on_screen(camera,at,creature.head if creature.head>0.0 else DEFAULT_HEAD_M): return Tier.MIDDLE if beat else Tier.NEAR
+	var beat: bool = keep_beat and subject.sim_keeps_beat() and nearest>BEAT_NEAR_M+(HYSTERESIS_M if was==Tier.NEAR else 0.0)
+	if camera!=null and on_screen(camera,at,subject.head if subject.head>0.0 else DEFAULT_HEAD_M): return Tier.MIDDLE if beat else Tier.NEAR
 	if nearest<=NEAR_M+(HYSTERESIS_M if was==Tier.NEAR else 0.0): return Tier.MIDDLE if beat else Tier.NEAR
 	if nearest<=MIDDLE_M+(HYSTERESIS_M if was!=Tier.FROZEN else 0.0): return Tier.MIDDLE
 	return Tier.FROZEN
 
-## Whether `creature` runs at full rate whatever its distance: it fights a
-## player (`fighting`: MobBars.engaged), it is a boss, a player's companion,
-## or its kind wants it now.
-static func full_rate(creature: Creature, fighting: Dictionary) -> bool:
-	if fighting.has(creature) or creature.sim_full(): return true
-	if creature.spec!=null and creature.spec.role==CreatureSpec.ROLE_BOSS: return true
-	return creature.entity!=null and creature.entity.faction_id==EnduringVitals.COMPANION
+## Whether `subject` runs at full rate whatever its distance: it fights a
+## player (`fighting`: MobBars.engaged, keyed by nodes: a data subject by the
+## node that stands for it), it is a boss, a player's companion, or its kind
+## wants it now.
+static func full_rate(subject: Object, fighting: Dictionary) -> bool:
+	if fighting.has(subject) or subject.sim_full() or _anchor_fights(subject,fighting): return true
+	if subject.spec!=null and subject.spec.role==CreatureSpec.ROLE_BOSS: return true
+	return subject.entity!=null and subject.entity.faction_id==EnduringVitals.COMPANION
+
+## Whether the node that stands for a data subject (its `node`) is in
+## `fighting`; a node is asked by itself (full_rate). The anchor may be null or
+## gone: it is read as a Variant, so a freed one raises no error.
+static func _anchor_fights(subject: Object, fighting: Dictionary) -> bool:
+	if subject is Node: return false
+	var anchor: Variant = subject.get(&"node")
+	return is_instance_valid(anchor) and fighting.has(anchor)
 
 ## Whether a body at `at` with its head `head` m up shows in `camera`'s
 ## picture (grown by SCREEN_MARGIN).
@@ -291,7 +361,6 @@ func _show(creature: Creature, placed: Placement) -> void:
 		shadow.position.z = placed.offset.z
 	if placed.offset==Vector3.ZERO: placed.based = false
 
-## Every creature back at full rate, its picture where its body stands.
 ## Who draws `creature` between its ticks at `tier`: a middle one's picture
 ## this node eases (_process), its body drawn where its tick left it; at
 ## full rate and frozen the engine draws it between its physics ticks
@@ -300,8 +369,15 @@ static func _drawn_by(creature: Creature, tier: int) -> void:
 	creature.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF if tier==Tier.MIDDLE else Node.PHYSICS_INTERPOLATION_MODE_ON
 	creature.reset_physics_interpolation()
 
+## Every subject back at full rate, a creature's picture where its body
+## stands. A data subject stays joined (it is placed again when the tiers are
+## switched on); only its placement goes.
 func _release_all() -> void:
+	for id: int in _data:
+		var subject: Object = _data[id]
+		if is_instance_valid(subject): subject.sim_tier = null
 	for id: int in _placed:
+		if _data.has(id): continue
 		var creature := instance_from_id(id) as Creature
 		if creature==null or not is_instance_valid(creature): continue
 		var placed: Placement = _placed[id]

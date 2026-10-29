@@ -535,6 +535,9 @@ commands = [
     # and woken, the picture eased with no jump, the exemptions, groups in
     # step, full rate when the tiers are off or gone.
     ('sim-tier-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_sim_tiers.gd']),
+    # The simulation tiers' data subjects (a FishBody's duck type, no node):
+    # placed as a node is, slots shared, the beat, full rate, groups, leaving.
+    ('sim-tier-data-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_sim_tiers_data.gd']),
     # The rescue hop's way (regression, Codex 2026-10-24): a low ceiling
     # flattens it, a wall between rules the place out.
     ('player-unstuck-arc-tests', ['--headless', '--script', 'res://tests/test_player_unstuck_arc.gd']),
