@@ -2930,6 +2930,71 @@
   "loop": false,
   "prio": "P"
  },
+ "sfx_ply_wings_beat": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_beat/sfx_ply_wings_beat_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_beat/sfx_ply_wings_beat_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_beat/sfx_ply_wings_beat_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_beat/sfx_ply_wings_beat_04.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_beat/sfx_ply_wings_beat_05.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_beat/sfx_ply_wings_beat_06.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_wings_close": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_close/sfx_ply_wings_close_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_close/sfx_ply_wings_close_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_close/sfx_ply_wings_close_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_close/sfx_ply_wings_close_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_wings_fold": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_fold/sfx_ply_wings_fold_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_fold/sfx_ply_wings_fold_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_fold/sfx_ply_wings_fold_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_fold/sfx_ply_wings_fold_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_wings_land": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_land/sfx_ply_wings_land_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_land/sfx_ply_wings_land_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_land/sfx_ply_wings_land_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_land/sfx_ply_wings_land_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
+ "sfx_ply_wings_loop": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_loop/sfx_ply_wings_loop_01.ogg"
+  ],
+  "loop": true,
+  "prio": "P"
+ },
+ "sfx_ply_wings_open": {
+  "bus": "SFX",
+  "files": [
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_open/sfx_ply_wings_open_01.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_open/sfx_ply_wings_open_02.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_open/sfx_ply_wings_open_03.ogg",
+   "res://assets/runtime/audio/sfx/sfx_ply_wings_open/sfx_ply_wings_open_04.ogg"
+  ],
+  "loop": false,
+  "prio": "P"
+ },
  "sfx_prop_bump_cactus": {
   "bus": "SFX",
   "files": [

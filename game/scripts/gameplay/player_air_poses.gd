@@ -12,6 +12,11 @@ const AssetCatalog := preload("res://scripts/assets/asset_loader.gd")
 ## The sound each phase of a ledge climb starts with (user 2026-10-25; the
 ## hang has none).
 const LEDGE_SOUNDS := {"grab":&"sfx_ply_ledge_grab","pull":&"sfx_ply_ledge_pull","mantle":&"sfx_ply_ledge_knee"}
+## The flight's sounds at the figure (user 2026-10-29): each paid beat, the
+## wings folding into the dive, the touch-down.
+const BEAT_SOUND := &"sfx_ply_wings_beat"
+const FOLD_SOUND := &"sfx_ply_wings_fold"
+const LAND_SOUND := &"sfx_ply_wings_land"
 
 ## The owning player (player.gd has no class_name, so it stays untyped).
 var player
@@ -20,6 +25,9 @@ var _character := ""
 var _ledge_phase := ""
 # The glide's rift lightning, hung under the player at its first glide.
 var _glide_look: GlideLightning
+# The flight's beats sounded and whether its fold has.
+var _beats_heard := 0
+var _fold_heard := false
 
 func _init(owner: CharacterBody3D, character: String) -> void:
 	player = owner
@@ -93,47 +101,115 @@ func end_ledge() -> void:
 func glide() -> void:
 	_spread(player.glide,1.0)
 
-## The flight (PlayerFlight, user 2026-10-29): the wings' opening and loop
-## as the glide shows them, the loop faster while a beat shows; folded, the
-## dive in the jump's falling pose.
+## The flight (PlayerFlight; its clips: user pose approval 2026-10-29): folded,
+## the dive (the wings laid in, then the held dive); spread, a beat's four
+## poses from its start, else the wings' opening, the landing's flare once the
+## ground is FLARE_HEIGHT under the sinking body, else the hold's loop. The
+## look's lightning follows by itself.
 func flight() -> void:
 	var flyer: PlayerFlight = player.flight
+	if not is_instance_valid(_glide_look): _glide_look = GlideLightning.attach(player)
+	if flyer.beats!=_beats_heard:
+		_beats_heard = flyer.beats
+		_sound(BEAT_SOUND)
+	if flyer.folded!=_fold_heard:
+		_fold_heard = flyer.folded
+		if flyer.folded: _sound(FOLD_SOUND)
 	if flyer.folded:
-		_dive()
+		_timed(PlayerFlight.DIVE_CLIP,flyer.folded_for())
 		return
-	_spread(flyer,PlayerFlight.BEAT_SHOW_SPEED if flyer.beat_shown() else 1.0)
+	if flyer.since_beat<_length(PlayerFlight.BEAT_CLIP):
+		_timed(PlayerFlight.BEAT_CLIP,flyer.since_beat)
+		return
+	if _opening(flyer): return
+	var flare: Dictionary = AssetCatalog.clip_phases("characters",_character,PlayerFlight.LAND_CLIP)
+	if flyer.height<float(flare.get("flare_height_m",0.0)) and player.velocity.y<=0.0:
+		_pose(PlayerFlight.LAND_CLIP,int(flare.get("flare",0)))
+		return
+	_loop(flyer.clip(),1.0)
+
+## The flight's landing after the ground ended it (PlayerFlight.landing): the
+## touch-down's poses; moving on, only the first shows, then locomotion takes
+## over; anything that takes the body (a jump, a strike, a cast, a tool
+## action, a stagger, a seat, water, a glide) ends it at once (Codex
+## 2026-10-29). False once it is over.
+func flight_land(delta: float) -> bool:
+	var flyer: PlayerFlight = player.flight
+	if player.jump_active or player.jump_landing or player.strike.active or player.cast.active or player.action_locked \
+			or player.status.staggered or player.sitting or player.swim.active or player.glide.active:
+		flyer.landing = -1.0
+		return false
+	var clip: String = PlayerFlight.LAND_CLIP+"_"+player.facing
+	var span: Array = AssetCatalog.clip_phases("characters",_character,PlayerFlight.LAND_CLIP).get("touch",[])
+	if span.is_empty() or not player.visual.sprite_frames.has_animation(clip):
+		flyer.landing = -1.0
+		return false
+	if flyer.landing==0.0:
+		_fold_heard = false
+		_sound(LAND_SOUND)
+	flyer.landing += delta
+	var shown := timed_frame(clip,span,flyer.landing)
+	if shown[1] or (player.move_input and flyer.landing>=player.clip_frame_seconds(clip,int(span[0]))):
+		flyer.landing = -1.0
+		return false
+	_pose(PlayerFlight.LAND_CLIP,int(shown[0]))
+	return true
 
 ## An air part's spread look (`part`: PlayerGlide or PlayerFlight, with
 ## clip(), opening() and elapsed): its opening by the time since it opened,
 ## then its loop at `speed`; the look's lightning follows by itself.
 func _spread(part, speed: float) -> void:
 	if not is_instance_valid(_glide_look): _glide_look = GlideLightning.attach(player)
+	if _opening(part): return
+	_loop(part.clip(),speed)
+
+## The part's opening by the time since it opened; false once it is over.
+func _opening(part) -> bool:
 	var opening: String = part.opening()+"_"+player.facing
-	if player.visual.sprite_frames.has_animation(opening):
-		var count: int = player.visual.sprite_frames.get_frame_count(opening)
-		var shown := timed_frame(opening,[0,count-1],part.elapsed)
-		if not shown[1]:
-			if player.visual.animation!=opening:
-				player.visual.animation = opening
-			player.visual.speed_scale = 1.0
-			player.visual.pause()
-			player.visual.set_frame_and_progress(int(shown[0]),0.0)
-			return
-	var held: String = part.clip()+"_"+player.facing
+	if not player.visual.sprite_frames.has_animation(opening): return false
+	var count: int = player.visual.sprite_frames.get_frame_count(opening)
+	var shown := timed_frame(opening,[0,count-1],part.elapsed)
+	if shown[1]: return false
+	_pose(part.opening(),int(shown[0]))
+	return true
+
+## A looping clip played on (`state` without the facing).
+func _loop(state: String, speed: float) -> void:
+	var held: String = state+"_"+player.facing
 	if not player.visual.sprite_frames.has_animation(held): return
 	player.visual.speed_scale = speed
 	if player.visual.animation!=held or not player.visual.is_playing():
 		player.visual.play(held)
 
-## The wings folded: the jump clip's falling pose.
-func _dive() -> void:
-	var clip: String = "jump_"+player.facing
+## A clip's frame by the time into it, its last held after its end.
+func _timed(state: String, elapsed: float) -> void:
+	var clip: String = state+"_"+player.facing
+	if not player.visual.sprite_frames.has_animation(clip): return
+	var count: int = player.visual.sprite_frames.get_frame_count(clip)
+	_pose(state,int(timed_frame(clip,[0,count-1],elapsed)[0]))
+
+## One frame of a clip shown and held (`state` without the facing).
+func _pose(state: String, frame: int) -> void:
+	var clip: String = state+"_"+player.facing
 	if not player.visual.sprite_frames.has_animation(clip): return
 	if player.visual.animation!=clip:
 		player.visual.animation = clip
 	player.visual.speed_scale = 1.0
 	player.visual.pause()
-	player.visual.set_frame_and_progress(int(AssetCatalog.clip_phases("characters",_character,"jump").get("fall_hold",0)),0.0)
+	player.visual.set_frame_and_progress(frame,0.0)
+
+## A sound at the figure.
+func _sound(id: StringName) -> void:
+	var audio := AudioDirector.of(player)
+	if audio!=null: audio.play(id,player.global_position)
+
+## A clip's whole length (s; 0 without it).
+func _length(state: String) -> float:
+	var clip: String = state+"_"+player.facing
+	if not player.visual.sprite_frames.has_animation(clip): return 0.0
+	var seconds := 0.0
+	for index in range(player.visual.sprite_frames.get_frame_count(clip)): seconds += player.clip_frame_seconds(clip,index)
+	return seconds
 
 func fall(delta: float) -> void:
 	var clip: String = "fall_"+player.facing

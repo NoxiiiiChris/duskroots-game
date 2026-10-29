@@ -116,11 +116,32 @@ Named constants of `PlayerFlight`; the user tunes them on the capture.
   a quick release between two beats keeps them spread.
 - Tests: `test_player_flight.gd` (suite row `player-flight-tests`).
 
+### 4.2 Review of the dev test (user 2026-10-29)
+
+Capture `~/Downloads/Inspo/movement/flight_devtest_r1/` (noon and night at
+the player's zoom; the night run lost the window's focus near its end, a
+capture fault). Answers:
+
+| Topic | Decision |
+|---|---|
+| Ground marker | **The contact shadow, full and strong in flight**: it no longer shrinks or fades while the body flies (at about 3 m and up the shrunk, faint shadow was hardly seen). Chosen over a rift ring on the ground and over both |
+| Tunnels | **A tunnel dug into the overworld counts as under ground**: the wings stay shut under its roof, as in caves and the underworld |
+| Start values | **Kept until the user has played the dev test** (`-- --rift-wings`) |
+| Order | **First the flight's own poses and wing sounds, then the marker**; the branch stays unmerged |
+
+### 4.3 Own poses, wing sounds and the marker (user 2026-10-29)
+
+| Topic | Decision and state |
+|---|---|
+| Clips | **Four own clips in eight directions**, added to Rifthollow runtime v8 (no new version; every approved frame pixel-identical): `fly_beat` (4 poses at 100 ms: wings raised, the downstroke, the bottom with the lift, back into the spread), `fly_hold` (4 at 200 ms, more upright than the glide), `fly_dive` (2: folding in, the held dive), `fly_land` (3: the flare from 1 m held until the feet touch, the touch-down, drawn in). The opening stays `glide_wings_in`. **Style neutral** (deutlich and stark hid the raised arms behind the big head on the test sheet `~/Downloads/Inspo/movement/flight_poses_r1/`) |
+| In the game | `PlayerAirPoses.flight()`: folded the dive by the time folded, a paid beat plays the beat from its start, then the opening, the flare once the ground under the sinking body is nearer than the clip's `flare_height_m`, else the hold's loop; `flight_land()` plays the touch-down after the ground ended the flight (`PlayerFlight.landing`), cut short by movement after its first pose. GlideLightning reads the frame the figure shows, so the wings hang on the new poses' hands |
+| Sounds | **Own wing sounds** (rift electric and air): `sfx_ply_wings_open` 4, `_loop` 1 (15 s), `_close` 4, `_beat` 6, `_fold` 4, `_land` 4, all approved; the lightning plays open, loop and the tear when the flight opened it (silent closing when the wings fold or land: the poses sound those) |
+| Marker | **The contact shadow full and strong in flight** (it follows as on the ground, never shrinking or fading), down to the flight's ray reach |
+
 ## 5. Later packages
 
-- **Flight look**: own clips for the beat, a spread hold, take-off and
-  landing through the Blender pipeline (with packed sheets), wing sounds
-  (beat, open, tear) through the audio skill; after the user likes the feel.
+- **Flight look**: built 2026-10-29 (§4.3); open: the player's packed 6s
+  sheets (the whole runtime, not the flight alone).
 - **Fast travel** (with or after A5.5): picking a rune gate or the core on
   the map, the rift jump with the loading ring, the arrival from above, the
   host's checks (destination discovered, full pool, outdoors, no enemy near),
@@ -135,9 +156,6 @@ Named constants of `PlayerFlight`; the user tunes them on the capture.
 - The story quest's place and its tale.
 - The fast travel's map interaction, the arrival spot at a rune gate, and
   what other players see of a take-off and an arrival.
-- The ground marker's final look (the dev test uses the contact shadow).
-- Whether a tunnel dug into the overworld counts as under ground (built so on
-  Codex's finding; the user's decision named caves and the underworld).
 - The co-op side: the server's movement plausibility (A5) must know the
   flight's speed, height limit and energy; the flight's state is not yet
   sent to other players (neither is the glide's).

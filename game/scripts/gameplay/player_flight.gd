@@ -48,14 +48,16 @@ const GROUND_REACH := 40.0
 ## The key let go this long (s) folds the wings: a quick release between
 ## two beats keeps them spread.
 const FOLD_AFTER := 0.3
-## A beat shows the wings' loop this much faster for BEAT_SHOW_SECONDS
-## (one beat of the arms: the loop's four 200 ms poses at 100 ms each).
-const BEAT_SHOW_SPEED := 2.0
-const BEAT_SHOW_SECONDS := 0.4
-## The look the wings show (pose set and GlideLightning): `<CLIP>_<LOOK>_in`
-## opens them, `<CLIP>_<LOOK>` holds them (the glide's wing poses, user
-## 2026-10-27: kept for the flight).
-const CLIP := "glide"
+## The flight's clips (user pose approval 2026-10-29, Rifthollow runtime v8):
+## the glide's wings opening opens them, a beat each paid beat, the hold while
+## the key is held, the dive folded, the landing's flare near the ground and
+## its touch-down. The look the wings show is GlideLightning's "wings".
+const OPEN_CLIP := "glide_wings_in"
+const BEAT_CLIP := "fly_beat"
+const HOLD_CLIP := "fly_hold"
+const DIVE_CLIP := "fly_dive"
+const LAND_CLIP := "fly_land"
+const CLIPS: Array[String] = [OPEN_CLIP,BEAT_CLIP,HOLD_CLIP,DIVE_CLIP,LAND_CLIP]
 const LOOK := "wings"
 ## Slower than this (m/s) the flight has no heading of its own.
 const STILL_SPEED := 0.05
@@ -79,6 +81,9 @@ var folded := false
 var elapsed := 0.0
 ## Seconds since the last beat.
 var since_beat := INF
+## Seconds into the landing shown after the flight met the ground (its
+## touch-down poses, PlayerAirPoses.flight_land); negative: none.
+var landing := -1.0
 ## Flights opened and beats beaten (tests read them).
 var opened := 0
 var beats := 0
@@ -86,8 +91,9 @@ var beats := 0
 ## in reach) and that ground's height (NAN without), read each step in flight.
 var height := INF
 var ground_y := NAN
-# Seconds the jump key has been let go in this flight.
+# Seconds the jump key has been let go in this flight, and the wings folded.
 var _released := 0.0
+var _folded_time := 0.0
 
 func _init(owner: CharacterBody3D) -> void:
 	player = owner
@@ -128,14 +134,20 @@ func update(delta: float) -> void:
 	since_beat += delta
 	if not active: return
 	if _ends() or not player.spend_rift(ENERGY_PER_SECOND*delta):
+		var landed: bool = player.grounded()
 		stop()
+		# Met the ground: the landing's touch-down shows (wings spread or not).
+		if landed: landing = 0.0
 		return
 	elapsed += delta
 	_read_ground()
 	_released = 0.0 if player.intent.jump_held else _released+delta
 	# Let go long enough, the wings fold; only a beat opens them again (press),
 	# the key held after a refused one does not (Codex 2026-10-29).
-	if _released>=FOLD_AFTER: folded = true
+	if folded: _folded_time += delta
+	elif _released>=FOLD_AFTER:
+		folded = true
+		_folded_time = 0.0
 	# The fall counts from here while the wings hold the body.
 	if not folded: player.fall_watch.hold_top()
 
@@ -143,8 +155,10 @@ func update(delta: float) -> void:
 func stop() -> void:
 	active = false
 	folded = false
+	landing = -1.0
 	elapsed = 0.0
 	_released = 0.0
+	_folded_time = 0.0
 	height = INF
 	ground_y = NAN
 
@@ -152,9 +166,10 @@ func stop() -> void:
 func spread() -> bool:
 	return active and not folded
 
-## A beat is shown (the wings' loop plays faster).
-func beat_shown() -> bool:
-	return since_beat<BEAT_SHOW_SECONDS
+## Seconds the wings have been folded (the dive's poses read it; the key held
+## after a refused beat does not restart them, Codex 2026-10-29).
+func folded_for() -> float:
+	return _folded_time if folded else 0.0
 
 ## Step 2 in flight: the ground speed. Its heading turns toward the held
 ## input (`direction`, screen axes) at TURN_DEG_PER_S; its speed comes to
@@ -194,17 +209,19 @@ static func below_ground(in_cave: bool, world: WorldRoot, at: Vector3) -> bool:
 	var generated := world as GeneratedWorld
 	return generated!=null and generated.ground!=null and generated.ground.roofed(at)
 
-## The wings' held clip and their opening (without the facing).
+## The wings' held clip and their opening (without the facing; GlideLightning
+## and the poses read them as they read the glide's).
 func clip() -> String:
-	return CLIP+"_"+look
+	return HOLD_CLIP
 
 func opening() -> String:
-	return clip()+"_in"
+	return OPEN_CLIP
 
 ## The wings open (anew after a dive): the opening clip starts.
 func _spread() -> void:
 	folded = false
 	_released = 0.0
+	_folded_time = 0.0
 	elapsed = 0.0
 
 ## A beat: it lifts the body under the height limit for its energy; at the
@@ -229,7 +246,10 @@ func _may() -> bool:
 	if player.grounded() or player.jump_windup or not player.controls_enabled: return false
 	if player.action_locked or player.sitting or player.scripted or player.status.staggered: return false
 	if player.ledge.active() or player.unstuck.hopping() or player.swim.active or player.fate.active(): return false
-	return not needs_clips or (player.has_directional_clip(clip()) and player.has_directional_clip(opening()))
+	if not needs_clips: return true
+	for name: String in CLIPS:
+		if not player.has_directional_clip(name): return false
+	return true
 
 ## What ends a running flight: the ground, water, a staggering blow, coming
 ## under ground, a body taken by something else, or the unlock gone.

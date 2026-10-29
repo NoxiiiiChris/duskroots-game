@@ -24,6 +24,9 @@ extends SceneTree
 ##   * the held jump key from the tower still glides with the umbrella, and
 ##     a fresh press opens the wings instead;
 ##   * the rift tool rests in flight;
+##   * its own clips show (user 2026-10-29): a beat, the hold, the dive, the
+##     flare near the ground and the touch-down;
+##   * the wings' own sounds build;
 ##   * the unlocks keep the flight in their data.
 ##
 ## Run with `--fixed-fps 60`. Its waits are seconds counted in physics ticks
@@ -61,6 +64,11 @@ const SPEED_SLACK := 0.05
 const TUNNEL_FLOOR := 20
 const TUNNEL_CEILING := 30
 const TUNNEL_LIFT := 4
+## The dive's held pose and the time it is looked at after a refused beat (s).
+const DIVE_HELD := 1
+const DIVE_HOLD_S := 0.1
+## How long after the ground the landing's touch-down is looked for (s).
+const LAND_SEEN_S := 0.2
 ## Rift energy under a beat's cost.
 const LOW_ENERGY := 4.0
 ## A dive is folded at about this height (m) and let fall.
@@ -69,6 +77,10 @@ const DOWN_S := 20.0
 const HEALTH_TOLERANCE := 0.5
 ## The camera aims at least this far under the flying figure (m) at DIVE_HEIGHT.
 const CAMERA_UNDER := 2.0
+## Drawn frames the lightning is given to see a part change, and to open
+## and hold.
+const LOOK_FRAMES := 4
+const LOOK_HOLD_FRAMES := 60
 ## Seconds the camera is given to ease toward its aim.
 const CAMERA_EASE_S := 1.0
 const LOOK_REST_S := 0.7
@@ -106,6 +118,8 @@ func run() -> void:
 		await _check_ends()
 		await _check_underground()
 		await _check_glide_kept()
+		await _check_glide_into_flight()
+		await _check_land_then_act()
 	await _end()
 
 func _start() -> void:
@@ -126,6 +140,9 @@ func _start() -> void:
 	for clip: String in [app.player.flight.clip(),app.player.flight.opening()]:
 		for facing: String in OctantFacing.DIRECTIONS:
 			check(app.player.visual.sprite_frames.has_animation(clip+"_"+facing),"the clip %s_%s exists" % [clip,facing])
+	# The wings' own sounds are in the catalogue (user 2026-10-29).
+	for id: StringName in [PlayerAirPoses.BEAT_SOUND,PlayerAirPoses.FOLD_SOUND,PlayerAirPoses.LAND_SOUND,GlideLightning.WINGS_OPEN_SOUND,GlideLightning.WINGS_LOOP_SOUND,GlideLightning.WINGS_CLOSE_SOUND]:
+		check(app.audio!=null and app.audio.catalogue.stream(id)!=null,"the sound %s builds" % id)
 	app.player.flight.refused.connect(func(reason: StringName) -> void: _refusals.append(reason))
 	_spender = app.player.rift_spender
 	_reader = app.player.rift_reader
@@ -253,6 +270,7 @@ func _check_climb() -> void:
 	await _press_jump()
 	await _ticks(1)
 	check(player.flight.beats==beats+1 and player.velocity.y>0.0,"a beat lifts the body (%.2f m/s)" % player.velocity.y)
+	check(_shows(PlayerFlight.BEAT_CLIP),"a beat shows the beat clip (%s)" % player.visual.animation)
 	var drained := PlayerFlight.ENERGY_PER_SECOND/float(Engine.physics_ticks_per_second)*2.0
 	check(absf(_spent-before-PlayerFlight.BEAT_COST)<=drained+ENERGY_TOLERANCE,"a beat costs %.0f rift energy (spent %.2f)" % [PlayerFlight.BEAT_COST,_spent-before])
 	# A press right after it is no beat.
@@ -294,12 +312,13 @@ func _check_hold_and_speed() -> void:
 	var want := PlayerFlight.ENERGY_PER_SECOND*seconds
 	check(absf(_spent-from-want)<=want*DRAIN_TOLERANCE+ENERGY_TOLERANCE*0.5,"the flight drains %.2f rift energy in %.2f s (%.2f)" % [want,seconds,_spent-from])
 	check(not sink.is_empty() and absf(sink.min()-PlayerFlight.SINK_SPEED)<SINK_TOLERANCE and absf(sink.max()-PlayerFlight.SINK_SPEED)<SINK_TOLERANCE,"spread wings sink at %.1f m/s (%s..%s)" % [PlayerFlight.SINK_SPEED,sink.min(),sink.max()])
+	check(_shows(PlayerFlight.HOLD_CLIP),"the held key shows the hold clip (%s)" % player.visual.animation)
 	await _ticks(_count(CAMERA_EASE_S))
 	var y: float = player.global_position.y
 	check(app.focus.y<y-CAMERA_UNDER,"in flight the camera aims under the figure (focus %.2f, figure %.2f)" % [app.focus.y,y])
 	var shadow: ContactShadow = player.contact_shadow
 	check(shadow!=null and shadow.visible and absf(shadow.global_position.y-ContactShadow.GROUND_LIFT)<0.1,"the shadow marks the ground %.1f m under the flying figure" % y)
-	check(shadow!=null and shadow.material_override==ContactShadow.material(false,PlayerFigure.FLIGHT_SHADOW_FADE),"in flight the shadow is no fainter than its middle step")
+	check(shadow!=null and shadow.material_override==ContactShadow.material(false,0) and is_equal_approx(shadow.scale.x,shadow.base_size.x),"in flight the shadow is full and strong (user 2026-10-29)")
 	_press(Vector3.BACK)
 	await _ticks(_count(SPEED_SETTLE_S))
 	var flat: Array[float] = []
@@ -323,6 +342,7 @@ func _check_dive() -> void:
 	Input.action_release("jump")
 	await _ticks(_count(PlayerFlight.FOLD_AFTER+0.1))
 	check(player.flight.active and player.flight.folded and player.velocity.y<-PlayerFlight.SINK_SPEED,"let go, the wings fold and the body dives (%.2f m/s)" % player.velocity.y)
+	check(_shows(PlayerFlight.DIVE_CLIP),"folded, the figure shows the dive (%s)" % player.visual.animation)
 	await _press_jump()
 	await _ticks(1)
 	check(player.flight.spread(),"a press beats the folded wings open again")
@@ -335,11 +355,25 @@ func _check_dive() -> void:
 	await _press_jump()
 	await _ticks(1)
 	check(player.flight.folded and _refusals.size()==1 and _refusals[0]==PlayerFlight.NO_ENERGY,"folded, a press without a beat's energy keeps the wings folded (%s)" % [_refusals])
+	await _ticks(_count(DIVE_HOLD_S))
+	check(_shows(PlayerFlight.DIVE_CLIP) and player.visual.frame==DIVE_HELD,"the key held after a refused beat keeps the held dive pose (frame %d, Codex 2026-10-29)" % player.visual.frame)
 	_free_energy()
 	await _ticks(_count(PlayerFlight.BEAT_INTERVAL))
 	await _press_jump()
 	await _ticks(1)
 	check(player.flight.spread(),"with energy a press opens them again")
+	# Sinking on spread wings, it flares near the ground, then touches down.
+	var flared := false
+	var touched := false
+	for tick in range(_count(DOWN_S)):
+		await physics_frame
+		if player.flight.active and _shows(PlayerFlight.LAND_CLIP) and player.visual.frame==0: flared = true
+		if player.grounded(): break
+	for tick in range(_count(LAND_SEEN_S)):
+		await physics_frame
+		if player.flight.landing>=0.0 and _shows(PlayerFlight.LAND_CLIP) and player.visual.frame>0: touched = true
+	check(flared,"near the ground the spread wings flare")
+	check(touched,"on the ground the landing's touch-down shows")
 	await _until_grounded(_count(DOWN_S))
 	check(absf(before-_vitals().health)<HEALTH_TOLERANCE,"a dive caught by the wings lands softly (lost %.2f)" % (before-_vitals().health))
 	# Folded down to the ground: hurt from where the wings folded.
@@ -442,6 +476,74 @@ func _check_glide_kept() -> void:
 	await _until_grounded(_count(DOWN_S))
 	_rest()
 
+## A glide taken over by the flight between two frames (a release and a press
+## inside one tick): the lightning opens the wings with their own sounds.
+func _check_glide_into_flight() -> void:
+	_unlock(true,true)
+	_rest()
+	var player = app.player
+	var face := LedgeStage.tower_face()
+	await _place(Vector3(face.x-0.6,LedgeStage.tower_height(),face.z))
+	_press(Vector3.RIGHT)
+	await _ticks(_count(0.05))
+	await _press_jump()
+	await _until_below(LedgeStage.tower_height()-2.0,_count(DOWN_S))
+	await _ticks(_count(0.3))
+	var look := player.get_node_or_null(GlideLightning.NODE_NAME) as GlideLightning
+	check(player.glide.active and look!=null and not look._flown,"gliding, the lightning is the glide's")
+	await physics_frame
+	check(player.flight.press() and player.flight.active and not player.glide.active,"a press inside the tick opens the wings over the glide")
+	for frame in range(LOOK_FRAMES): await process_frame
+	check(look!=null and look._flown and look.shape()==look.wings,"the lightning switched to the wings and their sounds (Codex 2026-10-29)")
+	_release_all()
+	await _until_grounded(_count(DOWN_S))
+	_rest()
+	# Without a sound director (tests, tools) the wings still open and hold.
+	app.audio.remove_from_group(AudioDirector.GROUP)
+	await _place(OPEN)
+	await _take_off()
+	Input.action_press("jump")
+	await _press_jump()
+	var held := false
+	for frame in range(LOOK_HOLD_FRAMES):
+		await process_frame
+		if look.phase==GlideLightning.Phase.HOLDING and look._flown: held = true
+	check(held,"without a sound director the wings' lightning opens and holds (Codex 2026-10-29)")
+	app.audio.add_to_group(AudioDirector.GROUP)
+	_release_all()
+	await _until_grounded(_count(DOWN_S))
+	_rest()
+
+## Landed from a flight, a jump or a tool action takes the body at once: the
+## touch-down's poses end (Codex 2026-10-29).
+func _check_land_then_act() -> void:
+	_unlock(true,false)
+	_rest()
+	await _place(OPEN)
+	await _take_off()
+	var player = app.player
+	for tick in range(_count(DOWN_S)):
+		await physics_frame
+		if player.grounded(): break
+	await _ticks(1)
+	check(player.flight.landing>=0.0,"the flight's landing shows on the ground")
+	_release_all()
+	await _press_jump()
+	await _ticks(1)
+	check(player.flight.landing<0.0 and player.jump_active and not _shows(PlayerFlight.LAND_CLIP),"a jump right after the landing takes the body (%s)" % player.visual.animation)
+	await _until_grounded(_count(DOWN_S))
+	await _take_off()
+	for tick in range(_count(DOWN_S)):
+		await physics_frame
+		if player.grounded(): break
+	await _ticks(1)
+	await physics_frame
+	player.action_locked = true
+	await _ticks(1)
+	check(player.flight.landing<0.0,"a tool action right after the landing ends it")
+	player.action_locked = false
+	await _until_grounded(_count(DOWN_S))
+
 # --- helpers --------------------------------------------------------------------
 
 func _unlock(flight: bool, glide: bool) -> void:
@@ -543,6 +645,10 @@ func _push_jump() -> void:
 	event.pressed = true
 	root.push_input(event)
 	Input.action_press("jump")
+
+## Whether the figure shows `state` (a clip without its facing).
+func _shows(state: String) -> bool:
+	return app.player.visual.animation==state+"_"+app.player.facing
 
 func _release_all() -> void:
 	for action: String in HELD_ACTIONS:

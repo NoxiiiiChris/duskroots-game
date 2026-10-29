@@ -21600,6 +21600,470 @@
             200
           ]
         },
+        "fly_beat_north": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/north/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/north/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/north/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/north/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "fly_beat_north-east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/north-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/north-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/north-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/north-east/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "fly_beat_east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/east/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "fly_beat_south-east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/south-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/south-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/south-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/south-east/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "fly_beat_south": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/south/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/south/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/south/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/south/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "fly_beat_south-west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/south-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/south-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/south-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/south-west/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "fly_beat_west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/west/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "fly_beat_north-west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/north-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/north-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/north-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_beat/north-west/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "fly_hold_north": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/north/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/north/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/north/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/north/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "fly_hold_north-east": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/north-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/north-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/north-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/north-east/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "fly_hold_east": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/east/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "fly_hold_south-east": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/south-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/south-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/south-east/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/south-east/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "fly_hold_south": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/south/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/south/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/south/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/south/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "fly_hold_south-west": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/south-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/south-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/south-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/south-west/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "fly_hold_west": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/west/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "fly_hold_north-west": {
+          "fps": 10,
+          "loop": true,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/north-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/north-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/north-west/frame_02.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_hold/north-west/frame_03.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "fly_dive_north": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_dive/north/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_dive/north/frame_01.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            200
+          ]
+        },
+        "fly_dive_north-east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_dive/north-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_dive/north-east/frame_01.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            200
+          ]
+        },
+        "fly_dive_east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_dive/east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_dive/east/frame_01.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            200
+          ]
+        },
+        "fly_dive_south-east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_dive/south-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_dive/south-east/frame_01.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            200
+          ]
+        },
+        "fly_dive_south": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_dive/south/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_dive/south/frame_01.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            200
+          ]
+        },
+        "fly_dive_south-west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_dive/south-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_dive/south-west/frame_01.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            200
+          ]
+        },
+        "fly_dive_west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_dive/west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_dive/west/frame_01.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            200
+          ]
+        },
+        "fly_dive_north-west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_dive/north-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_dive/north-west/frame_01.png"
+          ],
+          "frame_durations_ms": [
+            100,
+            200
+          ]
+        },
+        "fly_land_north": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/north/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/north/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/north/frame_02.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            100,
+            200
+          ]
+        },
+        "fly_land_north-east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/north-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/north-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/north-east/frame_02.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            100,
+            200
+          ]
+        },
+        "fly_land_east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/east/frame_02.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            100,
+            200
+          ]
+        },
+        "fly_land_south-east": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/south-east/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/south-east/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/south-east/frame_02.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            100,
+            200
+          ]
+        },
+        "fly_land_south": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/south/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/south/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/south/frame_02.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            100,
+            200
+          ]
+        },
+        "fly_land_south-west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/south-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/south-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/south-west/frame_02.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            100,
+            200
+          ]
+        },
+        "fly_land_west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/west/frame_02.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            100,
+            200
+          ]
+        },
+        "fly_land_north-west": {
+          "fps": 10,
+          "loop": false,
+          "frames": [
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/north-west/frame_00.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/north-west/frame_01.png",
+            "res://assets/runtime/characters/rifthollow/v8/animations/fly_land/north-west/frame_02.png"
+          ],
+          "frame_durations_ms": [
+            200,
+            100,
+            200
+          ]
+        },
         "walk_north": {
           "fps": 10,
           "loop": true,
@@ -34950,6 +35414,334 @@
             200
           ]
         },
+        "fly_beat_north": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "fly_beat_north-east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "fly_beat_east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "fly_beat_south-east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "fly_beat_south": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "fly_beat_south-west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "fly_beat_west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "fly_beat_north-west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            100,
+            100,
+            100,
+            100
+          ]
+        },
+        "fly_hold_north": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "fly_hold_north-east": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "fly_hold_east": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "fly_hold_south-east": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "fly_hold_south": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "fly_hold_south-west": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "fly_hold_west": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "fly_hold_north-west": {
+          "fps": 10,
+          "loop": true,
+          "frameCount": 4,
+          "frame_durations_ms": [
+            200,
+            200,
+            200,
+            200
+          ]
+        },
+        "fly_dive_north": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 2,
+          "frame_durations_ms": [
+            100,
+            200
+          ]
+        },
+        "fly_dive_north-east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 2,
+          "frame_durations_ms": [
+            100,
+            200
+          ]
+        },
+        "fly_dive_east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 2,
+          "frame_durations_ms": [
+            100,
+            200
+          ]
+        },
+        "fly_dive_south-east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 2,
+          "frame_durations_ms": [
+            100,
+            200
+          ]
+        },
+        "fly_dive_south": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 2,
+          "frame_durations_ms": [
+            100,
+            200
+          ]
+        },
+        "fly_dive_south-west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 2,
+          "frame_durations_ms": [
+            100,
+            200
+          ]
+        },
+        "fly_dive_west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 2,
+          "frame_durations_ms": [
+            100,
+            200
+          ]
+        },
+        "fly_dive_north-west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 2,
+          "frame_durations_ms": [
+            100,
+            200
+          ]
+        },
+        "fly_land_north": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 3,
+          "frame_durations_ms": [
+            200,
+            100,
+            200
+          ]
+        },
+        "fly_land_north-east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 3,
+          "frame_durations_ms": [
+            200,
+            100,
+            200
+          ]
+        },
+        "fly_land_east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 3,
+          "frame_durations_ms": [
+            200,
+            100,
+            200
+          ]
+        },
+        "fly_land_south-east": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 3,
+          "frame_durations_ms": [
+            200,
+            100,
+            200
+          ]
+        },
+        "fly_land_south": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 3,
+          "frame_durations_ms": [
+            200,
+            100,
+            200
+          ]
+        },
+        "fly_land_south-west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 3,
+          "frame_durations_ms": [
+            200,
+            100,
+            200
+          ]
+        },
+        "fly_land_west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 3,
+          "frame_durations_ms": [
+            200,
+            100,
+            200
+          ]
+        },
+        "fly_land_north-west": {
+          "fps": 10,
+          "loop": false,
+          "frameCount": 3,
+          "frame_durations_ms": [
+            200,
+            100,
+            200
+          ]
+        },
         "walk_north": {
           "fps": 10,
           "loop": true,
@@ -41665,6 +42457,21 @@
             9,
             12
           ]
+        },
+        "fly_dive": {
+          "fold": [
+            0,
+            0
+          ],
+          "dive": 1
+        },
+        "fly_land": {
+          "flare": 0,
+          "touch": [
+            1,
+            2
+          ],
+          "flare_height_m": 1.0
         }
       },
       "hand_anchors": "res://assets/runtime/characters/rifthollow/v8/hands.json",
@@ -41673,7 +42480,7 @@
         "provider": "duskroot_blender_pixel_pipeline",
         "manifest": "res://assets/runtime/characters/rifthollow/v8/provenance.json",
         "source_blend": "art/blender/characters/rifthollow/rifthollow_master.blend",
-        "pipeline_commit": "8ca46632c65a4808a01a411cfebd7dbae512cba3"
+        "pipeline_commit": "bfc5b8f295969c2d8f9be5cac39337374e1a9ce5"
       },
       "sheet": "res://assets/runtime/characters/rifthollow/v8/animations/idle/south/frame_00.png",
       "motion_revision": "rifthollow_v8"

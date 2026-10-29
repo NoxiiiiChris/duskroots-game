@@ -54,6 +54,12 @@ const TEAR_BURSTS := 5
 const OPEN_SOUND := &"sfx_ply_glide_open"
 const LOOP_SOUND := &"sfx_ply_glide_loop"
 const CLOSE_SOUND := &"sfx_ply_glide_close"
+## The rift wings' own when the flight opens them (user 2026-10-29); their fold
+## and landing sound from the poses (PlayerAirPoses), so the closing is silent
+## then.
+const WINGS_OPEN_SOUND := &"sfx_ply_wings_open"
+const WINGS_LOOP_SOUND := &"sfx_ply_wings_loop"
+const WINGS_CLOSE_SOUND := &"sfx_ply_wings_close"
 const LOOP_KEY := "glide:"
 ## The after-image of its edges, one beat where they were (user 2026-10-27).
 const TRAIL_BRIGHT := 0.4
@@ -74,6 +80,8 @@ var phase := Phase.IDLE
 ## Its look's shapes; the one the glide shows is posed on each beat.
 var canopy := GlideCanopy.new()
 var wings := GlideWings.new()
+## The flight opened what shows now (its own sounds).
+var _flown := false
 ## Beats shown in the running phase.
 var _phase_beats := 0
 ## The coming beat's lines (their kind, width and points relative to the
@@ -138,6 +146,9 @@ func _process(delta: float) -> void:
 			_begin(Phase.OPENING)
 		Phase.OPENING, Phase.HOLDING:
 			if not gliding: _begin(Phase.CLOSING)
+			# The other air part took over between two frames (a glide into a
+			# flight): its look opens anew with its own sounds (Codex 2026-10-29).
+			elif (_air()==player.get("flight"))!=_flown: _begin(Phase.OPENING)
 		Phase.CLOSING:
 			if gliding: _begin(Phase.OPENING)
 	if phase!=Phase.CLOSING:
@@ -161,6 +172,9 @@ func _jump() -> void:
 ## light stay there while it tears.
 func _begin(next: Phase) -> void:
 	if next==Phase.CLOSING: _tear_open()
+	# Which part opened it, also without a sound director (tests, tools; Codex
+	# 2026-10-29).
+	if next==Phase.OPENING: _flown = _air()==player.get("flight")
 	_sound(next)
 	phase = next
 	_phase_beats = 0
@@ -172,12 +186,16 @@ func _begin(next: Phase) -> void:
 func _sound(next: Phase) -> void:
 	var audio := AudioDirector.of(self)
 	if audio==null: return
+	var flyer = player.get("flight")
 	if next==Phase.OPENING:
-		audio.play(OPEN_SOUND,_anchor())
-		audio.start_loop(_loop_key,LOOP_SOUND,player)
+		audio.stop_loop(_loop_key)
+		audio.play(WINGS_OPEN_SOUND if _flown else OPEN_SOUND,_anchor())
+		audio.start_loop(_loop_key,WINGS_LOOP_SOUND if _flown else LOOP_SOUND,player)
 	elif next==Phase.CLOSING:
 		audio.stop_loop(_loop_key)
-		audio.play(CLOSE_SOUND,_torn_middle)
+		if not _flown: audio.play(CLOSE_SOUND,_torn_middle)
+		# Folded or landed, the poses sound it (fold, landing).
+		elif not (flyer!=null and (flyer.active or flyer.landing>=0.0)): audio.play(WINGS_CLOSE_SOUND,_torn_middle)
 
 ## A figure that goes while it glides takes its loop along.
 func _exit_tree() -> void:
@@ -222,6 +240,7 @@ func _pose(ahead: float, camera: Camera3D) -> GlideShape:
 ## or the wings' opening by the time since it opened, then its loop.
 func _frame_ahead(ahead: float) -> Array:
 	var glider = _air()
+	if glider==player.get("flight"): return _flight_ahead(ahead)
 	var frames: SpriteFrames = player.visual.sprite_frames if player.visual!=null else null
 	var opening: String = glider.opening()+"_"+player.facing
 	var held: String = glider.clip()+"_"+player.facing
@@ -238,14 +257,36 @@ func _frame_ahead(ahead: float) -> Array:
 	var into := maxf(time-opened,0.0)
 	if player.visual.animation==held and player.visual.is_playing():
 		frame = player.visual.frame
-		# A flight's beat plays the loop faster (PlayerFlight.BEAT_SHOW_SPEED).
-		into = player.visual.frame_progress*player.clip_frame_seconds(held,frame)+ahead*player.visual.speed_scale
+		into = player.visual.frame_progress*player.clip_frame_seconds(held,frame)+ahead
 	for step in range(count*2):
 		var seconds: float = player.clip_frame_seconds(held,frame)
 		if seconds<=0.0 or into<seconds: break
 		into -= seconds
 		frame = (frame+1)%count
 	return [held,frame]
+
+## The flight's frame `ahead` s from now (PlayerFlight; user 2026-10-29: its
+## own clips): the clip the figure shows now, a beat or the opening by their
+## time, a playing loop run on, a held pose kept.
+func _flight_ahead(ahead: float) -> Array:
+	var flyer: PlayerFlight = player.flight
+	var visual: AnimatedSprite3D = player.visual
+	var name := String(visual.animation) if visual!=null else ""
+	if visual==null or visual.sprite_frames==null or not visual.sprite_frames.has_animation(name): return [flyer.clip()+"_"+player.facing,0]
+	var count := visual.sprite_frames.get_frame_count(name)
+	var state := name.trim_suffix("_"+player.facing)
+	if state==PlayerFlight.BEAT_CLIP or state==PlayerFlight.OPEN_CLIP:
+		var time: float = flyer.since_beat if state==PlayerFlight.BEAT_CLIP else flyer.elapsed
+		return [name,int(player.air_poses.timed_frame(name,[0,count-1],time+ahead)[0])]
+	var frame := visual.frame
+	if not visual.is_playing(): return [name,frame]
+	var into: float = visual.frame_progress*player.clip_frame_seconds(name,frame)+ahead
+	for step in range(count*2):
+		var seconds: float = player.clip_frame_seconds(name,frame)
+		if seconds<=0.0 or into<seconds: break
+		into -= seconds
+		frame = (frame+1)%count
+	return [name,frame]
 
 ## Both hands in `shown` ([animation, frame]) relative to the anchor, as the
 ## camera sees them on the billboard ([] without anchors or a camera).
