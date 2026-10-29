@@ -56,7 +56,8 @@ const DEFAULT_CANVAS := "the engine's own canvas program"
 const CANVAS_UNDRAWN: Array[String] = ["clip_children","CanvasGroup","BackBufferCopy","PointLight2D","DirectionalLight2D","LightOccluder2D",
 	"GPUParticles2D","CPUParticles2D","MeshInstance2D","MultiMeshInstance2D","draw_mesh(","draw_multimesh("]
 ## Shaders the world draws through a MultiMesh (their own program variant).
-const INSTANCED: Array[String] = ["res://scripts/world/cover/ground_cover.gdshader","res://art/shaders/world/dr_world_pixel_particles.gdshader"]
+const INSTANCED: Array[String] = ["res://scripts/world/cover/ground_cover.gdshader","res://art/shaders/world/dr_world_pixel_particles.gdshader",
+	"res://art/shaders/character/dr_fish_flock_crack_glow.gdshader","res://art/shaders/character/dr_fish_flock_crack_halo.gdshader"]
 const VIEW_PIXELS := 64
 ## Draws per material: without and with the lamp.
 const PASSES := 2

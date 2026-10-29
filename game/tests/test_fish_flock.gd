@@ -13,7 +13,10 @@ extends SceneTree
 ##   * a middle fish (SimTiers) moving: every frame between its ticks the
 ##     flock draws it where SimTiers eases its sprite (regression, Codex
 ##     2026-10-29: a tick's place alone stepped it);
-##   * with the switch off a fish keeps its sprite (the node path).
+##   * with the switch off a fish keeps its sprite (the node path);
+##   * the render warm-up draws the flock's two shaders instanced (their
+##     MultiMesh program compiled before the reveal, not at a first fish in
+##     play; regression 2026-10-29).
 ## The picture itself is compared with the sprites' by capture_fish_flock.gd
 ## (windowed). Run with `--fixed-fps 120` (four frames a physics tick).
 
@@ -94,6 +97,7 @@ func run() -> void:
 		await _check_grows()
 		await _check_middle()
 		_check_sprites_kept()
+		check(FishFlock.BODY_SHADER.resource_path in RenderWarmup.INSTANCED and FishFlock.HALO_SHADER.resource_path in RenderWarmup.INSTANCED,"the warm-up draws the flock's shaders instanced")
 	print("FISH FLOCK TESTS: %d checks, %d failures" % [checks,failures])
 	app.queue_free()
 	await process_frame
