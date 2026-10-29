@@ -1,0 +1,107 @@
+# Alpha plan — Flight with the rift wings
+
+The rift wings (`GlideWings`, look "wings", built for the glide on
+2026-10-27 and kept for a later flight by the user's pick that day) become a
+flight of their own: a short powered flight in the open world, and with them
+a fast travel by rift jump between known places. Concept settled with the
+user on 2026-10-29 in three question rounds (session `rift-wings-flight`);
+every decision here was given by the user, open details are asked, not
+decided. The first dev test of the flight is built on branch
+`claude/rift-wings-flight-287827`.
+
+## 1. Decisions (user, 2026-10-29)
+
+| Topic | Decision |
+|---|---|
+| Purpose | **A short powered flight plus a fast travel**: wing beats gain height, cross gorges and lakes and reach high places, rift energy limits how long; long journeys are a rift jump over the map. Chosen over the flight as a mere lift with the glide for the distance, a free travel flight over the world, and the short flight alone. Long flights carrying the player stay the flying mounts' (after the alpha release, [after-alpha.md](after-alpha.md)) |
+| Unlock | **A story reward**: a loose story quest (a villager's tale, traces; [story.md](story.md) §1.2) leads to a high place where the wings awaken; counts once per player. The fast travel comes with the wings. Chosen over a node of the energy tree's movement branch (A6, where the pull-up and the glide stay), a late unlock with the mounts, an Ancient's gift (Astravae: the Ancients stay teased until after the alpha release) and a boss room's reward |
+| Take-off and climbing | **Double jump and beats, no new key**: in the air a fresh press of the jump key opens the wings; every further press is a wing beat that lifts the body; holding the key keeps the wings spread and the body sinks slowly. From the ground: a jump, then the second press |
+| Letting go | **Wings fold, the body dives**: with the key let go the body falls freely; the next press beats the wings open again. Hitting the ground unbraked hurts like any fall, landing with spread wings is soft |
+| Cost | **Rift energy per beat plus a light drain while flying** (start values 8 per beat and 3 a second of a pool of 100). Empty: the wings tear and the body falls |
+| Height | **At most 12 m over the ground right under the body**; above it the wings still beat but lift no more. Ground deeper than the ray's reach counts as over the limit |
+| Speed | **About 6 m/s over the ground** (1.5 times the run speed of 3.9 m/s). Chosen over the run speed and the walk speed |
+| What ends or blocks it | Besides an empty pool and a landing: **a blow that staggers tears the wings**, **touching water ends the flight**, and **under ground** (caves, the underworld) **the wings do not open** (a note; the glide keeps working there). Roofs and structures stop the body only by their collision. Chosen over flying on through hits and over flight everywhere |
+| Rift tool | **Rests while flying** (a note, as while climbing): the flight is movement, not a place to fight or build from 12 m where mobs cannot reach. Chosen over spells only and over everything as in a jump |
+| Reading the height | **The camera aims between the figure and the ground under it, and a marker lies on that ground** (a shadow or a rift ring). Chosen over zooming out with the height and over the camera following the figure alone |
+| Look and sound of the dev test | **What exists**: the wings' pose sets (`glide_wings`, `glide_wings_in`) and their effects; a beat plays the beat poses faster; the glide sounds for now. Own beat, take-off and landing clips and wing sounds come once the user likes the feel |
+| Fast travel | **A rift jump over the map**: the player picks a destination on the map (A5.5); the wings lift the figure into the sky, the rift loading ring shows the load, the figure lands from above at the destination. Technically a jump, never a flight over the streamed world. Chosen over a real long flight and over gate-to-gate portals without the wings |
+| Destinations | **Discovered rune gates and the player's own core**. This gives the ruins' rune gates (recorded as the later rift sites, without a function so far, [world.md](world.md) "World props batch 1") their function. Chosen over every explored spot and over the player's pins |
+| Fast travel cost | **The whole rift energy** (the pool must be full), **only outdoors** (not out of caves or the underworld) and **with no enemy near**. Chosen over a cooldown and over a matter price |
+| Co-op | **Every player travels alone**: the host checks the destination and the conditions and moves only that player; the others see the take-off and the arrival. The flight itself follows the co-op rule for movement ([coop-and-servers.md](coop-and-servers.md): the client moves at once, the server checks speed, height and energy) |
+| Roadmap | **The flight's mechanics before A5** as movement package III (like the pull-up and the glide, so the co-op core knows every movement mode), **the fast travel with or after A5.5**, **the unlock with the story quests** |
+
+## 2. Rules that follow from the decisions
+
+- **Glide and flight stay apart.** The thread umbrella stays the glide's look
+  (user 2026-10-27): holding the jump key from a fall of 1.5 m or more
+  without a fresh press opens the glide as before; a fresh press in the air
+  opens the wings when the flight is unlocked. A glide let go and pressed
+  again in the air therefore opens the wings, not the umbrella.
+- **The fall is counted from where the wings last held**: beats and spread
+  wings keep the fall's top (`PlayerFall.hold_top`, as the glide does);
+  a dive counts from where the wings folded.
+- **No ledge grab in flight**: a press while the wings are open is a beat,
+  never the pull-up's jump toward an edge.
+- **Astravae's avatar passive stays** (low gravity, high jumps, gliding,
+  [avatars.md](avatars.md)); the wings do not replace it.
+- **The unlock is the owner's state** in `MovementUnlocks` beside the pull-up
+  tiers and the glide (serialisable, never saved by the body); the flight's
+  running state is transient movement state, sent with the body's motion and
+  never saved, as the glide's.
+- **Story rewards** (story.md §1.2: lore, shapes, recipes, rift essence)
+  gain the wings as the one movement unlock given by a quest.
+
+## 3. Start values (tuned on the dev test)
+
+Named constants of `PlayerFlight`; the user tunes them on the capture.
+
+| Value | Start | Note |
+|---|---|---|
+| Beat lift | 5.0 m/s upward | a beat sets at least this climb |
+| Wing drag | 8.0 m/s² | spread wings brake a climb toward the sink, about 1.5 m gained a beat |
+| Sink with spread wings | 1.0 m/s | as the glide |
+| Beat interval | 0.25 s at least | presses faster than this are dropped |
+| Ground speed | 6.0 m/s | reached within 0.5 s |
+| Turn | 180 degrees a second | the glide turns 90 |
+| Cost | 8 a beat, 3 a second | of a pool of 100 |
+| Height limit | 12 m over the ground under the body | ray reach 40 m |
+| Camera aim | halfway between figure and ground | eased like the camera's follow |
+
+## 4. Dev test (this package)
+
+- **Scope**: the flight alone (the fast travel needs the map of A5.5, rune
+  gates with a function and the story quest; it comes in its own package).
+- **Switch**: locked unless the test switch `--rift-wings` is on the command
+  line (after `--`); `--movement-unlocks` keeps opening the pull-up and the
+  glide only.
+- **Build**: `PlayerFlight` as a part of the player body like `PlayerGlide`
+  (reads the intent, place, velocity, status and unlocks; writes the body's
+  speed, facing and the fall's top while it flies); the wings' look through
+  `PlayerAirPoses` and `GlideLightning` (look "wings"); the camera's aim and
+  the ground marker in presentation; the rift tool's refusal beside the
+  climbing one.
+- **Tests**: the mechanics on the ledge stage (opening by a fresh press,
+  beats, the height limit, speed, cost and an empty pool, folding and the
+  fall's top, staggers, water, under ground, the glide unchanged).
+- **Review**: a windowed capture for the user.
+
+## 5. Later packages
+
+- **Flight look**: own clips for the beat, a spread hold, take-off and
+  landing through the Blender pipeline (with packed sheets), wing sounds
+  (beat, open, tear) through the audio skill; after the user likes the feel.
+- **Fast travel** (with or after A5.5): picking a rune gate or the core on
+  the map, the rift jump with the loading ring, the arrival from above, the
+  host's checks (destination discovered, full pool, outdoors, no enemy near),
+  each player alone.
+- **Unlock**: the story quest to a high place (with the story quests).
+- **Streaming**: whether chunks keep up at 6 m/s is read on the dev test;
+  numbers are measured once before the alpha release
+  ([performance-directive.md](performance-directive.md)).
+
+## 6. Open
+
+- The story quest's place and its tale.
+- The fast travel's map interaction, the arrival spot at a rune gate, and
+  what other players see of a take-off and an arrival.
+- The ground marker's final look (the dev test uses a plain one).
