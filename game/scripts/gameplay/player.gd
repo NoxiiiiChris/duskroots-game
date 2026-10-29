@@ -542,8 +542,8 @@ func _steer(direction: Vector2, delta: float) -> void:
 func _apply_gravity(delta: float) -> void:
 	if swim.active:
 		velocity.y = swim.vertical_speed()
-	elif glide.active or flight.active:
-		velocity.y = flight.vertical(delta) if flight.active else glide.vertical(delta)
+	elif glide.active or flight.active or flight.catching:
+		velocity.y = glide.vertical(delta) if glide.active else flight.vertical(delta)
 	elif is_on_floor() and (not jump_active or jump_windup) and not (step_hop_active and velocity.y>0.0):
 		velocity.y = 0.0
 	elif bridged and (not jump_active or jump_windup) and not (step_hop_active and velocity.y>0.0):

@@ -122,11 +122,15 @@ func flight() -> void:
 		_timed(PlayerFlight.BEAT_CLIP,flyer.since_beat)
 		return
 	if _opening(flyer): return
-	var flare: Dictionary = AssetCatalog.clip_phases("characters",_character,PlayerFlight.LAND_CLIP)
-	if flyer.height<float(flare.get("flare_height_m",0.0)) and player.velocity.y<=0.0:
-		_pose(PlayerFlight.LAND_CLIP,int(flare.get("flare",0)))
+	var phases: Dictionary = AssetCatalog.clip_phases("characters",_character,PlayerFlight.LAND_CLIP)
+	if flyer.height<float(phases.get("flare_height_m",0.0)) and player.velocity.y<=0.0:
+		flare()
 		return
 	_loop(flyer.clip(),1.0)
+
+## The landing's flare (near the ground; a caught fall braking).
+func flare() -> void:
+	_pose(PlayerFlight.LAND_CLIP,int(AssetCatalog.clip_phases("characters",_character,PlayerFlight.LAND_CLIP).get("flare",0)))
 
 ## The flight's landing after the ground ended it (PlayerFlight.landing): the
 ## touch-down's poses; moving on, only the first shows, then locomotion takes

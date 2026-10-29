@@ -30,7 +30,7 @@ func sprite(delta: float, moved: Vector3, actual: Vector3, moving: bool) -> void
 	# layer starts fresh when locomotion returns.
 	if player.jump_active or player.jump_landing or player.fall_active or player.fall_landing or player.step_hop_active \
 			or player.step_land_active or player.sitting or player.action_locked or player.status.staggered \
-			or player.ledge.active() or player.glide.active or player.flight.active or player.flight.landing>=0.0:
+			or player.ledge.active() or player.glide.active or player.flight.active or player.flight.catching or player.flight.landing>=0.0:
 		player.clips.interrupt()
 	if not player.ledge.active(): player.air_poses.end_ledge()
 	if player.fate.active():
@@ -41,6 +41,8 @@ func sprite(delta: float, moved: Vector3, actual: Vector3, moving: bool) -> void
 		player.air_poses.ledge()
 	elif player.flight.active:
 		player.air_poses.flight()
+	elif player.flight.catching and player.flight.flaring():
+		player.air_poses.flare()
 	elif player.flight.landing>=0.0 and player.air_poses.flight_land(delta):
 		pass   # the flight's touch-down plays out (PlayerAirPoses ends it)
 	elif player.glide.active:

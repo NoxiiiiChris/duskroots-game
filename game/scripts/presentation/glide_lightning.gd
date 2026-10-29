@@ -130,12 +130,12 @@ func _setup(element_id: String, lit: bool) -> void:
 func shape() -> GlideShape:
 	return wings if _air().look=="wings" else canopy
 
-## The air part whose look shows: the flight while it flies, else the glide
-## (both have look, elapsed, clip(), opening() and spread()); a figure
-## without a flight shows its glide.
+## The air part whose look shows: the flight while it flies or catches a
+## fall, else the glide (both have look, elapsed, clip(), opening() and
+## spread()); a figure without a flight shows its glide.
 func _air():
 	var flyer = player.get("flight")
-	return flyer if flyer!=null and flyer.active else player.glide
+	return flyer if flyer!=null and (flyer.active or flyer.catching) else player.glide
 
 func _process(delta: float) -> void:
 	if PictureHold.held(self): return

@@ -2,7 +2,8 @@ class_name PlayerFlight
 extends RefCounted
 ## The rift wings' flight (movement package III, user 2026-10-29,
 ## plan/flight.md): a short powered flight. In the air a fresh press of the
-## jump key opens the wings; every further press is a wing beat that lifts
+## jump key held for OPEN_HOLD opens the wings (user 2026-10-29 after the play
+## test: a quick double tap was too touchy); every further press is a wing beat that lifts
 ## the body (BEAT_LIFT, at most MAX_HEIGHT over the ground right under it);
 ## the held key keeps the wings spread and the body sinks (SINK_SPEED); the
 ## key let go for FOLD_AFTER folds them and the body dives with gravity
@@ -10,9 +11,12 @@ extends RefCounted
 ## the ground and turns at TURN_DEG_PER_S. A beat costs BEAT_COST rift
 ## energy and the flight drains ENERGY_PER_SECOND while it lasts. An empty
 ## pool, the ground, water, a staggering blow and coming under ground end
-## it; under ground the wings never open (refused, UNDERGROUND). Spread
-## wings keep the fall's top (no fall damage for the way flown); a dive
-## counts from where the wings folded. Locked until the story unlocks it
+## it; under ground the wings never open (refused, UNDERGROUND). The wings
+## always catch a fall the flight ends in (user 2026-10-29 after the play
+## test): a folded dive opens them by itself once the ground is within their
+## braking reach, and a flight ended in the air (an empty pool, a blow) is
+## caught there at no cost (`catching`); neither leaves fall damage. Locked
+## until the story unlocks it
 ## (MovementUnlocks.flight; until then the test switch).
 ## Reads the body's intent, place, velocity, status and unlocks and the
 ## physics space; writes, while it flies, the body's horizontal and
@@ -59,6 +63,12 @@ const DIVE_CLIP := "fly_dive"
 const LAND_CLIP := "fly_land"
 const CLIPS: Array[String] = [OPEN_CLIP,BEAT_CLIP,HOLD_CLIP,DIVE_CLIP,LAND_CLIP]
 const LOOK := "wings"
+## The second press must be held this long (s) to open the wings; a tap
+## opens nothing (user 2026-10-29 after the play test).
+const OPEN_HOLD := 0.25
+## The wings catch a fall this far (m) above the ground their braking needs
+## (SINK_BRAKE from the fall's speed down to SINK_SPEED).
+const CATCH_MARGIN := 0.5
 ## Slower than this (m/s) the flight has no heading of its own.
 const STILL_SPEED := 0.05
 
@@ -81,6 +91,11 @@ var folded := false
 var elapsed := 0.0
 ## Seconds since the last beat.
 var since_beat := INF
+## Seconds the opening press has been held (OPEN_HOLD opens); negative: none.
+var arming := -1.0
+## The flight ended in the air: the wings catch the fall near the ground, at
+## no cost and without fall damage.
+var catching := false
 ## Seconds into the landing shown after the flight met the ground (its
 ## touch-down poses, PlayerAirPoses.flight_land); negative: none.
 var landing := -1.0
@@ -94,6 +109,10 @@ var ground_y := NAN
 # Seconds the jump key has been let go in this flight, and the wings folded.
 var _released := 0.0
 var _folded_time := 0.0
+# The wings opened by themselves to catch a dive (no fold until a press), and
+# the brake of a caught fall has begun.
+var _caught := false
+var _braking := false
 
 func _init(owner: CharacterBody3D) -> void:
 	player = owner
@@ -104,15 +123,25 @@ func _init(owner: CharacterBody3D) -> void:
 ## opened. True when the press was the flight's (a beat dropped or refused too).
 func press() -> bool:
 	if active:
-		if _beat() and folded: _spread()
+		if _beat():
+			_caught = false
+			if folded: _spread()
 		return true
 	if not _may(): return false
+	# Held for OPEN_HOLD it opens the wings (update, _arm).
+	if arming<0.0: arming = 0.0
+	return true
+
+## The opening press held long enough: the wings open unless refused.
+func _open() -> void:
 	if underground.is_valid() and bool(underground.call()):
 		refused.emit(UNDERGROUND)
-		return true
+		return
 	if player.rift_energy()<=0.0:
 		refused.emit(NO_ENERGY)
-		return true
+		return
+	catching = false
+	_braking = false
 	active = true
 	opened += 1
 	_spread()
@@ -127,17 +156,24 @@ func press() -> bool:
 	player.cast.reset()
 	_read_ground()
 	player.fall_watch.hold_top()
-	return true
 
-## At the tick's start: whether the body flies on, and the wings' state.
+## At the tick's start: an opening press held, a fall being caught, whether
+## the body flies on, and the wings' state.
 func update(delta: float) -> void:
 	since_beat += delta
+	if arming>=0.0: _arm(delta)
+	if catching:
+		_catch()
+		return
 	if not active: return
 	if _ends() or not player.spend_rift(ENERGY_PER_SECOND*delta):
 		var landed: bool = player.grounded()
+		var caught: bool = not landed and _may_catch()
 		stop()
-		# Met the ground: the landing's touch-down shows (wings spread or not).
+		# Met the ground: the landing's touch-down shows (wings spread or not);
+		# ended in the air: the wings catch the fall near the ground.
 		if landed: landing = 0.0
+		elif caught: catching = true
 		return
 	elapsed += delta
 	_read_ground()
@@ -145,9 +181,13 @@ func update(delta: float) -> void:
 	# Let go long enough, the wings fold; only a beat opens them again (press),
 	# the key held after a refused one does not (Codex 2026-10-29).
 	if folded: _folded_time += delta
-	elif _released>=FOLD_AFTER:
+	elif _released>=FOLD_AFTER and not _caught:
 		folded = true
 		_folded_time = 0.0
+	# A dive near the ground: the wings open by themselves and brake it.
+	if folded and height<=_brake_reach(player.velocity.y):
+		_spread()
+		_caught = true
 	# The fall counts from here while the wings hold the body.
 	if not folded: player.fall_watch.hold_top()
 
@@ -156,15 +196,20 @@ func stop() -> void:
 	active = false
 	folded = false
 	landing = -1.0
+	arming = -1.0
+	catching = false
+	_caught = false
+	_braking = false
 	elapsed = 0.0
 	_released = 0.0
 	_folded_time = 0.0
 	height = INF
 	ground_y = NAN
 
-## The wings are out (spread, not folded): the look and the camera read it.
+## The wings are out (spread, not folded; or braking a caught fall, at no
+## cost): the look reads it.
 func spread() -> bool:
-	return active and not folded
+	return (active and not folded) or (catching and _braking)
 
 ## Seconds the wings have been folded (the dive's poses read it; the key held
 ## after a refused beat does not restart them, Codex 2026-10-29).
@@ -194,10 +239,51 @@ func steer(direction: Vector2, delta: float) -> void:
 ## height limit it climbs no more.
 func vertical(delta: float) -> float:
 	var rising: float = player.velocity.y
-	if folded: return rising-player.GRAVITY*delta
+	if folded or (catching and not flaring()): return rising-player.GRAVITY*delta
 	if height>=MAX_HEIGHT: rising = minf(rising,0.0)
 	if rising>-SINK_SPEED: return maxf(rising-WING_DRAG*delta,-SINK_SPEED)
 	return move_toward(rising,-SINK_SPEED,SINK_BRAKE*delta)
+
+## A caught fall's brake has begun (the flare shows, the body sinks softly).
+func flaring() -> bool:
+	if catching and not _braking and height<=_brake_reach(player.velocity.y): _braking = true
+	return catching and _braking
+
+## The opening press held: on for OPEN_HOLD it opens the wings; let go, or a
+## body that may not open them any more, ends it.
+func _arm(delta: float) -> void:
+	if not player.intent.jump_held or not _may():
+		arming = -1.0
+		return
+	arming += delta
+	if arming<OPEN_HOLD: return
+	arming = -1.0
+	_open()
+
+## A fall the flight ended in, caught near the ground: the ground ends it with
+## the landing's touch-down, water or a death without; the fall never counts.
+func _catch() -> void:
+	if player.grounded():
+		catching = false
+		_braking = false
+		landing = 0.0
+		return
+	if player.swim.active or _in_water() or player.fate.active():
+		catching = false
+		_braking = false
+		return
+	_read_ground()
+	player.fall_watch.hold_top()
+
+## Whether a flight ended in the air may be caught (not in water, not dying).
+func _may_catch() -> bool:
+	return not (player.swim.active or _in_water() or player.fate.active())
+
+## The height over the ground (m) the wings need to brake a fall at `rising`
+## (m/s, negative falling) to the sink, with CATCH_MARGIN; 0 not falling faster.
+func _brake_reach(rising: float) -> float:
+	if rising>=-SINK_SPEED: return 0.0
+	return (rising*rising-SINK_SPEED*SINK_SPEED)/(2.0*SINK_BRAKE)+CATCH_MARGIN
 
 ## Whether a body with its feet at `at` is under ground (user 2026-10-29:
 ## the wings stay shut there): in a cave's space (`in_cave`, WorldSpaces) or

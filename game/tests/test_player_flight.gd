@@ -3,9 +3,10 @@ extends SceneTree
 ## plan/flight.md), headless in the real app on LedgeStage with runtime v8's
 ## wing clips:
 ##   * locked (no unlock), a second press in the air opens nothing;
-##   * unlocked, the second press in the air opens the wings (no beat, no
-##     beat's cost), ends the jump's arc and hangs the wings' lightning;
-##     a press on the ground is a jump as ever;
+##   * unlocked, the second press in the air held for OPEN_HOLD opens the
+##     wings (no beat, no beat's cost; a tap opens nothing; user 2026-10-29
+##     after the play test), ends the jump's arc and hangs the wings'
+##     lightning; a press on the ground is a jump as ever;
 ##   * beats lift the body for 8 rift energy each, never higher than 12 m
 ##     over the ground under it; presses closer than the beat interval are
 ##     no beat;
@@ -14,15 +15,16 @@ extends SceneTree
 ##   * in flight the camera aims between the figure and the ground, and the
 ##     ground shadow marks the ground far below;
 ##   * the key let go folds the wings and the body dives; caught by a beat it
-##     lands softly; folded down to the ground it is hurt from where the
-##     wings folded;
+##     lands softly; left folded the wings open by themselves near the ground
+##     and it lands unhurt (user 2026-10-29 after the play test);
 ##   * an empty pool, a staggering blow, water and coming under ground end
-##     it; under ground the wings never open (refused); under ground is a
+##     it; a flight ended in the air is caught near the ground with the
+##     flare, at no cost and without fall damage; under ground the wings never open (refused); under ground is a
 ##     cave's space or a tunnel's roof, never the open land above it;
 ##   * folded, a press without a beat's energy keeps them folded (Codex
 ##     2026-10-29);
 ##   * the held jump key from the tower still glides with the umbrella, and
-##     a fresh press opens the wings instead;
+##     a fresh press held opens the wings instead;
 ##   * the rift tool rests in flight;
 ##   * its own clips show (user 2026-10-29): a beat, the hold, the dive, the
 ##     flare near the ground and the touch-down;
@@ -217,22 +219,18 @@ func _check_open() -> void:
 	var opened: int = player.flight.opened
 	var beats: int = player.flight.beats
 	var before := _spent
-	await _press_jump()
-	for tick in range(_count(DOWN_S)):
-		await physics_frame
-		if not player.grounded() and not player.jump_windup: break
-	await _ticks(_count(OPEN_AFTER_S))
-	# A spell held from the ground (its body) ends when the wings open; set
-	# in the gap before the tick the press acts in.
-	await physics_frame
-	player.cast.active = true
-	_push_jump()
-	await _ticks(1)
-	check(not player.cast.active,"opening the wings ends a spell held from the ground")
+	await _take_off()
 	check(player.flight.opened==opened+1 and player.flight.active and player.flight.spread(),"the second press in the air opens the wings")
 	check(player.flight.beats==beats,"opening the wings is no beat")
 	check(_spent-before<PlayerFlight.BEAT_COST*0.5,"opening the wings costs no beat (spent %.2f)" % (_spent-before))
 	check(not player.jump_active,"the flight ends the jump's arc")
+	# A spell held from the ground (its body) ends when the wings open: set
+	# and opened in one gap between two ticks.
+	await physics_frame
+	player.flight.stop()
+	player.cast.active = true
+	player.flight._open()
+	check(not player.cast.active and player.flight.active,"opening the wings ends a spell held from the ground")
 	# The rift tool rests in flight (the stage builds none: a bare one asks
 	# the same gate that drops a stroke let go in the air, Codex 2026-10-29).
 	var tool := RiftTool.new()
@@ -253,6 +251,18 @@ func _check_open() -> void:
 	await _press_jump()
 	await _ticks(2)
 	check(player.flight.opened==opened and player.jump_active,"a press on the ground is a jump")
+	await _until_grounded(_count(DOWN_S))
+	# A tap in the air opens nothing (user 2026-10-29 after the play test).
+	await _press_jump()
+	for tick in range(_count(DOWN_S)):
+		await physics_frame
+		if not player.grounded() and not player.jump_windup: break
+	await _ticks(_count(OPEN_AFTER_S))
+	await physics_frame
+	_push_jump()
+	Input.action_release("jump")
+	await _ticks(_count(PlayerFlight.OPEN_HOLD*2.0))
+	check(player.flight.opened==opened and not player.flight.active,"a tap in the air opens no wings")
 	await _until_grounded(_count(DOWN_S))
 
 ## Beats lift the body for their energy up to the height limit, and no
@@ -376,24 +386,22 @@ func _check_dive() -> void:
 	check(touched,"on the ground the landing's touch-down shows")
 	await _until_grounded(_count(DOWN_S))
 	check(absf(before-_vitals().health)<HEALTH_TOLERANCE,"a dive caught by the wings lands softly (lost %.2f)" % (before-_vitals().health))
-	# Folded down to the ground: hurt from where the wings folded.
+	# Left folded down to the ground: the wings open by themselves near it and
+	# brake the dive, no fall damage (user 2026-10-29 after the play test).
 	_rest()
 	await _place(OPEN)
 	before = _vitals().health
 	await _climb_to(DIVE_HEIGHT)
 	Input.action_release("jump")
-	# The fall counts from the highest point after the wings folded.
-	var top: float = player.global_position.y
+	var reopened := false
 	for tick in range(_count(DOWN_S)):
 		await physics_frame
-		top = maxf(top,player.global_position.y)
+		if player.flight.folded: reopened = false
+		elif player.flight.active and player.global_position.y<DIVE_HEIGHT*0.5: reopened = true
 		if player.grounded(): break
-	await _ticks(2)
-	check(not player.flight.active,"the dive ends on the ground")
 	await _ticks(_count(SETTLE_S))
-	var lost: float = before-_vitals().health
-	var want: float = FallDamage.share(top,FallDamage.Ground.HARD)*_vitals().health_max
-	check(lost>HEALTH_TOLERANCE and absf(lost-want)<=_vitals().health_max*0.06,"folded from %.1f m the dive costs about %.1f (%.1f)" % [top,want,lost])
+	check(reopened,"a dive left folded opens the wings by itself near the ground")
+	check(absf(before-_vitals().health)<HEALTH_TOLERANCE,"a dive left folded lands without fall damage (lost %.2f)" % (before-_vitals().health))
 	_real_energy()
 	_rest()
 
@@ -408,24 +416,25 @@ func _check_ends() -> void:
 	await _climb_to(DIVE_HEIGHT*0.5)
 	_vitals().rift_energy = 0.5
 	await _ticks(_count(0.5))
-	check(not player.flight.active,"an empty pool ends the flight")
-	await _until_grounded(_count(DOWN_S))
+	check(not player.flight.active and player.flight.catching,"an empty pool ends the flight, the wings catch the fall")
+	await _caught_landing("an empty pool")
 	# A staggering blow.
 	_rest()
 	await _place(OPEN)
 	await _take_off()
+	await _climb_to(DIVE_HEIGHT*0.5)
 	player.status.staggered = true
 	player.flight.update(step)
-	check(not player.flight.active,"a staggering blow tears the wings")
+	check(not player.flight.active and player.flight.catching,"a staggering blow tears the wings, the fall is caught")
 	player.status.staggered = false
-	await _until_grounded(_count(DOWN_S))
+	await _caught_landing("a staggering blow")
 	# Water under the feet.
 	_rest()
 	await _place(OPEN)
 	await _take_off()
 	player.water_level = player.global_position.y+0.1
 	player.flight.update(step)
-	check(not player.flight.active,"touching water ends the flight")
+	check(not player.flight.active and not player.flight.catching,"touching water ends the flight (nothing to catch)")
 	await _until_grounded(_count(DOWN_S))
 	# Coming under ground.
 	_rest()
@@ -436,6 +445,26 @@ func _check_ends() -> void:
 	check(not player.flight.active,"under ground the flight ends")
 	player.flight.underground = Callable()
 	await _until_grounded(_count(DOWN_S))
+
+## A fall the flight ended in, caught: the flare shows near the ground, the
+## landing is soft and costs nothing (user 2026-10-29 after the play test).
+func _caught_landing(cause: String) -> void:
+	var player = app.player
+	var before := _vitals().health
+	var energy := _vitals().rift_energy
+	var flared := false
+	var winged := false
+	var look := player.get_node_or_null(GlideLightning.NODE_NAME) as GlideLightning
+	for tick in range(_count(DOWN_S)):
+		await physics_frame
+		if player.flight.catching and player.flight.flaring() and _shows(PlayerFlight.LAND_CLIP): flared = true
+		if look!=null and player.flight.catching and look.phase in [GlideLightning.Phase.OPENING,GlideLightning.Phase.HOLDING] and look.shape()==look.wings: winged = true
+		if player.grounded(): break
+	await _ticks(_count(SETTLE_S))
+	check(flared,"%s: the wings' flare shows as the fall is caught" % cause)
+	check(winged,"%s: the wings' lightning opens to catch the fall (Codex 2026-10-29)" % cause)
+	check(not player.flight.catching and absf(before-_vitals().health)<HEALTH_TOLERANCE,"%s: the caught fall lands without fall damage (lost %.2f)" % [cause,before-_vitals().health])
+	check(_vitals().rift_energy>=energy-ENERGY_TOLERANCE,"%s: catching the fall costs nothing" % cause)
 
 ## Under ground the wings do not open: the press is refused.
 func _check_underground() -> void:
@@ -470,8 +499,8 @@ func _check_glide_kept() -> void:
 	Input.action_release("jump")
 	await _ticks(2)
 	await _press_jump()
-	await _ticks(1)
-	check(player.flight.active and player.flight.opened==flights+1 and not player.glide.active,"pressed anew, the wings open and the glide ends")
+	await _ticks(_count(PlayerFlight.OPEN_HOLD)+1)
+	check(player.flight.active and player.flight.opened==flights+1 and not player.glide.active,"pressed anew and held, the wings open and the glide ends")
 	_release_all()
 	await _until_grounded(_count(DOWN_S))
 	_rest()
@@ -492,7 +521,9 @@ func _check_glide_into_flight() -> void:
 	var look := player.get_node_or_null(GlideLightning.NODE_NAME) as GlideLightning
 	check(player.glide.active and look!=null and not look._flown,"gliding, the lightning is the glide's")
 	await physics_frame
-	check(player.flight.press() and player.flight.active and not player.glide.active,"a press inside the tick opens the wings over the glide")
+	check(player.flight.press() and player.flight.arming>=0.0 and player.glide.active,"a press while gliding arms the wings, the glide goes on")
+	await _ticks(_count(PlayerFlight.OPEN_HOLD)+1)
+	check(player.flight.active and not player.glide.active,"held, the wings open over the glide in one tick")
 	for frame in range(LOOK_FRAMES): await process_frame
 	check(look!=null and look._flown and look.shape()==look.wings,"the lightning switched to the wings and their sounds (Codex 2026-10-29)")
 	_release_all()
@@ -584,7 +615,7 @@ func _take_off() -> void:
 		if not app.player.grounded() and not app.player.jump_windup: break
 	await _ticks(_count(OPEN_AFTER_S))
 	await _press_jump()
-	await _ticks(1)
+	await _ticks(_count(PlayerFlight.OPEN_HOLD)+1)
 
 ## Opens the wings and beats up to `height` over the ground, the key held.
 func _climb_to(height: float) -> void:

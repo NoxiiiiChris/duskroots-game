@@ -15,8 +15,8 @@ decided. The first dev test of the flight is built on branch
 |---|---|
 | Purpose | **A short powered flight plus a fast travel**: wing beats gain height, cross gorges and lakes and reach high places, rift energy limits how long; long journeys are a rift jump over the map. Chosen over the flight as a mere lift with the glide for the distance, a free travel flight over the world, and the short flight alone. Long flights carrying the player stay the flying mounts' (after the alpha release, [after-alpha.md](after-alpha.md)) |
 | Unlock | **A story reward**: a loose story quest (a villager's tale, traces; [story.md](story.md) §1.2) leads to a high place where the wings awaken; counts once per player. The fast travel comes with the wings. Chosen over a node of the energy tree's movement branch (A6, where the pull-up and the glide stay), a late unlock with the mounts, an Ancient's gift (Astravae: the Ancients stay teased until after the alpha release) and a boss room's reward |
-| Take-off and climbing | **Double jump and beats, no new key**: in the air a fresh press of the jump key opens the wings; every further press is a wing beat that lifts the body; holding the key keeps the wings spread and the body sinks slowly. From the ground: a jump, then the second press |
-| Letting go | **Wings fold, the body dives**: with the key let go the body falls freely; the next press beats the wings open again. Hitting the ground unbraked hurts like any fall, landing with spread wings is soft |
+| Take-off and climbing | **Double jump and beats, no new key**: in the air a fresh press of the jump key opens the wings; every further press is a wing beat that lifts the body; holding the key keeps the wings spread and the body sinks slowly. From the ground: a jump, then the second press. **Amended after the play test (user 2026-10-29)**: the second press opens the wings only when **held for 0.25 s**; a tap opens nothing (a quick double tap was too touchy). Chosen over opening only past the jump's apex, a minimum height of 1.5 m and a key of its own |
+| Letting go | **Wings fold, the body dives**: with the key let go the body falls freely; the next press beats the wings open again. ~~Hitting the ground unbraked hurts like any fall~~; landing with spread wings is soft. **Amended after the play test (user 2026-10-29)**: **the wings always catch a fall the flight ends in**: a folded dive opens them by itself once the ground is within their braking reach, and a flight ended in the air (an empty pool, a blow) is caught near the ground with the flare; a soft landing, no fall damage, no cost. Chosen over a catch only while energy is left and over no damage without a catch |
 | Cost | **Rift energy per beat plus a light drain while flying** (start values 8 per beat and 3 a second of a pool of 100). Empty: the wings tear and the body falls |
 | Height | **At most 12 m over the ground right under the body**; above it the wings still beat but lift no more. Ground deeper than the ray's reach counts as over the limit |
 | Speed | **About 6 m/s over the ground** (1.5 times the run speed of 3.9 m/s). Chosen over the run speed and the walk speed |
@@ -37,9 +37,10 @@ decided. The first dev test of the flight is built on branch
   without a fresh press opens the glide as before; a fresh press in the air
   opens the wings when the flight is unlocked. A glide let go and pressed
   again in the air therefore opens the wings, not the umbrella.
-- **The fall is counted from where the wings last held**: beats and spread
-  wings keep the fall's top (`PlayerFall.hold_top`, as the glide does);
-  a dive counts from where the wings folded.
+- **No fall from a flight hurts** (amended 2026-10-29 after the play test):
+  spread wings keep the fall's top (`PlayerFall.hold_top`, as the glide
+  does), a dive is caught near the ground, and so is a flight ended in the
+  air (`PlayerFlight.catching`).
 - **No ledge grab in flight**: a press while the wings are open is a beat,
   never the pull-up's jump toward an edge.
 - **Astravae's avatar passive stays** (low gravity, high jumps, gliding,
@@ -66,6 +67,8 @@ Named constants of `PlayerFlight`; the user tunes them on the capture.
 | Cost | 8 a beat, 3 a second | of a pool of 100 |
 | Height limit | 12 m over the ground under the body | ray reach 40 m |
 | Camera aim | halfway between figure and ground | eased like the camera's follow |
+| Opening press held | 0.25 s | a tap opens nothing (play test 2026-10-29) |
+| Catch margin | 0.5 m over the braking reach | the brake is the sink's (40 m/s²) |
 
 ## 4. Dev test (this package)
 
