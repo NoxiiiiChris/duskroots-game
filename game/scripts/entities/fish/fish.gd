@@ -155,6 +155,23 @@ static func _read_table() -> Dictionary:
 		else: push_warning("Fish: %s cannot be read (schema %d expected)" % [TABLE_PATH,TABLE_SCHEMA])
 	return _table
 
+## The look a fish of this export wears (`export_data`: its library's data):
+## crack glow and halo in its glow colour, none for a plain morph; no sun shadow and
+## no cast shadow. The node path binds one on each fish's sprite, the data path
+## once on each export's template (FishExport).
+static func look_profile(export_data: Dictionary) -> CreatureLookProfile:
+	var glow: Variant = export_data.get("glow")
+	var profile := CreatureLookProfile.crack_halo(Vector3(glow[0],glow[1],glow[2]) if glow is Array else NO_GLOW,GLOW_STRENGTH,HALO_RADIUS)
+	if not glow is Array: profile.shading = CreatureLookProfile.Shading.CRACK
+	else:
+		# Its glow and its halo in its glow colour, as its cracks and its light
+		# (user 2026-10-29: they were white, element_tint unset).
+		var tint := Color8(int(glow[0]),int(glow[1]),int(glow[2]))
+		profile.pass_setup = func(material: ShaderMaterial, _data: Dictionary) -> void: material.set_shader_parameter(&"element_tint",tint)
+	profile.sun_shadow = false
+	profile.casts_shadow = false
+	return profile
+
 func _ready() -> void:
 	# Placed before it came into the world (ActorContact.enter): the body takes its place.
 	_take_place()
@@ -170,17 +187,7 @@ func _ready() -> void:
 		push_warning("Fish: %s (%s) cannot swim: export, kinds.json or fish.json row missing" % [kind,form])
 		_inert()
 		return
-	var glow: Variant = data.get("glow")
-	var profile := CreatureLookProfile.crack_halo(Vector3(glow[0],glow[1],glow[2]) if glow is Array else NO_GLOW,GLOW_STRENGTH,HALO_RADIUS)
-	if not glow is Array: profile.shading = CreatureLookProfile.Shading.CRACK
-	else:
-		# Its glow and its halo in its glow colour, as its cracks and its light
-		# (user 2026-10-29: they were white, element_tint unset).
-		var tint := Color8(int(glow[0]),int(glow[1]),int(glow[2]))
-		profile.pass_setup = func(material: ShaderMaterial, _data: Dictionary) -> void: material.set_shader_parameter(&"element_tint",tint)
-	profile.sun_shadow = false
-	profile.casts_shadow = false
-	creature_look = CreatureLook.new(profile)
+	creature_look = CreatureLook.new(look_profile(data))
 	body.creature_look = creature_look
 	swim = FishNative.swim_for(body)
 	swim.size = size
@@ -205,11 +212,8 @@ func _ready() -> void:
 ## find it, measured to its body's half length. Without its export's element
 ## it stays unhurt.
 func give_vitals(fish_id: String) -> void:
-	if swim==null: return
-	vitals = FishVitals.create(fish_id,kind,str(data.get("element","")),float(data.runtime.swim.length_m),size)
-	if vitals==null: return
-	entity = vitals.entity
-	body.entity = entity
+	if not body.give_vitals(fish_id): return
+	entity = body.entity
 	set_meta(ActorContact.RADIUS_META,swim.length()*0.5)
 	add_to_group(WorldImpacts.QUARRY_GROUP)
 

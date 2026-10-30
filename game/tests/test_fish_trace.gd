@@ -28,6 +28,11 @@ extends SceneTree
 ##     velocities within TRACE_EPS, all else exactly; the first difference is
 ##     named by spawn id, tick, field, want and got (`--against=<path>` takes
 ##     another trace for the fixture, e.g. to show two records alike).
+##   * `--fish-data` (the switch of FishSpawner.data_path): the same scenario
+##     with the fish as FishBody objects the spawner's FishBodies ticks, no
+##     fish node (fish-manager.md package 3, 2c); the traced fields are read
+##     from the body and its picture, the comparison is with the SAME fixture,
+##     the node fish's.
 ## Every run also checks that the scenario happened (a flee, an eat, tier
 ## changes both ways, the bank, a leap). A missing fixture is a failure.
 
@@ -117,8 +122,8 @@ var _tiers_were := false
 ## The scenario's fish by spawn id, in the order they came; the two the
 ## scenario drives; the bare actor; the eats the spawner told of.
 var _fish: Dictionary = {}
-var _jumper: Fish
-var _hunter: Fish
+var _jumper: FishBody
+var _hunter: FishBody
 var _actor: CharacterBody3D
 var _ate := 0
 ## The earliest difference a comparison found (tick, text).
@@ -218,7 +223,8 @@ func _spawn() -> Dictionary:
 	_jumper.turn_to(OctantFacing.from_world(Vector3.LEFT,_jumper.facing))
 	_jumper.wanted_way = _jumper.swim.forward()
 	_fish = spawner.fishes.duplicate()
-	check(_fish.size()==SCHOOL_SIZE+4,"the scenario's %d fish are all there (%d)" % [SCHOOL_SIZE+4,_fish.size()])
+	var made_as_asked := _fish.values().all(func(held: Variant) -> bool: return (held is FishBody)==FishSpawner.data_path)
+	check(_fish.size()==SCHOOL_SIZE+4 and made_as_asked,"the scenario's %d fish are all there (%d), %s" % [SCHOOL_SIZE+4,_fish.size(),"as bodies (data path)" if FishSpawner.data_path else "as nodes (node path)"])
 	var roles := {"school":[],"lone":[],"rest":[],"hunter":[],"jumper":[]}
 	for id: String in _fish:
 		var group := FishSpawner.group_of(id)
@@ -305,17 +311,22 @@ func _note(trace: Dictionary) -> void:
 	for id: String in trace.ids:
 		var series: Dictionary = trace.fish[id]
 		var live := FishSpawner.alive(_fish[id])
-		var body := _fish[id] as Fish if live else null
-		var placed: SimTiers.Placement = body.sim_tier if live else null
+		# The node path reads the fish node and its sprite, the data path the
+		# body and its picture: the same fields.
+		var node := _fish[id] as Fish if live else null
+		var body := FishSpawner.body_of(_fish[id]) if live else null
+		var held: Object = node if node!=null else body
+		var placed: SimTiers.Placement = held.sim_tier if live else null
+		var picture: Object = node.visual if node!=null else body.picture if live else null
 		_push(series,"alive",1 if live else 0)
-		_push(series,"position",body.global_position if live else Vector3.ZERO)
-		_push(series,"velocity",body.velocity if live else Vector3.ZERO)
-		_push(series,"facing",body.facing if live else "")
-		_push(series,"animation",String(body.visual.animation) if live else "")
-		_push(series,"frame",body.visual.frame if live else 0)
-		_push(series,"mode",body.wanted_mode if live else "")
+		_push(series,"position",held.global_position if live else Vector3.ZERO)
+		_push(series,"velocity",held.velocity if live else Vector3.ZERO)
+		_push(series,"facing",held.facing if live else "")
+		_push(series,"animation",String(picture.animation) if live else "")
+		_push(series,"frame",picture.frame if live else 0)
+		_push(series,"mode",held.wanted_mode if live else "")
 		_push(series,"tier",placed.tier if placed!=null else NO_TIER)
-		_push(series,"screen",1 if live and camera!=null and SimTiers.on_screen(camera,body.global_position,body.head if body.head>0.0 else SimTiers.DEFAULT_HEAD_M) else 0)
+		_push(series,"screen",1 if live and camera!=null and SimTiers.on_screen(camera,held.global_position,held.head if held.head>0.0 else SimTiers.DEFAULT_HEAD_M) else 0)
 
 ## Appends `value` to the packed series `field` of `holder` (a packed array
 ## read from a dictionary is a copy: it is put back).
@@ -468,7 +479,10 @@ func _group(kind: String, spots: Array, tag: String) -> Dictionary:
 		members.append({"spawn_id":"fish@trace_%s:0:%d" % [tag,index],"x":spots[index].x,"z":spots[index].z,"size":1.0})
 	return {"id":"fish@trace_%s:0" % tag,"kind":kind,"form":str((Fish.traits_of(kind).forms as Array)[0]),"members":members}
 
-func _bring(kind: String, spots: Array, tag: String) -> Array[Fish]:
+## The bodies of a group's fish (a fish node's body, or the body itself).
+func _bring(kind: String, spots: Array, tag: String) -> Array[FishBody]:
 	var came := spawner.spawn_group(CHUNK_KEY,_group(kind,spots,tag))
 	check(came.size()==spots.size(),"%s comes (%d of %d)" % [tag,came.size(),spots.size()])
-	return came
+	var bodies: Array[FishBody] = []
+	for held: Variant in came: bodies.append(FishSpawner.body_of(held))
+	return bodies

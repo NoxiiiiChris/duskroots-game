@@ -8,16 +8,32 @@ extends RefCounted
 ## the pose it shows. Plain typed fields and no property getters: a tick
 ## reads them by the thousand.
 ## What only a node has is reached through `node`, the node that stands for
-## it in the tree (its Fish on the node path; a fish the manager keeps hands
-## an anchor): the glow light is added to it, the rest loop is keyed and
-## anchored by it, and the world, the footfalls, the sounds and the camera are
-## found through it. What it shows and how it moves against the walls are its
-## node's, handed in as callables: `posed` shows a pose, `turned` shows a new
-## facing, `slider` moves by the velocity. The fish node is its adapter: it
-## gives the body its place before a tick and takes it back after.
+## it in the tree (its Fish on the node path; the spawner that keeps it on the
+## data path, where it only serves to find the world, its space, the camera,
+## the footfalls and the sounds): `anchor()` is the node what moves with the
+## fish hangs on (the glow light, the rest loop's sound). What it shows and how
+## it moves against the walls are handed in as callables: `posed` shows a
+## pose, `turned` shows a new facing, `slider` moves by the velocity. On the
+## node path the fish node is its adapter: it gives the body its place before
+## a tick and takes it back after. On the data path the body has a picture
+## (FishPicture, which the flock draws) and a mover (FishMover) of its own and
+## its keeper (FishBodies) ticks it.
+
+## It was defeated (its spawner takes it out of the water). Nothing deals the
+## blow to a body yet, so it stays silent until blows find bodies.
+signal defeated(body: FishBody)
+## It is being retired: its parts are still there, so whoever keeps it (its
+## flock, the ticker, the tiers) lets go of it and its look is quiet.
+signal retiring(body: FishBody)
 
 ## The node that stands for it in the tree (null once it is retired).
 var node: Node3D
+## What it shows on the data path (null on the node path, where its sprite
+## does), its mover there (the node path's is the node's slide) and the
+## maker of its anchor (invalid on the node path, where its node is).
+var picture: FishPicture
+var mover: FishMover
+var anchoring: Callable
 ## Whether it is in the world (false from `retire` on).
 var alive := true
 
@@ -78,6 +94,8 @@ var slider: Callable
 
 ## The clip a beat put on it (show_pose), without its direction.
 var _clip := ""
+## Its anchor on the data path, made at the first ask.
+var _anchor: Node3D
 
 ## Holds `pose` of `clip` (the beat's, not the sprite's clock).
 func show_pose(clip: String, pose: int) -> void:
@@ -114,22 +132,68 @@ func sim_full() -> bool:
 func sim_keeps_beat() -> bool:
 	return true
 
+## Gives it its health (F6), its spawn's id `fish_id`'s, measured to its body's
+## half length by the blows that find it; false without its swim or without its
+## export's element (it stays unhurt).
+func give_vitals(fish_id: String) -> bool:
+	if swim==null: return false
+	vitals = FishVitals.create(fish_id,kind,str(data.get("element","")),float(data.runtime.swim.length_m),size)
+	if vitals==null: return false
+	entity = vitals.entity
+	return true
+
+## Moves it by its velocity with its mover (the data path's slider): the span
+## its tier stands for and the physics tick's delta, as Creature.slide.
+func slide_with_mover() -> bool:
+	var collided := mover.slide(global_position,velocity,SimTiers.span_of(self),node.get_physics_process_delta_time())
+	global_position = mover.position
+	velocity = mover.velocity
+	return collided
+
+## The node what moves with the fish hangs on (its glow light, its rest loop's
+## sound): its own node on the node path; on the data path a Node3D its keeper
+## makes at the first ask, places at its place after every tick (`follow`) and
+## frees when it is retired.
+func anchor() -> Node3D:
+	if not anchoring.is_valid(): return node
+	if not is_instance_valid(_anchor): _anchor = anchoring.call(self)
+	return _anchor
+
+## Puts its anchor where it is (a tick moved it); a fish with none needs none.
+func follow() -> void:
+	if is_instance_valid(_anchor) and _anchor.global_position!=global_position: _anchor.global_position = global_position
+
+## Whether it is to be drawn: not retired, its picture not hidden and its node
+## visible in the tree (the fish node itself, or the spawner that keeps it).
+func is_shown() -> bool:
+	return alive and is_instance_valid(node) and (picture==null or picture.visible) and node.is_visible_in_tree()
+
 ## Whether it is a fish still in the water: not retired and not going (its
 ## node queued to be freed), as FishSpawner.alive reads a fish.
 func is_alive() -> bool:
 	return alive and is_instance_valid(node) and not node.is_queued_for_deletion()
 
-## It leaves the world: it is no more alive and every reference that could
-## hold a cycle is cut (swim <-> body, mind <-> body <-> school, look <->
-## body, the beat loops' body), so nothing of it outlives its node.
+## It leaves the world: whoever keeps it lets go (`retiring`), it is no more
+## alive, its mover and anchor are freed and every reference that could hold a
+## cycle is cut (swim <-> body, mind <-> body <-> school, look <-> body, the
+## beat loops' body, its picture and callables), so nothing of it outlives its
+## node or its keeper.
 func retire() -> void:
+	if not alive: return
+	retiring.emit(self)
 	alive = false
+	if mover!=null: mover.release()
+	if is_instance_valid(_anchor): _anchor.queue_free()
 	swim = null
 	mind = null
 	look = null
 	flock = null
 	creature_look = null
+	picture = null
+	mover = null
+	_anchor = null
 	node = null
 	posed = Callable()
 	turned = Callable()
 	slider = Callable()
+	anchoring = Callable()

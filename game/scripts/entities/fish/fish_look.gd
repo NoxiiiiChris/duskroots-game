@@ -82,12 +82,17 @@ func _init(body: FishBody) -> void:
 		light.omni_attenuation = LIGHT_ATTENUATION
 		light.shadow_enabled = false
 		light.visible = false
-		fish.node.add_child(light)
+		fish.anchor().add_child(light)
 	fish.swim.left_water.connect(_splash)
 	fish.swim.entered_water.connect(_splash)
 	fish.swim.broke_surface.connect(_ripple)
-	_rest_key = StringName("fish_rest_%d" % fish.node.get_instance_id())
-	fish.node.tree_exiting.connect(_quiet)
+	# A node fish is quiet when its node leaves the tree; a data fish has none
+	# (its node is its spawner), so it is quiet when it retires (FishBody.retiring)
+	# and keys its loop by its own id.
+	if fish.picture==null:
+		_rest_key = StringName("fish_rest_%d" % fish.node.get_instance_id())
+		fish.node.tree_exiting.connect(quiet)
+	else: _rest_key = StringName("fish_rest_%d" % fish.get_instance_id())
 
 ## Each frame after its look presented (each tick with its flock, which
 ## draws what `shown` holds): the water's colour and the cut by its depth,
@@ -146,7 +151,7 @@ func _sounds() -> void:
 	var resting := mind.state==FishBrain.Mind.REST and is_instance_valid(fish.player) and fish.global_position.distance_to(fish.player.global_position)<=REST_EAR_M
 	if resting==_resting: return
 	_resting = resting
-	if resting: _audio.start_loop(_rest_key,REST_SOUND,fish.node)
+	if resting: _audio.start_loop(_rest_key,REST_SOUND,fish.anchor())
 	else: _audio.stop_loop(_rest_key)
 
 ## Whether its sounds have a director (found once; none on a stage without one).
@@ -154,10 +159,11 @@ func _heard() -> bool:
 	if _audio==null or not is_instance_valid(_audio): _audio = AudioDirector.of(fish.node)
 	return _audio!=null
 
-## It leaves the world: its bubbles fade where it was.
-func _quiet() -> void:
+## It leaves the world: its bubbles fade where it was and its light is dark.
+func quiet() -> void:
 	if _resting and _heard(): _audio.stop_loop(_rest_key)
 	_resting = false
+	if light!=null and is_instance_valid(light): EffectLights.want(light,0.0)
 
 ## A defeated fish's last sight: a water ring and bubbles at the surface over
 ## it (it is freed at once, as an eaten one).

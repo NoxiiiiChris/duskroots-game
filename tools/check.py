@@ -520,6 +520,10 @@ commands = [
     # a fixed scenario's places, velocities, poses and tiers tick by tick
     # against the record made before the fish became data.
     ('fish-trace-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_trace.gd']),
+    # The same trace on the data path (package 3, 2c): the fish as FishBody
+    # objects the spawner's FishBodies ticks, no fish node, compared with the
+    # node fish's record (the same fixture, the same tolerance).
+    ('fish-trace-data-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_trace.gd', '--', '--fish-data']),
     # A fish's movement against the walls without a node (FishMover): the
     # server body slides bit for bit as the floating CharacterBody3D twin.
     ('fish-mover-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_mover.gd']),

@@ -17,6 +17,10 @@ extends Node3D
 ## at the ticks. The fish's own sprite stays as the holder of its
 ## frame (FishSwim's beat shows poses on it), hidden; its looks are
 ## presented here each tick instead of each frame. One per world (App).
+## It draws fish nodes (their sprite is the holder of the frame) and data fish
+## (FishBody on the data path, FishSpawner.data_path; their FishPicture holds
+## it): both are read under the sprite's names, a body by what it has instead of
+## a node's (its place for the node's transform, its picture for the sprite).
 ## Fail-safe: a fish whose export has no sheet keeps its sprite, and with
 ## OFF_SWITCH every fish does (the node path, kept until the user's
 ## acceptance).
@@ -49,7 +53,11 @@ class Herd:
 	var mesh: MultiMesh
 	var image: Image
 	var texture: ImageTexture
-	var fish: Array[Fish] = []
+	## The fish drawn (Fish nodes and FishBodies), their bodies and what holds
+	## each one's frame (a node's sprite, a body's picture), index for index.
+	var fish: Array = []
+	var bodies: Array[FishBody] = []
+	var pictures: Array = []
 	var depth_radius: PackedFloat32Array = PackedFloat32Array()
 	var previous: PackedFloat32Array = PackedFloat32Array()
 	var fresh: PackedByteArray = PackedByteArray()
@@ -76,35 +84,47 @@ static func of(node: Node) -> FishFlock:
 	var world := WorldRoot.of(node)
 	return world.get_node_or_null(NODE_NAME) as FishFlock if world!=null else null
 
-## Draws `fish` from now (its look bound): false when its export has no
-## sheet (it keeps its sprite).
-func add(fish: Fish) -> bool:
-	var first := _sheet_page(fish)
-	if first==null or fish.creature_look==null or fish.creature_look.passes.is_empty(): return false
+## Draws `drawn` (a Fish node or a FishBody) from now, its look bound: false
+## when its export has no sheet (it keeps its sprite; a body has none and is
+## not drawn). A node leaves with its tree exit, a body is removed by its
+## retire (FishBodies).
+func add(drawn: Variant) -> bool:
+	var body := FishSpawner.body_of(drawn)
+	var picture: Object = body.picture if body.picture!=null else (drawn as Fish).visual
+	var first := _sheet_page(picture)
+	if first==null or body.creature_look==null or body.creature_look.passes.is_empty(): return false
 	var key := str(first.page.get_rid())
 	var herd: Herd = _herds.get(key)
 	if herd==null:
-		herd = _herd(fish,first)
+		herd = _herd(body,first)
 		_herds[key] = herd
 	if herd.fish.size()>=herd.room: _grow(herd)
-	herd.fish.append(fish)
-	herd.depth_radius.append(float(fish.creature_look.passes[0].get_shader_parameter(&"depth_radius")))
+	herd.fish.append(drawn)
+	herd.bodies.append(body)
+	herd.pictures.append(picture)
+	# A body's depth radius is its own (its template's passes hold the first one's).
+	herd.depth_radius.append(body.picture.depth_radius if body.picture!=null else float(body.creature_look.passes[0].get_shader_parameter(&"depth_radius")))
 	herd.fresh.append(1)
-	fish.visual.visible = false
-	fish.tree_exiting.connect(remove.bind(fish),CONNECT_ONE_SHOT)
+	if body.picture==null:
+		(drawn as Fish).visual.visible = false
+		(drawn as Fish).tree_exiting.connect(remove.bind(drawn),CONNECT_ONE_SHOT)
 	return true
 
-## Draws `fish` no more (it left the world).
-func remove(fish: Fish) -> void:
+## Draws `fish` (a Fish node or a FishBody) no more (it left the world).
+func remove(fish: Variant) -> void:
 	for herd: Herd in _herds.values():
 		var index := herd.fish.find(fish)
 		if index<0: continue
 		var last := herd.fish.size()-1
 		herd.fish[index] = herd.fish[last]
+		herd.bodies[index] = herd.bodies[last]
+		herd.pictures[index] = herd.pictures[last]
 		herd.depth_radius[index] = herd.depth_radius[last]
 		herd.fresh[index] = herd.fresh[last]
 		for value in range(TRANSFORM): herd.previous[index*TRANSFORM+value] = herd.previous[last*TRANSFORM+value]
 		herd.fish.resize(last)
+		herd.bodies.resize(last)
+		herd.pictures.resize(last)
 		herd.depth_radius.resize(last)
 		herd.fresh.resize(last)
 		return
@@ -136,22 +156,25 @@ func _feed(herd: Herd, delta: float) -> void:
 	var high := -Vector3.INF
 	var reach := 0.0
 	for index in range(herd.fish.size()):
-		var fish := herd.fish[index]
+		# A Fish node or a FishBody: both have the place, the tier and the looks
+		# under one name, the rest is read from the body and the picture.
+		var fish: Variant = herd.fish[index]
 		if not is_instance_valid(fish): continue
+		var body: FishBody = herd.bodies[index]
 		# Its looks as each frame on the node path, also while it is hidden (its sounds).
-		if fish.look!=null: fish.look.present(delta)
-		if not fish.is_visible_in_tree(): continue
-		var visual := fish.visual
+		if body.look!=null: body.look.present(delta)
+		if not body.is_shown(): continue
+		var visual: Object = herd.pictures[index]
 		var frame := visual.sprite_frames.get_frame_texture(visual.animation,visual.frame) as SheetFrame
 		if frame==null: continue
-		var place := fish.global_transform*visual.transform
+		var place: Transform3D = (Transform3D(Basis.IDENTITY,body.global_position) if body.picture!=null else (fish as Node3D).global_transform)*visual.transform
 		var at := shown*TRANSFORM
 		var from := index*TRANSFORM
 		var placed: SimTiers.Placement = fish.sim_tier
 		if placed!=null and placed.tier==SimTiers.Tier.MIDDLE:
 			# Its picture from where its last tick began to where it stands,
 			# over the ticks till its next: this tick's share and the next's.
-			var local := visual.position
+			var local: Vector3 = visual.position
 			if placed.based: local = Vector3(placed.base.x,local.y,placed.base.y)
 			var since := float(Engine.get_physics_frames()-placed.ticked)
 			var span := float(SimTiers.MIDDLE_EVERY)
@@ -167,7 +190,7 @@ func _feed(herd: Herd, delta: float) -> void:
 			for value in range(TRANSFORM):
 				previous[at+value] = current[at+value] if anew else herd.previous[from+value]
 				herd.previous[from+value] = current[at+value]
-		var water: Vector3 = fish.look.shown if fish.look!=null else Vector3(ActorWater.DRY_LINE,0.0,FishLook.FAR_BELOW)
+		var water: Vector3 = body.look.shown if body.look!=null else Vector3(ActorWater.DRY_LINE,0.0,FishLook.FAR_BELOW)
 		_texel(data,herd.room,0,shown,Vector4(frame.region.position.x-frame.at.x,frame.region.position.y-frame.at.y,frame.at.x,frame.at.y))
 		_texel(data,herd.room,1,shown,Vector4(frame.region.size.x,frame.region.size.y,visual.offset.x,visual.offset.y))
 		_texel(data,herd.room,2,shown,Vector4(visual.pixel_size,water.x,water.y,water.z))
@@ -211,7 +234,7 @@ static func _texel(data: PackedFloat32Array, room: int, row: int, column: int, v
 ## A new export's MultiMesh: the canvas quad, its passes in their flock
 ## form with the values its first fish's passes hold (they are the same for
 ## every fish of the export), its data texture.
-func _herd(fish: Fish, first: SheetFrame) -> Herd:
+func _herd(body: FishBody, first: SheetFrame) -> Herd:
 	var herd := Herd.new()
 	herd.mesh = MultiMesh.new()
 	herd.mesh.transform_format = MultiMesh.TRANSFORM_3D
@@ -225,10 +248,10 @@ func _herd(fish: Fish, first: SheetFrame) -> Herd:
 	herd.node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	herd.image = Image.create_empty(1,DATA_ROWS,false,Image.FORMAT_RGBAF)
 	herd.texture = ImageTexture.create_from_image(herd.image)
-	var passes: Array = fish.creature_look.passes
-	var body := _flock_pass(passes[0],BODY_SHADER,herd,first)
-	if passes.size()>1: body.next_pass = _flock_pass(passes[1],HALO_SHADER,herd,first)
-	herd.node.material_override = body
+	var passes: Array = body.creature_look.passes
+	var drawn_pass := _flock_pass(passes[0],BODY_SHADER,herd,first)
+	if passes.size()>1: drawn_pass.next_pass = _flock_pass(passes[1],HALO_SHADER,herd,first)
+	herd.node.material_override = drawn_pass
 	add_child(herd.node)
 	_grow(herd)
 	return herd
@@ -273,13 +296,13 @@ static func _quad(canvas: Vector2i) -> ArrayMesh:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	return mesh
 
-## A frame of `fish`'s export when every frame of it is a sheet's cell on
+## A frame of a fish's export (`picture` its sprite or its FishPicture) when every frame of it is a sheet's cell on
 ## one page (null: a frame of its own or a second page; it keeps its
 ## sprite). Read once per export's frames.
 static var _pages := {}
 
-static func _sheet_page(fish: Fish) -> SheetFrame:
-	var frames := fish.visual.sprite_frames
+static func _sheet_page(picture: Object) -> SheetFrame:
+	var frames: SpriteFrames = picture.sprite_frames
 	if frames==null: return null
 	if not _pages.has(frames):
 		var first: SheetFrame = null

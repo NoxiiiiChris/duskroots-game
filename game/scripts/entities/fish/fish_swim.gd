@@ -205,7 +205,11 @@ func _bed_at(at: Vector3, level: float) -> float:
 	if is_nan(level): return NAN
 	if profiling: bed_rays += 1
 	if not lean_reads:
-		var anew := PhysicsRayQueryParameters3D.create(Vector3(at.x,level,at.z),Vector3(at.x,level-BED_DEPTH,at.z),BED_MASK,[(fish.node as CollisionObject3D).get_rid()])
+		# A node fish leaves out its own body; a data fish has none.
+		var own := fish.node as CollisionObject3D
+		var left_out: Array[RID] = []
+		if own!=null: left_out.append(own.get_rid())
+		var anew := PhysicsRayQueryParameters3D.create(Vector3(at.x,level,at.z),Vector3(at.x,level-BED_DEPTH,at.z),BED_MASK,left_out)
 		var found := fish.node.get_world_3d().direct_space_state.intersect_ray(anew)
 		return NAN if found.is_empty() else float(found.position.y)
 	if _bed_ray==null: _bed_ray = PhysicsRayQueryParameters3D.create(Vector3.ZERO,Vector3.DOWN,BED_MASK)

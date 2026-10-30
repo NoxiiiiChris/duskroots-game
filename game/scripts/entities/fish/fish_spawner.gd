@@ -19,6 +19,9 @@ extends Node3D
 ## swimming when it lies SWAP_MARGIN_M nearer the player and fits then (the
 ## nearest groups first, as Minecraft's mob cap); free places go to the
 ## nearest waiting group that fits.
+## Its fish are Fish nodes (its children) on the node path, FishBody objects
+## its FishBodies child keeps and ticks on the data path (fish-manager.md
+## package 3, behind DATA_SWITCH until its tests pass); `fishes` holds either.
 
 ## Someone was eaten at `at` (what is seen and heard follows it).
 signal ate(at: Vector3)
@@ -36,6 +39,8 @@ const BALANCE_S := 1.0
 const SWAP_MARGIN_M := 16.0
 ## The developer switch that leaves the cap out (a reading's comparison).
 const OFF_SWITCH := "--no-fish-cap"
+## The switch for the data path: the fish are FishBody objects, not nodes.
+const DATA_SWITCH := "--fish-data"
 
 ## The sound of a fall that left a scale (a fragment mob's ingredient drop's;
 ## user 2026-10-27: kept), and of a predator's snap that eats.
@@ -46,7 +51,7 @@ const SNAP_SOUND := &"sfx_cr_fish_snap"
 ## fish keep clear of.
 var director: MobDirector
 var player: Node3D
-var fishes: Dictionary = {}       # spawn_id -> Fish
+var fishes: Dictionary = {}       # spawn_id -> Fish (node path) or FishBody (data path)
 var chunk_spawns: Dictionary = {} # chunk key -> Array[spawn_id]
 ## A school lives while any member does (its members may roam into other
 ## chunks), and a group spawned again joins its school.
@@ -75,12 +80,17 @@ var _gone: Dictionary = {}        # spawn_id -> chunk key
 ## released for room waits with it (both go when the chunk leaves).
 var _planned: Dictionary = {}     # group id -> [chunk key, group]
 var _balance := 0.0
+## The data path's keeper and ticker (made at the first body).
+var _bodies: FishBodies
 ## The ring ahead's plans a worker makes (prepare): chunk key -> {task,
 ## generator, coord, out}.
 var _making: Dictionary = {}
 
 ## Whether the cap holds at all (the developer switch).
 static var capped := not (OFF_SWITCH in OS.get_cmdline_user_args())
+## Whether new fish are bodies on the data path (the switch; a test sets it
+## before the fish come).
+static var data_path := DATA_SWITCH in OS.get_cmdline_user_args()
 
 func configure(owner_director: MobDirector) -> void:
 	director = owner_director
@@ -165,9 +175,9 @@ func ask_cave(role: String) -> Array[String]:
 	return roots
 
 ## Brings a planned group (FishHabitat.plan's) into chunk `key`; returns the
-## fish that came.
-func spawn_group(key: String, group: Dictionary) -> Array[Fish]:
-	var came: Array[Fish] = []
+## fish that came (Fish nodes, or FishBody objects on the data path).
+func spawn_group(key: String, group: Dictionary) -> Array:
+	var came: Array = []
 	var world := WorldRoot.of(self)
 	if world==null: return came
 	_listen()
@@ -187,30 +197,57 @@ func spawn_group(key: String, group: Dictionary) -> Array[Fish]:
 		if not missing.has(id): continue
 		var surface := world.water_level_at(Vector3(float(member.x),0.0,float(member.z)))
 		if is_nan(surface) or world.lava_at(Vector3(float(member.x),surface,float(member.z))): continue
-		var fish := Fish.new()
-		fish.name = "Fish_"+id.get_slice("@",1).replace(",","_").replace("-","n").replace(":","_")
-		fish.configure(str(group.kind),str(group.form),player,float(member.size))
-		ActorContact.enter(self,fish,Vector3(float(member.x),surface,float(member.z)))
-		if fish.swim==null or not fish.settle():
-			fish.queue_free()
-			continue
-		fish.mind = FishBrain.new(fish.body,self,school,id)
-		fish.give_vitals(id)
-		fish.defeated.connect(_on_defeated.bind(id))
-		if school!=null: school.members.append(fish.body)
-		if fish.mind.predator(): predators.append(fish.body)
-		fish.swim.stranded.connect(_on_stranded.bind(id))
-		fishes[id] = fish
+		var at := Vector3(float(member.x),surface,float(member.z))
+		var made: Variant = _keeper().make(group,member,at) if data_path else _make_node(group,member,id,at)
+		if made==null: continue
+		var body := body_of(made)
+		body.mind = FishBrain.new(body,self,school,id)
+		# A blow finds a fish node by its group (WorldImpacts.QUARRY_GROUP) and its
+		# radius meta, which give_vitals sets; blows find no data fish yet, so
+		# its body is given its health and nothing more, and its `defeated`
+		# is wired and silent until they do.
+		var defeated: Signal
+		if made is Fish:
+			(made as Fish).give_vitals(id)
+			defeated = (made as Fish).defeated
+		else:
+			body.give_vitals(id)
+			defeated = body.defeated
+		defeated.connect(_on_defeated.bind(id))
+		if school!=null: school.members.append(body)
+		if body.mind.predator(): predators.append(body)
+		body.swim.stranded.connect(_on_stranded.bind(id))
+		fishes[id] = made
 		chunk_spawns[key] = chunk_spawns.get(key,[])+[id]
-		came.append(fish)
+		came.append(made)
 	return came
+
+## The node path's fish of a group's member at `at` (world), in the world and
+## settled in its band; null, freed, when its export is missing or the water
+## there does not take it.
+func _make_node(group: Dictionary, member: Dictionary, id: String, at: Vector3) -> Fish:
+	var fish := Fish.new()
+	fish.name = "Fish_"+id.get_slice("@",1).replace(",","_").replace("-","n").replace(":","_")
+	fish.configure(str(group.kind),str(group.form),player,float(member.size))
+	ActorContact.enter(self,fish,at)
+	if fish.swim==null or not fish.settle():
+		fish.queue_free()
+		return null
+	return fish
+
+## The data path's keeper, made at the first body: the spawner's last child.
+func _keeper() -> FishBodies:
+	if not is_instance_valid(_bodies):
+		_bodies = FishBodies.create(self)
+		add_child(_bodies)
+	return _bodies
 
 ## The ids of a group's members that are not swimming and not gone.
 func _missing(group: Dictionary) -> Dictionary:
 	var missing := {}
 	for member: Dictionary in group.members:
 		var id := str(member.spawn_id)
-		if (fishes.has(id) and is_instance_valid(fishes[id])) or _gone.has(id): continue
+		if (fishes.has(id) and alive(fishes[id])) or _gone.has(id): continue
 		missing[id] = true
 	return missing
 
@@ -227,7 +264,8 @@ func _school_of(group: Dictionary) -> FishSchool:
 ## Digging or a blow at `at`: the fish within FishBrain.HEAR_M hear it.
 func noise(at: Vector3) -> void:
 	for fish: Variant in fishes.values():
-		if is_instance_valid(fish) and (fish as Fish).mind!=null and (fish as Fish).global_position.distance_to(at)<=FishBrain.HEAR_M: (fish as Fish).mind.hear(at)
+		var body := body_of(fish)
+		if body!=null and body.mind!=null and place_of(fish).distance_to(at)<=FishBrain.HEAR_M: body.mind.hear(at)
 
 func _listen() -> void:
 	var impacts := WorldImpacts.of(self)
@@ -246,7 +284,7 @@ func prey_near(hunter: FishBody, sight: float, share: float) -> FishBody:
 	var nearest := sight
 	for other: Variant in fishes.values():
 		if not alive(other): continue
-		var prey := (other as Fish).body
+		var prey := body_of(other)
 		if prey==hunter: continue
 		if bool(prey.traits.get("predator",false)) or prey.swim.length()>hunter.swim.length()*share: continue
 		var far := prey.global_position.distance_to(hunter.global_position)
@@ -268,11 +306,11 @@ func hunter_near(fish: FishBody, radius: float) -> Vector3:
 ## took it first).
 func eat(prey: Variant) -> bool:
 	if not alive(prey): return false
-	var eaten := node_of(prey)
+	var eaten: Variant = held_of(prey)
 	if not fishes.values().has(eaten): return false
-	var at := eaten.global_position
+	var at := place_of(eaten)
 	_drop(eaten)
-	eaten.queue_free()
+	_remove(eaten)
 	var audio := AudioDirector.of(self)
 	if audio!=null: audio.play(SNAP_SOUND,at)
 	ate.emit(at)
@@ -283,15 +321,16 @@ func eat(prey: Variant) -> bool:
 ## fish bones and, by chance, its element's scale in the matter memory of
 ## the player the world credits (MobDirector.credited_actor, as a fragment
 ## mob's drops). The individual's id and its count of falls set the roll.
-func _on_defeated(fish: Fish, id: String) -> void:
+func _on_defeated(fish: Object, id: String) -> void:
 	if not alive(fish) or fishes.get(id)!=fish: return
+	var body := body_of(fish)
 	_falls[id] = int(_falls.get(id,0))+1
-	var at := fish.global_position
-	var element := str(fish.data.get("element",""))
-	var gains := FishVitals.drops(element,fish.vitals.size_class,hash([id,_falls[id]]))
+	var at := place_of(fish)
+	var element := str(body.data.get("element",""))
+	var gains := FishVitals.drops(element,body.vitals.size_class,hash([id,_falls[id]]))
 	_drop(fish)
-	if fish.look!=null: fish.look.vanish()
-	fish.queue_free()
+	if body.look!=null: body.look.vanish()
+	_remove(fish)
 	var authority: DuskrootWorld = director.authority if director!=null else null
 	if authority!=null:
 		authority.credit_matter(director.credited_actor(),gains)
@@ -306,9 +345,37 @@ static func alive(fish: Variant) -> bool:
 	if fish is FishBody: return (fish as FishBody).is_alive()
 	return not (fish as Node).is_queued_for_deletion()
 
-## The Fish node of `fish` (a node or its body; null for a body without one).
+## The Fish node of `fish` (a node or its body; null for a body without one,
+## as every body of the data path).
 static func node_of(fish: Variant) -> Fish:
 	return (fish as FishBody).node as Fish if fish is FishBody else fish as Fish
+
+## The body of `fish` (a Fish node or a FishBody; null for neither or one freed).
+static func body_of(fish: Variant) -> FishBody:
+	if not is_instance_valid(fish): return null
+	if fish is FishBody: return fish
+	return (fish as Fish).body if fish is Fish else null
+
+## What `fishes` holds for `fish` (a node or its body): the Fish node on the node
+## path, the body on the data path.
+static func held_of(fish: Variant) -> Variant:
+	var body := body_of(fish)
+	if body==null: return null
+	return body.node if body.node is Fish else body
+
+## Where `fish` (a node or its body) is: a node's own place, a body's.
+static func place_of(fish: Variant) -> Vector3:
+	if fish is Node3D: return (fish as Node3D).global_position
+	var body := body_of(fish)
+	return body.global_position if body!=null else Vector3.ZERO
+
+## `fish` (what `fishes` holds) leaves the water: a node is freed, a body
+## retires (out of the ticker, the flock and the tiers, its mover, anchor and
+## look let go).
+func _remove(fish: Variant) -> void:
+	if not is_instance_valid(fish): return
+	if fish is FishBody: (fish as FishBody).retire()
+	else: (fish as Node).queue_free()
 
 ## A fish left on dry ground (its water drained) is gone after STRANDED_S
 ## there; one that finds water again stays.
@@ -322,14 +389,15 @@ func _physics_process(delta: float) -> void:
 		_rebalance()
 	for id: String in _stranded.keys():
 		var fish: Variant = fishes.get(id)
-		if not is_instance_valid(fish) or not (fish as Fish).swim.aground:
+		var body := body_of(fish)
+		if body==null or body.swim==null or not body.swim.aground:
 			_stranded.erase(id)
 			continue
 		_stranded[id] = float(_stranded[id])+delta
 		if float(_stranded[id])>=STRANDED_S:
 			_stranded.erase(id)
-			_drop(fish as Fish)
-			(fish as Fish).queue_free()
+			_drop(fish)
+			_remove(fish)
 
 ## The cap's turn (one group a turn): the nearest waiting group comes when
 ## it fits; else it takes the place of the farthest swimming group when it
@@ -393,7 +461,11 @@ static func group_of(spawn_id: String) -> String:
 static func _middle(members: Array) -> Vector2:
 	var sum := Vector2.ZERO
 	for member: Variant in members:
-		sum += Vector2((member as Node3D).global_position.x,(member as Node3D).global_position.z) if member is Node3D else Vector2(float(member.x),float(member.z))
+		if member is Dictionary:
+			sum += Vector2(float(member.x),float(member.z))
+		else:
+			var at := place_of(member)
+			sum += Vector2(at.x,at.z)
 	return sum/float(maxi(members.size(),1))
 
 ## A swimming group leaves for room under the cap: its fish are freed (not
@@ -405,7 +477,7 @@ func _release(group_id: String) -> void:
 		for chunk: String in chunk_spawns: (chunk_spawns[chunk] as Array).erase(id)
 		fishes.erase(id)
 		_stranded.erase(id)
-		if is_instance_valid(fish): (fish as Node).queue_free()
+		_remove(fish)
 	predators = predators.filter(func(fish: Variant) -> bool: return alive(fish))
 	schools.erase(group_id)
 	if _planned.has(group_id): waiting[group_id] = _planned[group_id]
@@ -413,7 +485,7 @@ func _release(group_id: String) -> void:
 ## Takes `fish` out of the books (its id, its chunk's list); it stays gone
 ## until its chunk is planned again (a group coming back under the cap
 ## leaves it out).
-func _drop(fish: Fish) -> void:
+func _drop(fish: Variant) -> void:
 	for id: String in fishes.keys():
 		if fishes[id]!=fish: continue
 		fishes.erase(id)
@@ -430,8 +502,8 @@ func on_evicted(key: String) -> void:
 	for id: String in fishes.keys():
 		# Untyped: a fish freed meanwhile is no Fish to assign.
 		var fish: Variant = fishes.get(id)
-		if is_instance_valid(fish) and ChunkRuntimeCoordinator.key_at((fish as Fish).global_position.x,(fish as Fish).global_position.z)!=key: continue
-		if is_instance_valid(fish): (fish as Node).queue_free()
+		if is_instance_valid(fish) and ChunkRuntimeCoordinator.key_at(place_of(fish).x,place_of(fish).z)!=key: continue
+		_remove(fish)
 		fishes.erase(id)
 		_stranded.erase(id)
 	chunk_spawns.erase(key)
@@ -448,8 +520,9 @@ func on_evicted(key: String) -> void:
 
 func clear() -> void:
 	_drop_making()
-	for fish: Variant in fishes.values():
-		if is_instance_valid(fish): (fish as Node).queue_free()
+	for fish: Variant in fishes.values(): _remove(fish)
+	# Any body not in the books, and the exports' templates.
+	if is_instance_valid(_bodies): _bodies.clear()
 	fishes.clear()
 	chunk_spawns.clear()
 	schools.clear()

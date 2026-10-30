@@ -185,8 +185,9 @@ func _process(delta: float) -> void:
 	var world: GeneratedWorld = app.world_root
 	for group: Dictionary in groups:
 		if not world.terrain.has(str(group.key)): continue
-		for fish: Fish in spawner.spawn_group(str(group.key),group):
-			if fish.mind!=null and fish.mind.predator(): fish.mind.hunger_s = INF
+		for came: Variant in spawner.spawn_group(str(group.key),group):
+			var body := FishSpawner.body_of(came)
+			if body.mind!=null and body.mind.predator(): body.mind.hunger_s = INF
 
 ## The lake and its groups once the world plays; their libraries are asked
 ## for, the groups come when they are loaded.
