@@ -28,7 +28,7 @@ extends SceneTree
 ##     velocities within TRACE_EPS, all else exactly; the first difference is
 ##     named by spawn id, tick, field, want and got (`--against=<path>` takes
 ##     another trace for the fixture, e.g. to show two records alike).
-##   * `--fish-data` (the switch of FishSpawner.data_path): the same scenario
+##   * without `--fish-nodes` (the switch of FishSpawner.data_path): the same scenario
 ##     with the fish as FishBody objects the spawner's FishBodies ticks, no
 ##     fish node (fish-manager.md package 3, 2c); the traced fields are read
 ##     from the body and its picture, the comparison is with the SAME fixture,

@@ -32,6 +32,8 @@ extends SceneTree
 ## plain object's members. `--read-costs` reads what a fish's reads are made
 ## of (the water level, the lava check, the bed ray, each part timed alone
 ## at every fish's place).
+## On the data path, and on the node path with `--fish-nodes` (package 7's A/B;
+## `--node-costs` and `--slide-costs` read a node's calls, node path only).
 ## Prints the counts and the times: ms per physics tick and per drawn frame,
 ## µs per fish tick. The times of the fish's own ticks need no picture: with
 ## `--headless --fixed-fps 30` (or 60 with `--physics-60`) it runs in the
@@ -145,6 +147,10 @@ func run() -> void:
 		await _node_split(app,spawner)
 		quit(0)
 		return
+	if (COSTS_SWITCH in OS.get_cmdline_user_args() or SLIDE_SWITCH in OS.get_cmdline_user_args()) and FishSpawner.data_path:
+		print("BENCH FISH: CHECK FAILED, %s and %s read a fish's node: run with %s" % [COSTS_SWITCH,SLIDE_SWITCH,FishSpawner.NODE_SWITCH])
+		quit(1)
+		return
 	if COSTS_SWITCH in OS.get_cmdline_user_args():
 		_phase("node costs")
 		quit(0 if await _node_costs(spawner) else 1)
@@ -167,9 +173,7 @@ func run() -> void:
 	var tiers := _count(app,fish)
 	var yard_before := _yardstick()
 	# Their ticks are taken over from here, as the game runs them.
-	for body: Variant in fish:
-		(body as Fish).set_physics_process(false)
-		(body as Fish).set_process(false)
+	_own_ticks(fish,spawner,false)
 	var ab_faults: Array[String] = []
 	if ab:
 		_phase("ab")
@@ -211,9 +215,9 @@ func run() -> void:
 		var from := Time.get_ticks_usec()
 		for body: Variant in fish:
 			if not FishSpawner.alive(body): continue
-			var one := body as Fish
-			if one.creature_look!=null and one.visual.sprite_frames!=null and one.visual.sprite_frames.has_animation(one.visual.animation): one.creature_look.present(one._look_state)
-			if one.look!=null: one.look.present(get_root().get_process_delta_time())
+			if body is Fish and body.creature_look!=null and body.visual.sprite_frames!=null and body.visual.sprite_frames.has_animation(body.visual.animation): body.creature_look.present(body._look_state)
+			var looks: FishLook = FishSpawner.body_of(body).look
+			if looks!=null: looks.present(get_root().get_process_delta_time())
 		look_us += Time.get_ticks_usec()-from
 	var looked_s := float(Time.get_ticks_usec()-looked_from)/1000000.0
 	var yard_after := _yardstick()
@@ -242,10 +246,7 @@ func run() -> void:
 	print("BENCH FISH: evasion: %.1f bodies scanned per fish tick, %.2f of them within its reach" % [float(FishSwim.evade_bodies)/float(maxi(int(laps.get(&"evade",0)),1)),float(FishSwim.evade_near)/float(maxi(int(laps.get(&"evade",0)),1))])
 	print("BENCH FISH: looks %.3f ms per drawn frame (%d frames in %.1f s)" % [float(look_us)/1000.0/float(maxi(frames,1)),frames,looked_s])
 	print("BENCH FISH: a second: fish mind and body %.1f ms (%d ticks), looks %.1f ms (%.0f frames)" % [per_tick.call(float(times.mind+times.swim))*float(Engine.physics_ticks_per_second),Engine.physics_ticks_per_second,float(look_us)/1000.0/looked_s,float(frames)/looked_s])
-	for body: Variant in fish:
-		if FishSpawner.alive(body):
-			(body as Fish).set_physics_process(true)
-			(body as Fish).set_process(true)
+	_own_ticks(fish,spawner,true)
 	spawner.set_physics_process(true)
 	spawner.visible = false
 	spawner.process_mode = Node.PROCESS_MODE_DISABLED
@@ -265,6 +266,14 @@ func _faults(sampled: Dictionary, tiers: Array) -> Array[String]:
 	if int(tiers[SimTiers.Tier.MIDDLE])>0 and int(sampled.spans.get(SimTiers.MIDDLE_EVERY,0))==0: faults.append("no middle tick of %d middle fish" % int(tiers[SimTiers.Tier.MIDDLE]))
 	return faults
 
+## The fish's own ticks off or on: each node's, or the keeper's for its bodies.
+func _own_ticks(fish: Array, spawner: FishSpawner, on: bool) -> void:
+	if is_instance_valid(spawner._bodies): spawner._bodies.set_physics_process(on)
+	for body: Variant in fish:
+		if body is Fish and FishSpawner.alive(body):
+			body.set_physics_process(on)
+			body.set_process(on)
+
 ## The fish by tier; the near ones by whether they show in the picture, by
 ## their distance and why they are near. Returns the counts by tier (near,
 ## middle, frozen, unplaced).
@@ -279,8 +288,7 @@ func _count(app: Node, fish: Array) -> Array:
 	var hidden_rings := rings.duplicate()
 	var camera := app.get_viewport().get_camera_3d()
 	var player: Vector3 = app.player.global_position
-	for body: Variant in fish:
-		var one := body as Fish
+	for one: Variant in fish:
 		var placed: SimTiers.Placement = one.sim_tier
 		var tier := placed.tier if placed!=null else SimTiers.Tier.NEAR
 		tiers[tier if placed!=null else 3] += 1
@@ -323,7 +331,8 @@ func _sample(fish: Array) -> Dictionary:
 	after.each = func(delta: float) -> void:
 		for body: Variant in fish:
 			if not FishSpawner.alive(body): continue
-			var one := body as Fish
+			var one: Variant = body
+			var held := FishSpawner.body_of(body)
 			var span := SimTiers.step(one,delta)
 			if span<=0.0: continue
 			sampled.ticks += 1
@@ -331,14 +340,15 @@ func _sample(fish: Array) -> Dictionary:
 			sampled.spans[count] = int(sampled.spans.get(count,0))+1
 			if one.sim_tier!=null and one.sim_tier.tier==SimTiers.Tier.FROZEN: sampled.frozen += 1
 			# The node path's sync with its body (Fish.tick's) is left out of the times.
-			one._take_place()
+			if one is Fish: one._take_place()
 			var from := Time.get_ticks_usec()
-			if one.mind!=null: one.mind.think(span)
+			if held.mind!=null: held.mind.think(span)
 			var mid := Time.get_ticks_usec()
-			one.swim.step(span)
+			held.swim.step(span)
 			sampled.mind += mid-from
 			sampled.swim += Time.get_ticks_usec()-mid
-			one._give_place()
+			if one is Fish: one._give_place()
+			else: held.follow()
 	root.add_child(after)
 	for tick in range(SAMPLE_TICKS): await after.ticked
 	after.queue_free()
@@ -353,7 +363,7 @@ func _sample(fish: Array) -> Dictionary:
 ## blocks' faults ([NOT_NATIVE] when the fish do not all swim natively).
 func _ab(fish: Array, tiers: Array) -> Array[String]:
 	var native := FishNative.native_swim()
-	var natives := fish.filter(func(body: Variant) -> bool: return native!=null and (body as Fish).swim.get_script()==native).size()
+	var natives := fish.filter(func(body: Variant) -> bool: return native!=null and FishSpawner.body_of(body).swim.get_script()==native).size()
 	print("BENCH FISH AB: %d of %d fish swim with the native parts" % [natives,fish.size()])
 	if native==null or natives!=fish.size():
 		print("BENCH FISH: CHECK FAILED, %s (build: tools/native/build_fish_native.py)" % NOT_NATIVE)
@@ -403,7 +413,7 @@ func _pairs(fish: Array, tiers: Array, off: String, on_label: String, touched: A
 func _node_split(app: Node, spawner: FishSpawner) -> void:
 	spawner.set_physics_process(false)
 	var fish: Array = spawner.fishes.values().filter(func(body: Variant) -> bool: return FishSpawner.alive(body))
-	var flocked := fish.filter(func(body: Variant) -> bool: return (body as Fish).flock!=null).size()
+	var flocked := fish.filter(func(body: Variant) -> bool: return FishSpawner.body_of(body).flock!=null).size()
 	print("BENCH FISH SPLIT: %d fish (%d drawn by the flock), %d Hz physics, %s" % [fish.size(),flocked,Engine.physics_ticks_per_second,"drawn" if DisplayServer.get_name()!="headless" else "headless"])
 	_count(app,fish)
 	var yard_before := _yardstick()
@@ -411,14 +421,14 @@ func _node_split(app: Node, spawner: FishSpawner) -> void:
 	for round_index in range(SPLIT_ROUNDS):
 		var order: Array = [SHOWN,HIDDEN,STILL] if round_index%2==0 else [STILL,HIDDEN,SHOWN]
 		for state: String in order:
-			_split_state(fish,state)
+			_split_state(fish,spawner,state)
 			for frame in range(SPLIT_SETTLE): await process_frame
 			var ms := await _frame_ms()
 			(times[state] as Array).append(ms)
 			print("BENCH FISH SPLIT: round %d %s %.3f ms a frame" % [round_index+1,state,ms])
-	_split_state(fish,STILL)
+	_split_state(fish,spawner,STILL)
 	for body: Variant in fish:
-		if FishSpawner.alive(body): (body as Fish).queue_free()
+		if FishSpawner.alive(body): spawner._remove(body)
 	for frame in range(SPLIT_SETTLE): await process_frame
 	var gone := await _frame_ms()
 	var yard_after := _yardstick()
@@ -506,14 +516,13 @@ func _read_parts(world: GeneratedWorld, spawner: FishSpawner) -> bool:
 	if fish.is_empty():
 		print("BENCH FISH: CHECK FAILED, no fish swims here (--at=)")
 		return false
-	for body: Variant in fish:
-		(body as Fish).set_physics_process(false)
-		(body as Fish).set_process(false)
+	_own_ticks(fish,spawner,false)
 	await physics_frame
 	var places: Array[Vector3] = []
-	for body: Variant in fish: places.append((body as Fish).global_position)
-	var space := (fish[0] as Fish).get_world_3d().direct_space_state
-	var rid := (fish[0] as Fish).get_rid()
+	for body: Variant in fish: places.append(FishSpawner.place_of(body))
+	var space := spawner.get_world_3d().direct_space_state
+	# What a fish's ray excludes: its node on the node path; a body has none.
+	var rid: RID = fish[0].get_rid() if fish[0] is Fish else RID()
 	var reused := PhysicsRayQueryParameters3D.create(Vector3.ZERO,Vector3.DOWN,FishSwim.BED_MASK)
 	var calls := places.size()*COST_ROUNDS
 	var costs := {}
@@ -625,9 +634,16 @@ func _slide_costs(spawner: FishSpawner) -> bool:
 
 ## A state of the node split: their pictures shown or hidden, their ticks
 ## and frames run or held.
-func _split_state(fish: Array, state: String) -> void:
+func _split_state(fish: Array, spawner: FishSpawner, state: String) -> void:
+	if is_instance_valid(spawner._bodies): spawner._bodies.set_physics_process(state!=STILL)
 	for body: Variant in fish:
 		if not FishSpawner.alive(body): continue
+		# A body: its picture and what hangs on its anchor (its light) are all of it
+		# that shows (its keeper's ticks above).
+		if body is FishBody:
+			body.picture.visible = state==SHOWN
+			if is_instance_valid(body.stand_in): body.stand_in.visible = state==SHOWN
+			continue
 		var one := body as Fish
 		# The whole fish (its picture by its flock or its sprite, and its light).
 		one.visible = state==SHOWN
@@ -693,15 +709,14 @@ func _read_costs(world: GeneratedWorld, fish: Array) -> Dictionary:
 		await physics_frame
 		for body: Variant in fish:
 			if not FishSpawner.alive(body): continue
-			var one := body as Fish
-			var at := one.global_position
+			var at := FishSpawner.place_of(body)
 			var t0 := Time.get_ticks_usec()
 			var level := world.water_level_at(at)
 			var t1 := Time.get_ticks_usec()
 			world.lava_at(at)
 			var t2 := Time.get_ticks_usec()
 			var top := level if not is_nan(level) else at.y
-			one.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x,top,at.z),Vector3(at.x,top-FishSwim.BED_DEPTH,at.z),FishSwim.BED_MASK,[one.get_rid()]))
+			world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x,top,at.z),Vector3(at.x,top-FishSwim.BED_DEPTH,at.z),FishSwim.BED_MASK))
 			costs.water += t1-t0
 			costs.lava += t2-t1
 			costs.ray += Time.get_ticks_usec()-t2

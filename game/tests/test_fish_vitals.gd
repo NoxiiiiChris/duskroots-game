@@ -13,7 +13,7 @@ extends SceneTree
 ## matter memory and leaves no fish behind; a defeated fish takes no more
 ## hits. A hit fish's health shows on the mob bars, its kind named; the
 ## fish's sounds are in the catalogue. Run with `--fixed-fps 60` (one physics tick per frame).
-## On the node path and, with `-- --fish-data`, on the data path (fish-manager.md
+## On the data path and, with `-- --fish-nodes`, on the node path (fish-manager.md
 ## package 4): a body nothing asked a node of yet is found by a blow, a flight,
 ## an aim and the lightning beast, and what they hold of it is its anchor from
 ## then on; its figure is the node fish's.

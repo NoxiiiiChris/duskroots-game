@@ -19,9 +19,9 @@ extends Node3D
 ## swimming when it lies SWAP_MARGIN_M nearer the player and fits then (the
 ## nearest groups first, as Minecraft's mob cap); free places go to the
 ## nearest waiting group that fits.
-## Its fish are Fish nodes (its children) on the node path, FishBody objects
-## its FishBodies child keeps and ticks on the data path (fish-manager.md
-## package 3, behind DATA_SWITCH until its tests pass); `fishes` holds either.
+## Its fish are FishBody objects its FishBodies child keeps and ticks (the data
+## path, fish-manager.md), or Fish nodes, its children, behind NODE_SWITCH until
+## the user's acceptance; `fishes` holds either.
 
 ## Someone was eaten at `at` (what is seen and heard follows it).
 signal ate(at: Vector3)
@@ -39,8 +39,8 @@ const BALANCE_S := 1.0
 const SWAP_MARGIN_M := 16.0
 ## The developer switch that leaves the cap out (a reading's comparison).
 const OFF_SWITCH := "--no-fish-cap"
-## The switch for the data path: the fish are FishBody objects, not nodes.
-const DATA_SWITCH := "--fish-data"
+## The switch for the node path: the fish are Fish nodes, not FishBody objects.
+const NODE_SWITCH := "--fish-nodes"
 
 ## The sound of a fall that left a scale (a fragment mob's ingredient drop's;
 ## user 2026-10-27: kept), and of a predator's snap that eats.
@@ -90,7 +90,7 @@ var _making: Dictionary = {}
 static var capped := not (OFF_SWITCH in OS.get_cmdline_user_args())
 ## Whether new fish are bodies on the data path (the switch; a test sets it
 ## before the fish come).
-static var data_path := DATA_SWITCH in OS.get_cmdline_user_args()
+static var data_path := not (NODE_SWITCH in OS.get_cmdline_user_args())
 
 func configure(owner_director: MobDirector) -> void:
 	director = owner_director

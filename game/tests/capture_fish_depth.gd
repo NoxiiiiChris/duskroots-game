@@ -96,9 +96,9 @@ func run() -> void:
 		await _shot(app,lake,"%s/%slook_%s.png" % [directory,"bank_" if bank else "","night" if night else "day"])
 	var lit := []
 	for fish: Variant in held:
-		if not is_instance_valid(fish): continue
-		var look := (fish as Fish).look
-		if look!=null and look.light!=null: lit.append("%s %s %.2f/%.1f m" % [(fish as Fish).kind,"on" if look.light.visible else "off",look.light.light_energy,look.light.omni_range])
+		if not FishSpawner.alive(fish): continue
+		var look: FishLook = FishSpawner.body_of(fish).look
+		if look!=null and look.light!=null: lit.append("%s %s %.2f/%.1f m" % [fish.kind,"on" if look.light.visible else "off",look.light.light_energy,look.light.omni_range])
 	print("FISH DEPTH: captured; lights at night: %s" % ", ".join(lit))
 	quit(0)
 
@@ -144,7 +144,7 @@ func _row(spawner: FishSpawner, middle: Vector3, right: Vector3, row: Array) -> 
 		if came.is_empty():
 			print("FISH DEPTH: %s did not come at %s" % [kind,at])
 			continue
-		var fish: Fish = came[0]
+		var fish: Variant = came[0]
 		fish.mind = null
 		fish.wanted_way = Vector3.ZERO
 		fish.wanted_mode = FishSwim.HOVER
@@ -156,10 +156,9 @@ func _row(spawner: FishSpawner, middle: Vector3, right: Vector3, row: Array) -> 
 ## Each fish at its height, still.
 func _hold(held: Array) -> void:
 	for fish: Variant in held:
-		if not is_instance_valid(fish): continue
-		var body := fish as Fish
-		body.global_position.y = body.wanted_height
-		body.velocity = Vector3.ZERO
+		if not FishSpawner.alive(fish): continue
+		fish.global_position.y = fish.wanted_height
+		fish.velocity = Vector3.ZERO
 
 ## A shot through a twin of the game's camera moved onto the row (the
 ## game's own frames the player).

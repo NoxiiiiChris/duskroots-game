@@ -108,7 +108,7 @@ func _check_stage(shore: Vector3, planned: Array[Dictionary]) -> void:
 		forms.clear()
 		if stage==null or stage.spawner==null: continue
 		for fish: Variant in stage.spawner.fishes.values():
-			if FishSpawner.alive(fish): forms["%s/%s" % [(fish as Fish).kind,(fish as Fish).form]] = true
+			if FishSpawner.alive(fish): forms["%s/%s" % [fish.kind,fish.form]] = true
 		if forms.size()==planned.size(): break
 	var state := "no stage" if stage==null else "lake %d cells, %d groups, loaded %s, %d fish, %d group chunks resident" % [stage.lake.size(),stage.groups.size(),stage._loaded,
 		stage.spawner.fishes.size() if stage.spawner!=null else -1,stage.groups.filter(func(group: Dictionary) -> bool: return world.terrain.has(str(group.key))).size()]
@@ -117,9 +117,9 @@ func _check_stage(shore: Vector3, planned: Array[Dictionary]) -> void:
 	var predators := 0
 	if stage!=null and stage.spawner!=null:
 		for fish: Variant in stage.spawner.fishes.values():
-			if not FishSpawner.alive(fish) or not (fish as Fish).mind.predator(): continue
+			if not FishSpawner.alive(fish) or not fish.mind.predator(): continue
 			predators += 1
-			fed = fed and is_inf((fish as Fish).mind.hunger_s)
+			fed = fed and is_inf(fish.mind.hunger_s)
 	check(predators>0 and fed,"its predators are fed (%d)" % predators)
 	var actors := get_nodes_in_group(ActorContact.GROUP).filter(func(node: Node) -> bool: return node!=app.player)
 	check(actors.is_empty() and app.mobs.fishes.fishes.is_empty(),"no mob and no wild fish comes on the stage (%d world actors, %d wild fish)" % [actors.size(),app.mobs.fishes.fishes.size()])

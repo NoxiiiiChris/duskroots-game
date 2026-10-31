@@ -164,16 +164,16 @@ func _end() -> void:
 
 ## A lone fish roams the basin: it swims on, turns, never strands.
 func _check_roam() -> void:
-	var fish := _one(spawner,LONE_KIND,_deep())
-	var start := fish.global_position
+	var fish: Variant = _one(spawner,LONE_KIND,_deep())
+	var start = fish.global_position
 	var noted := [0]
 	fish.swim.stranded.connect(func(_at: Vector3) -> void: noted[0] += 1)
 	var travelled := 0.0
 	var turns := 0
-	var facing := fish.facing
+	var facing = fish.facing
 	var always_in := true
 	for tick in range(ROAM_TICKS):
-		var before := fish.global_position
+		var before = fish.global_position
 		await physics_frame
 		travelled += Vector2(fish.global_position.x-before.x,fish.global_position.z-before.z).length()
 		if fish.facing!=facing:
@@ -188,21 +188,21 @@ func _check_roam() -> void:
 func _check_twins() -> void:
 	var other := _spawner()
 	var group := _group(LONE_KIND,[_deep()],"twin")
-	var first: Fish = spawner.spawn_group("twins",group)[0]
-	var second: Fish = other.spawn_group("twins",group)[0]
+	var first: Variant = spawner.spawn_group("twins",group)[0]
+	var second: Variant = other.spawn_group("twins",group)[0]
 	var same := true
 	for tick in range(TWIN_TICKS):
 		await physics_frame
 		same = same and first.global_position==second.global_position and first.wanted_mode==second.wanted_mode
 	check(same,"the same spawn id roams the same way (%s, %s)" % [first.global_position,second.global_position])
 	_clear(spawner)
-	other.queue_free()
+	FishFixture.remove(other)
 
 ## The player in the water scares it off; once calm it swims back and roams on.
 func _check_flee() -> void:
-	var fish := _one(spawner,LONE_KIND,_deep())
+	var fish: Variant = _one(spawner,LONE_KIND,_deep())
 	await _ticks(2)
-	var start := fish.global_position
+	var start = fish.global_position
 	app.player.global_position = Vector3(start.x+FishBrain.FLEE_WATER_M*0.6,0.0,start.z)
 	var fled := false
 	var near := INF
@@ -225,7 +225,7 @@ func _check_flee() -> void:
 ## On the bank a running player scares it off, a walking one does not.
 func _check_bank() -> void:
 	var basin := SwimStage.basin_rect()
-	var fish := _one(spawner,LONE_KIND,Vector3(basin.end.x-1.5,-1.0,basin.end.y-1.6))
+	var fish: Variant = _one(spawner,LONE_KIND,Vector3(basin.end.x-1.5,-1.0,basin.end.y-1.6))
 	await _ticks(2)
 	fish.mind.state = FishBrain.Mind.CALM
 	fish.mind.calm_s = INF
@@ -240,9 +240,9 @@ func _check_bank() -> void:
 ## A resting kind lies on the bed by day and roams by night.
 func _check_rest() -> void:
 	spawner.clock = func() -> int: return BY_DAY
-	var fish := _one(spawner,RESTING_KIND,_deep())
+	var fish: Variant = _one(spawner,RESTING_KIND,_deep())
 	await _ticks(REST_TICKS)
-	var bed := fish.swim.column(fish.global_position).y
+	var bed = fish.swim.column(fish.global_position).y
 	check(fish.mind.state==FishBrain.Mind.REST and fish.shown_clip()==FishSwim.REST and absf(fish.global_position.y-(bed+fish.swim.belly()+FishSwim.BELLY_CLEARANCE))<=HEIGHT_TOLERANCE,"by day a resting kind lies on the bed")
 	spawner.clock = func() -> int: return AT_NIGHT
 	await _ticks(REST_TICKS/4)
@@ -254,7 +254,7 @@ func _check_rest() -> void:
 func _check_jump() -> void:
 	var day := FishBrain.jump_chance(SlimeHabitat.DAY,false)
 	check(is_equal_approx(day,FishBrain.JUMP_PER_S) and FishBrain.jump_chance(SlimeHabitat.DUSK,false)>day and FishBrain.jump_chance(SlimeHabitat.DAY,true)>day,"a jumper's chance is about once a minute, more at dusk and in rain")
-	var fish := _one(spawner,JUMPING_KIND,_deep())
+	var fish: Variant = _one(spawner,JUMPING_KIND,_deep())
 	await _ticks(2)
 	fish.mind.jump_wish_s = FishBrain.JUMP_WISH_S
 	var leapt := false
@@ -287,7 +287,7 @@ func _check_school() -> void:
 func _check_hunt() -> void:
 	var school := _school()
 	await _ticks(FPS)
-	var pike := _one(spawner,HUNTING_KIND,_deep()+Vector3(-2.0,0.0,-1.5))
+	var pike: Variant = _one(spawner,HUNTING_KIND,_deep()+Vector3(-2.0,0.0,-1.5))
 	pike.mind.hunger_s = 0.0
 	var eaten := [0]
 	spawner.ate.connect(func(_at: Vector3) -> void: eaten[0] += 1)
@@ -297,7 +297,7 @@ func _check_hunt() -> void:
 		hunted = hunted or pike.mind.state==FishBrain.Mind.HUNT
 		if eaten[0]>0: break
 	await physics_frame
-	var left := school.filter(func(fish: Variant) -> bool: return is_instance_valid(fish)).size()
+	var left := school.filter(func(fish: Variant) -> bool: return FishSpawner.alive(fish)).size()
 	check(hunted and eaten[0]==1 and left==SCHOOL_SIZE-1 and spawner.fishes.size()==SCHOOL_SIZE,"a hungry Frosthecht hunts the school and eats one (%d eaten, %d left)" % [eaten[0],left])
 	check(pike.mind.state==FishBrain.Mind.ROAM and pike.mind.hunger_s>0.0,"fed, it roams on until it is hungry again")
 	_clear(spawner)
@@ -306,29 +306,29 @@ func _check_hunt() -> void:
 ## chunk it came in leaves; its members spawned again join that school.
 func _check_school_kept() -> void:
 	var school := _school()
-	var kept := (school[0] as Fish).mind.school
+	var kept = school[0].mind.school
 	var basin_key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(_deep()))
 	var lake := SwimStage.lake_rect().get_center()
-	for index in range(3): (school[index] as Fish).global_position = Vector3(lake.x+0.4*float(index),-1.0,lake.y)
+	for index in range(3): school[index].global_position = Vector3(lake.x+0.4*float(index),-1.0,lake.y)
 	spawner.on_evicted(basin_key)
 	await physics_frame
-	var left := school.filter(func(fish: Variant) -> bool: return is_instance_valid(fish))
+	var left := school.filter(func(fish: Variant) -> bool: return FishSpawner.alive(fish))
 	check(left.size()==3 and spawner.schools.values().has(kept),"its members out of the evicted chunk live on, and so does their school (%d)" % left.size())
 	var again := spawner.spawn_group("test",_last_group)
-	var members := kept.members.filter(func(fish: Variant) -> bool: return FishSpawner.alive(fish)).size()
-	check(again.size()==SCHOOL_SIZE-3 and again.all(func(fish: Fish) -> bool: return fish.mind.school==kept) and members==SCHOOL_SIZE,"its members spawned again join that school (%d, %d members)" % [again.size(),members])
+	var members = kept.members.filter(func(fish: Variant) -> bool: return FishSpawner.alive(fish)).size()
+	check(again.size()==SCHOOL_SIZE-3 and again.all(func(fish: Variant) -> bool: return fish.mind.school==kept) and members==SCHOOL_SIZE,"its members spawned again join that school (%d, %d members)" % [again.size(),members])
 	_clear(spawner)
 
 ## Two predators biting one prey in the same frame eat it once.
 func _check_two_bites() -> void:
-	var prey := _one(spawner,SCHOOL_KIND,_deep())
-	var first := _one(spawner,HUNTING_KIND,_deep()+Vector3(-1.0,0.0,0.0))
-	var second := _one(spawner,HUNTING_KIND,_deep()+Vector3(1.0,0.0,0.0))
+	var prey: Variant = _one(spawner,SCHOOL_KIND,_deep())
+	var first: Variant = _one(spawner,HUNTING_KIND,_deep()+Vector3(-1.0,0.0,0.0))
+	var second: Variant = _one(spawner,HUNTING_KIND,_deep()+Vector3(1.0,0.0,0.0))
 	var eaten := [0]
 	spawner.ate.connect(func(_at: Vector3) -> void: eaten[0] += 1)
-	for hunter: Fish in [first,second]:
+	for hunter: Variant in [first,second]:
 		hunter.mind.state = FishBrain.Mind.HUNT
-		hunter.mind.prey = weakref(prey.body)
+		hunter.mind.prey = weakref(FishSpawner.body_of(prey))
 	first.mind._on_bit(prey.global_position)
 	second.mind._on_bit(prey.global_position)
 	check(eaten[0]==1 and first.mind.state==FishBrain.Mind.ROAM and second.mind.state==FishBrain.Mind.HUNT,"two bites on one prey in one frame eat it once and feed one (%d eaten)" % eaten[0])
@@ -338,10 +338,10 @@ func _check_two_bites() -> void:
 ## shallow to dive under): never past the body's edge.
 func _check_snap_clear() -> void:
 	var shelf := SwimStage.shelf_rect()
-	var pike := _one(spawner,HUNTING_KIND,Vector3(shelf.get_center().x,-1.0,shelf.position.y+SNAP_MOB_IN-SNAP_FROM))
+	var pike: Variant = _one(spawner,HUNTING_KIND,Vector3(shelf.get_center().x,-1.0,shelf.position.y+SNAP_MOB_IN-SNAP_FROM))
 	pike.mind = null
 	pike.turn_to(OctantFacing.from_world(Vector3.BACK,pike.facing))
-	var spot := Vector3(pike.global_position.x,0.0,shelf.position.y+SNAP_MOB_IN)
+	var spot = Vector3(pike.global_position.x,0.0,shelf.position.y+SNAP_MOB_IN)
 	var mob := _bare_mob(Vector3(spot.x,pike.swim.column(spot).y,spot.z))
 	pike.wanted_way = Vector3.BACK
 	pike.wanted_mode = FishSwim.SPRINT
@@ -351,7 +351,7 @@ func _check_snap_clear() -> void:
 	for tick in range(SNAP_TICKS):
 		await physics_frame
 		nearest = minf(nearest,_flat(pike.global_position,spot))
-	var edge := MOB_RADIUS+pike.swim.length()*0.5
+	var edge = MOB_RADIUS+pike.swim.length()*0.5
 	check(nearest>=edge-HEIGHT_TOLERANCE,"its snap's lunge keeps clear of the body (nearest %.3f m, edge %.3f m)" % [nearest,edge])
 	mob.queue_free()
 	_clear(spawner)
@@ -360,11 +360,11 @@ func _check_snap_clear() -> void:
 ## it never passes into the body; it closes no further than its edge until it
 ## is under it.
 func _check_snap_under() -> void:
-	var start := _deep()+Vector3(-2.5,0.0,-1.0)
-	var pike := _one(spawner,HUNTING_KIND,start)
+	var start = _deep()+Vector3(-2.5,0.0,-1.0)
+	var pike: Variant = _one(spawner,HUNTING_KIND,start)
 	pike.mind = null
 	pike.turn_to(OctantFacing.from_world(Vector3.RIGHT,pike.facing))
-	var spot := pike.global_position+Vector3.RIGHT*SNAP_FROM
+	var spot = pike.global_position+Vector3.RIGHT*SNAP_FROM
 	var mob := _bare_mob(Vector3(spot.x,pike.global_position.y,spot.z))
 	pike.wanted_way = Vector3.RIGHT
 	pike.wanted_mode = FishSwim.SPRINT
@@ -383,11 +383,11 @@ func _check_snap_under() -> void:
 
 ## A fish left on dry ground vanishes.
 func _check_stranded() -> void:
-	var fish := _one(spawner,LONE_KIND,_deep())
+	var fish: Variant = _one(spawner,LONE_KIND,_deep())
 	await _ticks(2)
 	fish.global_position = Vector3(4.0,0.2,4.0)
 	await _ticks(STRANDED_TICKS)
-	check(not is_instance_valid(fish) and spawner.fishes.is_empty(),"a fish left on dry ground vanishes")
+	check(not FishSpawner.alive(fish) and spawner.fishes.is_empty(),"a fish left on dry ground vanishes")
 	_clear(spawner)
 
 ## The fish cap: group A (the basin) comes, group B (the lake) waits whole;
@@ -489,13 +489,13 @@ func _deep() -> Vector3:
 
 func _group(kind: String, spots: Array, tag: String) -> Dictionary:
 	_serial += 1
-	var members := []
+	var members = []
 	for index in range(spots.size()):
 		var at: Vector3 = spots[index]
 		members.append({"spawn_id":"fish@%s%d:0:%d" % [tag,_serial if tag!="twin" else 0,index],"x":at.x,"z":at.z,"size":1.0})
 	return {"id":"fish@%s%d:0" % [tag,_serial if tag!="twin" else 0],"kind":kind,"form":str((Fish.traits_of(kind).forms as Array)[0]),"members":members}
 
-func _one(into: FishSpawner, kind: String, at: Vector3) -> Fish:
+func _one(into: FishSpawner, kind: String, at: Vector3) -> Variant:
 	var came := into.spawn_group("test",_group(kind,[at],"one"))
 	check(came.size()==1,"%s comes at %s" % [kind,at])
 	return came[0] if not came.is_empty() else null
@@ -506,15 +506,15 @@ func _school() -> Array:
 	for index in range(SCHOOL_SIZE): spots.append(_deep()+Vector3(0.3*float(index%4)-0.45,0.0,0.3*float(index/4)-0.3))
 	_last_group = _group(SCHOOL_KIND,spots,"school")
 	var came := spawner.spawn_group("test",_last_group)
-	check(came.size()==SCHOOL_SIZE and came.all(func(fish: Fish) -> bool: return fish.mind.school!=null and fish.mind.school==came[0].mind.school),"a school of %d comes as one" % SCHOOL_SIZE)
+	check(came.size()==SCHOOL_SIZE and came.all(func(fish: Variant) -> bool: return fish.mind.school!=null and fish.mind.school==came[0].mind.school),"a school of %d comes as one" % SCHOOL_SIZE)
 	return came
 
 func _middle(school: Array) -> Vector3:
 	var sum := Vector3.ZERO
 	var count := 0
 	for fish: Variant in school:
-		if not is_instance_valid(fish): continue
-		sum += (fish as Fish).global_position
+		if not FishSpawner.alive(fish): continue
+		sum += fish.global_position
 		count += 1
 	return sum/float(maxi(count,1))
 
@@ -522,15 +522,15 @@ func _spread(school: Array) -> float:
 	var middle := _middle(school)
 	var most := 0.0
 	for fish: Variant in school:
-		if is_instance_valid(fish): most = maxf(most,Vector2((fish as Fish).global_position.x-middle.x,(fish as Fish).global_position.z-middle.z).length())
+		if FishSpawner.alive(fish): most = maxf(most,Vector2(fish.global_position.x-middle.x,fish.global_position.z-middle.z).length())
 	return most
 
 func _alignment(school: Array) -> float:
 	var sum := Vector3.ZERO
 	var count := 0
 	for fish: Variant in school:
-		if not is_instance_valid(fish): continue
-		sum += (fish as Fish).swim.forward()
+		if not FishSpawner.alive(fish): continue
+		sum += fish.swim.forward()
 		count += 1
 	return sum.length()/float(maxi(count,1))
 
@@ -538,12 +538,12 @@ func _nearest(school: Array) -> float:
 	var least := INF
 	for a: Variant in school:
 		for b: Variant in school:
-			if a==b or not is_instance_valid(a) or not is_instance_valid(b): continue
-			least = minf(least,(a as Fish).global_position.distance_to((b as Fish).global_position))
+			if a==b or not FishSpawner.alive(a) or not FishSpawner.alive(b): continue
+			least = minf(least,a.global_position.distance_to(b.global_position))
 	return least
 
 ## The player walks along the bank at `speed`, past the fish; whether it fled.
-func _walk(fish: Fish, bank_z: float, speed: float) -> bool:
+func _walk(fish: Variant, bank_z: float, speed: float) -> bool:
 	var basin := SwimStage.basin_rect()
 	var x := basin.end.x-4.0
 	var fled := false

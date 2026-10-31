@@ -103,10 +103,10 @@ func _scene_turning() -> void:
 	var ways := [Vector3.RIGHT,Vector3(1,0,1).normalized(),Vector3.BACK,Vector3(-1,0,1).normalized(),Vector3.LEFT,Vector3(-1,0,-1).normalized(),Vector3.FORWARD,Vector3(1,0,-1).normalized()]
 	var modes := [FishSwim.SWIM,FishSwim.HOVER,FishSwim.SPRINT,FishSwim.SWIM]
 	for index in range(ways.size()):
-		await _run(pair,WAY_TICKS,"turning %d" % index,func(fish: Fish) -> void:
+		await _run(pair,WAY_TICKS,"turning %d" % index,func(fish: Variant) -> void:
 			fish.wanted_way = ways[index]
 			fish.wanted_mode = modes[index%modes.size()])
-	await _run(pair,SWIM_TICKS,"to the bank",func(fish: Fish) -> void:
+	await _run(pair,SWIM_TICKS,"to the bank",func(fish: Variant) -> void:
 		fish.wanted_way = Vector3.RIGHT
 		fish.wanted_mode = FishSwim.SWIM)
 	check(pair[0].swim.blocked and pair[1].swim.blocked,"both stop at the bank")
@@ -116,20 +116,20 @@ func _scene_turning() -> void:
 func _scene_sprint() -> void:
 	var lake := SwimStage.lake_rect()
 	var pair := _pair(SPRINTER_KIND,Vector3(lake.position.x+SPRINT_FROM,-1.0,lake.get_center().y))
-	await _run(pair,FPS*2,"sprinter turning",func(fish: Fish) -> void: fish.wanted_way = Vector3.RIGHT)
-	await _run(pair,SWIM_TICKS,"sprint",func(fish: Fish) -> void: fish.wanted_mode = FishSwim.SPRINT)
+	await _run(pair,FPS*2,"sprinter turning",func(fish: Variant) -> void: fish.wanted_way = Vector3.RIGHT)
+	await _run(pair,SWIM_TICKS,"sprint",func(fish: Variant) -> void: fish.wanted_mode = FishSwim.SPRINT)
 	_free(pair)
 
 ## Up the basin's ramp into wading water; along its shallowest step.
 func _scene_wading() -> void:
 	var basin := SwimStage.basin_rect()
 	var pair := _pair(WADER_KIND,Vector3(basin.position.x+float(SwimStage.RAMP+2)*TerrainEdits.COLUMN_METRES,-1.0,basin.get_center().y))
-	await _run(pair,SWIM_TICKS,"up the ramp",func(fish: Fish) -> void:
+	await _run(pair,SWIM_TICKS,"up the ramp",func(fish: Variant) -> void:
 		fish.wanted_mode = FishSwim.SWIM
 		fish.wanted_way = Vector3.LEFT)
 	_free(pair)
 	pair = _pair(WADER_KIND,Vector3(basin.position.x+TerrainEdits.COLUMN_METRES*0.5,0.0,basin.position.y+WADE_FROM))
-	await _run(pair,SWIM_TICKS/2,"wading",func(fish: Fish) -> void:
+	await _run(pair,SWIM_TICKS/2,"wading",func(fish: Variant) -> void:
 		fish.wanted_mode = FishSwim.SWIM
 		fish.wanted_way = Vector3.BACK)
 	_free(pair)
@@ -139,9 +139,9 @@ func _scene_bands() -> void:
 	var c := SwimStage.lake_rect().get_center()
 	var pairs := [_pair(SURFACE_KIND,Vector3(c.x-1.0,-1.0,c.y-1.0)),_pair(MIDDLE_KIND,Vector3(c.x+1.0,-1.0,c.y-1.0)),_pair(BOTTOM_KIND,Vector3(c.x,-1.0,c.y+1.0))]
 	for depth: float in [0.0,FishSwim.BAND_MIDDLE,1.0]:
-		await _run_all(pairs,SETTLE_TICKS/3,"band %.1f" % depth,func(fish: Fish) -> void: fish.wanted_depth = depth)
-	await _run_all(pairs,SETTLE_TICKS/3,"hunt height",func(fish: Fish) -> void: fish.wanted_height = HUNT_Y)
-	await _run_all(pairs,SETTLE_TICKS/2,"rest",func(fish: Fish) -> void:
+		await _run_all(pairs,SETTLE_TICKS/3,"band %.1f" % depth,func(fish: Variant) -> void: fish.wanted_depth = depth)
+	await _run_all(pairs,SETTLE_TICKS/3,"hunt height",func(fish: Variant) -> void: fish.wanted_height = HUNT_Y)
+	await _run_all(pairs,SETTLE_TICKS/2,"rest",func(fish: Variant) -> void:
 		fish.wanted_height = NAN
 		fish.wanted_mode = FishSwim.REST)
 	for pair: Array in pairs: _free(pair)
@@ -152,7 +152,7 @@ func _scene_evade() -> void:
 	app.player.global_position = Vector3(c.x,SURFACE,c.y)
 	for tick in range(EVADE_TICKS): await physics_frame
 	var pair := _pair(MIDDLE_KIND,Vector3(c.x+0.4,app.player.global_position.y,c.y))
-	await _run(pair,EVADE_TICKS,"under the player",func(fish: Fish) -> void:
+	await _run(pair,EVADE_TICKS,"under the player",func(fish: Variant) -> void:
 		fish.wanted_mode = FishSwim.SWIM
 		fish.wanted_way = Vector3.LEFT)
 	_free(pair)
@@ -162,24 +162,24 @@ func _scene_evade() -> void:
 func _scene_head_on() -> void:
 	var shelf := SwimStage.shelf_rect()
 	var pair := _pair(MIDDLE_KIND,Vector3(shelf.get_center().x,-1.0,shelf.position.y-HEAD_ON_FROM))
-	await _run(pair,FPS*2,"facing the shelf",func(fish: Fish) -> void: fish.wanted_way = Vector3.BACK)
+	await _run(pair,FPS*2,"facing the shelf",func(fish: Variant) -> void: fish.wanted_way = Vector3.BACK)
 	var spot := Vector3(pair[0].global_position.x,SURFACE,shelf.position.y+SHELF_IN)
 	var mob := _bare_mob(Vector3(spot.x,pair[0].swim.column(spot).y,spot.z))
-	await _run(pair,SWIM_TICKS,"head-on",func(fish: Fish) -> void: fish.wanted_mode = FishSwim.SWIM)
+	await _run(pair,SWIM_TICKS,"head-on",func(fish: Variant) -> void: fish.wanted_mode = FishSwim.SWIM)
 	mob.queue_free()
 	_free(pair)
 
 ## A native fish freed frees its swim, its leap and its core.
 func _check_freed() -> void:
 	FishNative.wanted = true
-	var fish := _fish(MIDDLE_KIND,Vector3(SwimStage.lake_rect().get_center().x,-1.0,SwimStage.lake_rect().get_center().y))
+	var fish: Variant = _fish(MIDDLE_KIND,Vector3(SwimStage.lake_rect().get_center().x,-1.0,SwimStage.lake_rect().get_center().y))
 	FishNative.wanted = false
 	await physics_frame
 	await physics_frame
 	var swim: WeakRef = weakref(fish.swim)
 	var leap: WeakRef = weakref(fish.swim.leaping)
 	var core: WeakRef = weakref(fish.swim.get("core"))
-	fish.queue_free()
+	FishFixture.remove(fish)
 	fish = null
 	await physics_frame
 	await physics_frame
@@ -190,9 +190,9 @@ func _check_freed() -> void:
 ## Two fish of `kind` at `at`: [GDScript, native].
 func _pair(kind: String, at: Vector3) -> Array:
 	FishNative.wanted = false
-	var plain := _fish(kind,at)
+	var plain: Variant = _fish(kind,at)
 	FishNative.wanted = true
-	var native := _fish(kind,at)
+	var native: Variant = _fish(kind,at)
 	FishNative.wanted = false
 	check(plain.swim.get_script()==FishSwim and native.swim.get_script()==FishNative.native_swim(),"%s: one swims in GDScript, one with the native parts" % kind)
 	return [plain,native]
@@ -211,16 +211,16 @@ func _run_all(pairs: Array, ticks: int, scene: String, wish: Callable) -> void:
 			compared += 1
 			if not difference.is_empty() and not differed:
 				differed = true
-				check(false,"%s, tick %d, %s: %s" % [scene,tick,(pair[0] as Fish).kind,difference])
+				check(false,"%s, tick %d, %s: %s" % [scene,tick,pair[0].kind,difference])
 	if not differed: check(true,scene)
 
 func _run(pair: Array, ticks: int, scene: String, wish: Callable) -> void:
 	await _run_all([pair],ticks,scene,wish)
 
 ## What differs between the two ("" for nothing past the tolerance).
-func _difference(plain: Fish, native: Fish) -> String:
-	var place := plain.global_position.distance_to(native.global_position)
-	var speed := plain.velocity.distance_to(native.velocity)
+func _difference(plain: Variant, native: Variant) -> String:
+	var place = plain.global_position.distance_to(native.global_position)
+	var speed = plain.velocity.distance_to(native.velocity)
 	worst = maxf(worst,maxf(place,speed))
 	if place>PLACE_TOLERANCE: return "place %s vs %s" % [plain.global_position,native.global_position]
 	if speed>PLACE_TOLERANCE: return "velocity %s vs %s" % [plain.velocity,native.velocity]
@@ -232,15 +232,10 @@ func _difference(plain: Fish, native: Fish) -> String:
 	return ""
 
 func _free(pair: Array) -> void:
-	for fish: Fish in pair: fish.queue_free()
+	for fish: Variant in pair: FishFixture.remove(fish)
 
-func _fish(kind: String, at: Vector3) -> Fish:
-	var fish := Fish.new()
-	fish.name = "NativeTestFish"
-	fish.configure(kind,"",app.player)
-	fish.position = at
-	app.world_root.add_child(fish)
-	return fish
+func _fish(kind: String, at: Vector3) -> Variant:
+	return FishFixture.make(app.world_root,kind,"",app.player,at)
 
 func _bare_mob(at: Vector3) -> Node3D:
 	var mob := Node3D.new()

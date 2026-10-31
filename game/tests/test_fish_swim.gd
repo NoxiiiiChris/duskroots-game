@@ -187,52 +187,52 @@ func _end() -> void:
 ## Every form of every kind is dressed and swims.
 func _check_every_form() -> void:
 	var lake := SwimStage.lake_rect()
-	var at := Vector3(lake.get_center().x,-1.0,lake.get_center().y)
+	var at = Vector3(lake.get_center().x,-1.0,lake.get_center().y)
 	var dressed := 0
 	var forms := 0
 	for kind: String in _kinds():
 		var first: Dictionary = Creature.library_of(Fish.root_of(kind,"")).get("data",{})
 		for form: String in (first.get("forms",{}) as Dictionary):
 			forms += 1
-			var fish := _fish(kind,form,at)
+			var fish: Variant = _fish(kind,form,at)
 			await physics_frame
 			await physics_frame
-			if fish.swim!=null and fish.visual.sprite_frames!=null and fish.visual.sprite_frames.has_animation(fish.shown_clip()+"_"+fish.facing): dressed += 1
+			if fish!=null and fish.swim!=null and fish.visual.sprite_frames!=null and fish.visual.sprite_frames.has_animation(fish.shown_clip()+"_"+fish.facing): dressed += 1
 			else: check(false,"%s %s is dressed and swims" % [kind,form])
-			fish.queue_free()
+			FishFixture.remove(fish)
 	check(forms>0 and dressed==forms,"every form of every kind is dressed and swims (%d of %d)" % [dressed,forms])
 
 ## Each band holds its share of the water column; resting lies over the bed.
 func _check_bands() -> void:
 	var lake := SwimStage.lake_rect()
 	var c := lake.get_center()
-	var surface := _fish(SURFACE_KIND,"",Vector3(c.x-1.0,-1.0,c.y-1.0))
-	var middle := _fish(MIDDLE_KIND,"",Vector3(c.x+1.0,-1.0,c.y-1.0))
-	var bottom := _fish(BOTTOM_KIND,"",Vector3(c.x,-1.0,c.y+1.0))
+	var surface: Variant = _fish(SURFACE_KIND,"",Vector3(c.x-1.0,-1.0,c.y-1.0))
+	var middle: Variant = _fish(MIDDLE_KIND,"",Vector3(c.x+1.0,-1.0,c.y-1.0))
+	var bottom: Variant = _fish(BOTTOM_KIND,"",Vector3(c.x,-1.0,c.y+1.0))
 	await _ticks(SETTLE_TICKS)
-	for fish: Fish in [surface,middle,bottom]:
-		var water := fish.swim.column(fish.global_position)
-		var want := fish.swim.band_y(water,FishSwim.BAND_MIDDLE)
+	for fish: Variant in [surface,middle,bottom]:
+		var water = fish.swim.column(fish.global_position)
+		var want = fish.swim.band_y(water,FishSwim.BAND_MIDDLE)
 		var band: Array = Fish.band_of(str(fish.traits.band))
 		check(absf(fish.global_position.y-want)<=HEIGHT_TOLERANCE,"%s keeps to the %s band (y %.3f, wanted %.3f)" % [fish.kind,fish.traits.band,fish.global_position.y,want])
-		var share := (water.x-fish.global_position.y)/(water.x-water.y)
+		var share = (water.x-fish.global_position.y)/(water.x-water.y)
 		check(share>=float(band[0])-0.05 and share<=float(band[1])+0.05,"%s swims at %.2f of the column, inside its band %s" % [fish.kind,share,band])
 	bottom.wanted_mode = FishSwim.REST
 	await _ticks(SETTLE_TICKS/2)
-	var bed := bottom.swim.column(bottom.global_position).y
+	var bed = bottom.swim.column(bottom.global_position).y
 	check(bottom.shown_clip()==FishSwim.REST and absf(bottom.global_position.y-(bed+bottom.swim.belly()+FishSwim.BELLY_CLEARANCE))<=HEIGHT_TOLERANCE,"resting, %s lies just over the bed (y %.3f)" % [bottom.kind,bottom.global_position.y])
-	for fish: Fish in [surface,middle,bottom]: fish.queue_free()
+	for fish: Variant in [surface,middle,bottom]: FishFixture.remove(fish)
 
 ## Swimming east across the lake: poses on the beat, the clip's pace, turns an
 ## octant per turn clip, at the bank no stroke on and never out of the water.
 func _check_stroke() -> void:
 	var lake := SwimStage.lake_rect()
-	var fish := _fish(MIDDLE_KIND,"",Vector3(lake.position.x+0.6,-1.0,lake.get_center().y))
+	var fish: Variant = _fish(MIDDLE_KIND,"",Vector3(lake.position.x+0.6,-1.0,lake.get_center().y))
 	fish.wanted_mode = FishSwim.SWIM
 	fish.wanted_way = Vector3.RIGHT
 	var turned := 0
 	var turns_clean := true
-	var facing := fish.facing
+	var facing = fish.facing
 	var last_change := -1
 	var last_pose := -1
 	var last_clip := ""
@@ -243,7 +243,7 @@ func _check_stroke() -> void:
 	var blocked := false
 	await physics_frame
 	for tick in range(SWIM_TICKS):
-		var before := fish.global_position
+		var before = fish.global_position
 		await physics_frame
 		if fish.facing!=facing:
 			turned += 1
@@ -265,13 +265,13 @@ func _check_stroke() -> void:
 	var pace := swim_m/(float(swim_ticks)/FPS) if swim_ticks>0 else 0.0
 	check(swim_ticks>FPS and absf(pace-fish.swim.pace_of(FishSwim.SWIM))<=fish.swim.pace_of(FishSwim.SWIM)*PACE_SHARE,"it glides at its swim clip's pace (%.2f m/s, clip %.2f)" % [pace,fish.swim.pace_of(FishSwim.SWIM)])
 	check(blocked and always_in,"at the bank it takes no stroke on and never leaves the water (%s)" % fish.global_position)
-	fish.queue_free()
+	FishFixture.remove(fish)
 
 ## A Frosthecht sprinting east across the lake: it looks as far ahead as it
 ## needs to stop, is never stranded and its snout never leaves the water.
 func _check_bank_sprint() -> void:
 	var lake := SwimStage.lake_rect()
-	var fish := _fish(SPRINTER_KIND,"",Vector3(lake.position.x+SPRINT_FROM,-1.0,lake.get_center().y))
+	var fish: Variant = _fish(SPRINTER_KIND,"",Vector3(lake.position.x+SPRINT_FROM,-1.0,lake.get_center().y))
 	fish.wanted_way = Vector3.RIGHT
 	await _ticks(TURN_TICKS)
 	fish.wanted_mode = FishSwim.SPRINT
@@ -282,11 +282,11 @@ func _check_bank_sprint() -> void:
 	for tick in range(SWIM_TICKS):
 		await physics_frame
 		fastest = maxf(fastest,Vector2(fish.velocity.x,fish.velocity.z).length())
-		var snout := fish.global_position+fish.swim.forward()*fish.swim.length()*0.5
+		var snout = fish.global_position+fish.swim.forward()*fish.swim.length()*0.5
 		if not fish.swim.takes(snout) or not lake.has_point(Vector2(snout.x,snout.z)): always_in = false
 	check(fastest>fish.swim.pace_of(FishSwim.SWIM),"the Frosthecht sprints at the bank (%.2f m/s)" % fastest)
 	check(always_in and noted[0]==0 and not fish.swim.aground and fish.swim.blocked,"it stops in time: never stranded, its snout never out of the water (%s)" % fish.global_position)
-	fish.queue_free()
+	FishFixture.remove(fish)
 
 ## Up the basin's ramp into wading water: belly clear of the bed, at the
 ## water's end no stroke on; along its shallowest step the back breaks the
@@ -294,25 +294,25 @@ func _check_bank_sprint() -> void:
 func _check_wading() -> void:
 	var basin := SwimStage.basin_rect()
 	var deep := Vector3(basin.position.x+float(SwimStage.RAMP+2)*TerrainEdits.COLUMN_METRES,-1.0,basin.get_center().y)
-	var fish := _fish(WADER_KIND,"",deep)
+	var fish: Variant = _fish(WADER_KIND,"",deep)
 	fish.wanted_mode = FishSwim.SWIM
 	fish.wanted_way = Vector3.LEFT
 	var worst := INF
 	var worst_at := Vector3.ZERO
 	for tick in range(SWIM_TICKS):
 		await physics_frame
-		var water := fish.swim.column(fish.global_position)
+		var water = fish.swim.column(fish.global_position)
 		if is_nan(water.x): continue
-		var gap := fish.global_position.y-fish.swim.belly()-water.y
+		var gap = fish.global_position.y-fish.swim.belly()-water.y
 		if gap<worst:
 			worst = gap
 			worst_at = fish.global_position
 	check(worst>=FishSwim.BELLY_CLEARANCE-HEIGHT_TOLERANCE,"up the ramp its belly stays clear of the bed (least gap %.3f m at %s)" % [worst,worst_at])
 	check(fish.global_position.x>=basin.position.x and fish.swim.blocked,"where the water ends it takes no stroke on (%s)" % fish.global_position)
-	fish.queue_free()
+	FishFixture.remove(fish)
 	# Along the ramp's shallowest step (its belly just clears the bed there).
 	var shallow := Vector3(basin.position.x+TerrainEdits.COLUMN_METRES*0.5,0.0,basin.position.y+WADE_FROM)
-	var wader := _fish(WADER_KIND,"",shallow)
+	var wader: Variant = _fish(WADER_KIND,"",shallow)
 	wader.wanted_mode = FishSwim.SWIM
 	wader.wanted_way = Vector3.BACK
 	var surfaced := [0]
@@ -321,13 +321,13 @@ func _check_wading() -> void:
 	worst = INF
 	for tick in range(SWIM_TICKS/2):
 		await physics_frame
-		var water := wader.swim.column(wader.global_position)
+		var water = wader.swim.column(wader.global_position)
 		if is_nan(water.x): continue
 		worst = minf(worst,wader.global_position.y-wader.swim.belly()-water.y)
 		if wader.global_position.y+wader.swim.back()>water.x: back_out = true
 	check(back_out and surfaced[0]>0,"in wading water its back breaks the surface (%d ripples)" % surfaced[0])
 	check(worst>=FishSwim.BELLY_CLEARANCE-HEIGHT_TOLERANCE,"there its belly stays clear of the bed (least gap %.3f m)" % worst)
-	wader.queue_free()
+	FishFixture.remove(wader)
 
 ## A swimming player: the fish dives under it, never into it.
 func _check_evade() -> void:
@@ -337,23 +337,23 @@ func _check_evade() -> void:
 	await _ticks(EVADE_TICKS)
 	var feet: float = app.player.global_position.y
 	check(app.player.swim.active,"the player swims in the lake (feet %.2f)" % feet)
-	var fish := _fish(MIDDLE_KIND,"",Vector3(c.x+0.4,feet,c.y))
+	var fish: Variant = _fish(MIDDLE_KIND,"",Vector3(c.x+0.4,feet,c.y))
 	await _ticks(EVADE_TICKS)
-	var under := feet-FishSwim.EVADE_GAP-fish.swim.back()
+	var under = feet-FishSwim.EVADE_GAP-fish.swim.back()
 	check(fish.global_position.y<=under+HEIGHT_TOLERANCE,"it dives under the swimming player (y %.3f, feet %.3f)" % [fish.global_position.y,feet])
-	fish.queue_free()
+	FishFixture.remove(fish)
 	_park_player()
 
 ## Head-on at a bare mob standing on the basin's shelf (water too shallow to
 ## dive under): it turns away and never closes past the mob's edge.
 func _check_head_on() -> void:
 	var shelf := SwimStage.shelf_rect()
-	var fish := _fish(MIDDLE_KIND,"",Vector3(shelf.get_center().x,-1.0,shelf.position.y-HEAD_ON_FROM))
+	var fish: Variant = _fish(MIDDLE_KIND,"",Vector3(shelf.get_center().x,-1.0,shelf.position.y-HEAD_ON_FROM))
 	fish.wanted_way = Vector3.BACK
 	await _ticks(TURN_TICKS)
-	var heading := fish.swim.forward()
+	var heading = fish.swim.forward()
 	var spot := Vector3(fish.global_position.x,SURFACE,shelf.position.y+SHELF_IN)
-	var bed := fish.swim.column(spot).y
+	var bed = fish.swim.column(spot).y
 	check(heading.is_equal_approx(Vector3.BACK) and fish.swim.takes(spot) and bed>fish.swim.column(fish.global_position).y,"it faces a mob on the shelf, in shallower water than its own (bed %.2f m)" % bed)
 	var mob := _bare_mob(Vector3(spot.x,bed,spot.z))
 	fish.wanted_mode = FishSwim.SWIM
@@ -364,17 +364,17 @@ func _check_head_on() -> void:
 		await physics_frame
 		nearest = minf(nearest,Vector2(fish.global_position.x-spot.x,fish.global_position.z-spot.z).length())
 		if not fish.swim.forward().is_equal_approx(heading): turned = true
-	var edge := MOB_RADIUS+fish.swim.length()*0.5
+	var edge = MOB_RADIUS+fish.swim.length()*0.5
 	check(turned and nearest<=fish.swim.length()+MOB_RADIUS,"head-on it comes within its reach and turns away (nearest %.3f m)" % nearest)
 	check(nearest>=edge-HEIGHT_TOLERANCE,"it never closes past the mob's edge (nearest %.3f m, edge %.3f m)" % [nearest,edge])
 	mob.queue_free()
-	fish.queue_free()
+	FishFixture.remove(fish)
 
 ## A jumper leaps its arc with a splash out and in; another kind does not.
 func _check_leap() -> void:
 	var lake := SwimStage.lake_rect()
 	var c := lake.get_center()
-	var fish := _fish(MIDDLE_KIND,"",Vector3(c.x-1.0,LEAP_DEPTH,c.y))
+	var fish: Variant = _fish(MIDDLE_KIND,"",Vector3(c.x-1.0,LEAP_DEPTH,c.y))
 	fish.wanted_mode = FishSwim.SWIM
 	await _ticks(2)
 	var events := {"out":-1,"in":-1}
@@ -393,23 +393,23 @@ func _check_leap() -> void:
 	check(top<=SURFACE+fish.swim.length()*FishSwim.JUMP_LENGTHS+HEIGHT_TOLERANCE,"and no higher (%.3f m, body %.3f m)" % [top,fish.swim.length()])
 	check(absf(air-fish.swim.leaping.air_seconds())<=2.0/FPS,"its time in the air is its arc's (%.2f s, %.2f s)" % [air,fish.swim.leaping.air_seconds()])
 	check(poses.size()>=4 and fish.swim.jump==FishSwim.Jump.NONE,"it shows its jump's phases and swims on (poses %s)" % [poses.keys()])
-	fish.queue_free()
-	var other := _fish(BOTTOM_KIND,"",Vector3(c.x+1.0,LEAP_DEPTH,c.y))
+	FishFixture.remove(fish)
+	var other: Variant = _fish(BOTTOM_KIND,"",Vector3(c.x+1.0,LEAP_DEPTH,c.y))
 	await _ticks(2)
 	check(not other.swim.leap(),"a fish of a kind that does not leap does not")
-	other.queue_free()
+	FishFixture.remove(other)
 
 ## A jumper facing the lake's flat east bank: closer than its whole leap it
 ## does not leap; just beyond, its leap ends with its snout in the water.
 func _check_leap_bank() -> void:
 	var lake := SwimStage.lake_rect()
 	var z := lake.get_center().y
-	var fish := _fish(MIDDLE_KIND,"",Vector3(lake.get_center().x,LEAP_DEPTH,z))
+	var fish: Variant = _fish(MIDDLE_KIND,"",Vector3(lake.get_center().x,LEAP_DEPTH,z))
 	fish.wanted_way = Vector3.RIGHT
 	await _ticks(TURN_TICKS)
-	var edge := lake.get_center().x
+	var edge = lake.get_center().x
 	while fish.swim.takes(Vector3(edge+EDGE_STEP,SURFACE,z)): edge += EDGE_STEP
-	var reach := fish.swim.jump_travel()+fish.swim.length()*0.5
+	var reach = fish.swim.jump_travel()+fish.swim.length()*0.5
 	fish.global_position = Vector3(edge-reach*NEAR_SHARE,LEAP_DEPTH,z)
 	await physics_frame
 	check(fish.swim.forward().is_equal_approx(Vector3.RIGHT) and not fish.swim.leap(),"closer to the bank than its whole leap it does not leap (%.2f m from the edge, leap %.2f m)" % [edge-fish.global_position.x,reach])
@@ -419,9 +419,9 @@ func _check_leap_bank() -> void:
 	fish.swim.stranded.connect(func(_at: Vector3) -> void: noted[0] += 1)
 	check(fish.swim.leap(),"just beyond its whole leap it leaps")
 	await _ticks(LEAP_TICKS)
-	var snout := fish.global_position+fish.swim.forward()*fish.swim.length()*0.5
+	var snout = fish.global_position+fish.swim.forward()*fish.swim.length()*0.5
 	check(fish.swim.jump==FishSwim.Jump.NONE and noted[0]==0 and fish.swim.takes(fish.global_position) and fish.swim.takes(snout),"its leap ends with its snout in the water (%s, edge x %.2f)" % [fish.global_position,edge])
-	fish.queue_free()
+	FishFixture.remove(fish)
 
 ## Its leap's way (regressions, user 2026-10-29): no leap over a dry strip
 ## between its place and where it comes down (both in water), nor toward a body
@@ -430,16 +430,16 @@ func _check_leap_bank() -> void:
 func _check_leap_way() -> void:
 	var lake := SwimStage.lake_rect()
 	var c := lake.get_center()
-	var fish := _fish(MIDDLE_KIND,"",Vector3(c.x-1.0,LEAP_DEPTH,c.y))
+	var fish: Variant = _fish(MIDDLE_KIND,"",Vector3(c.x-1.0,LEAP_DEPTH,c.y))
 	fish.wanted_way = Vector3.RIGHT
 	fish.wanted_height = LEAP_DEPTH
 	await _ticks(TURN_TICKS)
 	fish.wanted_way = Vector3.ZERO
 	await _ticks(2)
-	var at := fish.global_position
-	var ahead := fish.swim.forward()
+	var at = fish.global_position
+	var ahead = fish.swim.forward()
 	var entry_s := float(fish.data.timing_ms[FishSwim.JUMP_CLIP][int(fish.swim.table.jump.entry)])/1000.0
-	var down := fish.swim.jump_travel()-fish.swim.pace_of(FishSwim.JUMP_CLIP)*entry_s
+	var down = fish.swim.jump_travel()-fish.swim.pace_of(FishSwim.JUMP_CLIP)*entry_s
 	check(ahead.is_equal_approx(Vector3.RIGHT) and fish.swim.can_jump(),"in open water it may leap")
 	var strip := Vector2(at.x+down*DRY_SHARE,at.z)
 	app.world_root.dry = Rect2(strip-DRY_STRIP*0.5,DRY_STRIP)
@@ -459,25 +459,25 @@ func _check_leap_way() -> void:
 	fish.global_position = DRY_SPOT
 	await _ticks(LEAP_TICKS)
 	check(splashes[0]==0 and fish.swim.jump==FishSwim.Jump.NONE and fish.swim.aground and absf(fish.global_position.y-fish.swim.belly())<=HEIGHT_TOLERANCE,"with the water gone under it in flight it falls to the ground and lies there, no splash in the air (y %.3f)" % fish.global_position.y)
-	fish.queue_free()
+	FishFixture.remove(fish)
 
 ## On dry ground it is stranded and still.
 func _check_stranded() -> void:
-	var fish := _fish(MIDDLE_KIND,"",Vector3(4.0,0.2,4.0))
+	var fish: Variant = _fish(MIDDLE_KIND,"",Vector3(4.0,0.2,4.0))
 	var noted := [0]
 	fish.swim.stranded.connect(func(_at: Vector3) -> void: noted[0] += 1)
-	var start := fish.global_position
+	var start = fish.global_position
 	await _ticks(SETTLE_TICKS/10)
 	check(noted[0]==1 and fish.swim.aground and fish.global_position.distance_to(start)<HEIGHT_TOLERANCE,"on dry ground it is stranded and still")
-	fish.queue_free()
+	FishFixture.remove(fish)
 
 ## A fish freed frees its swim and its leap (regression, Codex 2026-10-29).
 func _check_freed() -> void:
-	var fish := _fish(MIDDLE_KIND,"",Vector3(SwimStage.lake_rect().get_center().x,-1.0,SwimStage.lake_rect().get_center().y))
+	var fish: Variant = _fish(MIDDLE_KIND,"",Vector3(SwimStage.lake_rect().get_center().x,-1.0,SwimStage.lake_rect().get_center().y))
 	await _ticks(2)
 	var swim: WeakRef = weakref(fish.swim)
 	var leap: WeakRef = weakref(fish.swim.leaping)
-	fish.queue_free()
+	FishFixture.remove(fish)
 	fish = null
 	await _ticks(2)
 	check(swim.get_ref()==null and leap.get_ref()==null,"a fish freed frees its swim and its leap")
@@ -489,12 +489,15 @@ func _check_look() -> void:
 	# The camera looks at the lake (the light is dark far off the view).
 	app.player.global_position = Vector3(lake.position.x-1.0,0.0,c.y)
 	await _ticks(LOOK_TICKS)
-	var shallow := _held(GLOW_KIND,Vector3(c.x-1.0,-1.0,c.y-1.0),SHALLOW_M)
-	var deep := _held(GLOW_KIND,Vector3(c.x+1.0,-1.0,c.y+1.0),DEEP_M)
+	var shallow: Variant = _held(GLOW_KIND,Vector3(c.x-1.0,-1.0,c.y-1.0),SHALLOW_M)
+	var deep: Variant = _held(GLOW_KIND,Vector3(c.x+1.0,-1.0,c.y+1.0),DEEP_M)
 	await _ticks(LOOK_TICKS)
-	var share := lerpf(FishLook.SURFACE_MIX,FishLook.LIMIT_MIX,SHALLOW_M/FishLook.LIMIT_M)
-	var passes_ok := true
-	for material: ShaderMaterial in shallow.creature_look.passes:
+	var share = lerpf(FishLook.SURFACE_MIX,FishLook.LIMIT_MIX,SHALLOW_M/FishLook.LIMIT_M)
+	# What it shows (the flock draws this; a node's own sprite wears it in its
+	# passes, a body's template passes are the whole export's).
+	var shown: Vector3 = shallow.look.shown
+	var passes_ok: bool = is_equal_approx(shown.x,SURFACE) and absf(shown.y-share)<=LOOK_TOLERANCE and is_equal_approx(shown.z,SURFACE-FishLook.LIMIT_M)
+	for material: ShaderMaterial in shallow.creature_look.passes if shallow is Fish else []:
 		passes_ok = passes_ok and is_equal_approx(float(material.get_shader_parameter(FishLook.WATER_LINE)),SURFACE) \
 			and absf(float(material.get_shader_parameter(FishLook.WATER_MIX))-share)<=LOOK_TOLERANCE \
 			and is_equal_approx(float(material.get_shader_parameter(FishLook.DEPTH_CUT)),SURFACE-FishLook.LIMIT_M)
@@ -502,8 +505,8 @@ func _check_look() -> void:
 	check(shallow.look.light!=null and shallow.look.light.visible and absf(shallow.look.light.light_energy-FishLook.LIGHT_ENERGY*(1.0-share))<=LOOK_TOLERANCE,"a glowing form's light is lit, dimmed by the same share")
 	check(deep.look.light!=null and not deep.look.light.visible,"below the limit its light is dark")
 	check(shallow.swim.left_water.is_connected(shallow.look._splash) and shallow.swim.entered_water.is_connected(shallow.look._splash) and shallow.swim.broke_surface.is_connected(shallow.look._ripple),"a leap's splash and a ripple are wired")
-	shallow.queue_free()
-	deep.queue_free()
+	FishFixture.remove(shallow)
+	FishFixture.remove(deep)
 	# Of a school only its first member lights.
 	var spawner := FishSpawner.new()
 	spawner.player = app.player
@@ -513,16 +516,16 @@ func _check_look() -> void:
 		members.append({"spawn_id":"fish@look:0:%d" % index,"x":c.x-0.6+0.6*float(index),"z":c.y,"size":1.0})
 	var school := spawner.spawn_group("look",{"id":"fish@look:0","kind":GLOW_SCHOOL_KIND,"form":str((Fish.traits_of(GLOW_SCHOOL_KIND).forms as Array)[0]),"members":members})
 	await _ticks(LOOK_TICKS)
-	var lit := school.filter(func(fish: Fish) -> bool: return fish.look.light!=null and fish.look.light.visible).size()
+	var lit := school.filter(func(fish: Variant) -> bool: return fish.look.light!=null and fish.look.light.visible).size()
 	check(school.size()==SCHOOL_LIT and lit==1,"of a school only one member lights (%d of %d)" % [lit,school.size()])
 	# Its first member gone while the school flees (no member roams to drop
 	# it): the next one lights at once (regression, user 2026-10-29).
-	for fish: Fish in school: fish.mind.hear(fish.global_position+Vector3.RIGHT)
+	for fish: Variant in school: fish.mind.hear(fish.global_position+Vector3.RIGHT)
 	await physics_frame
-	(school[0] as Fish).queue_free()
+	FishFixture.remove(school[0])
 	await _ticks(LOOK_TICKS)
-	var after := school.slice(1).filter(func(fish: Fish) -> bool: return fish.look.light!=null and fish.look.light.visible).size()
-	check(after==1 and (school[1] as Fish).mind.state==FishBrain.Mind.FLEE,"its first member gone, the next one lights (%d)" % after)
+	var after := school.slice(1).filter(func(fish: Variant) -> bool: return fish.look.light!=null and fish.look.light.visible).size()
+	check(after==1 and school[1].mind.state==FishBrain.Mind.FLEE,"its first member gone, the next one lights (%d)" % after)
 	spawner.clear()
 	spawner.queue_free()
 	# More glowing fish than the budget holds: no more lights show than it allows.
@@ -530,16 +533,16 @@ func _check_look() -> void:
 	for index in range(EffectLights.MAX_LIGHTS+BUDGET_EXTRA):
 		many.append(_held(GLOW_KIND,Vector3(lake.position.x+0.4+0.4*float(index%8),-1.0,lake.position.y+0.8+0.8*float(index/8)),SHALLOW_M))
 	await _ticks(LOOK_TICKS)
-	var showing := many.filter(func(fish: Fish) -> bool: return fish.look.light.visible).size()
+	var showing := many.filter(func(fish: Variant) -> bool: return fish.look.light.visible).size()
 	check(showing==EffectLights.MAX_LIGHTS and EffectLights.shown()<=EffectLights.MAX_LIGHTS,"glowing fish light through the one budget of effect lights (%d of %d shown)" % [showing,many.size()])
-	for fish: Fish in many: fish.queue_free()
+	for fish: Variant in many: FishFixture.remove(fish)
 	_park_player()
 
 ## A fish of `kind` held `depth` under the surface at `at` (its mind off).
-func _held(kind: String, at: Vector3, depth: float) -> Fish:
-	var fish := _fish(kind,"",at)
+func _held(kind: String, at: Vector3, depth: float) -> Variant:
+	var fish: Variant = _fish(kind,"",at)
 	fish.wanted_height = SURFACE-depth
-	fish.position.y = SURFACE-depth
+	fish.global_position.y = SURFACE-depth
 	return fish
 
 ## An edge under water inside one terrain column: the deep side takes the
@@ -558,15 +561,15 @@ func _check_column_edge() -> void:
 	block.add_child(shape)
 	block.position = Vector3(middle.x+EDGE_BLOCK.x*0.5,SURFACE-EDGE_UNDER_M-EDGE_BLOCK.y*0.5,middle.y)
 	app.world_root.add_child(block)
-	var fish := _fish(MIDDLE_KIND,"",Vector3(c.x-3.0,-1.0,c.y))
+	var fish: Variant = _fish(MIDDLE_KIND,"",Vector3(c.x-3.0,-1.0,c.y))
 	await _ticks(2)
 	var deep := Vector3(middle.x-EDGE_SIDE,SURFACE,middle.y)
 	var shallow := Vector3(middle.x+EDGE_SIDE,SURFACE,middle.y)
 	var same := TerrainEdits.column_at(deep.x,deep.z)==TerrainEdits.column_at(shallow.x,shallow.z)
-	var takes_deep := fish.swim._deep_enough(fish.swim._water_at(deep))
-	var takes_shallow := fish.swim._deep_enough(fish.swim._water_at(shallow))
+	var takes_deep = fish.swim._deep_enough(fish.swim._water_at(deep))
+	var takes_shallow = fish.swim._deep_enough(fish.swim._water_at(shallow))
 	check(same and takes_deep and not takes_shallow,"an edge under water inside one terrain column: the deep side takes it (%s), the shallow side does not (%s)" % [takes_deep,takes_shallow])
-	fish.queue_free()
+	FishFixture.remove(fish)
 	block.queue_free()
 	await _ticks(2)
 
@@ -578,13 +581,8 @@ func _kinds() -> Array:
 
 ## A fish of `kind` (its first form for "") at `at`, placed before it comes
 ## into the world.
-func _fish(kind: String, form: String, at: Vector3) -> Fish:
-	var fish := Fish.new()
-	fish.name = "TestFish"
-	fish.configure(kind,form,app.player)
-	fish.position = at
-	app.world_root.add_child(fish)
-	return fish
+func _fish(kind: String, form: String, at: Vector3) -> Variant:
+	return FishFixture.make(app.world_root,kind,form,app.player,at)
 
 ## A bare mob at `at`: a body of the actors' group with its radius and a
 ## capsule, nothing else.

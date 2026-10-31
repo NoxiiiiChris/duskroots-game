@@ -1,6 +1,6 @@
 class_name FishBodies
 extends Node
-## The data path inside a FishSpawner (fish-manager.md package 3, 2c; behind
+## The data path inside a FishSpawner (fish-manager.md package 3, 2c; the default,
 ## FishSpawner.data_path): the spawner's fish are FishBody objects, not nodes.
 ## It makes a body as Fish._ready and spawn_group make a node (configure, the
 ## export's library, data, traits and spec, the swim, the sphere, the look, the
@@ -44,10 +44,10 @@ func quarry_into(found: Array) -> void:
 		if body.alive and body.vitals!=null: found.append(body.stand_in if is_instance_valid(body.stand_in) else body)
 
 ## The body of a group's member `member` at `at` (world), settled in its band
-## and in the tiers, flock and ticker; null, nothing of it left, when its
-## export or tables are missing (it fails closed as a node does) or the water
-## there does not take it.
-func make(group: Dictionary, member: Dictionary, at: Vector3) -> FishBody:
+## (`settled`; a test's stays where it is put) and in the tiers, flock and
+## ticker; null, nothing of it left, when its export or tables are missing (it
+## fails closed as a node does) or the water there does not take it.
+func make(group: Dictionary, member: Dictionary, at: Vector3, settled: bool = true) -> FishBody:
 	var body := FishBody.new()
 	body.kind = str(group.kind)
 	body.form = str(group.form)
@@ -82,7 +82,7 @@ func make(group: Dictionary, member: Dictionary, at: Vector3) -> FishBody:
 	# Drawn with every fish of its export by its world's flock.
 	var drawn_by := FishFlock.of(spawner)
 	if drawn_by!=null and drawn_by.add(body): body.flock = drawn_by
-	if not body.swim.settle(): return _discard(body)
+	if settled and not body.swim.settle(): return _discard(body)
 	bodies.append(body)
 	return body
 

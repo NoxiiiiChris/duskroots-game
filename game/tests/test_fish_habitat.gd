@@ -112,7 +112,7 @@ func _check_roots() -> void:
 		var forms: Array = Fish.traits_of(kind).forms
 		for index in range(forms.size()):
 			var root := Fish.root_of(kind,str(forms[index]))
-			var want := Fish.RUNTIME % [kind,Fish.FIRST_FORM if index==0 else Fish.FORM_FOLDER % str(forms[index])]
+			var want = Fish.RUNTIME % [kind,Fish.FIRST_FORM if index==0 else Fish.FORM_FOLDER % str(forms[index])]
 			named = named and root==want and Creature.library_exists(root)
 	check(named,"each form names its own export folder, the first form the plain one")
 	check(Creature._libraries.size()==built,"naming them builds no library (%d built)" % (Creature._libraries.size()-built))
@@ -309,18 +309,18 @@ func _check_spawner() -> void:
 	check(came.size()==3,"the lake's fish come, the dry spot stays empty (%d came)" % came.size())
 	var settled := true
 	var sized := true
-	for fish: Fish in came:
-		var want := fish.swim.band_y(fish.swim.column(fish.global_position),fish.wanted_depth)
+	for fish: Variant in came:
+		var want = fish.swim.band_y(fish.swim.column(fish.global_position),fish.wanted_depth)
 		settled = settled and absf(fish.global_position.y-want)<=HEIGHT_TOLERANCE and fish.form==str(forms[1])
 		var member: Dictionary = (group.members as Array).filter(func(row: Dictionary) -> bool: return spawner.fishes.get(row.spawn_id)==fish)[0]
 		sized = sized and is_equal_approx(fish.size,float(member.size)) and is_equal_approx(fish.swim.size,float(member.size))
 	check(settled,"each comes settled in its band in its group's form")
 	check(sized,"each at its own size")
 	for tick in range(SETTLE_TICKS): await physics_frame
-	var swimming := came.all(func(fish: Variant) -> bool: return is_instance_valid(fish) and not (fish as Fish).swim.aground and (fish as Fish).swim.takes((fish as Fish).global_position))
+	var swimming := came.all(func(fish: Variant) -> bool: return FishSpawner.alive(fish) and not fish.swim.aground and fish.swim.takes(fish.global_position))
 	check(swimming,"they swim on in the lake")
 	check(spawner.spawn_group(lake_key,group).is_empty() and spawner.fishes.size()==3,"a second spawn of the group adds none")
 	spawner.on_evicted(lake_key)
 	await process_frame
-	check(came.all(func(fish: Variant) -> bool: return not is_instance_valid(fish)) and spawner.fishes.is_empty() and spawner.chunk_spawns.is_empty(),"eviction frees the fish swimming in the chunk")
+	check(came.all(func(fish: Variant) -> bool: return not FishSpawner.alive(fish)) and spawner.fishes.is_empty() and spawner.chunk_spawns.is_empty(),"eviction frees the fish swimming in the chunk")
 	spawner.queue_free()

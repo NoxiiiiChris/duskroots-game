@@ -525,20 +525,27 @@ commands = [
     # the beat and the water (banks, wading, head-on bodies, a leap's reach).
     ('fish-library-tests', ['--headless', '--script', 'res://tests/test_fish_libraries.gd']),
     ('fish-swim-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_swim.gd']),
+    ('fish-swim-node-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_swim.gd', '--', '--fish-nodes']),
     # Where wild fish live (F3): the chunk plan by the waters table, a cave's
     # lake for the cave kinds only, the spawner settling them in their band.
     ('fish-habitat-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_habitat.gd']),
+    ('fish-habitat-node-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_habitat.gd', '--', '--fish-nodes']),
     # A fish's mind and its school (F4): roaming, fleeing and coming back,
     # rest by day, leaps, a school's shape, a predator's meal.
     ('fish-mind-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_mind.gd']),
-    # The reference trace of the fish as nodes (fish-manager.md package 3):
+    ('fish-mind-node-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_mind.gd', '--', '--fish-nodes']),
+    # The reference trace of the fish as nodes (fish-manager.md package 3; the
+    # node rows until the user's acceptance deletes the node path):
     # a fixed scenario's places, velocities, poses and tiers tick by tick
     # against the record made before the fish became data.
-    ('fish-trace-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_trace.gd']),
+    # The flock drawing bodies, and nodes until the node path is deleted.
+    ('fish-flock-tests', ['--headless', '--fixed-fps', '120', '--script', 'res://tests/test_fish_flock.gd']),
+    ('fish-flock-node-tests', ['--headless', '--fixed-fps', '120', '--script', 'res://tests/test_fish_flock.gd', '--', '--fish-nodes']),
+    ('fish-trace-node-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_trace.gd', '--', '--fish-nodes']),
     # The same trace on the data path (package 3, 2c): the fish as FishBody
     # objects the spawner's FishBodies ticks, no fish node, compared with the
     # node fish's record (the same fixture, the same tolerance).
-    ('fish-trace-data-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_trace.gd', '--', '--fish-data']),
+    ('fish-trace-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_trace.gd']),
     # A fish's movement against the walls without a node (FishMover): the
     # server body slides bit for bit as the floating CharacterBody3D twin.
     ('fish-mover-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_mover.gd']),
@@ -546,12 +553,11 @@ commands = [
     # bones and scale, the nine materials and their icons, blows, the aim and
     # flights finding a fish, its flight, defeat and credit; its sounds.
     ('fish-vitals-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_vitals.gd']),
-    # The same on the data path (package 4): a blow, an aim, a flight and the
-    # lightning beast find a body, its anchor holds the hit, the bar and marks.
-    ('fish-vitals-data-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_vitals.gd', '--', '--fish-data']),
+    ('fish-vitals-node-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_vitals.gd', '--', '--fish-nodes']),
     # The fish stage (F7): the nearest lake with a deep part, its shore, every
     # form in groups within reach, no mob or wild fish, predators fed.
     ('fish-stage-tests', ['--headless', '--script', 'res://tests/test_fish_stage.gd']),
+    ('fish-stage-node-tests', ['--headless', '--script', 'res://tests/test_fish_stage.gd', '--', '--fish-nodes']),
     # The simulation tiers (world actors' performance, 2026-10-26): near every
     # tick, the middle every third in even slots going as far, frozen beyond
     # and woken, the picture eased with no jump, the exemptions, groups in
