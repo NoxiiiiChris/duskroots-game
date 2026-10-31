@@ -45,7 +45,8 @@ import mount_depth  # noqa: E402
 OUT = REPO / "build" / "gait_review"
 REST_CLIP = "stance"
 PAD = 2                     # px kept round a frame's figure when it is cropped
-POST_BATCH = 8              # clips posted together (creature_layers spreads their directions over the cores)
+POST_BATCH = 2              # clips posted together (creature_layers spreads their directions over the cores); the
+                            # raw frames wait on the disk until then: 8 adult clips with their passes took 2.7 GB
 DIR_NAMES = creature_export.DIR_NAMES
 STAMPS = "rendered.json"    # per clip the master it was rendered from (its mtime and size)
 

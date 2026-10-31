@@ -1070,6 +1070,20 @@ darkest step; `creature_layers` keeps the numbers per frame under `pixel/glow_id
 high byte), the map the game steps each crystal by. `runtime.glow` holds the flicker and the one real light
 (`characters/firnhauer/glow_preview.py` previews them before the integration).
 
+## Coded pages (user 2026-10-31, pilot: the Firnhauer)
+
+A figure of its size would take 6.58 GiB of RGBA8 if every pose were loaded (10,048 frames, mean crop 419 x 419), and
+its frames hold few colours. `tools/blender_pixel/coded_sheets.py` (run with `uv run`: numpy, Pillow) packs a layered
+export's strips into greyscale pages of one byte a texel with a palette per page, in load units named by character.json
+`load_groups` (the base, `group:<name>`; further ground sets `set:<ground>`, the depth images `depth`). On a "lit" page
+a code from 128 up is a pixel lit from inside: its tone of cplus `inner_glow` `ramp` and its crystal's flicker group (one
+of 16), so no second map doubles the memory; an effect's pages use every code for colours. The strips
+(`creature_export.py <id> --version v1 --layers --strips-to <folder>`) stay in the dated archive outside `game/`
+(`~/Desktop/Duskroot_Archive/2026-10-31_firnhauer_strips`), the game holds only the pages: `pages_only`, no fallback to
+single frames, a kind whose pages are not released stays away. After packing every cell is rebuilt from its page against
+its strip (`--check` repeats it). Measured: adult base 1.48 GiB, `group:fight` 0.52, `group:riding` 0.03, `set:stone`
+0.01, `depth` 1.97 (only for riding), 632 MB on disk; calf 0.20 GiB, 56 MB. The pages are in Git LFS.
+
 ## Mount readiness (decided 2026-10-27, pilot: the Firnhauer)
 
 Binding for every rideable kind (user 2026-10-27, `Documentation/plan/after-alpha.md` §1): a mount's clips are rendered once and the riding system (post-alpha) joins rider and saddle to them without a new render of the mount.

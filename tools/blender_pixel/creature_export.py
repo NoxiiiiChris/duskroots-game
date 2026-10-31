@@ -289,6 +289,7 @@ CROP_MARGIN = 3
 STRIP_GAP = 3
 PALETTE_SIZE = 256   # colours a palette PNG holds
 FX_OWN = "own"   # the FX strips of a clip without ground-torn parts
+GAME_CLIP_DATA = {"events": "events", "rider": "rider"}   # library key -> a clip's character.json "game" entry
 
 
 def _crop_box(img, size: tuple[int, int]) -> tuple[tuple, tuple] | None:
@@ -300,14 +301,22 @@ def _crop_box(img, size: tuple[int, int]) -> tuple[tuple, tuple] | None:
             min(size[0], box[2] + CROP_MARGIN), min(size[1], box[3] + CROP_MARGIN)), box
 
 
-def _pack_strip(paths: list[Path], size: tuple[int, int], out: Path) -> tuple[list, list[int | None]]:
+def _depth_rgba(path: Path):
+    """A depth image (mount_depth.py: L, EMPTY where the frame is transparent) as RGBA of the same values."""
+    from PIL import Image
+    import mount_depth
+    grey = Image.open(path).convert("L")
+    return Image.merge("RGBA", (grey, grey, grey, grey.point(lambda v: 255 if v != mount_depth.EMPTY else 0)))
+
+
+def _pack_strip(paths: list[Path], size: tuple[int, int], out: Path, load=None) -> tuple[list, list[int | None]]:
     """The frames of one layer in one direction as a strip of cropped frames (left to right, top aligned).
     Returns the per-frame entries [strip_x, crop_x, crop_y, w, h] (None for an empty frame) and the top row
-    of each frame's opaque pixels (None when empty)."""
+    of each frame's opaque pixels (None when empty). `load` reads a frame as RGBA where it is no plain picture."""
     from PIL import Image
     entries, tops, crops, x = [], [], [], 0
     for path in paths:
-        img = Image.open(path).convert("RGBA")
+        img = load(path) if load else Image.open(path).convert("RGBA")
         if img.size != size:
             raise SystemExit(f"{path}: {img.size}, expected {size}")
         alphas = set(img.getchannel("A").getdata())
@@ -374,7 +383,7 @@ def _layer_data(library: dict, clip: str, spec: dict) -> None:
         library.setdefault("only_fx", []).append(clip)
 
 
-def export_layers(creature: str, version: str) -> dict:
+def export_layers(creature: str, version: str, strips_to: Path | None = None) -> dict:
     """Export a layered build (creature_layers.post_character: body look "main" + FX layer per ground set,
     build/sprites/<creature>/pixel/) to game/assets/runtime/ancients/<creature>/<version>/ (schema 3):
       <clip>/<direction>.png                 body strip (cropped frames side by side)
@@ -382,9 +391,14 @@ def export_layers(creature: str, version: str) -> dict:
       library.json                           timing, semantics, crop entries, cues, blows, feet and travel per pose, glow
       provenance.json                        sha256 per strip and of its source frames, source blend, commit
       layers/<layer>/<clip>/<direction>.png  a render layer of its own (character.json "layers"), framed as the body
+      glow_id/<clip>/<direction>.png         a body lit from inside: its crystal numbers (creature_cplus.glow_id_image)
+      depth/<clip>/<direction>.png           a mount: its depth images (mount_depth.py), the values in RGB
+    strips_to: write them to <strips_to>/<creature>/<version>/ instead, a source for coded_sheets.py outside the game.
     Every clip but the rig gate (and a clip marked "game": false) is exported; frame counts must match
     frame_durations_ms (10 fps grid). A clip marked "only_layer" or "only_fx" has no body strips."""
-    from creature_layers import MAIN_LOOK
+    import mount_depth
+    from creature_layers import GLOW_ID_DIR, MAIN_LOOK
+    from seat_anchor_data import mounted_clips
     char = json.loads((TOOLS / "characters" / creature / "character.json").read_text())
     prof = json.loads((TOOLS / "profiles" / f"{char['profile']}.json").read_text())
     pixel = REPO / "build" / "sprites" / creature / "pixel"
@@ -394,7 +408,7 @@ def export_layers(creature: str, version: str) -> dict:
     motion = _motion(creature, char) if measured else None
     game_per_master = creature_gait.game_per_master(char, prof)
     rel_root = f"assets/runtime/{char.get('runtime_group', LAYERED_GROUP)}/{creature}/{version}"
-    dst_root = GAME / rel_root
+    dst_root = strips_to / creature / version if strips_to else GAME / rel_root
     existing = set(dst_root.rglob("*.png")) if dst_root.exists() else set()
     written: set[Path] = set()
     size = (prof["output_width"], prof["output_height"])
@@ -417,9 +431,15 @@ def export_layers(creature: str, version: str) -> dict:
                "fx": {"canvas_size": list(fx_size), "offset": fx_offset, "default_ground": default_ground,
                       "grounds": grounds, "clips": {}}}
     files, sources = {}, {}
+    # data per body frame: the crystal numbers of a body lit from inside, a mount's depth images
+    channels = {}
+    if char.get("cplus", {}).get("inner_glow"):
+        channels["glow_id"] = (GLOW_ID_DIR, None, set(clips))
+    if char.get("mount"):
+        channels["depth"] = (mount_depth.DEPTH_DIR, _depth_rgba, set(mounted_clips(char)))
 
-    def strip(paths: list[Path], rel: str, canvas: tuple[int, int]) -> tuple[list, list[int | None]]:
-        entries, tops = _pack_strip(paths, canvas, dst_root / rel)
+    def strip(paths: list[Path], rel: str, canvas: tuple[int, int], load=None) -> tuple[list, list[int | None]]:
+        entries, tops = _pack_strip(paths, canvas, dst_root / rel, load)
         if any(entries):
             written.add(dst_root / rel)
             files[f"res://{rel_root}/{rel}"] = sha256(dst_root / rel)
@@ -441,8 +461,11 @@ def export_layers(creature: str, version: str) -> dict:
         library["frame_semantics"][clip] = semantics
         if motion is not None:
             _motion_data(library, clip, spec, motion, n, game_per_master)
-        if own_layers:
+        if own_layers or spec.get("only_fx"):
             _layer_data(library, clip, spec)
+        for key, source in GAME_CLIP_DATA.items():
+            if (spec.get("game") or {}).get(source):
+                library.setdefault(key, {})[clip] = spec["game"][source]
         if spec.get("cues"):
             unknown = [s for s in spec["cues"] if s not in semantics]
             if unknown:
@@ -471,6 +494,12 @@ def export_layers(creature: str, version: str) -> dict:
         if not alone:
             library["body"][clip] = body
             library["visible_px"][clip] = visible
+            for channel, (folder, load, wanted) in channels.items():
+                if clip in wanted:
+                    library.setdefault(channel, {})[clip] = {
+                        direction: strip(_frame_paths(pixel / folder / clip / tok, n, f"{channel} {clip}/{direction}"),
+                                         f"{channel}/{clip}/{direction}.png", size, load)[0]
+                        for direction, tok in tokens.items()}
         for layer in ([] if spec.get("only_fx") else [spec["only_layer"]] if spec.get("only_layer") else own_layers):
             cells = {}
             for direction, tok in tokens.items():
@@ -500,7 +529,8 @@ def export_layers(creature: str, version: str) -> dict:
         "source_frames_sha256": sources,
     }
     _write_export(dst_root, existing, written, library, provenance)
-    return {"root": str(dst_root.relative_to(REPO)), "clips": clips, "strips": len(files)}
+    root = dst_root.relative_to(REPO) if dst_root.is_relative_to(REPO) else dst_root
+    return {"root": str(root), "clips": clips, "strips": len(files)}
 
 
 if __name__ == "__main__":
@@ -510,7 +540,9 @@ if __name__ == "__main__":
     ap.add_argument("--variant", help="size variant rendered to build/sprites/<creature>_<variant>")
     ap.add_argument("--layers", action="store_true",
                     help="a layered build (body look + FX layer, creature_layers.py) -> runtime/ancients/")
+    ap.add_argument("--strips-to", type=Path, default=None,
+                    help="a layered build's strips go here, a source for coded_sheets.py outside the game")
     a = ap.parse_args()
-    result = export_layers(a.creature, a.version) if a.layers else export(a.creature, a.version, a.variant)
+    result = export_layers(a.creature, a.version, a.strips_to) if a.layers else export(a.creature, a.version, a.variant)
     print(json.dumps(result, indent=1))
     sys.exit(0)

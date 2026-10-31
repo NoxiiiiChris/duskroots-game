@@ -44,7 +44,8 @@
     },
     "growing": "three stages rendered clean: calf 1.1 m (the calf model), juvenile about 1.8 m (the adult master built smaller and rendered on its own, like the fox juvenile), adult 2.6 m; the mount role is a later package",
     "sounds": "for the audio backlog only, nothing generated: footfalls by surface (heavy), trumpet, alarm call, calf squeak call, graze and chew, snow shower blow, scoop shove, stomp thud, shockwave crack, ice spikes breaking out, frost breath hiss, charge rumble, tusk impact, hurt, death, exhausted groan, lying-down thump, a quiet crystal shimmer, trunk helicopter whoosh",
-    "glow_built": "user 2026-10-29: weak glow with the adult's stepped flicker, no light of its own (the mother shines beside it; chosen over a small light and no glow)"
+    "glow_built": "user 2026-10-29: weak glow with the adult's stepped flicker, no light of its own (the mother shines beside it; chosen over a small light and no glow)",
+    "export": "user 2026-10-31: exported with the adult; 0.20 GiB, 56 MB on disk, one load unit; a sample of 200 poses read from the pages equals the posted frames"
   },
   "source_model": {
     "file": "art/blender/creatures/firnhauer/source/firnhauer_calf_smartrig_source.glb",
@@ -7354,5 +7355,6 @@
         ]
       ]
     }
-  }
+  },
+  "runtime_group": "creatures"
 }

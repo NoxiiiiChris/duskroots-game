@@ -72,7 +72,8 @@
       "order": "riding readiness and its proof first, then the keyed clips in the decisions' order, the calf's clips at the end"
     },
     "sounds": "for the audio backlog only, nothing generated: footfalls by surface (heavy), trumpet, alarm call, calf squeak call, graze and chew, snow shower blow, scoop shove, stomp thud, shockwave crack, ice spikes breaking out, frost breath hiss, charge rumble, tusk impact, hurt, death, exhausted groan, lying-down thump, a quiet crystal shimmer, trunk helicopter whoosh",
-    "glow_built": "user 2026-10-29 and 2026-10-31 on the mask test sheet: the crystals' and tusks' whole areas (over only the bright facets), but keeping their structure, as if the light shone from inside outward (over the flat energy band): each loose ice shell is one numbered crystal (328 on the adult; the small flecks in the fur glow along), the post takes a pixel's tone from the painted facet and the depth inside its crystal (cplus inner_glow), the game steps each crystal on its own every 200-300 ms from the glow_id map (chosen over per facet and a common pulse); one ice-blue light at the crest, calm about 3 m, threatening, charging and in the frost attacks about 5 m and clearly brighter (chosen over two lights and a light only in attacks)"
+    "glow_built": "user 2026-10-29 and 2026-10-31 on the mask test sheet: the crystals' and tusks' whole areas (over only the bright facets), but keeping their structure, as if the light shone from inside outward (over the flat energy band): each loose ice shell is one numbered crystal (328 on the adult; the small flecks in the fur glow along), the post takes a pixel's tone from the painted facet and the depth inside its crystal (cplus inner_glow), the game steps each crystal on its own every 200-300 ms from the glow_id map (chosen over per facet and a common pulse); one ice-blue light at the crest, calm about 3 m, threatening, charging and in the frost attacks about 5 m and clearly brighter (chosen over two lights and a light only in attacks)",
+    "export": "user 2026-10-31: all clips in eight directions; measured 6.58 GiB of RGBA8 if every pose were loaded, so one-byte coded pages (the same pixels) in load groups: base always, fight when a fight threatens, riding after taming (chosen over indexed pages alone, RGBA and cutting clips); only the pages in the game, the strips in the dated archive outside game/ (chosen over strips and pages, no fallback to single frames); Git LFS; measured base 1.48 GiB, fight 0.52, riding 0.03, stone effects 0.01, depth 1.97 (only for riding), 632 MB on disk; a sample of 400 poses read from the pages equals the posted frames"
   },
   "mount": {
     "note": "mount readiness (user 2026-10-27, decisions.riding): every exported clip carries the seat anchor (seat_anchors.py, measured on the master) and every posted frame its depth image (mount_depth.py, from the data pass in creature_layers)",
@@ -1688,7 +1689,8 @@
       "pose_style": {
         "body": 1.3
       },
-      "pose_style_level": "deutlich (user 2026-10-26)"
+      "pose_style_level": "deutlich (user 2026-10-26)",
+      "game": false
     },
     "idle": {
       "action": "FIRNHAUER_IDLE",
@@ -15310,5 +15312,29 @@
         ]
       ]
     }
-  }
+  },
+  "load_groups": {
+    "note": "the adult's load groups (user 2026-10-31): the base always (the calm gaits, turns, idles, rest, herd, hurt); fight when a fight threatens (the charge and everything leading into it, the attacks, the frost, the falls and the lasting marks); riding once it is tamed",
+    "fight": [
+      "charge",
+      "charge_*",
+      "*_to_charge_*",
+      "charge_hit_*",
+      "trumpet*",
+      "stomp",
+      "tusk_swing_*",
+      "frost_breath*",
+      "ice_spikes",
+      "death",
+      "exhausted*",
+      "recovering",
+      "crack_star",
+      "ice_crust"
+    ],
+    "riding": [
+      "mount_up",
+      "dismount"
+    ]
+  },
+  "runtime_group": "creatures"
 }
