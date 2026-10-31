@@ -13,6 +13,10 @@ extends SceneTree
 ## matter memory and leaves no fish behind; a defeated fish takes no more
 ## hits. A hit fish's health shows on the mob bars, its kind named; the
 ## fish's sounds are in the catalogue. Run with `--fixed-fps 60` (one physics tick per frame).
+## On the node path and, with `-- --fish-data`, on the data path (fish-manager.md
+## package 4): a body nothing asked a node of yet is found by a blow, a flight,
+## an aim and the lightning beast, and what they hold of it is its anchor from
+## then on; its figure is the node fish's.
 
 const STAGE_APP := "res://tests/fixtures/swim_stage_app.gd"
 const STAGE := "res://tests/fixtures/swim_stage.gd"
@@ -42,6 +46,8 @@ const FLEE_TICKS := 30
 const FLIGHT_M := 2.0
 const FLIGHT_REACH := 0.2
 const FLIGHT_HEIGHT := 1.0
+## How far a data fish's figure may lie from a node fish's on screen (px).
+const FIGURE_PX := 0.01
 
 var checks := 0
 var failures := 0
@@ -62,6 +68,8 @@ func run() -> void:
 	_check_rules()
 	_check_materials()
 	await _start()
+	if failures==0: await _check_fresh()
+	if failures==0: _check_figure()
 	if failures==0: await _check_hits()
 	await _end()
 
@@ -165,6 +173,71 @@ func _end() -> void:
 	print("FISH VITALS TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
 
+## A fish of the stage's deep water, a test's own group.
+func _spawn(group: String) -> Array:
+	var basin := SwimStage.basin_rect()
+	var at := Vector3(basin.position.x+float(SwimStage.RAMP+SwimStage.DEEP/2)*TerrainEdits.COLUMN_METRES,-1.0,basin.get_center().y-0.5)
+	return spawner.spawn_group("test",{"id":group,"kind":KIND,"form":str((Fish.traits_of(KIND).forms as Array)[0]),
+		"members":[{"spawn_id":group+":0","x":at.x,"z":at.z,"size":1.0}]})
+
+## The flight, the aim and the beast each find a fish nothing asked a node of
+## (on the data path); what they settle on is the node standing for it.
+func _check_fresh() -> void:
+	var camera: Camera3D = app.camera
+	var ray := func(from: Vector3, motion: Vector3, mask: int) -> Dictionary:
+		return app.world_root.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from,from+motion,mask))
+	var across := Vector3(FLIGHT_M,0.0,0.0)
+	var scans := {
+		"flight":func(fish: Variant) -> Node3D: return MobProjectile.first_creature_in(self,app.player,fish.global_position-across,fish.global_position+across,FLIGHT_REACH,FLIGHT_HEIGHT),
+		"aim":func(fish: Variant) -> Node3D: return CombatAim.pick(camera,camera.unproject_position(fish.global_position),app.player,ray).get("body"),
+		"beast":func(fish: Variant) -> Node3D:
+			var beast := LightningBeast.new()
+			beast.caster = app.player
+			app.world_root.add_child(beast)
+			var near := beast._nearest(fish.global_position,FLIGHT_M,[] as Array[Node3D])
+			beast.queue_free()
+			return near,
+	}
+	for scan: String in scans:
+		var came := _spawn("fish@vitals:"+scan)
+		if came.is_empty():
+			check(false,"a fish comes for the %s" % scan)
+			continue
+		var fish: Variant = came[0]
+		var met: Node3D = (scans[scan] as Callable).call(fish)
+		check(met!=null and met==WorldImpacts.found(fish),"the %s finds a fish that has no node yet" % scan)
+		check(WorldImpacts.health_entity(met)==fish.vitals.entity,"the %s's find has the fish's health" % scan)
+		_clear()
+		await physics_frame
+
+## Everything the stage's spawner keeps is gone (the next check's fish is the
+## only one).
+func _clear() -> void:
+	spawner.clear()
+
+## A data fish's figure is the node fish's: the same size, the same place round
+## where it swims (the aim picks what is drawn).
+func _check_figure() -> void:
+	var path := FishSpawner.data_path
+	var camera: Camera3D = app.camera
+	FishSpawner.data_path = false
+	var as_node := _spawn("fish@vitals:node")
+	FishSpawner.data_path = true
+	var as_body := _spawn("fish@vitals:body")
+	FishSpawner.data_path = path
+	check(as_node.size()==1 and as_body.size()==1 and as_node[0] is Fish and as_body[0] is FishBody,"a node fish and a body side by side")
+	if as_node.size()==1 and as_body.size()==1:
+		var node_figure: Variant = CombatAim.figure_rect(camera,as_node[0])
+		var body_figure: Variant = CombatAim.figure_rect(camera,as_body[0])
+		check(node_figure is Rect2 and body_figure is Rect2,"both have a figure")
+		if node_figure is Rect2 and body_figure is Rect2:
+			var node_rect: Rect2 = node_figure
+			var body_rect: Rect2 = body_figure
+			var node_off := node_rect.position-camera.unproject_position(as_node[0].global_position)
+			var body_off := body_rect.position-camera.unproject_position(as_body[0].global_position)
+			check(node_rect.size.distance_to(body_rect.size)<=FIGURE_PX and node_off.distance_to(body_off)<=FIGURE_PX,"a data fish's figure is a node fish's (%s, %s; %s, %s)" % [node_rect.size,body_rect.size,node_off,body_off])
+	_clear()
+
 ## A blow finds the fish and hurts it, it flees; the next defeats it: gone,
 ## its drops credited; then no more hits.
 func _check_hits() -> void:
@@ -174,7 +247,8 @@ func _check_hits() -> void:
 		"members":[{"spawn_id":"fish@vitals:0:0","x":at.x,"z":at.z,"size":1.0}]})
 	check(came.size()==1 and came[0].vitals!=null,"%s comes with its vitals" % KIND)
 	if came.is_empty(): return
-	var fish: Fish = came[0]
+	# What the spawner holds: a Fish node, or a FishBody on the data path.
+	var fish: Variant = came[0]
 	for tick in range(2): await physics_frame
 	var impacts := WorldImpacts.of(app)
 	check(impacts!=null,"blows are resolved on the stage")
@@ -184,19 +258,33 @@ func _check_hits() -> void:
 	if impacts==null: return
 	var blow := {"at":fish.global_position,"reach":0.5,"damage":HURT,"source":app.player,"player":false}
 	check(not impacts.bystanders(blow).has(fish),"a fish never stands in a creature's blow as a bystander (BlowHold)")
-	var health := fish.vitals.entity.health
+	if fish is FishBody: check(fish.stand_in==null,"a data fish has no node before its first hit")
+	var health: float = fish.vitals.entity.health
 	var report := impacts.strike(blow)
-	check((report.hit as Array).has(fish) and is_equal_approx(fish.vitals.entity.health,health-HURT) and is_equal_approx(float(report.dealt),HURT),"a blow finds the fish and takes %.0f of its health (%.1f left)" % [HURT,fish.vitals.entity.health])
+	# What stands for it in the reports, the aim and the bars (the node itself, a body's anchor).
+	var stand := WorldImpacts.found(fish)
+	check((report.hit as Array).has(stand) and is_equal_approx(fish.vitals.entity.health,health-HURT) and is_equal_approx(float(report.dealt),HURT),"a blow finds the fish and takes %.0f of its health (%.1f left)" % [HURT,fish.vitals.entity.health])
+	check(stand.get_meta(ActorContact.RADIUS_META,0.0)==fish.swim.length()*0.5,"what stands for it is as wide as its half length")
 	var bars := MobBars.of(app)
-	check(bars!=null and bars.engaged().has(fish),"hit, its health shows on the mob bars")
+	check(bars!=null and bars.engaged().has(stand),"hit, its health shows on the mob bars")
+	# Its damage numbers hang on the same node; a hit mark keys by it (HitMarks).
+	check(fish.vitals.entity.damaged.get_connections().any(func(link: Dictionary) -> bool: return (link.callable as Callable).get_method()==&"on_creature" and (link.callable as Callable).get_bound_arguments().has(stand)),"its damage numbers follow what stands for it")
+	var marks := HitMarks.new()
+	marks.landed(blow,report,0)
+	check(bool(marks.mark_of(stand,"",0).shown),"its hit mark shows on what stands for it")
+	# It keeps to the fish as it swims, and a second blow knows it (a volley's spare).
+	check(impacts.strike({"at":fish.global_position,"reach":0.5,"damage":0.0,"push":1.0,"source":app.player,"player":false,"spare":[stand]}).hit==[],"a blow that spares it passes it over")
+	await physics_frame
+	check(stand.global_position.is_equal_approx(fish.global_position),"what stands for it keeps to its place")
 	# An aim and a flight find it like another animal (user 2026-10-27).
 	var across := Vector3(FLIGHT_M,0.0,0.0)
-	check(MobProjectile.first_creature_in(self,app.player,fish.global_position-across,fish.global_position+across,FLIGHT_REACH,FLIGHT_HEIGHT)==fish,"a projectile's flight meets it")
+	check(MobProjectile.first_creature_in(self,app.player,fish.global_position-across,fish.global_position+across,FLIGHT_REACH,FLIGHT_HEIGHT)==stand,"a projectile's flight meets it")
 	var camera: Camera3D = app.camera
 	var ray := func(from: Vector3, motion: Vector3, mask: int) -> Dictionary:
 		return app.world_root.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from,from+motion,mask))
 	var picked := CombatAim.pick(camera,camera.unproject_position(fish.global_position),app.player,ray)
-	check(picked.get("body")==fish,"the aim picks it")
+	check(picked.get("body")==stand,"the aim picks it")
+	check(CombatAim.pick(camera,camera.unproject_position(fish.global_position),app.player,ray,stand).get("body")==stand,"the aim keeps it once picked")
 	var fled := false
 	for tick in range(FLEE_TICKS):
 		await physics_frame
@@ -208,7 +296,8 @@ func _check_hits() -> void:
 	spawner.fell.connect(func(_where: Vector3, gains: Dictionary) -> void: fell.append(gains))
 	report = impacts.strike({"at":fish.global_position,"reach":0.5,"damage":DEFEAT,"source":app.player,"player":false})
 	await physics_frame
-	check(not is_instance_valid(fish) and spawner.fishes.is_empty() and fell.size()==1,"a blow that defeats it takes it out of the water")
+	check(not FishSpawner.alive(fish) and not is_instance_valid(stand) and spawner.fishes.is_empty() and fell.size()==1,"a blow that defeats it takes it out of the water, what stood for it too")
+	check(not (WorldImpacts.targets(self) as Array).any(func(found: Object) -> bool: return found==fish),"a defeated fish is found no more")
 	var gains: Dictionary = fell[0] if not fell.is_empty() else {}
 	check(memory!=null and int(gains.get(FishVitals.BONE,0))==1 and memory.amount(FishVitals.BONE)==bones+1,"its fish bones are credited to the player (%d -> %d)" % [bones,memory.amount(FishVitals.BONE) if memory!=null else -1])
 	check(spawner._falls.get("fish@vitals:0:0",0)==1,"its fall is counted (its next fall rolls anew)")
@@ -219,7 +308,7 @@ func _check_hits() -> void:
 	check(again.size()==1,"its chunk planned again brings it back")
 	if again.is_empty(): return
 	for tick in range(2): await physics_frame
-	var twice: Fish = again[0]
+	var twice: Variant = again[0]
 	twice.take_hit(DEFEAT,twice.global_position)
 	check(twice.take_hit(HURT,twice.global_position)==0.0,"a defeated fish takes no more hits")
 	await physics_frame

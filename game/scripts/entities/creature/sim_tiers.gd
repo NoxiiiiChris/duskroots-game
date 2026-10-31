@@ -17,8 +17,8 @@ extends Node
 ## most active of them and one slot, so they keep in step.
 ## A subject is a Creature node (it joins by its group) or a data subject (a
 ## FishBody: no node, kept by its manager, joined with `join_data`): both are
-## duck-typed, a data subject has the same members and `alive` and `node` (the
-## node that stands for it, which MobBars keys its fight by) besides. What
+## duck-typed, a data subject has the same members and `alive` and `stand_in`
+## (the node that stands for it, which MobBars keys its fight by) besides. What
 ## only a node has (its physics interpolation, its picture's offset) is done
 ## for nodes alone; a data subject gets the same Placement (from, ticked,
 ## span, tier) and its drawer eases its picture itself (FishFlock).
@@ -319,12 +319,12 @@ static func full_rate(subject: Object, fighting: Dictionary) -> bool:
 	if subject.spec!=null and subject.spec.role==CreatureSpec.ROLE_BOSS: return true
 	return subject.entity!=null and subject.entity.faction_id==EnduringVitals.COMPANION
 
-## Whether the node that stands for a data subject (its `node`) is in
+## Whether the node that stands for a data subject (its `stand_in`) is in
 ## `fighting`; a node is asked by itself (full_rate). The anchor may be null or
 ## gone: it is read as a Variant, so a freed one raises no error.
 static func _anchor_fights(subject: Object, fighting: Dictionary) -> bool:
 	if subject is Node: return false
-	var anchor: Variant = subject.get(&"node")
+	var anchor: Variant = subject.get(&"stand_in")
 	return is_instance_valid(anchor) and fighting.has(anchor)
 
 ## Whether a body at `at` with its head `head` m up shows in `camera`'s

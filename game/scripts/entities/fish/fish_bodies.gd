@@ -12,15 +12,15 @@ extends Node
 ## places before, at -1000; the flock feeds after, at 1000).
 ## Besides the bodies it keeps what they share or are asked for: each export's
 ## template (FishExport: the look the flock makes its herd's passes from) and
-## the anchors (FishBody.anchor: a Node3D moved with the fish, made at the first
-## ask). A body retires through FishBody.retire; it hears of it (`retiring`) and
+## the anchors (FishBody.anchor: a FishAnchor moved with the fish, made at the
+## first ask). It answers the scans of blows, aims and flights for its bodies
+## (WorldImpacts.QUARRY_KEEPER_GROUP). A body retires through FishBody.retire; it hears of it (`retiring`) and
 ## lets go: the ticker's list, its flock, the tiers, its look's sounds.
 ## A body is drawn by the flock only (it has no sprite): in a world with no
 ## flock (FishFlock.of is null: the switch off, or none made) it swims, lights
 ## and sounds, and nothing is drawn.
 
 const NODE_NAME := "FishBodies"
-const ANCHOR_NAME := "FishAnchor"
 
 var spawner: FishSpawner
 ## The bodies it ticks, in the order they came.
@@ -33,7 +33,15 @@ static func create(owner_spawner: FishSpawner) -> FishBodies:
 	var keeper := FishBodies.new()
 	keeper.name = NODE_NAME
 	keeper.spawner = owner_spawner
+	keeper.add_to_group(WorldImpacts.QUARRY_KEEPER_GROUP)
 	return keeper
+
+## Adds to `found` every body a blow can hurt: its anchor once it has one (what
+## was hit before keeps one identity in a blow's spare and sure, an aim's keep),
+## else the body itself (WorldImpacts.found).
+func quarry_into(found: Array) -> void:
+	for body: FishBody in bodies:
+		if body.alive and body.vitals!=null: found.append(body.stand_in if is_instance_valid(body.stand_in) else body)
 
 ## The body of a group's member `member` at `at` (world), settled in its band
 ## and in the tiers, flock and ticker; null, nothing of it left, when its
@@ -127,10 +135,9 @@ func _shared_by(library: Dictionary, radius: float) -> FishExport:
 	spawner.move_child(self,-1)
 	return shared
 
-## A Node3D for what moves with `body`, placed where it is.
+## The node for what moves with `body` and what stands for it, placed where it is.
 func _anchor_for(body: FishBody) -> Node3D:
-	var anchor := Node3D.new()
-	anchor.name = ANCHOR_NAME
+	var anchor := FishAnchor.create(body)
 	PhysicsRate.actor(anchor)
 	spawner.add_child(anchor)
 	spawner.move_child(self,-1)

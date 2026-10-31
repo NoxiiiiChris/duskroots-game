@@ -8,7 +8,8 @@ extends RefCounted
 ## the node's sprite: an animation is `<clip>_<facing>` and only when the
 ## frames have it, a pose is the paused frame (the frame setter clamps to the
 ## animation's last), and a turn keeps the frame on the new facing's animation.
-## No node, no draw: the flock draws it.
+## No node, no draw: the flock draws it. An aim reads its figure by the same names
+## (CombatAim.figure_rect), the sprite's settings from the export's template.
 
 var sprite_frames: SpriteFrames
 var animation: StringName = &""
@@ -25,6 +26,21 @@ var depth_radius := 0.0
 ## The sprite's local transform (no turn: its scale and its place).
 var transform: Transform3D:
 	get: return Transform3D(Basis.from_scale(scale),position)
+
+## The sprite's world place and basis (no turn: its body's place and its scale).
+var global_position: Vector3:
+	get: return _body.global_position+position
+var global_basis: Basis:
+	get: return Basis.from_scale(scale)
+## The template's settings: no flip, its centring and billboard.
+var flip_h: bool:
+	get: return _shared.sprite.flip_h
+var flip_v: bool:
+	get: return _shared.sprite.flip_v
+var centered: bool:
+	get: return _shared.sprite.centered
+var billboard: int:
+	get: return _shared.sprite.billboard
 
 var _shared: FishExport
 var _body: FishBody
@@ -63,6 +79,15 @@ func show_turn() -> void:
 	if not sprite_frames.has_animation(turned): return
 	animation = turned
 	frame = _clamped(frame)
+
+## Whether it is seen, as a sprite in the tree answers.
+func is_visible_in_tree() -> bool:
+	return _body.is_shown()
+
+## The frame it shows (FrameReader.shown_by's rule), null without one.
+func shown() -> Texture2D:
+	if sprite_frames==null or not sprite_frames.has_animation(animation) or frame>=sprite_frames.get_frame_count(animation): return null
+	return sprite_frames.get_frame_texture(animation,frame)
 
 ## `index` held to the animation's frames, as the sprite's frame setter does.
 func _clamped(index: int) -> int:

@@ -167,7 +167,7 @@ func _on(event: Dictionary, body: Node3D) -> void:
 func _pierce(from: Vector3, to: Vector3, target: Node3D) -> void:
 	var reach := spec.value("hit_reach_m")
 	var found: Array[Dictionary] = []
-	for body: Node3D in _creatures():
+	for body: Object in _creatures():
 		if body==target or _id_of(body) in _pierced: continue
 		var radius := float(body.get_meta(ActorContact.RADIUS_META,0.0))
 		var along := _along(from,to,body.global_position)
@@ -178,7 +178,7 @@ func _pierce(from: Vector3, to: Vector3, target: Node3D) -> void:
 	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.along<b.along if not is_equal_approx(a.along,b.along) else str(a.id)<str(b.id))
 	for hit: Dictionary in found:
 		var falloff := pow(1.0-clampf(spec.value("pierce_falloff"),0.0,1.0),float(_pierced.size()))
-		var body: Node3D = hit.body
+		var body := WorldImpacts.found(hit.body)
 		_pierced.append(str(hit.id))
 		_strike({"at":Vector3(hit.at.x,body.global_position.y,hit.at.z),"reach":reach,"only":[body],"sure":[body],
 			"damage":spec.value("damage")*falloff,"push":spec.push_for(""),"weight":0.0,"glow":false})
@@ -250,9 +250,9 @@ func _lock(target: Vector3, picked: Node3D = null) -> void:
 		_locked_id = _id_of(picked)
 		_last_aim = picked.global_position
 		return
-	var best: Node3D
+	var best: Object
 	var best_key := INF
-	for body: Node3D in creatures:
+	for body: Object in creatures:
 		var to_target := Vector2(body.global_position.x-target.x,body.global_position.z-target.z).length()
 		var to_caster := Vector2(body.global_position.x-caster.global_position.x,body.global_position.z-caster.global_position.z).length()
 		if to_target>spec.value("lock_m") or to_caster>spec.value("range_m"): continue
@@ -260,7 +260,7 @@ func _lock(target: Vector3, picked: Node3D = null) -> void:
 			best = body
 			best_key = to_target
 	if best!=null:
-		_locked = weakref(best)
+		_locked = weakref(WorldImpacts.found(best))
 		_locked_id = _id_of(best)
 		_last_aim = best.global_position
 
@@ -276,24 +276,24 @@ func _touches(body: Node3D) -> bool:
 
 ## The nearest creature to `at` within `reach` m not in `skip` (ties by stable id).
 func _nearest(at: Vector3, reach: float, skip: Array[Node3D]) -> Node3D:
-	var best: Node3D
+	var best: Object
 	var best_far := INF
-	for body: Node3D in _creatures():
+	for body: Object in _creatures():
 		if body in skip: continue
-		var far := body.global_position.distance_to(at)
+		var far: float = body.global_position.distance_to(at)
 		if far>reach: continue
 		if far<best_far-0.0001 or (is_equal_approx(far,best_far) and _id_of(body)<_id_of(best)):
 			best = body
 			best_far = far
-	return best
+	return WorldImpacts.found(best) if best!=null else null
 
 ## The creatures it may strike: in the world (the quarry too: fish, as other
-## animals), shown, not spared by its caster.
-func _creatures() -> Array[Node3D]:
-	var result: Array[Node3D] = []
+## animals), shown, not spared by its caster: nodes, and quarry without a node
+## (WorldImpacts.found turns what it settles on into one).
+func _creatures() -> Array:
+	var result: Array = []
 	if not is_inside_tree(): return result
-	for node: Node in WorldImpacts.targets(get_tree()):
-		var body := node as Node3D
+	for body: Object in WorldImpacts.targets(get_tree()):
 		if body==null or body==caster or body.is_queued_for_deletion() or not body.is_visible_in_tree(): continue
 		if body.has_method("spared_by") and body.spared_by(caster): continue
 		result.append(body)
@@ -303,22 +303,24 @@ func _creatures() -> Array[Node3D]:
 ## head flying with its anchor at `head_y`: from the ground under it (a
 ## step's tolerance below) to the figure's top; a floor above or a ledge
 ## below stays out of it.
-func _within_height(body: Node3D, head_y: float) -> bool:
+func _within_height(body: Object, head_y: float) -> bool:
 	var altitude: Variant = body.get("altitude")
-	var at := body.global_position.y+(float(altitude) if altitude is float or altitude is int else 0.0)
+	var at: float = body.global_position.y+(float(altitude) if altitude is float or altitude is int else 0.0)
 	return at>=head_y-spec.value("fly_m")-MobFooting.CLIMB and at<=head_y+height_of(spec)
 
 ## A creature's stable id: its entity's id, its spawn id, for a part that
 ## hands its hits on (a fist) its owner's id and its name, else its path.
-static func _id_of(body: Node3D) -> String:
+static func _id_of(body: Object) -> String:
 	if body==null: return ""
 	var entity: Variant = body.get("entity")
 	if entity is Entity and not (entity as Entity).entity_id.is_empty(): return (entity as Entity).entity_id
 	var spawn: Variant = body.get("spawn_id")
 	if spawn is String and not (spawn as String).is_empty(): return spawn
-	var owner_entity := WorldImpacts.health_entity(body)
-	if owner_entity!=null and not owner_entity.entity_id.is_empty(): return owner_entity.entity_id+"/"+str(body.name)
-	return str(body.get_path()) if body.is_inside_tree() else str(body.name)
+	if not body is Node3D: return ""
+	var node := body as Node3D
+	var owner_entity := WorldImpacts.health_entity(node)
+	if owner_entity!=null and not owner_entity.entity_id.is_empty(): return owner_entity.entity_id+"/"+str(node.name)
+	return str(node.get_path()) if node.is_inside_tree() else str(node.name)
 
 ## How far along from `from` to `to` the point nearest `at` lies (0..1, level).
 static func _along(from: Vector3, to: Vector3, at: Vector3) -> float:

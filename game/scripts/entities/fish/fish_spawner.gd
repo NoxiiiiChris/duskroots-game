@@ -202,10 +202,9 @@ func spawn_group(key: String, group: Dictionary) -> Array:
 		if made==null: continue
 		var body := body_of(made)
 		body.mind = FishBrain.new(body,self,school,id)
-		# A blow finds a fish node by its group (WorldImpacts.QUARRY_GROUP) and its
-		# radius meta, which give_vitals sets; blows find no data fish yet, so
-		# its body is given its health and nothing more, and its `defeated`
-		# is wired and silent until they do.
+		# A blow finds a fish node by its group (WorldImpacts.QUARRY_GROUP), a body
+		# through its keeper (FishBodies.quarry_into), both by the radius meta
+		# give_vitals sets.
 		var defeated: Signal
 		if made is Fish:
 			(made as Fish).give_vitals(id)

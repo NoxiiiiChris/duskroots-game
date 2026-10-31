@@ -546,6 +546,9 @@ commands = [
     # bones and scale, the nine materials and their icons, blows, the aim and
     # flights finding a fish, its flight, defeat and credit; its sounds.
     ('fish-vitals-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_vitals.gd']),
+    # The same on the data path (package 4): a blow, an aim, a flight and the
+    # lightning beast find a body, its anchor holds the hit, the bar and marks.
+    ('fish-vitals-data-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_vitals.gd', '--', '--fish-data']),
     # The fish stage (F7): the nearest lake with a deep part, its shore, every
     # form in groups within reach, no mob or wild fish, predators fed.
     ('fish-stage-tests', ['--headless', '--script', 'res://tests/test_fish_stage.gd']),

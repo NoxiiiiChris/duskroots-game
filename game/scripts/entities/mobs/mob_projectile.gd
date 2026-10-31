@@ -450,8 +450,7 @@ static func creatures_in(tree: SceneTree, by: Node3D, from: Vector3, to: Vector3
 	var way := Vector2(to.x-from.x,to.z-from.z)
 	var length_sq := way.length_squared()
 	var shares := {}
-	for node: Node in WorldImpacts.targets(tree):
-		var body := node as Node3D
+	for body: Object in WorldImpacts.targets(tree):
 		if body==null or body==by or body.is_queued_for_deletion() or not body.is_visible_in_tree(): continue
 		if body.has_method("spared_by") and body.spared_by(by): continue
 		var offset := Vector2(body.global_position.x-from.x,body.global_position.z-from.z)
@@ -460,10 +459,11 @@ static func creatures_in(tree: SceneTree, by: Node3D, from: Vector3, to: Vector3
 		if (offset-way*share).length()>reach: continue
 		# A flier's body stands on the ground under its picture (FragmentMob.altitude).
 		var lifted: Variant = body.get("altitude")
-		var above := lerpf(from.y,to.y,share)-body.global_position.y-(float(lifted) if lifted is float else 0.0)
+		var above: float = lerpf(from.y,to.y,share)-body.global_position.y-(float(lifted) if lifted is float else 0.0)
 		if above<-reach_m or above>height_m: continue
-		shares[body] = offset.dot(way)/length_sq if length_sq>0.0 else 0.0
-		met.append(body)
+		var node := WorldImpacts.found(body)
+		shares[node] = offset.dot(way)/length_sq if length_sq>0.0 else 0.0
+		met.append(node)
 	met.sort_custom(func(a: Node3D, b: Node3D) -> bool: return float(shares[a])<float(shares[b]))
 	return met
 

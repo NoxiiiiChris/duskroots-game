@@ -56,6 +56,12 @@ const GROUP := "world_impacts"
 ## (take_hit), keeps its health in `entity` and its radius in
 ## ActorContact.RADIUS_META.
 const QUARRY_GROUP := "blow_quarry"
+## Keepers of quarry without a node (FishBodies, `quarry_into`): a scan weighs
+## such a body by the same names as a node (global_position, its radius meta,
+## is_visible_in_tree, false once it is gone) and what it found turns into a
+## node only then (`found`): the body's anchor, which takes the hit, stands in
+## the reports and holds its bar (fish-manager.md package 4).
+const QUARRY_KEEPER_GROUP := "blow_quarry_keepers"
 const Player := preload("res://scripts/gameplay/player.gd")
 ## A push of this speed or more (m/s) throws a player back (StatusEffects
 ## "knockback": the knockback clip, over ActorContact.PUSH_SECONDS like a
@@ -121,7 +127,7 @@ func strike(blow: Dictionary) -> Dictionary:
 	if bool(blow.get("player",true)) and is_instance_valid(player) and reaches(blow,player,Player.BODY_RADIUS): _hit_player(blow,report)
 	if bool(blow.get("mobs",true)):
 		var bodies := bystanders(blow)
-		bodies.append_array(_in_blow(blow,QUARRY_GROUP))
+		bodies.append_array(_in_blow(blow,_quarry(get_tree())))
 		var falloff := clampf(float(blow.get("falloff",0.0)),0.0,1.0)
 		# Piercing with a falloff: the nearest first, each one after it weaker.
 		if falloff>0.0: bodies.sort_custom(func(a: Node3D, b: Node3D) -> bool: return _along(blow,a.global_position)<_along(blow,b.global_position))
@@ -135,20 +141,34 @@ func strike(blow: Dictionary) -> Dictionary:
 ## stands in it: BlowHold). The dead are not among them (ActorContact.leave),
 ## nor the quarry (QUARRY_GROUP: strike hits it too).
 func bystanders(blow: Dictionary) -> Array[Node3D]:
-	return _in_blow(blow,ActorContact.GROUP)
+	return _in_blow(blow,get_tree().get_nodes_in_group(ActorContact.GROUP))
 
 ## Every body an aim or a flight may meet (CombatAim, MobProjectile): the
-## world actors and the quarry (user 2026-10-27: fish like other animals).
-static func targets(tree: SceneTree) -> Array[Node]:
-	var result := tree.get_nodes_in_group(ActorContact.GROUP)
-	result.append_array(tree.get_nodes_in_group(QUARRY_GROUP))
+## world actors and the quarry (user 2026-10-27: fish like other animals):
+## nodes and quarry without one; what a scan settles on is `found`.
+static func targets(tree: SceneTree) -> Array:
+	var result: Array = []
+	result.append_array(tree.get_nodes_in_group(ActorContact.GROUP))
+	result.append_array(_quarry(tree))
 	return result
 
-## The bodies of `group` a blow would hit now.
-func _in_blow(blow: Dictionary, group: String) -> Array[Node3D]:
+## The quarry of `tree`: its nodes (QUARRY_GROUP) and what its keepers hold
+## (a body without a node yet, or the anchor it has).
+static func _quarry(tree: SceneTree) -> Array:
+	var result: Array = []
+	result.append_array(tree.get_nodes_in_group(QUARRY_GROUP))
+	for keeper: Node in tree.get_nodes_in_group(QUARRY_KEEPER_GROUP): keeper.quarry_into(result)
+	return result
+
+## The node that stands for what a scan found (`targets`): a node itself, a
+## body without one its anchor, made now.
+static func found(body: Object) -> Node3D:
+	return body if body is Node3D else body.anchor()
+
+## Those of `candidates` (nodes, or quarry without a node) a blow would hit now.
+func _in_blow(blow: Dictionary, candidates: Array) -> Array[Node3D]:
 	var result: Array[Node3D] = []
-	for node: Node in get_tree().get_nodes_in_group(group):
-		var body := node as Node3D
+	for body: Object in candidates:
 		# A hidden body is not there (a stage keeps its fauna switched off).
 		if body==null or body.is_queued_for_deletion() or not body.is_visible_in_tree(): continue
 		# A flier aloft is out of reach of what happens on the ground, unless
@@ -156,12 +176,12 @@ func _in_blow(blow: Dictionary, group: String) -> Array[Node3D]:
 		if body.has_method("grounded") and not body.grounded() and not body in blow.get("sure",[]): continue
 		if body.has_method("spared_by") and body.spared_by(blow.get("source")): continue
 		if blow.has("only") and not body in blow.only: continue
-		if reaches(blow,body,float(body.get_meta(ActorContact.RADIUS_META,0.0))): result.append(body)
+		if reaches(blow,body,float(body.get_meta(ActorContact.RADIUS_META,0.0))): result.append(found(body))
 	return result
 
 ## Whether `blow` reaches `body` (its edge `radius` m round it): the area
 ## every hit uses, also for the pieces a blow breaks (ChamberProps).
-func reaches(blow: Dictionary, body: Node3D, radius: float) -> bool:
+func reaches(blow: Dictionary, body: Object, radius: float) -> bool:
 	if body==blow.get("source") or body in blow.get("spare",[]): return false
 	if body in blow.get("sure",[]): return true
 	var offset: Vector3 = body.global_position-blow.at

@@ -17,10 +17,12 @@ extends RefCounted
 ## node path the fish node is its adapter: it gives the body its place before
 ## a tick and takes it back after. On the data path the body has a picture
 ## (FishPicture, which the flock draws) and a mover (FishMover) of its own and
-## its keeper (FishBodies) ticks it.
+## its keeper (FishBodies) ticks it. A blow, an aim and a flight weigh a body
+## by a node's names (is_visible_in_tree, false once retired, its radius meta)
+## and what they settle on gets its anchor (FishAnchor; WorldImpacts.found):
+## the hit, the bar and the damage numbers hang on that (fish-manager.md package 4).
 
-## It was defeated (its spawner takes it out of the water). Nothing deals the
-## blow to a body yet, so it stays silent until blows find bodies.
+## It was defeated (its spawner takes it out of the water).
 signal defeated(body: FishBody)
 ## It is being retired: its parts are still there, so whoever keeps it (its
 ## flock, the ticker, the tiers) lets go of it and its look is quiet.
@@ -62,6 +64,10 @@ var wanted_mode := FishSwim.HOVER
 var wanted_depth := FishSwim.BAND_MIDDLE
 var wanted_height := NAN
 
+## Its figure as an aim reads it (CombatAim, as a node's `visual`).
+var visual: FishPicture:
+	get: return picture
+
 ## Its body (F2), its mind (F4; null: its wishes are set from outside, as on
 ## a test stage), how it is seen under water (F5) and its health (F6; null:
 ## unhurt, no blow finds it).
@@ -92,10 +98,15 @@ var turned: Callable
 ## Without one it stays where it is.
 var slider: Callable
 
+## The node that stands for it once one was asked for (`anchor`; null till
+## then): what a report, an aim, a lock and its bar hold of it, the identity
+## of its fight (SimTiers).
+var stand_in: Node3D
+
 ## The clip a beat put on it (show_pose), without its direction.
 var _clip := ""
-## Its anchor on the data path, made at the first ask.
-var _anchor: Node3D
+## Whether its health shows (MobBars, from its first hit on).
+var _on_bars := false
 
 ## Holds `pose` of `clip` (the beat's, not the sprite's clock).
 func show_pose(clip: String, pose: int) -> void:
@@ -140,7 +151,26 @@ func give_vitals(fish_id: String) -> bool:
 	vitals = FishVitals.create(fish_id,kind,str(data.get("element","")),float(data.runtime.swim.length_m),size)
 	if vitals==null: return false
 	entity = vitals.entity
+	set_meta(ActorContact.RADIUS_META,swim.length()*0.5)
+	if is_instance_valid(stand_in): stand_in.set_meta(ActorContact.RADIUS_META,swim.length()*0.5)
 	return true
+
+## A blow's hit (WorldImpacts): it loses `amount` and flees from `from` as
+## from a fright, whoever dealt it; no push moves it (it swims off). Its
+## health shows from its first hit on (MobBars, its bar over its back and
+## the damage numbers; a fish never fights, so no bar before). Returns what
+## it lost.
+func take_hit(amount: float, from: Vector3, element: String = "", _push: float = 0.0, _attacker: Node = null) -> float:
+	if vitals==null or not vitals.alive() or amount<=0.0 or not is_alive(): return 0.0
+	if not _on_bars:
+		_on_bars = true
+		head = swim.back()
+		MobBars.show_creature(entity,anchor(),head,Callable())
+	if vitals.take(amount,element):
+		defeated.emit(self)
+		return amount
+	if mind!=null: mind.hear(from)
+	return amount
 
 ## Moves it by its velocity with its mover (the data path's slider): the span
 ## its tier stands for and the physics tick's delta, as Creature.slide.
@@ -156,17 +186,21 @@ func slide_with_mover() -> bool:
 ## frees when it is retired.
 func anchor() -> Node3D:
 	if not anchoring.is_valid(): return node
-	if not is_instance_valid(_anchor): _anchor = anchoring.call(self)
-	return _anchor
+	if not is_instance_valid(stand_in): stand_in = anchoring.call(self)
+	return stand_in
 
 ## Puts its anchor where it is (a tick moved it); a fish with none needs none.
 func follow() -> void:
-	if is_instance_valid(_anchor) and _anchor.global_position!=global_position: _anchor.global_position = global_position
+	if is_instance_valid(stand_in) and stand_in.global_position!=global_position: stand_in.global_position = global_position
 
 ## Whether it is to be drawn: not retired, its picture not hidden and its node
 ## visible in the tree (the fish node itself, or the spawner that keeps it).
 func is_shown() -> bool:
 	return alive and is_instance_valid(node) and (picture==null or picture.visible) and node.is_visible_in_tree()
+
+## A scan's question to a node (WorldImpacts.targets): whether it is shown.
+func is_visible_in_tree() -> bool:
+	return is_shown()
 
 ## Whether it is a fish still in the water: not retired and not going (its
 ## node queued to be freed), as FishSpawner.alive reads a fish.
@@ -183,7 +217,7 @@ func retire() -> void:
 	retiring.emit(self)
 	alive = false
 	if mover!=null: mover.release()
-	if is_instance_valid(_anchor): _anchor.queue_free()
+	if is_instance_valid(stand_in): stand_in.queue_free()
 	swim = null
 	mind = null
 	look = null
@@ -191,7 +225,7 @@ func retire() -> void:
 	creature_look = null
 	picture = null
 	mover = null
-	_anchor = null
+	stand_in = null
 	node = null
 	posed = Callable()
 	turned = Callable()

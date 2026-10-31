@@ -45,8 +45,6 @@ const NO_GLOW := Vector3(-1.0,-1.0,-1.0)
 var body := FishBody.new()
 ## Its sprite (the node's own: what only a node has).
 var visual := AnimatedSprite3D.new()
-## Whether its health is shown (MobBars, from its first hit on).
-var _on_bars := false
 var _look_state := CreatureLookState.new()
 ## fish.json, read once.
 static var _table: Dictionary = {}
@@ -118,6 +116,7 @@ func _init() -> void:
 	body.posed = _show_pose
 	body.turned = _show_turn
 	body.slider = _slide_body
+	body.defeated.connect(_on_body_defeated)
 
 ## Its kind and form, the player and its size, before it comes into the world.
 func configure(kind_id: String, morph: String, local_player: Node3D, individual_size: float = 1.0) -> void:
@@ -217,22 +216,14 @@ func give_vitals(fish_id: String) -> void:
 	set_meta(ActorContact.RADIUS_META,swim.length()*0.5)
 	add_to_group(WorldImpacts.QUARRY_GROUP)
 
-## A blow's hit (WorldImpacts): it loses `amount` and flees from `from` as
-## from a fright, whoever dealt it; no push moves it (it swims off). Its
-## health shows from its first hit on (MobBars, its bar over its back and
-## the damage numbers; a fish never fights, so no bar before). Returns what
-## it lost.
-func take_hit(amount: float, from: Vector3, element: String = "", _push: float = 0.0, _attacker: Node = null) -> float:
-	if vitals==null or not vitals.alive() or amount<=0.0 or is_queued_for_deletion(): return 0.0
-	if not _on_bars:
-		_on_bars = true
-		MobBars.show_creature(entity,self,swim.back(),Callable())
-	if vitals.take(amount,element):
-		remove_from_group(WorldImpacts.QUARRY_GROUP)
-		defeated.emit(self)
-		return amount
-	if mind!=null: mind.hear(from)
-	return amount
+## A blow's hit (WorldImpacts): its body's rule (FishBody.take_hit).
+func take_hit(amount: float, from: Vector3, element: String = "", push: float = 0.0, attacker: Node = null) -> float:
+	return body.take_hit(amount,from,element,push,attacker)
+
+## Defeated, no blow finds it any more; its spawner hears it from the node.
+func _on_body_defeated(_defeated: FishBody) -> void:
+	remove_from_group(WorldImpacts.QUARRY_GROUP)
+	defeated.emit(self)
 
 func _inert() -> void:
 	swim = null

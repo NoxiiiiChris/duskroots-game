@@ -92,8 +92,9 @@ static func ground_of(hit: Dictionary, ray: Callable) -> Vector3:
 
 ## How tall `body` is picked (m): the top of its collision capsule over its
 ## feet, DEFAULT_HEIGHT_M without one.
-static func height_of(body: Node3D) -> float:
-	for child: Node in body.get_children():
+static func height_of(body: Object) -> float:
+	if not body is Node: return DEFAULT_HEIGHT_M
+	for child: Node in (body as Node).get_children():
 		var shape := child as CollisionShape3D
 		if shape!=null and shape.shape is CapsuleShape3D:
 			var capsule := shape.shape as CapsuleShape3D
@@ -109,11 +110,10 @@ static func height_of(body: Node3D) -> float:
 static func _body_on(camera: Camera3D, screen: Vector2, from: Vector3, along: Vector3, reach: float, caster: Node3D, keep: Node3D) -> Node3D:
 	var pixels := DamageNumbers.pixels_per_metre(camera.get_viewport())
 	var cut := CutawayGlobals.active
-	var best: Node3D = null
+	var best: Object = null
 	var best_gap := INF
 	var best_depth := INF
-	for node: Node in WorldImpacts.targets(camera.get_tree()):
-		var body := node as Node3D
+	for body: Object in WorldImpacts.targets(camera.get_tree()):
 		if body==null or body==caster or body.is_queued_for_deletion() or not body.is_visible_in_tree(): continue
 		if cut and CutawayPieces.cut(body.global_position): continue
 		if body.has_method("spared_by") and body.spared_by(caster): continue
@@ -131,16 +131,16 @@ static func _body_on(camera: Camera3D, screen: Vector2, from: Vector3, along: Ve
 			best_gap = gap
 			best_depth = depth
 			best = body
-	return best
+	return WorldImpacts.found(best) if best!=null else null
 
 ## Its feet, a flier's at its altitude.
-static func _foot(body: Node3D) -> Vector3:
+static func _foot(body: Object) -> Vector3:
 	var lifted: Variant = body.get("altitude")
 	return body.global_position+Vector3.UP*(float(lifted) if lifted is float else 0.0)
 
 ## How far `screen` lies from `body`'s drawn figure (px, 0 inside it), NAN
 ## without a sprite showing a frame.
-static func _figure_gap(camera: Camera3D, screen: Vector2, body: Node3D) -> float:
+static func _figure_gap(camera: Camera3D, screen: Vector2, body: Object) -> float:
 	var figure: Variant = figure_rect(camera,body)
 	if not figure is Rect2: return NAN
 	var rect: Rect2 = figure
@@ -150,10 +150,10 @@ static func _figure_gap(camera: Camera3D, screen: Vector2, body: Node3D) -> floa
 ## The rect `body`'s drawn figure covers on screen (viewport pixels), or null
 ## without a sprite showing a frame: the cell its frame fills on its canvas
 ## (SheetFrame), the whole canvas for a frame of its own.
-static func figure_rect(camera: Camera3D, body: Node3D) -> Variant:
+static func figure_rect(camera: Camera3D, body: Object) -> Variant:
 	var sprite := _sprite_of(body)
 	if sprite==null or not sprite.is_visible_in_tree(): return null
-	var shown := FrameReader.shown_by(sprite)
+	var shown: Texture2D = FrameReader.shown_by(sprite) if sprite is AnimatedSprite3D else sprite.shown()
 	if shown==null: return null
 	var canvas := Vector2(shown.get_size())
 	var cell := Rect2(Vector2.ZERO,canvas)
@@ -162,8 +162,10 @@ static func figure_rect(camera: Camera3D, body: Node3D) -> Variant:
 	if sprite.flip_v: cell.position.y = canvas.y-cell.end.y
 	# A canvas texel (x, y) lies at (x, canvas.y - y) sprite pixels from its
 	# corner (y up), shifted by the offset (and half the canvas when centred).
-	var shift := sprite.offset-(canvas*0.5 if sprite.centered else Vector2.ZERO)
-	var scale := sprite.global_basis.get_scale()
+	var shift: Vector2 = sprite.offset-(canvas*0.5 if sprite.centered else Vector2.ZERO)
+	var scale: Vector3 = sprite.global_basis.get_scale()
+	var pixel: float = sprite.pixel_size
+	var place: Vector3 = sprite.global_position
 	var across := Vector3.RIGHT
 	var up := Vector3.UP
 	match sprite.billboard:
@@ -180,16 +182,18 @@ static func figure_rect(camera: Camera3D, body: Node3D) -> Variant:
 	var high := -Vector2.INF
 	for corner: Vector2 in [cell.position,cell.end]:
 		var local := Vector2(corner.x,canvas.y-corner.y)+shift
-		var at := sprite.global_position+across*(local.x*sprite.pixel_size*scale.x)+up*(local.y*sprite.pixel_size*scale.y)
+		var at := place+across*(local.x*pixel*scale.x)+up*(local.y*pixel*scale.y)
 		var on := camera.unproject_position(at)
 		low = low.min(on)
 		high = high.max(on)
 	return Rect2(low,high-low)
 
-## The sprite `body` is drawn with: its `visual`, else its first animated sprite.
-static func _sprite_of(body: Node3D) -> AnimatedSprite3D:
-	var visual := body.get("visual") as AnimatedSprite3D
-	if visual!=null: return visual
-	for child: Node in body.get_children():
+## What `body` is drawn with, read by a sprite's names: its `visual` (a sprite,
+## or a data fish's FishPicture), else its first animated sprite.
+static func _sprite_of(body: Object) -> Object:
+	var visual: Variant = body.get("visual")
+	if visual is AnimatedSprite3D or visual is FishPicture: return visual
+	if not body is Node: return null
+	for child: Node in (body as Node).get_children():
 		if child is AnimatedSprite3D: return child
 	return null

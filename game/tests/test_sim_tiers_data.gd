@@ -73,7 +73,7 @@ class Datum extends RefCounted:
 	var head := 0.0
 	var spec: CreatureSpec
 	var entity: Entity
-	var node: Node3D
+	var stand_in: Node3D
 	var alive := true
 	var ticks := 0
 	var spent := 0.0
@@ -264,7 +264,7 @@ func _data_full_rate() -> void:
 	bars.set_process(false)
 	MobBars.track(anchor,Entity.create("test@sim_anchor","fadenfuchs",1,"nature","wild",40.0),anchor,1.0,func() -> bool: return fighting)
 	var fighter := _datum(Vector3(6.0,0.0,FROZEN_AT))
-	fighter.node = anchor
+	fighter.stand_in = anchor
 	await _ticks(SETTLE)
 	var data := [wish,boss,companion,plain,fighter]
 	var from := data.map(func(datum: Datum) -> int: return datum.ticks)
@@ -285,10 +285,10 @@ func _data_full_rate() -> void:
 	check(SimTiers.full_rate(fighter,{anchor:true}) and not SimTiers.full_rate(fighter,{}) and not SimTiers.full_rate(plain,{anchor:true}),"data full rate: the fight is the node anchor's, in the engaged set or not")
 	# An anchor freed under it is no fight and raises nothing.
 	var vanished := Node3D.new()
-	plain.node = vanished
+	plain.stand_in = vanished
 	vanished.free()
 	check(not SimTiers.full_rate(plain,{}),"data full rate: an anchor gone is no fight")
-	plain.node = null
+	plain.stand_in = null
 	bars.queue_free()
 	anchor.queue_free()
 	await _drop(data)
