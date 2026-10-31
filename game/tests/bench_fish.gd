@@ -32,8 +32,12 @@ extends SceneTree
 ## plain object's members. `--read-costs` reads what a fish's reads are made
 ## of (the water level, the lava check, the bed ray, each part timed alone
 ## at every fish's place).
-## On the data path, and on the node path with `--fish-nodes` (package 7's A/B;
-## `--node-costs` and `--slide-costs` read a node's calls, node path only).
+## `--path-ab` (package 7) swims the same groups as nodes and as bodies in one
+## run, in turn, the order swapped each pair (this machine changes its speed
+## between runs): the frame with them swimming, their scripts by hand, the frame
+## with them still and gone, per block, and each pair's data over node.
+## On the data path, and on the node path with `--fish-nodes` (`--node-costs`
+## and `--slide-costs` read a node's calls, node path only).
 ## Prints the counts and the times: ms per physics tick and per drawn frame,
 ## µs per fish tick. The times of the fish's own ticks need no picture: with
 ## `--headless --fixed-fps 30` (or 60 with `--physics-60`) it runs in the
@@ -75,6 +79,9 @@ const CALL_ROUNDS := 200000
 const NOT_NATIVE := "not every fish swims with the native parts"
 ## The node split: its switch, its rounds, the frames read per state and the
 ## frames each state is given first.
+## The paths' A/B: its switch and its pairs.
+const PATH_SWITCH := "--path-ab"
+const PATH_PAIRS := 6
 const SPLIT_SWITCH := "--node-split"
 ## The node costs: their switch and the rounds over every fish.
 const COSTS_SWITCH := "--node-costs"
@@ -142,6 +149,10 @@ func run() -> void:
 		still = still+1 if world.terrain.size()==count else 0
 		count = world.terrain.size()
 	var spawner: FishSpawner = app.mobs.fishes
+	if PATH_SWITCH in OS.get_cmdline_user_args():
+		_phase("path ab")
+		quit(0 if await _path_ab(spawner) else 1)
+		return
 	if SPLIT_SWITCH in OS.get_cmdline_user_args():
 		_phase("node split")
 		await _node_split(app,spawner)
@@ -441,6 +452,60 @@ func _node_split(app: Node, spawner: FishSpawner) -> void:
 	var still: float = median.call(times[STILL])
 	print("BENCH FISH SPLIT: medians shown %.3f, hidden %.3f, still %.3f, gone %.3f ms a frame; yardstick %.3f / %.3f ms" % [shown,hidden,still,gone,yard_before,yard_after])
 	print("BENCH FISH SPLIT: drawing %.3f, scripts with their nodes' calls %.3f, the nodes' presence %.3f ms a frame" % [shown-hidden,hidden-still,still-gone])
+
+## The same groups as nodes and as bodies in one run (--path-ab): PATH_PAIRS
+## pairs, the order swapped every pair. Each block brings them anew, reads the
+## frame with them swimming, their mind and body by hand, the frame with them
+## still, and the frame with them gone (the rest of the game: taken off, a drift
+## of the machine's speed falls on both sides). False without fish here.
+func _path_ab(spawner: FishSpawner) -> bool:
+	spawner.set_physics_process(false)
+	var planned := spawner._planned.duplicate()
+	var waiting := spawner.waiting.duplicate()
+	if planned.is_empty():
+		print("BENCH FISH PATH: CHECK FAILED, no fish swims here (--at=)")
+		return false
+	var blocks := {true:[],false:[]}
+	for pair in range(PATH_PAIRS):
+		for data: bool in ([true,false] if pair%2==0 else [false,true]):
+			var block: Dictionary = await _path_block(spawner,planned,waiting,data)
+			(blocks[data] as Array).append(block)
+			print("BENCH FISH PATH: pair %d %s: %d fish, swimming %.3f, still %.3f, gone %.3f ms a frame; by hand mind %.3f, body %.3f ms a tick (%.1f fish ticks a tick); yardstick %.3f" % [pair+1,"data" if data else "node",int(block.fish),block.swimming,block.still,block.gone,block.mind,block.swim,block.ticks,block.yard])
+	# All frozen (nothing ticked): no reading, not a gain.
+	if (blocks[true]+blocks[false]).any(func(block: Dictionary) -> bool: return float(block.ticks)<=0.0):
+		print("BENCH FISH PATH: CHECK FAILED, a block ran no fish tick")
+		return false
+	var over := func(key: Callable) -> String:
+		var lines := []
+		for pair in range(PATH_PAIRS): lines.append("%.3f" % (float(key.call(blocks[true][pair]))/maxf(float(key.call(blocks[false][pair])),0.001)))
+		return ", ".join(lines)
+	print("BENCH FISH PATH: data over node, the fish's whole frame (swimming less gone): %s" % over.call(func(block: Dictionary) -> float: return float(block.swimming)-float(block.gone)))
+	print("BENCH FISH PATH: data over node, what they cost still (still less gone): %s" % over.call(func(block: Dictionary) -> float: return float(block.still)-float(block.gone)))
+	print("BENCH FISH PATH: data over node, mind and body by hand per fish tick: %s" % over.call(func(block: Dictionary) -> float: return (float(block.mind)+float(block.swim))/maxf(float(block.ticks),0.001)))
+	return true
+
+## One block of _path_ab: the groups of `planned` (and `waiting`) brought anew
+## on the path `data`, read as its notes say.
+func _path_block(spawner: FishSpawner, planned: Dictionary, waiting: Dictionary, data: bool) -> Dictionary:
+	spawner.clear()
+	await process_frame
+	FishSpawner.data_path = data
+	for id: String in planned: spawner.spawn_group(str(planned[id][0]),planned[id][1])
+	spawner.waiting = waiting.duplicate()
+	var fish: Array = spawner.fishes.values().filter(func(body: Variant) -> bool: return FishSpawner.alive(body))
+	var yard := _yardstick()
+	for frame in range(SPLIT_SETTLE): await process_frame
+	var swimming := await _frame_ms()
+	_own_ticks(fish,spawner,false)
+	var times: Dictionary = await _sample(fish)
+	for frame in range(SPLIT_SETTLE): await process_frame
+	var still := await _frame_ms()
+	_own_ticks(fish,spawner,true)
+	spawner.clear()
+	for frame in range(SPLIT_SETTLE): await process_frame
+	var gone := await _frame_ms()
+	return {"fish":fish.size(),"swimming":swimming,"still":still,"gone":gone,"mind":float(times.mind)/1000.0/float(SAMPLE_TICKS),"swim":float(times.swim)/1000.0/float(SAMPLE_TICKS),
+		"ticks":float(times.ticks)/float(SAMPLE_TICKS),"yard":yard}
 
 ## A fish's place and velocity as a plain object holds them (the yardstick
 ## of the node costs).
