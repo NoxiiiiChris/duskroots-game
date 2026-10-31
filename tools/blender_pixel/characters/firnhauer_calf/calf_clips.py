@@ -39,6 +39,7 @@ TAKEN = ("idle", "graze_in", "graze", "graze_out", "clear_patch", "snow_shower",
 TEMPO = Fraction(3, 4)    # a taken clip plays this share of the adult's time (user 2026-10-29)
 BEAT_MS = 100
 POSE_STYLE = 1.3          # deutlich (user 2026-10-26), like every keyed clip of both models
+FX_KEYS = ("fx", "fx_ground", "ground_mask")   # a clip's effect declaration (fx_clips.write), kept by main
 SUCKLE_POSES = 8
 
 
@@ -306,6 +307,8 @@ def main() -> None:
     char = json.loads(path.read_text())
     adult = json.loads((ADULT / "character.json").read_text())
     made = specs(adult["animations"], char["prefix"])
+    for name, spec in made.items():   # the snow shower's snow stays declared (fx_clips.write)
+        spec.update({k: v for k, v in char["animations"].get(name, {}).items() if k in FX_KEYS})
     anims = {name: spec for name, spec in char["animations"].items() if name not in made}
     char["animations"] = {**anims, **made}
     path.write_text(json.dumps(char, indent=2, ensure_ascii=False) + "\n")

@@ -3,7 +3,8 @@
 The calf has the adult's bone scheme on guide points of its own (characters/firnhauer/rig_scheme.py) and keys
 the adult's poses (characters/firnhauer/poses.py) on its rig, their distances scaled by gaits.CALF_SCALE (user
 2026-10-25: the adult's pose and gait modules at scale 0.42): the stance, the rig gate's stress poses, the
-keyed clips (the adult's it takes over and its own, calf_clips.py) and every clip in which it moves, planned in
+keyed clips (the adult's it takes over and its own, calf_clips.py), the snow shower's snow (the adult's
+fx.py and fx_clips.py at its size) and every clip in which it moves, planned in
 gaits.py (the adult's gait parts at the calf's paces). Every clip is keyed as it is ("_fixed"; the pose style is
 the pose parts' amplitude, see characters/firnhauer/actions.py).
 
@@ -20,9 +21,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import creature_actions as ca  # noqa: E402
+import creature_gait  # noqa: E402
 
-poses, idles, endings, rest, herd = ca.local_modules(HERE.parent / "firnhauer",
-                                                    ["poses", "idles", "endings", "rest", "herd"])
+poses, idles, endings, rest, herd, fx_clips = ca.local_modules(
+    HERE.parent / "firnhauer", ["poses", "idles", "endings", "rest", "herd", "fx_clips"])
 calf_clips, = ca.local_modules(HERE, ["calf_clips"])
 CHAR = json.loads((HERE / "character.json").read_text())
 ANIMS = CHAR["animations"]
@@ -76,5 +78,21 @@ def travel(anim: str) -> list[list[float]]:
     return gaits.travel(anim)
 
 
+def fx_keys() -> dict[str, dict[int, dict]]:
+    """Clip action -> {timeline frame: {FX object: channels}}: the snow shower's snow at the calf's size
+    (user 2026-10-29), on the clip's key frames (fx_clips.py)."""
+    if not PLANNED:
+        return {}
+    profile = json.loads((HERE.parents[1] / "profiles" / f"{CHAR['profile']}.json").read_text())
+    per_game_m = 1.0 / creature_gait.game_per_master(CHAR, profile)
+    return {ANIMS[clip]["action"]: ca.keyed(fx_clips.poses(CHAR, clip, gaits.CALF_SCALE, per_game_m))
+            for clip in fx_clips.CALF_CLIPS if ANIMS.get(clip, {}).get("fx")}
+
+
 def build_all(rig, style: dict | None = None) -> list[str]:
-    return ca.build_all(rig, HERE, action_keys(style), None)
+    if not (PLANNED and any(spec.get("fx") for spec in ANIMS.values())):
+        return ca.build_all(rig, HERE, action_keys(style), None)
+    import creature_fx   # Blender only: the adult's effect objects at the calf's size, then every action
+    fx, = ca.local_modules(HERE.parent / "firnhauer", ["fx"])
+    fx.build(CHAR, rig.parent, gaits.CALF_SCALE, fx_clips.CALF_CLIPS)
+    return ca.build_all(rig, HERE, action_keys(style), None) + creature_fx.build_fx_actions(CHAR, fx_keys())

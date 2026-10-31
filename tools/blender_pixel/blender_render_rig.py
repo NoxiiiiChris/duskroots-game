@@ -269,7 +269,7 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
                     _show(water, True)
                     render_layer(ABOVE_WATER_SUFFIX, d, i)
             if fx_used:
-                with fx_mod.fx_pass(scene, char, fx_used, profile, extras):
+                with fx_mod.fx_pass(scene, char, fx_used, profile, extras, alone=bool(spec.get("only_fx"))):
                     for suffix in ("_fx", f"_fx{DATA_SUFFIX}") if data else ("_fx",):
                         render_layer(suffix, d, i)
     manifest, fx_manifest = layers[""], layers["_fx"]

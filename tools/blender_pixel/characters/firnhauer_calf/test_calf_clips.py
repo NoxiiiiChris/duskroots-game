@@ -44,7 +44,8 @@ class SpecTests(unittest.TestCase):
     def test_character_json_is_current(self):
         made = calf_clips.specs(self.adult["animations"], self.char["prefix"])
         for name, spec in made.items():
-            self.assertEqual(self.char["animations"].get(name), spec, f"{name}: run calf_clips.py")
+            stored = {k: v for k, v in self.char["animations"].get(name, {}).items() if k not in calf_clips.FX_KEYS}
+            self.assertEqual(stored, spec, f"{name}: run calf_clips.py")
 
     def test_poses_match_their_times(self):
         import poses

@@ -293,16 +293,22 @@ def detach(char: dict) -> None:
 
 
 @contextmanager
-def fx_pass(scene, char: dict, used: list, profile: dict, extras: list = ()):
+def fx_pass(scene, char: dict, used: list, profile: dict, extras: list = (), alone: bool = False):
     """Only the FX objects on the enlarged FX canvas, the body meshes and extras held out; restores the
-    character pass after."""
-    held = [o for o in bpy.data.collections[f"{char['prefix']}_GEO"].all_objects if o.type == "MESH"] + list(extras)
+    character pass after. alone: a clip that shows its effect without the figure ("only_fx": a mark the game
+    lays on the ground by itself) hides the body meshes instead, so the figure standing at the origin covers
+    nothing of it."""
+    body = [o for o in bpy.data.collections[f"{char['prefix']}_GEO"].all_objects if o.type == "MESH"]
+    held = ([] if alone else body) + list(extras)
+    hidden = [o for o in body if alone and not o.hide_render]
     shown = [m for obj in used for m in _meshes(obj)]
     k = char.get("fx_canvas_scale", 1)
     r = scene.render
     saved = (r.resolution_x, r.resolution_y)
     for o in held:
         o.is_holdout = True
+    for o in hidden:
+        o.hide_render = True
     for m in shown:
         m.hide_render = False
     r.resolution_x, r.resolution_y = saved[0] * k, saved[1] * k
@@ -312,6 +318,8 @@ def fx_pass(scene, char: dict, used: list, profile: dict, extras: list = ()):
     finally:
         for o in held:
             o.is_holdout = False
+        for o in hidden:
+            o.hide_render = False
         for m in shown:
             m.hide_render = True
         r.resolution_x, r.resolution_y = saved

@@ -5,7 +5,7 @@
 characters/<id>/gaits.py plans every clip in which the figure moves (creature_gait.py: planted feet by
 construction) and is the source of their lengths, semantics and of the gait table the game walks by. This
 writes its specs() into character.json "animations" (clips with "travel": true are owned by gaits.py: stale
-ones are removed; other clips are left alone) and its runtime() into "runtime". It refuses to write while
+ones are removed, an effect declaration on a planned clip is kept; other clips are left alone) and its runtime() into "runtime". It refuses to write while
 gaits.check() reports a fault (a planted foot that slides, clips that do not meet, a stop off the rest
 spots). --check only reports.
 """
@@ -16,6 +16,8 @@ import importlib.util
 import json
 import sys
 from pathlib import Path
+
+FX_KEYS = ("fx", "fx_ground", "ground_mask")   # a clip's effect declaration (creature_fx.py)
 
 TOOLS = Path(__file__).resolve().parent
 JSON_STYLES = [(indent, ascii_) for indent in (1, 2) for ascii_ in (True, False)]
@@ -47,6 +49,8 @@ def write(character: str, check_only: bool = False) -> dict:
     text = path.read_text()
     char = json.loads(text)
     specs = gaits.specs()
+    for name, spec in specs.items():   # a planned clip's effects (character.json "fx", the Firnhauer's charge hits)
+        spec.update({k: v for k, v in char["animations"].get(name, {}).items() if k in FX_KEYS})
     kept = {name: spec for name, spec in char["animations"].items() if name not in specs and not spec.get("travel")}
     stale = sorted(set(char["animations"]) - set(kept) - set(specs))
     char["animations"] = {**kept, **specs}

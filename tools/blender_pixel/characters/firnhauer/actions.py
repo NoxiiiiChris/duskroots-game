@@ -1,7 +1,8 @@
 """Firnhauer Blender Actions (keying in tools/blender_pixel/creature_actions.py).
 
 The stance every clip stands on, the rig gate's stress poses, the pose-style test idle (the base idle's
-poses, idles.idle), the keyed clips (idles.py, combat.py, frost.py, endings.py, rest.py, herd.py) and every clip in which the
+poses, idles.idle), the keyed clips (idles.py, combat.py, frost.py, endings.py, rest.py, herd.py), their effects (fx_clips.py on the
+objects fx.py builds) and every clip in which the
 mammoth moves: the gaits with their starts, stops, curves and changes and
 the turns on the spot, planned in gaits.py as functions of time and sampled at the 100 ms beat (locomotion
 quality rule, user 2026-10-01/02). Pose parts, bone axes, the stance and the gate's poses: poses.py (the calf
@@ -26,9 +27,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import creature_actions as ca  # noqa: E402
+import creature_gait  # noqa: E402
 
-poses, idles, combat, frost, endings, rest, herd = ca.local_modules(
-    HERE, ["poses", "idles", "combat", "frost", "endings", "rest", "herd"])
+poses, idles, combat, frost, endings, rest, herd, fx_clips = ca.local_modules(
+    HERE, ["poses", "idles", "combat", "frost", "endings", "rest", "herd", "fx_clips"])
 CHAR = json.loads((HERE / "character.json").read_text())
 PREFIX = CHAR["prefix"]
 ANIMS = CHAR["animations"]
@@ -64,6 +66,9 @@ def action_keys(style: dict | None = None) -> dict[str, dict[int, dict]]:
                 raise ValueError(f"{name}: {len(made)} poses, character.json times "
                                  f"{len(ANIMS[name]['frame_durations_ms'])}")
             keys[ANIMS[name]["action"]] = ca.keyed(fixed(made))
+    for name in fx_clips.ONLY_FX:   # a lasting mark shows its effect alone: the figure stands (and is hidden)
+        if name in ANIMS:
+            keys[ANIMS[name]["action"]] = ca.keyed(fixed([body.p()] * len(ANIMS[name]["frame_durations_ms"])))
     amp = _amp(style, {}, gaits.STYLE)
     plan = gaits.KIT if amp == gaits.STYLE else gaits.kit_for(amp)
     for name, clip in gaits.KIT.clips.items():
@@ -91,5 +96,30 @@ def travel(anim: str) -> list[list[float]]:
     return gaits.travel(anim)
 
 
+def fx_keys(scale: float = 1.0, char: dict | None = None) -> dict[str, dict[int, dict]]:
+    """Clip action -> {timeline frame: {FX object: channels}}: the effects of every clip character.json gives an
+    "fx" list (fx_clips.py) on its key frames; a clip that walks on keeps its thrown pieces where they flew."""
+    char = char or CHAR
+    if "plan" not in char["rig_setup"]:
+        return {}
+    profile = json.loads((HERE.parents[1] / "profiles" / f"{char['profile']}.json").read_text())
+    per_game_m = 1.0 / creature_gait.game_per_master(char, profile)
+    out = {}
+    for clip in fx_clips.CLIPS:
+        spec = char["animations"].get(clip)
+        if not spec or not spec.get("fx"):
+            continue
+        walked = [0.0]
+        for forward, _ in (travel(clip) if spec.get("travel") else []):
+            walked.append(walked[-1] + forward)
+        out[spec["action"]] = ca.keyed(fx_clips.poses(char, clip, scale, per_game_m, walked))
+    return out
+
+
 def build_all(rig, style: dict | None = None) -> list[str]:
-    return ca.build_all(rig, HERE, action_keys(style), None)
+    if not (PLANNED and any(spec.get("fx") for spec in ANIMS.values())):
+        return ca.build_all(rig, HERE, action_keys(style), None)
+    import creature_fx   # Blender only: the effect objects first, then every action (sylvaroth/actions.py's order)
+    fx, = ca.local_modules(HERE, ["fx"])
+    fx.build(CHAR, rig.parent)
+    return ca.build_all(rig, HERE, action_keys(style), None) + creature_fx.build_fx_actions(CHAR, fx_keys())

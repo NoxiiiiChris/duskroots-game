@@ -44,6 +44,11 @@ COLUMN_RUBBLE = 4
 SHARD_SIDES = 6
 DUST_LUMPS = 5
 PLATE_CORNERS = 9
+ICE_SIDE_SHARDS = 2              # shorter shards splaying from an ice spike's foot
+ICE_CLUMPS = 3                   # ground clumps torn up round its foot
+CRUST_CORNERS = 18               # the frost crust's jagged outline
+CRUST_PLATES = 5                 # raised ice plates on it
+CRUST_CRACKS = 7                 # glowing cracks running out from its middle
 
 
 @dataclass
@@ -557,3 +562,66 @@ def ground_slab(geo: Geo, half_width: float, thickness: float, height: float, se
         geo.tri(back[k2], back[k], mid_back, 0, FLAT)
         geo.quad(geo.vert(geo.verts[front[k2]], part), geo.vert(geo.verts[front[k]], part),
                  geo.vert(geo.verts[back[k]], part), geo.vert(geo.verts[back[k2]], part), 0, FLAT)
+
+
+def _placed(geo: Geo, sub: Geo, lean: float, turn: float, at) -> None:
+    """Append `sub` leaned `lean` radians toward its -Y side (about X), turned `turn` radians about Z and moved
+    to `at`, keeping its materials, shading and parts."""
+    v = np.asarray(sub.verts, dtype=float).reshape(-1, 3)
+    cl, sl = math.cos(lean), math.sin(lean)
+    v = np.stack([v[:, 0], v[:, 1] * cl - v[:, 2] * sl, v[:, 1] * sl + v[:, 2] * cl], 1)
+    ct, st = math.cos(turn), math.sin(turn)
+    v = np.stack([v[:, 0] * ct - v[:, 1] * st, v[:, 0] * st + v[:, 1] * ct, v[:, 2]], 1) + np.asarray(at, float)
+    base = len(geo.verts)
+    for co, part in zip(v, sub.parts):
+        geo.vert(co, part)
+    for (a, b, c), mat, smooth in zip(sub.tris, sub.mats, sub.smooth):
+        geo.tri(base + a, base + b, base + c, mat, smooth)
+
+
+def ice_spike(geo: Geo, height: float, radius: float, seed: int, part: int = 0) -> None:
+    """An ice spike breaking out of the ground: a tall crystal shard leaning a little, ICE_SIDE_SHARDS shorter
+    ones splaying from its foot and clumps of the ground torn up round it. Materials: 0 ice, 1 glow (the
+    shards' alternate facets), 2 ground. It stands on z = 0 and reaches about `height`."""
+    rng = _rng(seed)
+    main = Geo()
+    crystal_shard(main, height, radius, seed, part)
+    _placed(geo, main, rng.uniform(-0.12, 0.12), rng.uniform(0.0, TAU), (0.0, 0.0, -0.08 * height))
+    for j in range(ICE_SIDE_SHARDS):
+        side = Geo()
+        crystal_shard(side, height * rng.uniform(0.38, 0.55), radius * rng.uniform(0.55, 0.7), seed * 13 + j, part)
+        a = TAU * (j + rng.uniform(0.2, 0.5)) / ICE_SIDE_SHARDS
+        # leaned toward its -Y side, turned so that side faces outward from the main shard
+        _placed(geo, side, math.radians(rng.uniform(24, 40)), a + math.pi / 2,
+                (radius * 0.55 * math.cos(a), radius * 0.55 * math.sin(a), -0.05 * height))
+    for j in range(ICE_CLUMPS):
+        a = TAU * (j + rng.random() * 0.5) / ICE_CLUMPS
+        rock_part(geo, radius * 0.55, 1, seed * 7 + j, (math.cos(a) * radius * 1.1, math.sin(a) * radius * 1.1,
+                                                         0.02), 2, part, stretch=(1.2, 1.0, 0.6), facets=5)
+
+
+def frost_sheet(geo: Geo, radius: float, seed: int, part: int = 0) -> None:
+    """A frost crust on the ground: a thin sheet of ice with a jagged outline (material 0), a few raised flat
+    ice plates on it and glowing cracks (1) running out from its middle; wound face-up, on z = 0."""
+    rng = _rng(seed)
+    lift = 0.012 * radius
+    rim = []
+    for k in range(CRUST_CORNERS):
+        a = TAU * (k + 0.4 * rng.random()) / CRUST_CORNERS
+        r = radius * rng.uniform(0.72, 1.0)
+        rim.append(geo.vert((r * math.cos(a), r * math.sin(a), lift * 0.4), part))
+    centre = geo.vert((0.0, 0.0, lift), part)
+    for k in range(CRUST_CORNERS):
+        geo.tri(centre, rim[k], rim[(k + 1) % CRUST_CORNERS], 0, FLAT)
+    for j in range(CRUST_PLATES):
+        a = TAU * (j + rng.random()) / CRUST_PLATES
+        d = radius * rng.uniform(0.2, 0.6)
+        _prism(geo, (d * math.cos(a), d * math.sin(a), lift * 0.6), radius * rng.uniform(0.1, 0.18),
+               lift * rng.uniform(1.5, 3.0), rng.uniform(0.0, TAU), tuple(rng.uniform(-0.05, 0.05, size=2)), 0, part)
+    for c in range(CRUST_CRACKS):
+        a0 = TAU * (c + 0.6 * rng.random()) / CRUST_CRACKS
+        reach = radius * rng.uniform(0.55, 0.9)
+        pts = [np.array((reach * s / 5 * math.cos(a0 + 0.12 * (1 if s % 2 else -1)),
+                         reach * s / 5 * math.sin(a0 + 0.12 * (1 if s % 2 else -1)), lift * 1.6))
+               for s in range(6)]
+        _crack_ribbon(geo, pts, 0.035 * radius)

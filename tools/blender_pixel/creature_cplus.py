@@ -17,7 +17,10 @@ G/B = the view depth). Per logical pixel (a supersample block with at least half
   from the ground keeps the exact texel colour; dust clouds (character.json fx_ground "dust": rendered in the
   marker colour of fx_bands "band") take the set's dust tone, the mean colour of its top texture (of its side
   texture for the sets listed in "from_side": the soil under a plant cover) brightened by "lighten" with most of
-  its colour kept (earth-brown dust on grass, white on snow, sand on desert);
+  its colour kept (earth-brown dust on grass, white on snow, sand on desert); an own band may render in a
+  marker colour and wear its look colour from character.json "fx_looks" (the Firnhauer's ice, snow and frost
+  lie too close to the snow set's texels to tell apart otherwise), and the bands in "fx_soft" are soft like dust
+  (its frost cloud and snow powder);
 - tone: light / flat-ground light, cut at "cuts" (ground parts at "ground_cuts", so flat ground stays the
   base tone) into deep, shadow, base and light; on the body a texture high-pass moves it one step; lone tone
   steps fold into their neighbours;
@@ -159,6 +162,10 @@ class Look:
         self.band = tuple(char["bands"][char["style"]["energy_band"]])
         self.materials = [(tuple(m["key"]), tuple(m["base"])) for m in cfg["materials"]]
         bands = [tuple(c) for k, c in char.get("fx_bands", {}).items() if k != "note"]
+        # own band colour -> (look colour, soft): a marker band wears its fx_looks colour
+        looks, soft = char.get("fx_looks", {}), set(char.get("fx_soft", []))
+        self.own = {tuple(c): (tuple(looks.get(k, c)), k in soft)
+                    for k, c in char.get("fx_bands", {}).items() if k != "note"}
         # effect colours: (colour, torn from the ground); an own band wins a tie with a terrain texel
         self.fx_colours = [(c, False) for c in bands] + [(c, True) for c in (
             _terrain_colours(ground_set) if ground_set else []) if c not in bands]
@@ -186,8 +193,11 @@ class Look:
             colour, torn = min(self.fx_colours, key=lambda c: _dist(c[0], albedo))
             if self.dust and not torn and colour == self.dust[0]:
                 self._fx[albedo] = (self.dust[1], FX_DUST)
+            elif torn:
+                self._fx[albedo] = (colour, FX_GROUND)
             else:
-                self._fx[albedo] = (colour, FX_GROUND) if torn else (cp.material_base(colour), FX_OWN)
+                look, soft = self.own[colour]
+                self._fx[albedo] = (cp.material_base(look), FX_DUST if soft else FX_OWN)
         return self._fx[albedo]
 
     def stylise(self, px: dict, size: tuple[int, int], m_px: float, effect: bool, body: dict | None = None

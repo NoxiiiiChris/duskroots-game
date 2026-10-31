@@ -16,7 +16,9 @@ build/gait_review/<creature>/index.html with its frames beside it (cropped, loss
 With <row>s the page shows only the section "Clips" (build/gait_review/<creature>/clips/index.html; the gaits
 keep their own review): each row a keyed clip
 or a chain of them played in place, clips joined by "+", a repeat as "*n" (graze_in+graze*2+graze_out);
-render the keyed clips first (render <clip> ...).
+render the keyed clips first (render <clip> ...). A clip with modelled effects shows its FX layer over the
+figure (render also renders the FX ground variants of character.json fx_ground "preview_sets"); "@<set>"
+after a clip shows that ground variant (stomp@stone), an only_fx clip shows its effect alone.
 gait_review.py itself reads an exported runtime; the C+ creatures are not exported before their approval.
 """
 from __future__ import annotations
@@ -76,11 +78,30 @@ def forget(creature: str, clips: list[str]) -> None:
         save_stamps(creature, {clip: stamp for clip, stamp in stamps.items() if clip not in clips})
 
 
-def fresh(stamps: dict[str, str], clip: str, stamp: str, pixel: Path, poses: int, depth: Path | None = None) -> bool:
+def fresh(stamps: dict[str, str], clip: str, stamp: str, pixel: Path, poses: int, depth: Path | None = None,
+          layers: tuple = ()) -> bool:
     """Whether this tool rendered the clip from the master as it is now and its frames are all still there (and,
-    for a mount, the depth images in `depth`)."""
-    return stamps.get(clip) == stamp and all(len(list((folder / clip / d).glob("*.png"))) == poses
-                                             for folder in (pixel, depth) if folder for d in DIR_NAMES)
+    for a mount, the depth images in `depth`; its FX `layers` under pixel/fx)."""
+    folders = [pixel / clip, *([depth / clip] if depth else []), *(pixel.parent / creature_layers.FX_DIR / layer
+                                                                   for layer in layers)]
+    return stamps.get(clip) == stamp and all(len(list((folder / d).glob("*.png"))) == poses
+                                             for folder in folders for d in DIR_NAMES)
+
+
+def fx_layers(char: dict, clip: str) -> tuple[str, ...]:
+    """The clip's FX layers under pixel/fx: the default ground's and, for a clip with ground parts, one per
+    further preview set ("<clip>_ground_<set>")."""
+    spec = char["animations"][clip]
+    if not spec.get("fx"):
+        return ()
+    ground = char.get("fx_ground", {})
+    extra = [g for g in ground.get("preview_sets", []) if g != ground.get("default")] if spec.get("fx_ground") else []
+    return (clip, *(f"{clip}{creature_layers.GROUND_INFIX}{g}" for g in extra))
+
+
+def body_frames(char: dict, clip: str) -> bool:
+    """Whether the clip has frames of the figure (an only_fx clip shows its effect alone)."""
+    return not char["animations"][clip].get("only_fx")
 
 
 def depth_dir(creature: str, char: dict) -> Path | None:
@@ -96,16 +117,20 @@ def render(creature: str, clips: list[str]) -> None:
     pixel = creature_layers.SPRITES / creature / "pixel" / "main"
     depth = depth_dir(creature, char)
     todo = [c for c in (clips or planned(char))
-            if not fresh(stamps, c, stamp, pixel, len(char["animations"][c]["frame_durations_ms"]), depth)]
+            if not fresh(stamps, c, stamp, pixel, len(char["animations"][c]["frame_durations_ms"]), depth,
+                         fx_layers(char, c))]
     print("RENDER", creature, len(todo), "clips to render", flush=True)
     for k in range(0, len(todo), POST_BATCH):
         batch = todo[k:k + POST_BATCH]
         for clip in batch:
             build.render_raw(creature, clip, raw_root)
+            for layer in fx_layers(char, clip)[1:]:
+                build.render_raw(creature, clip, raw_root, fx_ground=layer.rsplit("_", 1)[1])
         creature_layers.post_character(creature, char, prof, batch)
         for clip in batch:      # the raw frames and data passes fill the disk (2x supersampled, 16-bit depth)
-            for suffix in build.RAW_LAYERS:
-                shutil.rmtree(raw_root / f"{clip}{suffix}", ignore_errors=True)
+            for name in (clip, *fx_layers(char, clip)[1:]):
+                for suffix in build.RAW_LAYERS:
+                    shutil.rmtree(raw_root / f"{name}{suffix}", ignore_errors=True)
         stamps.update({clip: stamp for clip in batch})
         save_stamps(creature, stamps)
         print("RENDERED", k + len(batch), "of", len(todo), flush=True)
@@ -127,6 +152,31 @@ def _library(creature: str, char: dict, prof: dict, clips: list[str]) -> dict:
     return library
 
 
+def _composed(char: dict, prof: dict, pixel: Path, clip: str, ground: str, d: str):
+    """(pose, picture, frame offset) per pose of a clip in one direction: the figure's frame, with the clip's FX
+    layer over it on the enlarged FX canvas (the frame centred in it, creature_fx.fx_canvas_offset)."""
+    poses = len(char["animations"][clip]["frame_durations_ms"])
+    body = sorted((pixel / clip / d).glob("*.png")) if body_frames(char, clip) else [None] * poses
+    layers = fx_layers(char, clip)
+    layer = f"{clip}{creature_layers.GROUND_INFIX}{ground}" if ground and ground != char["fx_ground"]["default"] \
+        else clip
+    if ground and layer not in layers:
+        raise SystemExit(f"{clip}@{ground}: no FX ground variant rendered for it")
+    fx = sorted((pixel.parent / creature_layers.FX_DIR / layer / d).glob("*.png")) if layers else []
+    if len(body) != poses or (layers and len(fx) != poses):
+        raise SystemExit(f"{clip} {d}: {len(body)} frames, {len(fx)} FX frames rendered, {poses} planned: render first")
+    k = char.get("fx_canvas_scale", 1) if layers else 1
+    w, h = prof["output_width"], prof["output_height"]
+    ox, oy = (k - 1) * w // 2, (k - 1) * h // 2
+    for pose in range(poses):
+        img = Image.new("RGBA", (w * k, h * k), (0, 0, 0, 0))
+        if body[pose] is not None:
+            img.alpha_composite(Image.open(body[pose]).convert("RGBA"), (ox, oy))
+        if fx:
+            img.alpha_composite(Image.open(fx[pose]).convert("RGBA"))
+        yield pose, img, (ox, oy)
+
+
 KEYED_TITLE = "Clips"
 KEYED_DIR = "clips"   # build/gait_review/<creature>/clips/: the page of keyed clips
 
@@ -138,11 +188,12 @@ def keyed_rows(char: dict, rows: list[str]) -> list[dict]:
     for row in rows:
         frames = []
         for part in row.split("+"):
-            clip, _, times = part.partition("*")
+            shown, _, times = part.partition("*")
+            clip, _, ground = shown.partition("@")
             if clip not in char["animations"]:
                 raise SystemExit(f"{row}: no clip {clip!r}")
             durations = char["animations"][clip]["frame_durations_ms"]
-            frames += [[clip, pose, 0, ms] for _ in range(int(times or 1)) for pose, ms in enumerate(durations)]
+            frames += [[shown, pose, 0, ms] for _ in range(int(times or 1)) for pose, ms in enumerate(durations)]
         out.append({"kind": "new", "label": f"{row.replace('+', ' → ')} ({sum(f[3] for f in frames)} ms)",
                     "frames": frames})
     return out
@@ -151,12 +202,13 @@ def keyed_rows(char: dict, rows: list[str]) -> list[dict]:
 def page(creature: str, rows: list[str] | None = None) -> Path:
     char, prof = build.load(creature)
     keyed = keyed_rows(char, rows or [])
-    clips = sorted({f[0] for row in keyed for f in row["frames"]}) if keyed else planned(char)
+    clips = sorted({f[0].partition("@")[0] for row in keyed for f in row["frames"]}) if keyed else planned(char)
     stamps, stamp = load_stamps(creature), master_stamp(char)
     pixel = creature_layers.SPRITES / creature / "pixel" / "main"
     depth = depth_dir(creature, char)
     stale = [c for c in clips
-             if not fresh(stamps, c, stamp, pixel, len(char["animations"][c]["frame_durations_ms"]), depth)]
+             if not fresh(stamps, c, stamp, pixel, len(char["animations"][c]["frame_durations_ms"]),
+                          depth if body_frames(char, c) else None, fx_layers(char, c))]
     if stale:
         raise SystemExit(f"not rendered from the master as it is now: {stale[:6]}: run render first")
     library = _library(creature, char, prof, clips)
@@ -165,20 +217,21 @@ def page(creature: str, rows: list[str] | None = None) -> Path:
     shutil.rmtree(out / "frames", ignore_errors=True)
     crops = {}
     shown = {frame[0] for section in sections for row in section["rows"] for frame in row["frames"]}
-    for clip in sorted(shown):
+    for key in sorted(shown):
+        clip, _, ground = key.partition("@")
         for d, name in DIR_NAMES.items():
-            files = sorted((pixel / clip / d).glob("*.png"))
-            if len(files) != len(library["timing_ms"][clip]):
-                raise SystemExit(f"{clip} {d}: {len(files)} frames rendered, {len(library['timing_ms'][clip])} "
-                                 "planned: render first")
-            for pose, f in enumerate(files):
-                img = Image.open(f).convert("RGBA")
-                box = img.getbbox()
+            for pose, img, (ox, oy) in _composed(char, prof, pixel, clip, ground, d):
+                box = img.getbbox() or (0, 0, 1, 1)
                 box = (max(box[0] - PAD, 0), max(box[1] - PAD, 0), min(box[2] + PAD, img.width), min(box[3] + PAD, img.height))
-                target = out / "frames" / clip / name / f"{pose:02d}.webp"
+                target = out / "frames" / key / name / f"{pose:02d}.webp"
                 target.parent.mkdir(parents=True, exist_ok=True)
                 img.crop(box).save(target, "WEBP", lossless=True, method=4)
-                crops[f"{clip}/{name}/{pose}"] = box
+                crops[f"{key}/{name}/{pose}"] = (box[0] - ox, box[1] - oy, box[2] - ox, box[3] - oy)
+    for key in shown:   # a ground variant walks like its clip
+        clip = key.partition("@")[0]
+        for part in ("timing_ms", "travel_m", "feet_m"):
+            if clip in library[part]:
+                library[part][key] = library[part][clip]
     data = {"title": f"{char['character']} · Fortbewegung", "frame": library["frame_size"],
             "build": time.time_ns(),   # in every frame URL: Safari keeps the old pictures of a rebuilt page otherwise
             "pixel_size": library["pixel_size"], "elevation": library["camera_elevation_deg"],

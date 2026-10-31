@@ -88,9 +88,10 @@ def varied(i: int) -> float:
 
 
 def burst(names: list[str], t: float, t0: float, centre: tuple, speed: float, lift: float, life: float,
-          spread: float = 360.0, heading: float = 0.0, spin: float = 360.0) -> dict:
+          spread: float = 360.0, heading: float = 0.0, spin: float = 360.0, gravity: float = GRAVITY) -> dict:
     """Chunks thrown from `centre` at t0: fanned over `spread` degrees around `heading` (0 = forward, -Y),
-    ballistic under GRAVITY, spinning; each hides again after `life` s or when it falls below the ground."""
+    ballistic under `gravity` (master m/s^2; GRAVITY at the Ancients' density), spinning; each hides again after
+    `life` s or when it falls below the ground."""
     out = {}
     dt = t - t0
     if dt < 0 or dt > life:
@@ -101,7 +102,7 @@ def burst(names: list[str], t: float, t0: float, centre: tuple, speed: float, li
         v = speed * (0.75 + 0.5 * ((i * 7) % n) / max(n - 1, 1))
         x = centre[0] + math.sin(a) * v * dt
         y = centre[1] - math.cos(a) * v * dt
-        z = centre[2] + lift * (0.8 + 0.4 * (i % 2)) * dt - 0.5 * GRAVITY * dt * dt
+        z = centre[2] + lift * (0.8 + 0.4 * (i % 2)) * dt - 0.5 * gravity * dt * dt
         if z < 0 and dt > 0:
             continue
         out[name] = {"loc": (x, y, z), "rot": (spin * dt, spin * 0.6 * dt + 40 * i, 17 * i)}
