@@ -401,6 +401,47 @@ node path deleted). Step 2, in three parts:
   Proof: the reference trace on the data path within its tolerance, the
   fish tests on both paths.
 
+## Packages 4 to 6 (2026-10-31)
+
+Package 4 (`17ce6f467`): what finds a creature finds a body. A scan
+(`WorldImpacts.targets`, `_in_blow`) weighs nodes and quarry without a node by
+the same names; a keeper (`FishBodies`, `QUARRY_KEEPER_GROUP`) hands in its
+bodies. What a scan settles on becomes a node only then
+(`WorldImpacts.found`, `FishAnchor`): a blow's report, an aim's hover, a lock,
+a bar, damage numbers and hit marks hold that node; `FishBody.stand_in` is the
+identity of its fight (SimTiers). Rejected: bodies in the reports (every
+reader of `report.hit` and `Array[Node3D]` retyped) and an anchor for every
+fish (a node per fish). `FishBody.take_hit` is the one rule on both paths;
+`CombatAim` reads a body's figure off its `FishPicture` by a sprite's names.
+Kept as it is, by the user (2026-10-31): the lightning beast loses a locked fish
+on its next tick on both paths and flies to the last point (its target check
+knows world actors only).
+
+Packages 5 and 6 (`b4aca68c3`): the data path is the default, `--fish-nodes`
+keeps the node path until the user's acceptance. The spawner, schools and
+eating were ported in package 3. The fish tests make their fish through
+`FishFixture` and run on both paths (suite rows `fish-*-tests` and
+`fish-*-node-tests`; swim 50, mind 52, habitat 29, vitals 125/124, flock 13,
+trace 111, stage 13 checks, no failure on either path; native 34).
+
+Package 7, the headless A/B (release template, lake world, 120 fish, 30 Hz, 35
+fish ticks a tick): twelve runs apart do not compare (the yardstick moved 0.10
+to 0.32 ms), so `bench_fish --path-ab` swims the same groups as nodes and as
+bodies in one process, the order swapped each pair; two runs of six pairs each,
+data over node, the median of the pairs:
+
+| | run 1 | run 2 |
+|---|---|---|
+| mind and body per fish tick, by hand | 0.87 | 0.92 |
+| the frame with them still, less gone | 0.79 | 0.85 |
+| the frame with them swimming, less gone | 0.82 | 0.99 |
+
+Run 2 was the steadier machine (its by-hand pairs 0.89 to 0.93); its frame
+pairs still spread 0.76 to 1.37. MEASURED headless only: nothing is drawn.
+Open: the windowed reading, the captures
+on both paths and the user's play test (all need the user's release), then
+the node path's deletion.
+
 ## Open
 
 - Settled 2026-10-29: a glowing fish's glow and halo were white

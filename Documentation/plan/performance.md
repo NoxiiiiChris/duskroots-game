@@ -1968,3 +1968,9 @@ scripts + flush + render + idle of row i+1, rows from 8 s on (`at_ms` >=
    out): fish ticks a physics tick 73 to 81 -> 41 to 50, the fish's
    mind and body a tick 2.3 to 3.0 -> 1.5 to 1.9 ms (0.59 to 0.79 of
    before by the yardstick).
+
+5. **Fish as data (fish-manager.md, 2026-10-31).** `bench_fish --path-ab`
+   (one process, release, headless, lake world, 120 fish; two runs of six
+   pairs, data over node, medians): mind and body per fish tick 0.87 and
+   0.92, the frame with them still 0.79 and 0.85, swimming 0.82 and 0.99 (the
+   pairs spread 0.76 to 1.37). The windowed reading is still owed.
