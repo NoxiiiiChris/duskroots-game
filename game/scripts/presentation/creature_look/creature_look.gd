@@ -136,7 +136,7 @@ func _show_water() -> void:
 
 ## How far `at` lies on the ground from the point `camera` looks at, at its
 ## height (m): a creature's light shows within a sight of that point, not of
-## the camera itself, which stands far off its picture (App.CAMERA_OFFSET,
+## the camera itself, which stands far off its picture (AppCamera.OFFSET,
 ## about 38 m; a glowing slime's light never showed, user 2026-10-26). A
 ## camera looking level falls back to its own distance.
 static func from_view(camera: Camera3D, at: Vector3) -> float:

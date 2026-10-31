@@ -336,8 +336,8 @@ func start_gate() -> void:
 	world.cave = CaveLayout.new()
 	_check(director.counters()==Vector2i.ZERO,"a cave's ring holds nothing (its passage waits for its own libraries)")
 	world.cave = null
-	var app_source := FileAccess.get_file_as_string("res://scripts/presentation/app.gd")
-	_check(app_source.contains("load_job.warm_sources.append(mobs)"),"the App gives the load its director as a source of the warm-up phase")
+	var app_source := FileAccess.get_file_as_string("res://scripts/presentation/app_world_load.gd")
+	_check(app_source.contains("load_job.warm_sources.append(app.mobs)"),"the App gives the load its director as a source of the warm-up phase")
 	director.ahead.planned.clear()
 	director.ahead._own()
 	CreatureLibraries.release(folder)

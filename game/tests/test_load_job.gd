@@ -461,7 +461,7 @@ func real_load() -> void:
 	# Readiness of an older request is ignored.
 	app.app_state = "loading"
 	app.started = false
-	app._world_ready_reached(app.load_epoch-1)
+	app.world_load.world_ready_reached(app.load_epoch-1)
 	check(not app.started and app.app_state=="loading","a stale load epoch never starts play")
 	app.app_state = "playing"
 	app.started = true

@@ -43,7 +43,7 @@ func run() -> void:
 
 func _constants() -> void:
 	var code := FileAccess.get_file_as_string(INCLUDE)
-	var offset: Vector3 = load("res://scripts/presentation/app.gd").CAMERA_OFFSET
+	var offset: Vector3 = AppCamera.OFFSET
 	# In doubles: a Vector2's length is single precision.
 	var across := sqrt(float(offset.x)*offset.x+float(offset.z)*offset.z)
 	check(code.contains("EDGE_CUE_VIEW_SLOPE = %.8f;" % (offset.y/across)),"the view's fall per metre is the camera's")

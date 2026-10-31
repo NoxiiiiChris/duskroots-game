@@ -22,7 +22,7 @@ const LUNGE_TOLERANCE := 0.02
 ## The body may not move this far in a step while its base stands (m).
 const SLIDE_EPS := 0.0005
 const FAR := Vector3(60.0,0.0,0.0)
-## A camera standing as the game's does (App.CAMERA_OFFSET) and the ticks a
+## A camera standing as the game's does (AppCamera.OFFSET) and the ticks a
 ## form's light is given to show (SlimeForm.LIGHT_LOOK_S and the budget).
 const GAME_CAMERA_OFFSET := Vector3(22.0,22.0,22.0)
 const LIGHT_TICKS := 45

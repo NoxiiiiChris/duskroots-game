@@ -3,7 +3,7 @@ extends SceneTree
 ## test): the Rissentladung's strike over dark and over light ground, a strike
 ## from the sky and a hand's crackle in the standard look (LightningLook; the
 ## user picked it on this tool's stills of 2026-10-23, where looks stood side
-## by side), in the game's own camera (App.CAMERA_OFFSET, orthographic) at its
+## by side), in the game's own camera (AppCamera.OFFSET, orthographic) at its
 ## default and its closest zoom. Each
 ## shot is one strike alone (the shared flash limiter counts per screen; a
 ## pause of real time lies between shots), every frame of its half second
@@ -12,10 +12,9 @@ extends SceneTree
 ## Usage: Godot --path game --fixed-fps 60 --script res://tests/capture_spell_lightning.gd -- --out=<dir> [--scale=2]
 ## Writes <dir>/<zoom>/<look>_<shot>/f<frame>.png (1440x900, or twice that with --scale=2).
 
-const AppScript := preload("res://scripts/presentation/app.gd")
 ## The base window (project.godot) and the zooms (App: default, closest).
 const VIEW := Vector2i(1440,900)
-const ZOOMS := {"z21":AppScript.CAMERA_DEFAULT_SIZE,"z14":AppScript.CAMERA_MIN_SIZE}
+const ZOOMS := {"z21":AppCamera.DEFAULT_SIZE,"z14":AppCamera.MIN_SIZE}
 ## Frames shot per strike: its half second and two beats after.
 const FRAMES := 42
 ## Real time between two shots, so the flash limiter's second has passed (ms).
@@ -76,7 +75,7 @@ func run() -> void:
 func _shoot(zoom: String, look_id: String, look: LightningLook, shot: String) -> void:
 	OS.delay_msec(PAUSE_MS)
 	var focus := Vector3(-GROUND_M*0.25 if shot!="light" else GROUND_M*0.25,0.0,0.0)
-	camera.position = focus+AppScript.CAMERA_OFFSET
+	camera.position = focus+AppCamera.OFFSET
 	camera.look_at(focus,Vector3.UP)
 	var right: Vector3 = camera.global_basis.x
 	right = Vector3(right.x,0.0,right.z).normalized()

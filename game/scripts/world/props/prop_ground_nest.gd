@@ -21,7 +21,7 @@ extends RefCounted
 
 ## A quad moved d metres toward the camera (horizontally) is raised by
 ## d*SCREEN_RISE to stay on the same screen pixels (iso camera,
-## App.CAMERA_OFFSET 22/22/22: tan 35.26 deg). Ground depth d shows as
+## AppCamera.OFFSET 22/22/22: tan 35.26 deg). Ground depth d shows as
 ## d*SCREEN_RISE of the sprite's vertical metres.
 const SCREEN_RISE := 0.7071
 ## Extra distance in front of the prop's front edge and of its base rows

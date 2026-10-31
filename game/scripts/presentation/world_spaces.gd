@@ -432,7 +432,7 @@ func _mount(world: GeneratedWorld, fixed_gates: Array[Dictionary]) -> void:
 	app.mobs.configure(world,app.player,app.session.world)
 	app.player.position = world.spawn_point()
 	app.player.reset_physics_interpolation()
-	app._configure_edit_authority()
+	app.world_load.configure_edit_authority()
 	gates = _furnish(world,fixed_gates)
 
 ## Gives a world its gates and its glows.

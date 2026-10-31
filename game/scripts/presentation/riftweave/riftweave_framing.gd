@@ -15,7 +15,7 @@ const STEPS := 3
 const LAYOUT := Vector2(1440.0,900.0)
 
 ## The mockups' zoom: the world camera's default size, set by its owner
-## (App.CAMERA_DEFAULT_SIZE), so a retuned default carries over.
+## (AppCamera.DEFAULT_SIZE), so a retuned default carries over.
 var fixed_size := 0.0
 ## 0 closed .. 1 fully framed, in steps of 1/STEPS.
 var share := 0.0

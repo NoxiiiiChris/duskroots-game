@@ -115,7 +115,7 @@ func _travels() -> void:
 	check(view.view.has("cut") and view.hides(feet+Vector3.UP*(DepthCutaway.CAVE_CUT_METRES+0.5)) and not view.hides(feet+Vector3.UP*0.5),"the cave view hides the rock over the player's floor")
 	# The view holds its world's authority: let go of it before the world goes.
 	view = null
-	check(is_equal_approx(app.spaces.darkness(),1.0) and app.environment_settings.ambient_light_energy<=app.CAVE_AMBIENT_ENERGY+0.001,"the cave is dark")
+	check(is_equal_approx(app.spaces.darkness(),1.0) and app.environment_settings.ambient_light_energy<=AppAtmosphere.CAVE_AMBIENT_ENERGY+0.001,"the cave is dark")
 	check(str(cell.get("biome",""))==CaveLayout.BIOME and int(cell.get("level",0))==int(layout.rooms[0].level),"the cells are the layout's")
 	# The tool keeps what was chosen, the shape's material with it (A4.8 part 8).
 	check(app.tool.entry=="shape:stair" and app.tool.material==tool.material and app.tool.wheel.mode_id()==ModeWheel.BUILD,"the cave's tool takes the selection over")

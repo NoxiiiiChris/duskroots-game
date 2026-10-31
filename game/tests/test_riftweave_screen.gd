@@ -19,7 +19,7 @@ class FakeApp extends Node:
 
 const BEAT := RiftweaveFraming.BEAT
 const ZOOM := 21.0
-## The app's camera looks from this offset toward its focus (App.CAMERA_OFFSET).
+## The app's camera looks from this offset toward its focus (AppCamera.OFFSET).
 const CAMERA_OFFSET := Vector3(22,22,22)
 
 var checks := 0

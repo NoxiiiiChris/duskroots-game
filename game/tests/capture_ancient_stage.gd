@@ -166,7 +166,7 @@ func _mirror() -> void:
 	eye.far = camera.far
 	eye.environment = camera.environment
 	eye.attributes = camera.attributes
-	eye.global_transform = Transform3D(camera.global_transform.basis,look_at_point+app.CAMERA_OFFSET)
+	eye.global_transform = Transform3D(camera.global_transform.basis,look_at_point+AppCamera.OFFSET)
 
 func _sheets(actor: AncientActor) -> void:
 	for pass_minute: int in [NIGHT,NOON]:
