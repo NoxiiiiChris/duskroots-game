@@ -69,12 +69,12 @@ var sprint_allowed := true
 var status := PlayerStatusBody.new()
 ## Optional authority hook for strenuous actions: func(cost: float) -> bool.
 var stamina_spender: Callable
-## The rift energy the authority grants the pull-up and the glide (cost ->
-## granted), and what is left (-> float); unset: free and full.
+## The rift energy the authority grants the pull-up, the glide and the flight
+## (cost -> granted), and what is left (-> float); unset: free and full.
 var rift_spender: Callable
 var rift_reader: Callable
 ## The movement modes beyond walking, jumping and swimming the body may use
-## (MovementUnlocks: the pull-up's tiers and the glide, locked until A6).
+## (MovementUnlocks: pull-up tiers and glide locked until A6, flight until its quest).
 var unlocks := MovementUnlocks.new()
 var visual: AnimatedSprite3D
 ## The sprite's build, its see-through outline, the ground shadow and the
@@ -200,6 +200,7 @@ func _ready() -> void:
 	swim = PlayerSwim.new(self)
 	ledge = PlayerLedge.new(self)
 	glide = PlayerGlide.new(self)
+	flight = PlayerFlight.new(self)
 	showing = PlayerShow.new(self)
 	jump = PlayerJump.new(self,CHARACTER_ID)
 	figure.build_outline()
@@ -269,7 +270,7 @@ func read_ground(world: WorldRoot) -> void:
 
 ## Turns to face a world direction while standing (the rift tool's channel pose).
 func face_toward(world_direction: Vector3) -> void:
-	if action_locked or sitting or jump_active or move_input or ledge.active() or glide.active: return
+	if action_locked or sitting or jump_active or move_input or ledge.active() or glide.active or flight.active: return
 	facing = facing_for_world_direction(world_direction)
 
 ## One strike of the combo (see PlayerStrike); `release` fires the slash.
@@ -288,7 +289,7 @@ func receive_intent(value: PlayerIntent) -> void:
 	for action: StringName in value.actions:
 		if action==PlayerIntent.JUMP:
 			if swim.active: swim.kick()
-			else: jump.start()
+			elif not flight.press(): jump.start()
 		elif action==PlayerIntent.SIT: toggle_sit()
 
 func sprinting() -> bool:
@@ -364,9 +365,10 @@ var steps: PlayerStep
 var unstuck: PlayerUnstuck
 ## Swimming in deep water (PlayerSwim).
 var swim: PlayerSwim
-## The ledge pull-up (PlayerLedge) and the glide (PlayerGlide).
+## The ledge pull-up (PlayerLedge), the glide (PlayerGlide), the flight (PlayerFlight).
 var ledge: PlayerLedge
 var glide: PlayerGlide
+var flight: PlayerFlight
 ## Who owns the sprite each tick, and the feet (PlayerShow).
 var showing: PlayerShow
 ## The scripted moves (PlayerScriptedMoves).
@@ -380,6 +382,7 @@ func reset_local_animation_state() -> void:
 	if fall_watch!=null: fall_watch.forget()
 	if ledge!=null: ledge.reset()
 	if glide!=null: glide.stop()
+	if flight!=null: flight.stop()
 	if seat!=null: seat.clear()
 	if clips!=null: clips.interrupt()
 	jump_phase = PlayerPhases.Jump.NONE
@@ -431,13 +434,13 @@ func run_speed() -> float:
 
 ## One physics tick of the body, in this order (the order matters):
 ##   the intent's presses have acted before it (receive_intent);
-##   0. whether the body swims (PlayerSwim), whether it glides (PlayerGlide);
+##   0. whether the body swims, glides or flies (PlayerSwim, -Glide, -Flight);
 ##   1. the held input: facing, standing up from a sit, the strike;
 ##   2. the ground speed: the wanted motion, its easing, a landing's stop,
-##      a shove on top (gliding: PlayerGlide steers; climbing a ledge,
+##      a shove on top (gliding or flying: its part steers; climbing a ledge,
 ##      PlayerLedge reads only the back key and nothing of 2 and 3 runs);
 ##   3. the jump's crouch and impulse, then gravity (afloat: the float;
-##      gliding: the sink);
+##      gliding or flying: its part's);
 ##   4. the move: rails, move_and_slide, the travel kept, a gap walked
 ##      over, the wedge, a step, a caught body's hop, the ledge's climb, the
 ##      bounds; then a jump at an edge grabs it;
@@ -456,6 +459,7 @@ func _step(delta: float) -> void:
 	jump_cooldown = maxf(0.0,jump_cooldown-delta)
 	swim.update()
 	glide.update(delta)
+	flight.update(delta)
 	var held := _read_held_input(delta)
 	if ledge.active():
 		ledge.hold(held)
@@ -488,7 +492,7 @@ func _read_held_input(delta: float) -> Vector2:
 		direction = intent.move
 	if direction.length_squared()>0.0001:
 		# A one-shot jump keeps its take-off direction until landing.
-		if not jump_active and not jump_landing and not action_locked and not sitting and not cast.holds_facing() and not ledge.active() and not glide.active:
+		if not jump_active and not jump_landing and not action_locked and not sitting and not cast.holds_facing() and not ledge.active() and not glide.active and not flight.active:
 			facing = facing_for_input(direction)
 		if sitting:
 			seat.stand()
@@ -500,8 +504,9 @@ func _read_held_input(delta: float) -> Vector2:
 
 ## Step 2: the ground speed toward the wanted motion.
 func _steer(direction: Vector2, delta: float) -> void:
-	if glide.active:
-		glide.steer(direction,delta)
+	if glide.active or flight.active:
+		if flight.active: flight.steer(direction,delta)
+		else: glide.steer(direction,delta)
 		return
 	var movement_blocked := action_locked or sitting or status.staggered
 	var motion := Vector3.ZERO if movement_blocked else movement_vector(direction, sprinting() and not swim.active)*terrain_speed_scale*status.speed_scale*cast.speed_scale()
@@ -537,8 +542,8 @@ func _steer(direction: Vector2, delta: float) -> void:
 func _apply_gravity(delta: float) -> void:
 	if swim.active:
 		velocity.y = swim.vertical_speed()
-	elif glide.active:
-		velocity.y = glide.vertical(delta)
+	elif glide.active or flight.active or flight.catching:
+		velocity.y = glide.vertical(delta) if glide.active else flight.vertical(delta)
 	elif is_on_floor() and (not jump_active or jump_windup) and not (step_hop_active and velocity.y>0.0):
 		velocity.y = 0.0
 	elif bridged and (not jump_active or jump_windup) and not (step_hop_active and velocity.y>0.0):

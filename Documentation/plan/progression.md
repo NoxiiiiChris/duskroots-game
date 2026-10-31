@@ -30,6 +30,9 @@ open details are asked, not decided.
   Astravae's avatar passive (§17) stays the real floating with height and
   distance. Open (A6): the tiers' heights and costs, the glide's sink speed,
   steering and drain.
+- **The rift wings' flight is no tree node** (user 2026-10-29): a story quest
+  unlocks it, with the fast travel ([flight.md](flight.md)); the pull-up and
+  the glide stay in the Body/Movement branch.
 
 ### 6.1 Energy tree design (user 2026-10-01, design session; built in A6)
 

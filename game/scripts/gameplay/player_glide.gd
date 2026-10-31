@@ -72,6 +72,10 @@ func update(delta: float) -> void:
 		opened += 1
 		player.fall_watch.hold_top()
 
+## The umbrella is out (the look reads it as it reads the flight's wings).
+func spread() -> bool:
+	return active
+
 ## Ends the glide; the body falls on. A jump it glided out of goes on with
 ## the glide's motion, not its take-off's (Codex 2026-10-24).
 func stop() -> void:
@@ -112,7 +116,9 @@ func _may() -> bool:
 	var unlocks: MovementUnlocks = player.unlocks
 	if unlocks==null or not unlocks.glide: return false
 	if player.grounded() or player.velocity.y>=0.0 or player.jump_windup: return false
-	if player.ledge.active() or player.unstuck.hopping() or player.swim.active or player.fate.active(): return false
+	if player.ledge.active() or player.unstuck.hopping() or player.swim.active or player.fate.active() or player.flight.active: return false
+	# The flight's caught fall: no umbrella.
+	if player.flight.catching: return false
 	if not _holds(): return false
 	return not needs_clips or (player.has_directional_clip(clip()) and player.has_directional_clip(opening()))
 

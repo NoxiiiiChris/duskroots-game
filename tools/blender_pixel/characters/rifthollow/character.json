@@ -94,7 +94,8 @@
     "clips": [
       "cast_*",
       "walk_to_cast_hold_walk_*",
-      "glide_*"
+      "glide_*",
+      "fly_*"
     ],
     "hidden_margin_m": 0.11
   },
@@ -3868,6 +3869,99 @@
       ],
       "frame_count_rationale": "Glide, variant wings: leaning into the glide under wings of rift energy, the arms lift and fall like a slow wing beat.",
       "pose_style_level": "neutral (movement package II, 2026-10-24)"
+    },
+    "fly_beat": {
+      "action": "RIFTHOLLOW_FLY_BEAT",
+      "frame_start": 1,
+      "frame_end": 10,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "frame_count_rationale": "Flight on the rift wings (user 2026-10-29: 4 poses, 0.4 s): wings raised, the downstroke, the bottom with the lift, back into the spread; played on each beat, the arms lead the wings.",
+      "pose_style_level": "neutral (user 2026-10-29, flight poses test sheet r1)"
+    },
+    "fly_hold": {
+      "action": "RIFTHOLLOW_FLY_HOLD",
+      "frame_start": 1,
+      "frame_end": 10,
+      "sample_frames": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fps": 10,
+      "loop": true,
+      "frame_durations_ms": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "frame_count_rationale": "Flight, the held key (user 2026-10-29: 4 poses at 200 ms): spread wings carry the sinking body, more upright than the glide, a slow breath of the arms.",
+      "pose_style_level": "neutral (user 2026-10-29, flight poses test sheet r1)"
+    },
+    "fly_dive": {
+      "action": "RIFTHOLLOW_FLY_DIVE",
+      "frame_start": 1,
+      "frame_end": 4,
+      "sample_frames": [
+        1,
+        4
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        100,
+        200
+      ],
+      "phases": {
+        "fold": [
+          0,
+          0
+        ],
+        "dive": 1
+      },
+      "frame_count_rationale": "Flight, the key let go (user 2026-10-29: 2 poses): the wings fold in, then the held dive head first until a beat.",
+      "pose_style_level": "neutral (user 2026-10-29, flight poses test sheet r1)"
+    },
+    "fly_land": {
+      "action": "RIFTHOLLOW_FLY_LAND",
+      "frame_start": 1,
+      "frame_end": 7,
+      "sample_frames": [
+        1,
+        4,
+        7
+      ],
+      "fps": 10,
+      "loop": false,
+      "frame_durations_ms": [
+        200,
+        100,
+        200
+      ],
+      "phases": {
+        "flare": 0,
+        "touch": [
+          1,
+          2
+        ],
+        "flare_height_m": 1.0
+      },
+      "frame_count_rationale": "Flight, the landing (user 2026-10-29: the flare from about 1 m, 3 poses): flare held until the feet touch, the touch-down, the arms drawn in.",
+      "pose_style_level": "neutral (user 2026-10-29, flight poses test sheet r1)"
     }
   },
   "pose_styles_note": "Per-animation pose exaggeration (user decision 2026-09-25): walk and idle 'deutlich', everything else neutral (no pose_style = neutral).",

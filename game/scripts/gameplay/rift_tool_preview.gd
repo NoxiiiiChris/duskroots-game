@@ -22,19 +22,22 @@ const GRID_INSET := 0.012
 const RING_COLOUR := Color(0.82,0.86,0.92,0.7)
 const RING_LIFT := 0.04
 ## Graben's track colour, its lift over the floor (m), the frames' alpha and
-## their bars' thickness (m). A break's red.
+## their bars' thickness (m).
 const DIG_TINT := Color(0.55,0.85,0.95)
 const DIG_LIFT := 0.03
 const DIG_FRAME_ALPHA := 0.7
 const DIG_BAR := 0.05
 const GOLD := Color(0.88,0.78,0.51,0.95)
-const BREAK_TINT := Color(0.94,0.42,0.36)
+## A refusal's red, the only red (user 2026-10-27); placing and breaking take
+## the rift's teal and the sun's amber (BuildProjection.looks).
 const SHORT_TINT := Color(0.94,0.42,0.36)
-const PIECE_TINT := Color(0.55,0.85,0.95)
 
 var tool: RiftTool
-## The block / row / piece / break ghost, the grid and the reach ring.
+## The block / row / piece / break ghost, its gold rim (drawn over what
+## stands before it, user 2026-10-27: a cliff's drawn rock hid a ghost set
+## against the wall), the grid and the reach ring.
 var body: MeshInstance3D
+var rim: MeshInstance3D
 var grid: MeshInstance3D
 var ring: MeshInstance3D
 ## The ghost shaders (art/shaders/world): depth-tested (terrain in front
@@ -44,17 +47,51 @@ const GHOST_SHADER := preload("res://art/shaders/world/dr_world_ghost.gdshader")
 const GHOST_THROUGH_SHADER := preload("res://art/shaders/world/dr_world_ghost_through.gdshader")
 var ghost: ShaderMaterial
 var ghost_through: ShaderMaterial
-var _preview_key := ""
-var _grid_key := ""
-var _ring_key := ""
+## The aimed face's cell, projected on what is drawn there (Bauen).
+var projection := BuildProjection.new()
+## The tool's verdict on what the aimed face would take: "" when it goes,
+## else the refusal (RiftTool.reason_text); asked again at once when what it
+## reads changes (`_verdict_seen`), and every VERDICT_REFRESH_MSEC for what
+## moves on its own (the figure within a column against the reach, a body
+## stepping into the cell; Codex 2026-10-27).
+const VERDICT_REFRESH_MSEC := 100
+var verdict := ""
+var _verdict_at := -VERDICT_REFRESH_MSEC
+## What the ghost and the verdict last read of the tool (package 8 H6:
+## compared field by field each frame, nothing is built to find nothing
+## changed), and the stock and energy the verdict read.
+var _body_seen := RiftToolSeen.new()
+var _verdict_seen := RiftToolSeen.new()
+var _judged_stock := 0
+var _judged_energy := 0.0
+## The top (m) of the ghost drawn now, -INF while none shows: the crystal
+## floats over it (RiftTool).
+var ghost_top := -INF
+## The ghost's boxes for what was last seen, and the state they were drawn
+## in (-1: not drawn).
+var _boxes: Array = []
+var _shown_state := -1
+## Graben's track as drawn: its targets' hash and the terrain's revision.
+var _dig_hash := 0
+var _dig_revision := -1
+## The grid's and the ring's centre column, level and structures' revision
+## as drawn (UNSEEN: not drawn).
+const UNSEEN := Vector4i(0,0,0,-1)
+var _grid_key := UNSEEN
+var _ring_key := UNSEEN
 
 func configure(owner_tool: RiftTool) -> void:
 	tool = owner_tool
 	ghost = ShaderMaterial.new()
 	ghost.shader = GHOST_SHADER
+	# Each ghost cell's own space (its UV and UV2, `_draw_boxes`): its column
+	# and span, a texel round and a cliff's rock leaning over or under it.
+	ghost.set_shader_parameter("own_column",TerrainEdits.COLUMN_METRES)
+	ghost.set_shader_parameter("own_margin",BuildProjection.OWN_MARGIN)
 	ghost_through = ShaderMaterial.new()
 	ghost_through.shader = GHOST_THROUGH_SHADER
 	body = _layer("StrokePreview",ghost)
+	rim = _layer("GhostRim",ghost_through)
 	grid = _layer("Grid",ghost_through)
 	ring = _layer("ReachRing",ghost_through)
 
@@ -76,33 +113,149 @@ func update() -> void:
 
 ## Everything hidden (tool put away).
 func clear() -> void:
-	for node: MeshInstance3D in [body,grid,ring]: node.hide()
-	_preview_key = ""
-	_grid_key = ""
-	_ring_key = ""
+	for node: MeshInstance3D in [body,rim,grid,ring]: node.hide()
+	ghost_top = -INF
+	projection.clear()
+	_forget()
+	_grid_key = UNSEEN
+	_ring_key = UNSEEN
+
+## The ghost is drawn anew from the next frame on.
+func _forget() -> void:
+	_body_seen.forget()
+	_shown_state = -1
+	_dig_revision = -1
 
 ## The ghost of the band's entry on the aimed face (one box per cell, the
-## row while a drag is drawn, a piece's footprint), red when the material
-## is short; while right click is held the band it breaks, red. Graben draws
-## its own. One ImmediateMesh, rebuilt only when what it shows changes.
+## row while a drag is drawn, a piece's footprint) in the rift's teal, red
+## when the tool refuses (`verdict`); while right click is held the band it
+## breaks in amber, its cell projected. Graben draws its own. The boxes, the
+## cost and the plot are read anew only when what they read changed
+## (RiftToolSeen), the ImmediateMesh only when that or the state changed;
+## the projection is fed each frame and changes only with its plane.
 func _update_body() -> void:
 	var view: StructurePresenter = tool.world.structure_view
 	if view!=null: view.show_lines = tool.terrain_mode()
-	tool.cost_preview = {}
-	if view!=null: view.preview_plot = {}
 	if tool.digging():
+		if _shown_state!=-1 or not tool.cost_preview.is_empty():
+			tool.cost_preview = {}
+			if view!=null: view.preview_plot = {}
+		_body_seen.forget()
+		_shown_state = -1
+		projection.hide()
+		rim.hide()
+		ghost_top = -INF
 		_dig_body()
 		return
-	var boxes := _break_boxes() if tool.breaking!=null else _place_boxes(view)
+	_dig_revision = -1
+	var fresh := _body_seen.changed(tool)
+	if fresh:
+		tool.cost_preview = {}
+		if view!=null: view.preview_plot = {}
+		_boxes = _break_boxes() if tool.breaking!=null else _place_boxes(view)
+	_judge()
+	var state := _state()
+	# The projection every frame: a top's square lies at the hit's height,
+	# which moves within one face (Codex 2026-10-27); it sets its box and
+	# uniforms only on a change.
+	var projected := _project(state)
+	if not fresh and state==_shown_state: return
+	_shown_state = state
+	var boxes := _boxes
+	# A cell a held right click breaks is marked by its projection alone (a
+	# box inside the rock hid it, 2026-10-27); a piece keeps its box.
+	if projected and tool.breaking!=null and tool.breaking.owner!=FaceAnchor.PIECE: boxes = []
 	if boxes.is_empty():
 		body.hide()
-		_preview_key = ""
+		rim.hide()
+		ghost_top = -INF
 		return
-	var tint: Color = BREAK_TINT if tool.breaking!=null else _place_tint()
-	var key := "%s|%s|%d|%d|%s" % [tool.entry,tool.build,tool.build_rot,boxes.hash(),str(tint)]
-	if key==_preview_key and body.visible: return
-	_preview_key = key
-	_draw_boxes(boxes,tint,tool.breaking==null and tool.build in ["door","window"])
+	_draw_boxes(boxes,BuildProjection.looks(state)[0],tool.breaking==null and tool.build in ["door","window"])
+
+## The aimed face's cell projected on what is drawn there (BuildProjection,
+## user 2026-10-27): the cell a held right click breaks, else the face a
+## block is placed on, in `state`. True while it shows.
+func _project(state: int) -> bool:
+	var face := tool.breaking if tool.breaking!=null else tool.anchor
+	if not tool.building() or face==null or face.owner==FaceAnchor.PIECE:
+		projection.hide()
+		return false
+	projection.show_anchor(self,face,state)
+	return true
+
+## Placing, breaking or refused (BuildProjection.State).
+func _state() -> int:
+	if not verdict.is_empty(): return BuildProjection.State.REFUSED
+	return BuildProjection.State.BREAK if tool.breaking!=null else BuildProjection.State.PLACE
+
+## Asks the verdict again when what it reads has changed (RiftToolSeen: the
+## aimed face, the entry, its material and the row, the worlds' revisions: a
+## chest's stock moves with the structures'; the material held, the rift
+## energy) or when VERDICT_REFRESH_MSEC passed (`now`, ms). Nothing here
+## searches the chests each frame.
+func _judge(now: int = Time.get_ticks_msec()) -> void:
+	var energy := 0.0
+	var stock := 0
+	var vitals := _vitals()
+	if vitals!=null: energy = vitals.rift_energy
+	if tool.world!=null and tool.world.builds!=null: stock = int(tool.world.builds.amount_of.call(tool.actor(),tool.material))
+	var fresh := _verdict_seen.changed(tool)
+	if not fresh and stock==_judged_stock and energy==_judged_energy and now-_verdict_at<VERDICT_REFRESH_MSEC: return
+	_judged_stock = stock
+	_judged_energy = energy
+	_verdict_at = now
+	verdict = _verdict()
+
+## What the authorities' own checks say of the aimed face (StructureAuthority.
+## check, TerrainEditAuthority.check: never their submission, cost hook or
+## intent gate): a block or shape placed (the row while drawn), a piece's or
+## furniture's stock, the cell a held right click breaks with the rift energy
+## it costs.
+func _verdict() -> String:
+	if not tool.building() or tool.world==null: return ""
+	if tool.breaking!=null: return _break_verdict()
+	if tool.anchor==null and not tool.using: return ""
+	if BuildCatalogue.is_cell(tool.entry):
+		var cells := tool.strokes.row_cells() if tool.using else _cell_here()
+		if cells.is_empty(): return ""
+		return str(tool.world.builds.check(tool.strokes.structure_intent("plates",{"cells":cells,"material":tool.material})).reason)
+	# A piece or furniture: its stock and, for stairs and a ladder, something
+	# to reach (the authority's place checks the rest on the click).
+	for id: String in tool.cost_preview:
+		if tool.world.builds.supply.available(tool.actor(),id)<int(tool.cost_preview[id]): return "material"
+	if tool.build in RiftTool.RISING and tool.cost_preview.is_empty(): return "no_landing"
+	return ""
+
+## The cell a block or shape would take on the aimed face, rising away from
+## the figure.
+func _cell_here() -> Array:
+	if tool.target_column==null: return []
+	var form := BuildCatalogue.form(tool.entry)
+	var dir := FaceAnchor.away(tool.app.player.global_position,tool.target_column) if form.y!=StructureLayer.SHAPE_NONE and tool.app!=null and tool.app.player!=null else 0
+	return [[(tool.target_column as Vector2i).x,(tool.target_column as Vector2i).y,tool.target_level,form.x,form.y,dir]]
+
+## The verdict on the cell a held right click breaks: the authority's check
+## of what it sends, then the rift energy that costs (RiftToolMatter, the
+## cost hook's own count).
+func _break_verdict() -> String:
+	var face := tool.breaking
+	var parts := RiftToolBreak.plan(face,tool.breaker.echo_near(face))
+	var steps := 0
+	if parts.has(RiftToolBreak.TERRAIN):
+		var found := tool.world.authority.check(tool.breaker.terrain_intent(parts[RiftToolBreak.TERRAIN],[face.column]))
+		if not str(found.reason).is_empty(): return str(found.reason)
+		steps = RiftToolMatter.steps_of(found.matter)
+	elif str((parts[RiftToolBreak.STRUCTURE] as Dictionary).op)=="cut":
+		var found := tool.world.builds.check(tool.strokes.structure_intent("cut",parts[RiftToolBreak.STRUCTURE]))
+		if not str(found.reason).is_empty(): return str(found.reason)
+		steps = int(found.steps)
+	var vitals := _vitals()
+	if vitals!=null and RiftToolMatter.energy_for(steps,vitals.rift_energy_max)>vitals.rift_energy: return "energy"
+	return ""
+
+func _vitals() -> PlayerVitalsState:
+	if tool.app==null or tool.app.session==null: return null
+	return tool.app.session.world.player_vitals(tool.actor())
 
 ## The boxes [column, bottom, height] the band's entry would place: the
 ## aimed face's cell, or the row while it is drawn (a stair step or slope
@@ -155,31 +308,11 @@ func _fence_cells() -> Array[Vector2i]:
 	var cells: Array[Vector2i] = [tool.target_column]
 	return cells
 
-## The material's colour for a block or shape, the piece tint else; red when
-## the stock does not hold what it costs.
-func _place_tint() -> Color:
-	for id: String in tool.cost_preview:
-		if tool.world.builds.supply.available(tool.actor(),id)<int(tool.cost_preview[id]): return SHORT_TINT
-	if tool.build in RiftTool.RISING and tool.cost_preview.is_empty(): return SHORT_TINT
-	if BuildCatalogue.is_cell(tool.entry): return MaterialRegistry.COLOURS.get(tool.material,PIECE_TINT)
-	return PIECE_TINT
-
 ## The band a held right click breaks: a piece's footprint and span, else the
-## aimed face's band in its column, and while it is dragged the band in every
-## column of its row that holds a plate or ground there.
+## aimed face's band in its column.
 func _break_boxes() -> Array:
 	var boxes: Array = []
 	var face := tool.breaking
-	if tool.break_path.size()>1:
-		var planned := RiftToolBreak.plan_row(tool.world.builds.space,face.band,tool.break_path)
-		var seen := {}
-		for part: Dictionary in planned.values():
-			for cell: Array in part.get("cells",part.get("targets",[])):
-				var column := Vector2i(int(cell[0]),int(cell[1]))
-				if seen.has(column): continue
-				seen[column] = true
-				boxes.append([column,face.band.x,maxi(face.band.y-face.band.x,1)])
-		return boxes
 	if face.owner==FaceAnchor.PIECE:
 		var value := tool.world.structures.piece(face.piece)
 		if value.is_empty(): return boxes
@@ -190,31 +323,41 @@ func _break_boxes() -> Array:
 	boxes.append([face.column,face.band.x,maxi(face.band.y-face.band.x,1)])
 	return boxes
 
-## Draws `boxes` [column, bottom, height]: a translucent top and walls with a
-## gold rim, walls only where no neighbouring box covers them; a door's or
-## window's leaf orientation on top.
+## Draws `boxes` [column, bottom, height]: a translucent top and walls, walls
+## only where no neighbouring box covers them, and on `rim` their gold top
+## edges and a door's or window's leaf orientation, seen through what stands
+## before them.
 func _draw_boxes(boxes: Array, tint: Color, leaf: bool) -> void:
 	var cells := {}
 	for entry: Array in boxes:
 		if not _shaped(entry): cells[entry[0]] = entry
 	var mesh := ImmediateMesh.new()
 	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var gold: ImmediateMesh = null
+	ghost_top = -INF
 	var size := TerrainEdits.COLUMN_METRES
 	var step := TerrainEdits.STEP_METRES
 	for entry: Array in boxes:
+		# The cell's own space for the ghost shader: drawn surface in it (a
+		# cliff's rock reaching into the cell) never hides this cell's ghost.
+		mesh.surface_set_uv(Vector2(entry[0] as Vector2i))
+		mesh.surface_set_uv2(Vector2(float(entry[1])*step,float(int(entry[1])+int(entry[2]))*step))
 		if _shaped(entry):
 			_shape(mesh,entry,tint)
+			ghost_top = maxf(ghost_top,float(int(entry[1])+int(entry[2]))*step)
 			continue
 		var column: Vector2i = entry[0]
 		var low := Vector2(column)*size
 		var bottom := float(entry[1])*step
 		var top := float(int(entry[1])+int(entry[2]))*step+0.02
+		ghost_top = maxf(ghost_top,top)
 		quad(mesh,low,low+Vector2(size,size),top,Color(tint,0.4))
 		for side: Array in SIDES:
 			var other: Variant = cells.get(column+(side[0] as Vector2i))
 			var other_top := float(int(other[1])+int(other[2]))*step+0.02 if other!=null else -1000.0
 			if other_top<top-0.01:
-				edge(mesh,low,side,size,0.04,top+0.005,GOLD)
+				if gold==null: gold = _surface()
+				edge(gold,low,side,size,0.04,top+0.005,GOLD)
 				wall(mesh,low,side,size,maxf(bottom,other_top),top,Color(tint.darkened(0.25),0.3))
 	if leaf and tool.target_column!=null:
 		# The leaf/pane orientation (R turns it).
@@ -225,11 +368,26 @@ func _draw_boxes(boxes: Array, tint: Color, leaf: bool) -> void:
 		var span := size*float(StructureLayer.KINDS[tool.build].get("width",1))
 		var a := low+(Vector2(0,size*0.45) if along else Vector2(size*0.45,0))
 		var b := low+(Vector2(span,size*0.55) if along else Vector2(size*0.55,span))
-		quad(mesh,a,b,y,GOLD)
+		if gold==null: gold = _surface()
+		quad(gold,a,b,y,GOLD)
 	mesh.surface_end()
 	body.mesh = mesh
 	body.material_override = ghost
 	body.show()
+	# An ImmediateMesh may not end an empty surface: a rim only where one was drawn.
+	if gold==null:
+		rim.hide()
+		return
+	gold.surface_end()
+	rim.mesh = gold
+	rim.show()
+
+
+## A new ImmediateMesh with an open triangle surface.
+static func _surface() -> ImmediateMesh:
+	var mesh := ImmediateMesh.new()
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	return mesh
 
 ## True for a box that is a stair step or a slope.
 static func _shaped(entry: Array) -> bool:
@@ -273,11 +431,13 @@ func _dig_body() -> void:
 	var targets := tool.digger.plan()
 	if targets.is_empty():
 		body.hide()
-		_preview_key = ""
+		_dig_revision = -1
 		return
-	var key := "dig|%d|%s|%s|%d|%d" % [targets.size(),str(targets[0]),str(targets[-1]),targets.hash(),tool.world.authority.revision()]
-	if key==_preview_key and body.visible: return
-	_preview_key = key
+	var drawn := targets.hash()
+	var revision := tool.world.authority.revision()
+	if drawn==_dig_hash and revision==_dig_revision and body.visible: return
+	_dig_hash = drawn
+	_dig_revision = revision
 	var floors := {}
 	for entry: Array in targets: floors[Vector2i(entry[0],entry[1])] = int(entry[2])
 	var gold := Color(0.88,0.78,0.51,0.95)
@@ -326,10 +486,10 @@ static func _bar(mesh: ImmediateMesh, a: Vector3, b: Vector3, thickness: Vector3
 func _update_grid() -> void:
 	if not tool.grid_on or not tool.terrain_mode() or tool.target_column==null:
 		grid.hide()
-		_grid_key = ""
+		_grid_key = UNSEEN
 		return
 	var centre: Vector2i = tool.target_column
-	var key := "%s|%d|%d" % [centre,tool.target_level,tool.world.builds.revision()]
+	var key := Vector4i(centre.x,centre.y,tool.target_level,tool.world.builds.revision())
 	if key==_grid_key and grid.visible: return
 	_grid_key = key
 	var mesh := ImmediateMesh.new()
@@ -358,12 +518,12 @@ func _update_grid() -> void:
 func _update_ring() -> void:
 	if not tool.out_of_reach():
 		ring.hide()
-		_ring_key = ""
+		_ring_key = UNSEEN
 		return
 	var feet: Vector3 = tool.app.player.global_position
 	var home := TerrainEdits.column_at(feet.x,feet.z)
 	var head := roundi((feet.y+RiftTool.PAD_HEAD)/TerrainEdits.STEP_METRES)
-	var key := "%s|%d|%d" % [home,head,tool.world.builds.revision()]
+	var key := Vector4i(home.x,home.y,head,tool.world.builds.revision())
 	if key==_ring_key and ring.visible: return
 	_ring_key = key
 	var size := TerrainEdits.COLUMN_METRES

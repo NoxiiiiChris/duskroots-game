@@ -22,6 +22,9 @@ const SOFT_PIECES := ["bed","rug"]
 const STONE_PIECES := ["core","stairs"]
 ## Kinds that are not built by hand (dropped matter echoes).
 const SILENT_PIECES := ["echo"]
+## The ground caving in where an edit broke into a hollow below it (A4.8
+## depth, user 2026-10-29: a tunnel's or a cave's roof opened from above).
+const COLLAPSE := &"sfx_act_ground_collapse"
 
 var app: Node
 var world: GeneratedWorld
@@ -46,6 +49,8 @@ func _on_terrain_edited(result: Dictionary) -> void:
 		_play(&"sfx_rift_dissolve",at)
 	if int(matter.get("water",0))>0: _play(&"sfx_rift_water_scoop",at)
 	if not (matter.get("props",[]) as Array).is_empty(): _play(&"sfx_act_rock_break",at)
+	var opened: Array = result.get("opened",[])
+	if not opened.is_empty(): _play(COLLAPSE,_middle(opened))
 
 func _on_structures_changed(result: Dictionary) -> void:
 	var at := _where()
@@ -96,6 +101,14 @@ static func build_material(materials: Dictionary, fallback: String) -> String:
 			most = int(materials[id])
 			material = str(id)
 	return BUILD_MATERIAL.get(material,DEFAULT_BUILD_MATERIAL)
+
+## The middle of `columns` on the ground they fell to.
+func _middle(columns: Array) -> Vector3:
+	var sum := Vector3.ZERO
+	for column: Vector2i in columns:
+		var top := float(world.authority.height(column))*TerrainEdits.STEP_METRES if world!=null and world.authority!=null else _where().y
+		sum += Vector3((float(column.x)+0.5)*TerrainEdits.COLUMN_METRES,top,(float(column.y)+0.5)*TerrainEdits.COLUMN_METRES)
+	return sum/float(columns.size())
 
 func _where() -> Vector3:
 	return app.player.global_position if app.player!=null and is_instance_valid(app.player) else Vector3.ZERO

@@ -35,6 +35,10 @@
   "en": "Sit",
   "de": "Sitzen"
  },
+ "ACTION_FLY_DIVE": {
+  "en": "Dive (flight)",
+  "de": "Sturzflug"
+ },
  "ACTION_WAVE": {
   "en": "Wave",
   "de": "Winken"
@@ -1299,6 +1303,10 @@
   "en": "Not while climbing",
   "de": "Nicht beim Klettern"
  },
+ "TOOL_FLYING": {
+  "en": "Not while flying",
+  "de": "Nicht beim Fliegen"
+ },
  "LEDGE_NO_ROOM": {
   "en": "No room up there",
   "de": "Kein Platz"
@@ -1306,6 +1314,10 @@
  "LEDGE_TOO_HIGH": {
   "en": "Too high to pull up",
   "de": "Zu hoch"
+ },
+ "FLIGHT_UNDERGROUND": {
+  "en": "No room to fly down here",
+  "de": "Hier unten kein Platz zum Fliegen"
  },
  "TOOL_PLOT_OVERLAP": {
   "en": "Too close to another plot",
@@ -2102,6 +2114,18 @@
  "VOICE_RASPY": {
   "en": "Raspy",
   "de": "Rau"
+ },
+ "TOOL_NO_TARGET": {
+  "en": "Nothing to aim at",
+  "de": "Kein Ziel"
+ },
+ "TOOL_RATE": {
+  "en": "Too fast",
+  "de": "Zu schnell"
+ },
+ "TOOL_NO_WATER": {
+  "en": "No water here",
+  "de": "Hier ist kein Wasser"
  },
  "MAT_FISH_BONE": {
   "en": "Fish Bones",

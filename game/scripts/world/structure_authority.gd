@@ -247,6 +247,21 @@ func submit(intent: Variant) -> Dictionary:
 		"bed": return _bed(intent,feet)
 	return reject("invalid")
 
+## What `intent` would do, read only (the rift tool's preview, A4.8 part 8
+## package 8): the refusals of `submit` without the intent gate (its rate
+## and replay state belong to the submissions) and without paying: {reason}
+## and, for plates and a cut, their plan (StructurePlateOps.plan_plates,
+## plan_carve; a cut's rift energy is the submit's `energy` hook).
+func check(intent: Variant) -> Dictionary:
+	var reason := StructureIntentSchema.check(intent)
+	if not reason.is_empty(): return {"reason":reason}
+	var feet: Variant = terrain.actor_position.call(intent.actor)
+	if not feet is Vector3: return {"reason":"unknown_actor"}
+	match str(intent.op):
+		"plates": return plate_ops.plan_plates(intent,feet)
+		"cut": return plate_ops.plan_carve(intent,feet)
+	return {"reason":""}
+
 ## What a piece costs (and returns when dissolved).
 static func piece_cost(kind: String, data: Dictionary = {}) -> Dictionary:
 	if FURNITURE_COSTS.has(kind): return FURNITURE_COSTS[kind]

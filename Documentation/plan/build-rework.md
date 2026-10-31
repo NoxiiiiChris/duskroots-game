@@ -311,7 +311,8 @@ change (Codex 2026-10-18, 15).
   `ROOF` over it, as Graben's break-through does.
 - **Water**: a band under lake or stream water is not broken; the click scoops
   the water as Dissolve does today and the bed stays (A3 rule), so water stays
-  a material the player can gather.
+  a material the player can gather. SUPERSEDED by package 8 (user 2026-10-27):
+  a right click breaks the bed under water too, Shift + right click scoops.
 - **A natural side band below the top** (a niche): a hollow span `[low, high)`
   through a new hollow key with an explicit floor and ceiling instead of
   `floor + HEIGHT` (`terrain_hollow_ops.gd:60`, schema
@@ -357,11 +358,39 @@ BUILT (6a `4da5f5131`, 4b `9cc17ce54`, 6b `135c0fb33`):
   `RiftToolBreak.plan_row`). Every column with a plate in the band joins one
   structure `cut` and every column with ground one terrain `break`; pieces
   and echoes go only by a single click. It is one undo step, and a row speaks
-  one refusal.
+  one refusal. SUPERSEDED by the hold of package 8 (the row drag is gone).
 - One water solve per gesture (6b): `TerrainEditAuthority.hold_flow` and
   `release_flow` (through `WorldEditing.hold_water` and `release_water`) keep
   the flow's columns while both parts are submitted and solve them once
   afterwards.
+
+BUILT, package 8 "build feel" (user 2026-10-27, look and play test approved
+2026-10-29; `ecd3b4241` to `07a74a5fc`):
+
+- Faces by the normal (`FaceAnchor`, H1): a hit on a natural wall takes the
+  rock column round it with air toward the ray, so building and breaking into
+  cliff walls works as on blocks; a diagonal corner beside an open side and a
+  hit on a column's edge anchor too (look sweep 2026-10-27).
+- The projection (H2, `BuildProjection`, `dr_world_build_projection.gdshader`):
+  the aimed face's square on its own plane, teal, amber or red, rebuilt from
+  the depth texture and hidden only by what stands nearer outside the face's
+  own cells; on a wall exactly as on a block (user 2026-10-27). The ghost is
+  drawn without a depth test, hidden outside each cell's own space, its gold
+  rim seen through rock; the crystal stands upright before the face.
+- Read-only checks (H3, `StructureAuthority.check`, `TerrainEditAuthority.check`)
+  give the preview its verdict; red only for refusals. The reasons' glyphs wait
+  for icon art (v9).
+- Hold (H4, `RiftToolHold`): a held right click breaks on and on, every cell
+  the aim moves onto, at most one each 0.18 s, waiting while the aimed chunk
+  is rebuilt (`WorldEditing.settling`); one undo step (`WorldUndo` gesture)
+  and one water solve. Only the first accepted cell confirms with the tool's
+  cue, the rest sound with their own break (user 2026-10-29).
+- Under water (H5): a right click breaks the bed, Shift + right click (pad
+  LB + LT) scoops (terrain op `scoop`, `TerrainScoop`: the water above the
+  aimed cell's waterline, a tunnel ceiling's water from the air cell below it,
+  open ponds too).
+- Hot path (H6): the aim reuses its query and caches the anchor by the exact
+  hit; previews compare fields (`RiftToolSeen`) instead of building keys.
 
 ### 2.6 One occupancy query and one prospective check
 

@@ -29,6 +29,12 @@ var back_fired := false
 func _init(owner_tool: RiftTool) -> void:
 	tool = owner_tool
 
+## The player flies on the rift wings (PlayerFlight).
+func _flying() -> bool:
+	var player: Variant = tool.app.get("player") if tool.app!=null else null
+	var flyer: Variant = (player as Object).get("flight") if player is Object else null
+	return flyer is PlayerFlight and (flyer as PlayerFlight).active
+
 ## Reads one input event of the active tool; true when the tool used it.
 func handle(event: InputEvent) -> bool:
 	if event is InputEventMouseMotion: tool.pad = false
@@ -40,6 +46,13 @@ func handle(event: InputEvent) -> bool:
 		# longer drops it, build-rework.md §2.10).
 		tool._cancel()
 		tool.say(DuskrootLocale.t("TOOL_CANCELLED"))
+	elif tool.hold.active() and (event.is_action_pressed("menu") or event.is_action_pressed("tool_cancel")):
+		# A hold breaking cell after cell ends; what broke stays broken.
+		tool.end_break()
+	elif event.is_action("tool_second") and not second_held and _flying():
+		# In flight the second button is the pad's dive (LT, fly_dive; user
+		# 2026-10-29): the resting tool leaves it alone, without a note.
+		handled = false
 	elif event.is_action_released("tool_second") and second_held:
 		second_held = false
 		if tool.terrain_mode(): tool.end_break()
@@ -48,7 +61,11 @@ func handle(event: InputEvent) -> bool:
 		# button; Graben has nothing to break), Magie switches the layer.
 		if event.is_action_pressed("tool_second") and not second_held:
 			second_held = true
-			if tool.terrain_mode(): tool.begin_break()
+			if tool.terrain_mode() and _scooping(event):
+				# LB held on the pad makes this a chord: no rotation on its release.
+				if event is InputEventJoypadMotion or event is InputEventJoypadButton: chorded = true
+				tool.scoop()
+			elif tool.terrain_mode(): tool.begin_break()
 			else: tool.dial.next_layer()
 	elif event.is_action_pressed("tool_use"):
 		chorded = chorded or Input.is_action_pressed("tool_chord")
@@ -106,8 +123,7 @@ func handle(event: InputEvent) -> bool:
 func hold(delta: float) -> void:
 	if second_held and not Input.is_action_pressed("tool_second"):
 		second_held = false
-		tool.breaking = null
-		tool.break_path.clear()
+		tool.end_break()
 	if back_time<0.0: return
 	back_time += delta
 	if back_time>=GRID_HOLD and not back_fired:
@@ -124,6 +140,13 @@ func _size(dir: int) -> void:
 	if not tool.digging(): return
 	if tool.using: tool.digger.adjust_slope(dir)
 	else: tool.digger.adjust_width(dir)
+
+## Whether the second button's press scoops water instead of breaking (user
+## 2026-10-27): with the sprint key (Shift) held on the keyboard, with the
+## chord key (LB) held on the pad, whose LT moves as an axis.
+func _scooping(event: InputEvent) -> bool:
+	if event is InputEventJoypadMotion or event is InputEventJoypadButton: return Input.is_action_pressed("tool_chord")
+	return Input.is_action_pressed("sprint")
 
 ## True for a pad button pressed while the chord key (LB) is held.
 func _chord(event: InputEvent) -> bool:

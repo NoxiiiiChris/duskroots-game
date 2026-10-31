@@ -24,6 +24,17 @@ var held_at: Variant = null
 ## A fixed right stick for the pad reticle (review captures and tests that
 ## steer it without a pad); null: the pad's own.
 var held_stick: Variant = null
+## The one query every ray of the aim reuses (package 8 H6: no query object
+## built per ray and frame).
+var _query := PhysicsRayQueryParameters3D.new()
+## The last hit read into a face anchor and the world's revisions then
+## (structures, terrain): the same hit on an unchanged world names the same
+## anchor, so a still pointer skips FaceAnchor's search of the columns.
+var _hit_point := Vector3.INF
+var _hit_normal := Vector3.ZERO
+var _hit_owner := ""
+var _hit_revisions := Vector2i(-1,-1)
+var _hit_face: FaceAnchor = null
 
 ## Target under the mouse, or the controller reticle around the player.
 ## Stable across levels (user feedback 2026-09-26: the selection flickered
@@ -112,8 +123,11 @@ func _ray(from: Vector3, motion: Vector3, mask: int) -> Dictionary:
 	var start := from
 	var end := from+motion
 	var direction := motion.normalized()
+	_query.collision_mask = mask
+	_query.to = end
 	for _pass in range(8):
-		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(start,end,mask))
+		_query.from = start
+		var hit := space.intersect_ray(_query)
 		if hit.is_empty() or view==null: return hit
 		var structure := (hit.collider as Node).has_meta("structure_chunk")
 		if not view.cutaway.hides(hit.position,structure) and not view.depth_view.hides(hit.position): return hit
@@ -156,7 +170,7 @@ func _aim_hit(hit: Dictionary, direction: Vector3) -> void:
 	else:
 		_aim_none()
 		return
-	var face := FaceAnchor.of_hit(tool.world.builds.space,hit.position,normal,owner)
+	var face := _face_of(hit.position,normal,owner)
 	if face==null:
 		_aim_none()
 		return
@@ -166,6 +180,18 @@ func _aim_hit(hit: Dictionary, direction: Vector3) -> void:
 	# A block's cell starts on the face (under a ceiling it hangs from it);
 	# a piece's level is the air cell's, the authority finds the floor.
 	tool.target_level = face.place_bottom(BuildCatalogue.form(tool.entry).x if BuildCatalogue.is_cell(tool.entry) else 0)
+
+## The face anchor of a hit (FaceAnchor.of_hit), the last one again for the
+## same hit on an unchanged world.
+func _face_of(point: Vector3, normal: Vector3, owner: String) -> FaceAnchor:
+	var revisions := Vector2i(tool.world.builds.revision(),tool.world.authority.revision())
+	if point==_hit_point and normal==_hit_normal and owner==_hit_owner and revisions==_hit_revisions: return _hit_face
+	_hit_point = point
+	_hit_normal = normal
+	_hit_owner = owner
+	_hit_revisions = revisions
+	_hit_face = FaceAnchor.of_hit(tool.world.builds.space,point,normal,owner)
+	return _hit_face
 
 ## A hit's normal as seen from a ray along `direction`: a face met from
 ## behind (a hollow's or a cave wall's collision wound toward the rock, found

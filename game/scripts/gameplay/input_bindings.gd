@@ -23,7 +23,10 @@ const BINDINGS := {
 	# The Rissgeflecht (user 2026-10-15); on the pad Back held, see RiftTool.
 	"riftweave":[KEY_K],
 	# The ult key (user 2026-10-18; on the pad LB held with RB: RiftTool).
-	"tool_ult":[KEY_X]
+	"tool_ult":[KEY_X],
+	# The rift wings' dive (user 2026-10-29 after the second play test): held,
+	# the wings fold; let go, they open by themselves.
+	"fly_dive":[KEY_CTRL]
 }
 
 ## Ctrl + key (macOS also Cmd + key), matched by the key's label so that
@@ -60,7 +63,10 @@ const CTRL_MOUSE_BINDINGS := {"zoom_wheel_in":[MOUSE_BUTTON_WHEEL_UP], "zoom_whe
 const JOY_AXES := {
 	"move_left": [JOY_AXIS_LEFT_X,-1.0], "move_right": [JOY_AXIS_LEFT_X,1.0],
 	"move_up": [JOY_AXIS_LEFT_Y,-1.0], "move_down": [JOY_AXIS_LEFT_Y,1.0],
-	"tool_use": [JOY_AXIS_TRIGGER_RIGHT,1.0], "tool_second": [JOY_AXIS_TRIGGER_LEFT,1.0]
+	"tool_use": [JOY_AXIS_TRIGGER_RIGHT,1.0], "tool_second": [JOY_AXIS_TRIGGER_LEFT,1.0],
+	# The rift wings' dive on the pad (user 2026-10-29): LT, which the tool
+	# leaves alone in flight (RiftToolInput).
+	"fly_dive": [JOY_AXIS_TRIGGER_LEFT,1.0]
 }
 const JOY_BUTTONS := {
 	"wheel_entry_prev": [JOY_BUTTON_DPAD_LEFT], "wheel_entry_next": [JOY_BUTTON_DPAD_RIGHT],

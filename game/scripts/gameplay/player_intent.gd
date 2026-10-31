@@ -9,6 +9,8 @@ extends RefCounted
 ## The actions that arrive as presses.
 const JUMP := &"jump"
 const SIT := &"sit"
+## The held action that folds the rift wings into a dive (PlayerFlight).
+const DIVE := &"fly_dive"
 
 ## The raw movement axes (x right, y down on the screen), up to length 1.
 var move := Vector2.ZERO
@@ -16,11 +18,14 @@ var move := Vector2.ZERO
 var sprint := false
 ## The jump key is held (the glide, PlayerGlide).
 var jump_held := false
+## The dive key is held (the flight's dive, PlayerFlight).
+var dive_held := false
 ## The presses of this tick (JUMP, SIT), oldest first.
 var actions: Array[StringName] = []
 
-func _init(move_input: Vector2 = Vector2.ZERO, sprint_held: bool = false, pressed: Array[StringName] = [], jump_down: bool = false) -> void:
+func _init(move_input: Vector2 = Vector2.ZERO, sprint_held: bool = false, pressed: Array[StringName] = [], jump_down: bool = false, dive_down: bool = false) -> void:
 	move = move_input
 	sprint = sprint_held
 	actions = pressed
 	jump_held = jump_down
+	dive_held = dive_down
