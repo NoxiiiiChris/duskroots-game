@@ -44,6 +44,14 @@ class SpecTests(unittest.TestCase):
             self.assertTrue(char["animations"][clip]["only_fx"])
             self.assertIn(clip, char["mount"]["except"])
 
+    def test_every_anchor_has_one_point_per_pose(self):
+        for creature in ("firnhauer", "firnhauer_calf"):
+            char = _char(creature)
+            for clip, points in char.get("fx_anchors", {}).items():
+                poses = len(char["animations"][clip]["frame_durations_ms"])
+                for name, values in points.items():
+                    self.assertEqual(len(values), poses, f"{creature} {clip} {name}")
+
     def test_the_breath_period_is_the_holds_length(self):
         self.assertEqual(sum(_char()["animations"]["frost_breath"]["frame_durations_ms"]), fc.BREATH_PERIOD * 1000)
 

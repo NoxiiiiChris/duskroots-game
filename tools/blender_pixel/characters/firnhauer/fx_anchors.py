@@ -27,6 +27,7 @@ sys.path.insert(0, str(HERE))
 import blender_render_rig as br  # noqa: E402
 import creature_rig  # noqa: E402
 import fx_clips  # noqa: E402
+import tusk_weights  # noqa: E402
 
 FULL_WEIGHT = 0.999     # a tusk vertex hangs on the tusks' bone alone (tusk_weights.py)
 CREST_HALF_WIDTH = 0.6  # m master either side of the middle line where the crest's top is looked for
@@ -61,6 +62,14 @@ def measure(character: str) -> dict:
     rig_to_root = root.matrix_world.inverted() @ rig.matrix_world
     tusks = _tusk_vertices(char, body)
     pivot_x = char["rig_setup"]["plan"]["pivot"][0]
+    # each tusk shell's side from the middle of its rest position (.L = +X), followed through every pose: a side
+    # told from the posed position loses a tusk that swings across the middle and shifts the poses, one told per
+    # vertex splits a tusk whose tip curves across it (first measures, 2026-10-29)
+    shell = tusk_weights._shells(body.data)[tusks] if len(tusks) else np.array([], dtype=int)
+    rest_x = np.array([body.data.vertices[int(i)].co.x for i in tusks]) if len(tusks) else np.array([])
+    middle = {sh: rest_x[shell == sh].mean() for sh in np.unique(shell)}
+    left = np.array([middle[sh] > pivot_x for sh in shell], dtype=bool)
+    sides = {"l": tusks[left], "r": tusks[~left]}
     limbs = {limb["name"]: limb for limb in char["rig_setup"]["plan"]["limbs"]}
     fore_y = max(limbs[n]["root"][1] for n in limbs if n.startswith("F"))
     hind_y = min(limbs[n]["root"][1] for n in limbs if n.startswith("H"))
@@ -80,8 +89,7 @@ def measure(character: str) -> dict:
             co = co @ to_root[:3, :3].T + to_root[:3, 3]
             found = {"trunk_tip": list(tip), "trunk_dir": list((tip - base).normalized()),
                      "trunk_root": list(rig_to_root @ rig.pose.bones["TRUNK.1"].head)}
-            for side, name in ((1.0, "l"), (-1.0, "r")):     # .L = +X
-                own = tusks[(co[tusks, 0] - pivot_x) * side > 0] if len(tusks) else tusks
+            for name, own in sides.items():
                 if len(own):
                     found[f"tusk_low_{name}"] = list(co[own[np.argmin(co[own, 2])]])
                     found[f"tusk_front_{name}"] = list(co[own[np.argmin(co[own, 1])]])
