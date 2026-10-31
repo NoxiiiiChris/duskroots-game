@@ -360,7 +360,18 @@ binding for the build** (each point checked in the code):
 
 Built: the reference trace (`52d3aa40d`, `test_fish_trace.gd`, 111 checks);
 step 1 (`b46376128`): the rules typed on `FishBody`, `Fish` its adapter,
-the trace unchanged. Step 2, in three parts:
+the trace unchanged; 2a `FishMover` (`6e9b709df`, bit for bit), 2b SimTiers
+data subjects (`033260e1a`), 2c the data path behind `--fish-data`
+(`aa2c5b5b6`: `FishBodies`, `FishExport`, `FishPicture`; the trace 111/0 on
+both paths). Main merged (`acb9114ba`, 2026-10-31); its floor fix moved the
+scripted player's height, so the reference was re-recorded by the original
+node code (`52d3aa40d` merged with that main, a throwaway worktree) and is
+byte-identical to the refactored node path's record (`19cd8763a`). A
+reference trace is only ever recorded by the code from before the change it
+guards. Next: package 4 (blows, aim, projectiles, the lightning beast and
+health bars find bodies), 5 and 6 (the data path the default, the fish
+tests on both paths), 7 (the A/B, the user's play test and acceptance, the
+node path deleted). Step 2, in three parts:
 
 - 2a `FishMover`: a server body (kinematic sphere, layer 0, `WALL_MASK`)
   moved by `body_test_motion` exactly as floating `move_and_slide` (six
