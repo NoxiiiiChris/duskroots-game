@@ -31,7 +31,12 @@ G/B = the view depth). Per logical pixel (a supersample block with at least half
 - dust is soft: no deep tone, no inner lines, no darker foot and no outline of its own, so a cloud never reads as
   a rock;
 - the navy outline; an effect layer draws it over the body only where the effect is in front, and takes the
-  body's contour where the body is in front of it.
+  body's contour where the body is in front of it;
+- a body lit from inside (character.json cplus "inner_glow", the Firnhauer's crystals and tusks, user 2026-10-31:
+  they keep their structure, as if the light shone from inside outward): each pixel of a numbered crystal (the
+  "_glowid" pass, creature_material.inner_glow_ids) takes its tone from the painted facets ("luma" cuts) and from how
+  deep it lies inside its crystal ("heart" widths in px), whatever the sun does; the inner lines stay at the
+  darkest step of its "ramp", so the crystals stay apart.
 
     python3 tools/blender_pixel/creature_cplus.py derive <character> [--write]
         -> character.json "cplus" materials + cuts and the "palette" of the creature looks, from the rest pose
@@ -91,14 +96,16 @@ class Frame:
         table = self.inverse[max(0, bisect.bisect_right(self.step_at, light) - 1)]
         return table[rgb[0]], table[rgb[1]], table[rgb[2]]
 
-    def reduce(self, toon_path, data_path, anchor_y: float) -> dict:
+    def reduce(self, toon_path, data_path, anchor_y: float, ids_path=None) -> dict:
         """Logical pixels of one layer frame: {(x, y): {albedo, light (ratio to the flat ground), depth, height,
-        glow (full coverage), glow_any}}; albedo and light are absent on full glow."""
+        glow (full coverage), glow_any}}; albedo and light are absent on full glow; with `ids_path` (a "_glowid"
+        pass) also glow_id, the crystal the pixel shows (0: none)."""
         img = Image.open(toon_path).convert("RGBA")
         box = img.getchannel("A").getbbox()
         if not box:
             return {}
         T, D = img.load(), Image.open(data_path).convert("RGBA").load()
+        I = Image.open(ids_path).convert("RGBA").load() if ids_path else None
         ss, w, h = self.ss, img.width // self.ss, img.height // self.ss
         half = ss * ss / 2
         px = {}
@@ -122,9 +129,24 @@ class Frame:
                     rgb = Counter(albedos[s] for s in rest).most_common(1)[0][0]
                     mine = [lights[s] for s in rest if albedos[s] == rgb]
                     info["albedo"], info["light"] = rgb, sum(mine) / len(mine) / self.flat
+                if I:
+                    votes = Counter(I[s][0] + 256 * I[s][1] if I[s][2] > 127 and I[s][3] >= pixelpost.OPAQUE else 0
+                                    for s in opaque)
+                    info["glow_id"] = votes.most_common(1)[0][0]
                 px[x, y] = info
         _glow_lines(px)
         return px
+
+
+def glow_id_image(px: dict, size: tuple[int, int]) -> Image.Image:
+    """A body frame's crystal numbers: red the low byte, green the high byte, opaque where a crystal shows."""
+    img = Image.new("RGBA", size, (0, 0, 0, 0))
+    out = img.load()
+    for p, info in px.items():
+        number = info.get("glow_id", 0)
+        if number:
+            out[p] = (number % 256, number // 256, 0, 255)
+    return img
 
 
 def _to_linear(b: int) -> float:
@@ -244,6 +266,8 @@ class Look:
             out[p] = (self.band if info["glow"] else self.ramp(base[p])[folded[p]]) + (255,)
         if cfg.get("fire"):
             self._burn(out, px, depth, cfg["line_jump_px"] * m_px)
+        if cfg.get("inner_glow") and not effect:
+            self._light_from_inside(out, px, depth, lines, cfg["line_jump_px"] * m_px)
         self._outline(out, px, size, m_px, ground, soft, body)
         return art
 
@@ -272,6 +296,34 @@ class Look:
         steps = [tuple(colour) for colour, width in cfg["heats"] for _ in range(width)]
         for p, d in deep.items():
             out[p] = steps[min(d, len(steps) - 1)] + (255,)
+
+    def _light_from_inside(self, out, px: dict, depth: dict, lines: dict, line: float) -> None:
+        """Numbered crystals lit from inside (see the module notes): a pixel's step of the "ramp" is its painted
+        facet's ("luma" cuts) plus how deep it lies inside its crystal ("heart" widths); a crystal's rim is where
+        its number ends and where a nearer surface stands in front of it. Its inner lines stay the darkest step."""
+        cfg = self.cfg["inner_glow"]
+        ramp = [tuple(c) for c in cfg["ramp"]]
+        ids = {p: info["glow_id"] for p, info in px.items() if info.get("glow_id") and not info["glow"]}
+        deep, front = {}, []
+        for (x, y), own in ids.items():
+            near = ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))
+            if any(ids.get(q) != own or depth[x, y] - depth[q] > line for q in near):
+                deep[x, y] = 0
+                front.append((x, y))
+        while front:
+            reached = []
+            for (x, y) in front:
+                for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if ids.get(q) == ids[x, y] and q not in deep:
+                        deep[q] = deep[x, y] + 1
+                        reached.append(q)
+            front = reached
+        for p in ids:
+            if p in lines:
+                out[p] = ramp[0] + (255,)
+                continue
+            step = bisect.bisect_right(cfg["luma"], cp.luma(px[p]["albedo"]))
+            out[p] = ramp[min(len(ramp) - 1, step + bisect.bisect_right(cfg["heart"], deep.get(p, 0)))] + (255,)
 
     def _outline(self, out, px: dict, size: tuple[int, int], m_px: float, ground: set, soft: set,
                  body: dict | None) -> None:

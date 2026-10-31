@@ -31,6 +31,7 @@ TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parents[1]   # manifest paths may be repo-relative; REPO / an absolute path is that path
 SPRITES = REPO / "build" / "sprites"
 FX_DIR = "fx"
+GLOW_ID_DIR = "glow_id"   # pixel/glow_id/<clip>/<dir>/: a body frame's crystal numbers (creature_cplus.glow_id_image)
 POST_CPLUS, POST_CREATURE = "cplus", "pixelpost"
 GROUND_INFIX = "_ground_"
 
@@ -81,7 +82,8 @@ def _post_direction(task: dict) -> None:
     size = (profile["output_width"], profile["output_height"])
     mount = char.get("mount")
     for i, toon in enumerate(man["frames"][d]):
-        body = frame.reduce(REPO / toon, REPO / man["data"]["frames"][d][i], anchor_y)
+        body = frame.reduce(REPO / toon, REPO / man["data"]["frames"][d][i], anchor_y,
+                            REPO / man["glow_ids"][d][i] if "glow_ids" in man else None)
         figure = None   # the first look's picture with its layers: what the depth image covers
         for look, variant in looks(char).items():
             if variant["post"] == POST_CPLUS:
@@ -92,6 +94,8 @@ def _post_direction(task: dict) -> None:
             if mount and figure is None:
                 figure = img.copy()
             _save(img, pixel_frame(who, f"{look}/{clip}", toon))
+        if "glow_ids" in man:   # which crystal each pixel shows: the game steps each on its own (cplus "inner_glow")
+            _save(creature_cplus.glow_id_image(body, size), pixel_frame(who, f"{GLOW_ID_DIR}/{clip}", toon))
         # parts rendered as layers of their own (manifest "layers"): each in the body's looks, its outline and
         # contour drawn against the body and the other parts of the same pose
         parts = {layer: frame.reduce(REPO / entry["frames"][d][i], REPO / entry["data"][d][i], anchor_y)
@@ -140,6 +144,7 @@ def post_character(character: str, char: dict, profile: dict, clips: list[str]) 
                              "render again (ancients_preview.py --render)")
         for old in [*(pixel / look / name for look in looks(char) for name in (clip, *(f"{clip}_{layer}" for layer in man.get("layers", {})))),
                     pixel / mount_depth.DEPTH_DIR / clip,
+                    pixel / GLOW_ID_DIR / clip,
                     *pixel.glob(f"{FX_DIR}/{clip}"),
                     *pixel.glob(f"{FX_DIR}/{clip}{GROUND_INFIX}*")]:
             shutil.rmtree(old, ignore_errors=True)  # no stale frames of this clip linger

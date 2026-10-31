@@ -1059,6 +1059,17 @@ Where each hand is in every exported frame, so the game can set the hand glow an
 | Check | `hand_anchor_data.check` (run by `godot_export.py`, which refuses on a fault, and by `python3 tools/blender_pixel/hand_anchor_data.py <id> [--blend <mock>] [--exports <dir>]`): the anchored clips, directions and pose counts match the exported frames, every anchor lies inside its frame, and a hand the camera sees lies on the figure (an opaque pixel within `REACH_PX` 1.5) |
 | Review | the review sheets of round 1 drew the anchors over the frames (cyan left, magenta right, a ring where hidden); 520 poses of 28 clips, no fault |
 
+## Light from inside (user 2026-10-31, pilot: the Firnhauer)
+
+A body part that shines from within keeps its structure instead of turning into the flat energy band (`cplus`
+`inner_glow`: `blue_over_red`, `ramp`, `luma`, `heart`). `creature_material.inner_glow_ids` numbers each loose shell
+whose base colour is ice (mesh attribute `glow_id`, set in `firn_master.py`); a mesh with the attribute renders a
+`_glowid` pass per frame (`blender_render_rig.render_glow_ids`, manifest `glow_ids`); `creature_cplus` lights a
+numbered pixel from its painted facet and its depth inside the crystal, whatever the sun does, its inner lines the
+darkest step; `creature_layers` keeps the numbers per frame under `pixel/glow_id/<clip>/<dir>/` (red low byte, green
+high byte), the map the game steps each crystal by. `runtime.glow` holds the flicker and the one real light
+(`characters/firnhauer/glow_preview.py` previews them before the integration).
+
 ## Mount readiness (decided 2026-10-27, pilot: the Firnhauer)
 
 Binding for every rideable kind (user 2026-10-27, `Documentation/plan/after-alpha.md` §1): a mount's clips are rendered once and the riding system (post-alpha) joins rider and saddle to them without a new render of the mount.

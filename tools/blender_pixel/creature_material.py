@@ -9,7 +9,7 @@ from __future__ import annotations
 import bpy
 import numpy as np
 
-from master_common import band_rgba, constant_ramp, hsv, srgb_to_linear
+from master_common import band_rgba, constant_ramp, hsv, loose_shells, shell_blue_over_red, srgb_to_linear
 
 LIGHT_MAX = 1.25  # ramp colours hold multiplier / LIGHT_MAX (a ramp stop cannot exceed 1)
 UV_EDGE_TOLERANCE = 0.05   # barycentric slack so glow texels along UV seams are not lost
@@ -82,6 +82,18 @@ def glow_mask(char: dict, body, px: np.ndarray) -> tuple[np.ndarray, dict]:
         stats[rule["name"]] = int(colour.sum())
         mask |= colour
     return mask, stats
+
+
+def inner_glow_ids(body, px: np.ndarray, blue_over_red: float) -> np.ndarray:
+    """Per vertex the number of its crystal (1, 2, ...; 0 on everything else) for a figure lit from inside
+    (character.json cplus "inner_glow"): every loose shell whose mean base colour has at least `blue_over_red`
+    blue over red is one crystal, so the post lights it as one and the game can step it on its own."""
+    shell = loose_shells(body.data)
+    ice = shell_blue_over_red(body.data, px, shell) >= blue_over_red
+    number = np.zeros(len(shell), dtype=np.int64)
+    glowing = np.unique(shell[ice[shell]])
+    number[glowing] = np.arange(1, len(glowing) + 1)
+    return number[shell]
 
 
 # ---------------------------------------------------------------- material

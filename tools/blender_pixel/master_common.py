@@ -204,6 +204,41 @@ def master_m_per_game_m(char: dict, profile: dict) -> float:
     return (profile["ortho_scale"] / profile["logical_width"]) / char["source_model"]["game_pixel_size"]
 
 
+def loose_shells(mesh) -> np.ndarray:
+    """Per vertex the index of its loose shell (connected by edges)."""
+    parent = np.arange(len(mesh.vertices))
+
+    def root(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    edges = np.empty(len(mesh.edges) * 2, dtype=np.int64)
+    mesh.edges.foreach_get("vertices", edges)
+    for a, b in edges.reshape(-1, 2):
+        ra, rb = root(int(a)), root(int(b))
+        if ra != rb:
+            parent[ra] = rb
+    return np.array([root(i) for i in range(len(parent))])
+
+
+def shell_blue_over_red(mesh, px: np.ndarray, shell: np.ndarray) -> np.ndarray:
+    """Per shell index the mean of blue minus red (sRGB 0-1) of the base texture `px` under its UVs."""
+    n = len(mesh.vertices)
+    h, w = px.shape[:2]
+    uv = np.empty(len(mesh.loops) * 2)
+    mesh.uv_layers.active.data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+    loop_vertex = np.empty(len(mesh.loops), dtype=np.int64)
+    mesh.loops.foreach_get("vertex_index", loop_vertex)
+    col = px[np.clip(((uv[:, 1] % 1.0) * h).astype(int), 0, h - 1),
+             np.clip(((uv[:, 0] % 1.0) * w).astype(int), 0, w - 1), :3]
+    loop_shell = shell[loop_vertex]
+    count = np.maximum(np.bincount(loop_shell, minlength=n), 1)
+    return (np.bincount(loop_shell, col[:, 2], n) - np.bincount(loop_shell, col[:, 0], n)) / count
+
+
 def inverse_distance_weights(co: np.ndarray, segments: dict[str, tuple], power: float) -> dict[str, np.ndarray]:
     """Per bone name the share of every point, 1 / distance to its segment (head, tail) ^ power, normalised
     over the given bones (the shares sum to 1 per point)."""

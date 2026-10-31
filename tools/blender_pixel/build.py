@@ -32,7 +32,7 @@ import sheets  # noqa: E402
 BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Blender")
 # raw folders of one render (blender_render_rig.render_character): frames, FX layer, their data passes,
 # the swim clips' frames with the water surface
-RAW_LAYERS = ("", "_fx", "_data", "_fx_data", "_above_water")
+RAW_LAYERS = ("", "_fx", "_data", "_fx_data", "_above_water", "_glowid")
 
 
 PROFILE_OVERRIDE: str | None = None  # set by --profile (e.g. duskroot_pixel_256 alternative)

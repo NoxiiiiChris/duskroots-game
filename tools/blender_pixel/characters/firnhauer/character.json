@@ -71,7 +71,8 @@
       "rider_motion": "pose classes from the seat data (user 2026-10-27, chosen over rider clips per gait and both): per mount frame the game picks one of a few riding poses rendered once per mount kind: 5 lean steps with the seat's pitch, 5 sway steps with its roll (both turned into the rider's own facing when it turns in the saddle) and 3 bob steps (stretched as the seat falls away, upright, sunk in as it rises); a step per 2.5 deg pitch, 0.75 deg roll and 0.3 cm rise (the finer steps were the user's call: 'genauso fein wie das Reittier'), the outermost steps 8 deg lean (+6 deg torso), 5 deg sway and a rounded back; the stand-in grips the crest ahead and leans over it",
       "order": "riding readiness and its proof first, then the keyed clips in the decisions' order, the calf's clips at the end"
     },
-    "sounds": "for the audio backlog only, nothing generated: footfalls by surface (heavy), trumpet, alarm call, calf squeak call, graze and chew, snow shower blow, scoop shove, stomp thud, shockwave crack, ice spikes breaking out, frost breath hiss, charge rumble, tusk impact, hurt, death, exhausted groan, lying-down thump, a quiet crystal shimmer, trunk helicopter whoosh"
+    "sounds": "for the audio backlog only, nothing generated: footfalls by surface (heavy), trumpet, alarm call, calf squeak call, graze and chew, snow shower blow, scoop shove, stomp thud, shockwave crack, ice spikes breaking out, frost breath hiss, charge rumble, tusk impact, hurt, death, exhausted groan, lying-down thump, a quiet crystal shimmer, trunk helicopter whoosh",
+    "glow_built": "user 2026-10-29 and 2026-10-31 on the mask test sheet: the crystals' and tusks' whole areas (over only the bright facets), but keeping their structure, as if the light shone from inside outward (over the flat energy band): each loose ice shell is one numbered crystal (328 on the adult; the small flecks in the fur glow along), the post takes a pixel's tone from the painted facet and the depth inside its crystal (cplus inner_glow), the game steps each crystal on its own every 200-300 ms from the glow_id map (chosen over per facet and a common pulse); one ice-blue light at the crest, calm about 3 m, threatening, charging and in the frost attacks about 5 m and clearly brighter (chosen over two lights and a light only in attacks)"
   },
   "mount": {
     "note": "mount readiness (user 2026-10-27, decisions.riding): every exported clip carries the seat anchor (seat_anchors.py, measured on the master) and every posted frame its depth image (mount_depth.py, from the data pass in creature_layers)",
@@ -304,7 +305,46 @@
       0.417,
       0.946,
       1.327
-    ]
+    ],
+    "inner_glow": {
+      "blue_over_red": 0.25,
+      "ramp": [
+        [
+          62,
+          118,
+          190
+        ],
+        [
+          92,
+          156,
+          222
+        ],
+        [
+          134,
+          198,
+          240
+        ],
+        [
+          182,
+          230,
+          250
+        ],
+        [
+          232,
+          250,
+          255
+        ]
+      ],
+      "luma": [
+        120,
+        175
+      ],
+      "heart": [
+        2,
+        5
+      ],
+      "note": "the crystals and tusks lit from inside (user 2026-10-31: whole areas, keeping their structure): ice shells (blue over red), a step of the ramp from the painted facet's luma and from the depth inside the crystal in px"
+    }
   },
   "rig_setup": {
     "scheme": "meshy",
@@ -10982,7 +11022,44 @@
       "fast_left": "turn_fast_left",
       "fast_right": "turn_fast_right"
     },
-    "foot_planted_m": 0.001
+    "foot_planted_m": 0.001,
+    "glow": {
+      "note": "the real light and the stepped flicker (user 2026-10-25, 2026-10-29; the game reads it at the integration): each crystal of the glow_id map steps on its own every flicker_ms; while a clip of threat_clips (fnmatch) plays the crystals and the light run at threat strength",
+      "colour": [
+        150,
+        225,
+        255
+      ],
+      "flicker_ms": [
+        200,
+        300
+      ],
+      "calm_gains": [
+        0.88,
+        1.0,
+        1.12
+      ],
+      "threat_gains": [
+        1.1,
+        1.25,
+        1.4
+      ],
+      "threat_clips": [
+        "trumpet*",
+        "charge*",
+        "*_to_charge_*",
+        "frost_breath*",
+        "ice_spikes"
+      ],
+      "light": {
+        "at": "crest",
+        "height_m": 3.2,
+        "calm_range_m": 3.0,
+        "threat_range_m": 5.0,
+        "calm_energy": 0.8,
+        "threat_energy": 1.6
+      }
+    }
   },
   "fx_anchors": {
     "stomp": {

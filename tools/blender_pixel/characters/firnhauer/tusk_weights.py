@@ -13,23 +13,7 @@ import numpy as np
 import master_common
 
 
-def _shells(mesh) -> np.ndarray:
-    """Per vertex the index of its loose shell (connected by edges)."""
-    parent = np.arange(len(mesh.vertices))
-
-    def root(i: int) -> int:
-        while parent[i] != i:
-            parent[i] = parent[parent[i]]
-            i = parent[i]
-        return i
-
-    edges = np.empty(len(mesh.edges) * 2, dtype=np.int64)
-    mesh.edges.foreach_get("vertices", edges)
-    for a, b in edges.reshape(-1, 2):
-        ra, rb = root(int(a)), root(int(b))
-        if ra != rb:
-            parent[ra] = rb
-    return np.array([root(i) for i in range(len(parent))])
+_shells = master_common.loose_shells
 
 
 def _base_image(body):
@@ -46,19 +30,9 @@ def tusk_vertices(char: dict, body) -> list[int]:
     mesh = body.data
     n = len(mesh.vertices)
     img = _base_image(body)
-    w, h = img.size
     px = master_common.image_pixels(img)
-    uv = np.empty(len(mesh.loops) * 2)
-    mesh.uv_layers.active.data.foreach_get("uv", uv)
-    uv = uv.reshape(-1, 2)
-    loop_vertex = np.empty(len(mesh.loops), dtype=np.int64)
-    mesh.loops.foreach_get("vertex_index", loop_vertex)
-    col = px[np.clip(((uv[:, 1] % 1.0) * h).astype(int), 0, h - 1),
-             np.clip(((uv[:, 0] % 1.0) * w).astype(int), 0, w - 1), :3]
     shell = _shells(mesh)
-    loop_shell = shell[loop_vertex]
-    count = np.maximum(np.bincount(loop_shell, minlength=n), 1)
-    ice = (np.bincount(loop_shell, col[:, 2], n) - np.bincount(loop_shell, col[:, 0], n)) / count
+    ice = master_common.shell_blue_over_red(mesh, px, shell)
     co = np.empty(n * 3)
     mesh.vertices.foreach_get("co", co)
     co = co.reshape(-1, 3)

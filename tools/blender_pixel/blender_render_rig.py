@@ -26,6 +26,10 @@ DATA_MATERIAL = "DUSKROOT_PASS_data"
 DATA_LIGHT_SPAN = 1.25     # key + rim light on the toon albedo reach ~1.16
 DATA_DEPTH_SPAN_M = 24.0   # camera distance -/+ 12 m: the FX canvas sees ground from ~7 m before to ~11 m behind
 BYTE = 255.0
+GLOW_ID_SUFFIX = "_glowid"    # raw layer: which crystal each pixel shows (a figure lit from inside)
+GLOW_ID_ATTR = "glow_id"      # the body mesh's crystal numbers (creature_material.inner_glow_ids)
+GLOW_ID_MATERIAL = "DUSKROOT_PASS_glow_id"
+GLOW_ID_BASE = 256.0          # a number's low byte goes to red, the high byte to green
 
 
 def load_profile(name: str = "duskroot_pixel") -> dict:
@@ -170,6 +174,38 @@ def render_data(scene, profile: dict, path: Path) -> Path:
         vl.material_override, scene.view_settings.view_transform = saved
 
 
+def glow_id_material() -> bpy.types.Material:
+    """The crystal number pass override: R = number % 256, G = number // 256, B = 1 on a numbered crystal
+    (the mesh's GLOW_ID_ATTR, creature_material.inner_glow_ids)."""
+    mat = bpy.data.materials.get(GLOW_ID_MATERIAL)
+    if mat:
+        return mat
+    from master_common import emission_override, math_node
+    mat, nt, emit = emission_override(GLOW_ID_MATERIAL)
+    attr = nt.nodes.new("ShaderNodeAttribute")
+    attr.attribute_name = GLOW_ID_ATTR
+    number = attr.outputs["Fac"]
+    rgb = nt.nodes.new("ShaderNodeCombineColor")
+    for i, sock in enumerate((math_node(nt, "DIVIDE", math_node(nt, "MODULO", number, GLOW_ID_BASE), BYTE),
+                              math_node(nt, "DIVIDE", math_node(nt, "FLOOR", math_node(nt, "DIVIDE", number, GLOW_ID_BASE)), BYTE),
+                              math_node(nt, "GREATER_THAN", number, 0.5))):
+        nt.links.new(sock, rgb.inputs[i])
+    nt.links.new(rgb.outputs["Color"], emit.inputs["Color"])
+    return mat
+
+
+def render_glow_ids(scene, path: Path) -> Path:
+    """The crystal number pass of the current frame (see glow_id_material), the Raw view transform."""
+    vl = bpy.context.view_layer
+    saved = (vl.material_override, scene.view_settings.view_transform)
+    vl.material_override = glow_id_material()
+    scene.view_settings.view_transform = "Raw"
+    try:
+        return render_raw(scene, path)
+    finally:
+        vl.material_override, scene.view_settings.view_transform = saved
+
+
 def flat_light(scene) -> float:
     """The toon light input of an unshadowed face looking straight up (the flat ground): the C+ base-tone
     reference. A diffuse face of albedo a under a white sun of strength E reads a * E / pi times the cosine."""
@@ -242,13 +278,17 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
     parts = {layer: [bpy.data.objects[o] for o in entry["objects"]] for layer, entry in char.get("layers", {}).items()}
     layered = [obj for objs in parts.values() for obj in objs]
     # layer suffix -> {direction: paths}
-    layers = {"": {}, "_fx": {}, DATA_SUFFIX: {}, f"_fx{DATA_SUFFIX}": {}, ABOVE_WATER_SUFFIX: {},
+    layers = {"": {}, "_fx": {}, DATA_SUFFIX: {}, f"_fx{DATA_SUFFIX}": {}, ABOVE_WATER_SUFFIX: {}, GLOW_ID_SUFFIX: {},
               **{f"_{layer}{tail}": {} for layer in parts for tail in ("", DATA_SUFFIX)}}
+    # a figure lit from inside (creature_material.inner_glow_ids): which crystal each pixel shows
+    numbered = any(GLOW_ID_ATTR in o.data.attributes for o in bpy.data.collections[f"{char['prefix']}_GEO"].all_objects
+                   if o.type == "MESH") if f"{char['prefix']}_GEO" in bpy.data.collections else False
 
     def render_layer(suffix: str, direction: str, i: int) -> None:
         tok = profile["direction_file_tokens"][direction]
         path = out_dir / f"{name}{suffix}" / tok / f"{character}_{name}{suffix}_{tok}_{i:03d}.png"
-        render = render_data(scene, profile, path) if suffix.endswith(DATA_SUFFIX) else render_raw(scene, path)
+        render = (render_data(scene, profile, path) if suffix.endswith(DATA_SUFFIX) else
+                  render_glow_ids(scene, path) if suffix == GLOW_ID_SUFFIX else render_raw(scene, path))
         layers[suffix].setdefault(direction, []).append(str(render))
 
     for d in directions:
@@ -260,6 +300,8 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
                 _show(layered, False)
                 for suffix in ("", DATA_SUFFIX) if data else ("",):
                     render_layer(suffix, d, i)
+                if numbered:
+                    render_layer(GLOW_ID_SUFFIX, d, i)
                 _show(layered, True)
                 for layer, objs in parts.items():
                     with held_out(char, objs):
@@ -298,6 +340,8 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
                 result["fx"]["data"] = layers[f"_fx{DATA_SUFFIX}"]
     if water:
         result["above_water"] = layers[ABOVE_WATER_SUFFIX]
+    if layers[GLOW_ID_SUFFIX]:
+        result["glow_ids"] = layers[GLOW_ID_SUFFIX]
     return result
 
 
