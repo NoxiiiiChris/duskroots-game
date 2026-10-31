@@ -8,6 +8,10 @@ open details are asked, not decided.
 
 ## 5. Resources: matter memory (no inventory)
 
+**Superseded for carrying by [inventory.md](inventory.md) (A4.81, user
+2026-10-31):** slots, stacks and made parts replace the uncapped amounts below.
+Knowledge, discovery, recipes, sources and rates still hold.
+
 - **No items, no slots, no carried objects** (not even keys/story items).
 - **Matter memory:** breaking a material for the first time teaches it to the
   tool; afterwards its **amounts are stored in the tool** without a cap

@@ -12,6 +12,7 @@ Proposed from a code inventory plus genre research (Terraria block swap and
 ruler, Enshrouded/Valheim crafting from nearby chests, Core Keeper map
 markers, accessibility practice) and chosen by the user. Fitted to the
 no-inventory design (§5): nothing here brings back items, slots or stacks.
+That premise is superseded by [inventory.md](inventory.md) (A4.81, user 2026-10-31).
 Details are asked when an item is built (§13.15).
 
 | Feature | What | Phase |

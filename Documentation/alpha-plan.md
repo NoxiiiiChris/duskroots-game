@@ -190,22 +190,23 @@ No longer a phase of its own: the caves are part 4 of A4.8.
 
 ### A4.81 Inventory (next)
 
-Slots instead of the matter list: an inventory with crafted parts, a hotbar of combinations that replaces the band in Bauen, chests as slot containers, on a new world version (user decisions 2026-10-27). The design comes first: godot-grill rounds and a clickable concept.
+Slots instead of the matter list: 24 slots with made parts, a hotbar of 8 references that replaces the band in Bauen, chests of 24 slots, translucent glass with a bronze thread, on a new world version (user decisions 2026-10-27 and 2026-10-31; plan/inventory.md). The concept is released; the build (I1 to I6) is next.
 
 Parts:
 
-- P0 Clean-up first (user 2026-10-29: its own package before A4.82): presentation/app.gd (1003 lines) split by responsibility, after a usage check, with the affected tests.
-- I0 Design: godot-grill rounds and a clickable concept in tools/ui_concepts/inventory/; a decision record that supersedes resources.md §5, qol.md:14 and base-and-housing.md:41; plan/inventory.md.
-- I1 Data: an item registry (MaterialRegistry's materials plus crafted kinds); the inventory state owned by the authority (typed, serialisable, add returns the leftover, one change signal per operation); save schema 11 and a new world version as separate gates, old worlds listed and never written; MatterMemory keeps the knowledge, amounts move to slots.
-- I2 Intents through IntentGate: move, split, merge, craft; placing takes from the hotbar slot; break and scoop fill stacks; chest transfer; slot identity, multi-source payment and atomic rollback replace the amount-only settlement (world_undo.gd, structure_supply.gd).
-- I3 UI: the inventory screen on ArtefactPanel with the chest grid's drawing; the hotbar replaces the band in Bauen (the wheel keeps the modes); crafting from the fusion panel.
-- I4 Chests: codec v4 slot containers; StructureSupply over stacks.
-- I5 Old ways out after a usage check: the matter list, the catalogue band's entries, the separate fusion screen, pipette, wheel persistence, refunds, drops and echoes moved to items; tests.
+- P0 done (2026-10-31, commit 8d75fe27c): presentation/app.gd split by responsibility (1012 to 400 lines): AppWorldLoad, AppCamera, AppAtmosphere, AppUi, AppInput; behaviour unchanged.
+- I0 done (2026-10-31): godot-grill rounds, clickable concept tools/ui_concepts/inventory/ v4 released by the user, Codex sheets N1 and N2, the decision record and build plan plan/inventory.md, which supersedes resources.md §5, qol.md and the chest row of base-and-housing.md.
+- I1 Data: ItemRegistry over MaterialRegistry and BuildCatalogue; Inventory owned by the authority (typed, serialisable, add returns the leftover, one change signal per operation); STATE_SCHEMA 11 and GENERATOR_VERSION 7 as separate gates, old worlds listed and never written; MatterMemory keeps the knowledge, amounts move to slots.
+- I2 Intents through IntentGate: move, split, merge, sort, store matching, chest transfer, hotbar set, craft, fuse, give; payment from the bag, then the plot's chests, on copies and atomic (replaces the settlement of world_undo.gd, structure_supply.gd); breaking returns the part; overflow to the found pile.
+- I3 UI: InventoryScreen on ArtefactPanel, InventoryGlass (BackBufferCopy, 8-pixel mosaic read under the panel, opacity setting), rims through inventory_parts.py after the user's in-game review; the hotbar replaces the band in Bauen, keys I and 1 to 8.
+- I4 Chests and piles: codec v4 slot containers, echo and found pile as stack lists; StructureSupply over stacks.
+- I5 Old ways out after a usage check: the matter list, the band's entries, the separate fusion screen, the chest's matter strip, wheel persistence of the band, amount refunds; tests.
 - I6 Phase end: docs, audio check, merge on the user's word.
 
 Decisions:
 
 - User 2026-10-27 (AskUserQuestion): a slot inventory with crafted parts, a hotbar of combinations, a new world version.
+- User 2026-10-31 (AskUserQuestion, plan/inventory.md §1): 24 slots and hotbar 8, stacks 999/99/20, hotbar places are references and count only in Bauen, raw material builds blocks and strokes, crafting anywhere at today's costs, a made part comes back whole, found pile when full, 10 % per stack at death, chests of 24 slots paying after the bag, per player, a special section for keys, one screen with translucent pixelated glass at 38 % as a setting and the bronze thread.
 
 Exit criteria:
 

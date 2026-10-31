@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1312">
+<title>Duskroot · Inventar (Konzept v4)</title>
+<link rel="stylesheet" href="inventory.css">
+</head>
+<body data-ground="grass" data-frost="on">
+<header>
+  <h1>Inventar · Konzept v4</h1>
+  <button id="open-inv"><kbd>I</kbd> Inventar</button>
+  <button id="reset">zurücksetzen</button>
+  <span class="control">Glas <button data-set="frost" data-value="on" class="on">verpixelt</button><button data-set="frost" data-value="off">klar</button></span>
+  <span class="control">Grund <button data-set="ground" data-value="grass" class="on">Gras</button><button data-set="ground" data-value="desert">Wüste</button><button data-set="ground" data-value="snow">Schnee</button></span>
+  <label class="control">Deckkraft <input type="range" id="opacity" min="10" max="85" value="38"> <span id="opacity-value">38 %</span></label>
+  <p class="keys"><kbd>1</kbd>–<kbd>8</kbd> Hotbar · <kbd>Mausrad</kbd> blättern · <kbd>Klick</kbd> Stapel nehmen und legen · <kbd>Rechts</kbd> Hälfte oder eins · <kbd>Umschalt</kbd> zur Truhe · <kbd>E</kbd> Truhe · <kbd>Esc</kbd> schließen</p>
+</header>
+<main>
+  <div id="screen">
+    <div id="hud-hotbar"></div>
+    <div id="world-note" class="txt"></div>
+    <div id="toast"></div>
+    <div id="panel" hidden>
+      <div id="glass"></div>
+      <div id="frame"></div>
+      <section id="left">
+        <div class="line">
+          <span class="txt title">Inventar</span>
+          <span class="spacer"></span>
+          <button class="word" id="sort">Sortieren</button>
+        </div>
+        <div id="bag" class="grid"></div>
+        <div id="panel-hotbar"></div>
+      </section>
+      <section id="right">
+        <div class="line" id="tabs">
+          <button class="medal" data-tab="craft" data-name="Herstellen"></button>
+          <button class="medal" data-tab="special" data-name="Besonderes"></button>
+          <button class="medal" data-tab="chest" data-name="Truhe" id="chest-tab" hidden></button>
+          <span class="txt title" id="tab-name"></span>
+          <span class="spacer"></span>
+          <span id="tab-tools"></span>
+        </div>
+        <div id="tab-body"></div>
+      </section>
+      <div id="caption" class="txt"></div>
+    </div>
+    <div id="hand"></div>
+  </div>
+  <div id="sim">
+    <section>
+      <h2>Bauen</h2>
+      <div class="row"><button data-sim="place">Setzen (aktiver Platz)</button><button data-sim="stroke">Lasso-Strich, 40 Einheiten</button></div>
+      <div class="row"><button data-sim="pick-stair">Pick-Block: Stein · Treppe</button><button data-sim="pick-door">Pick-Block: Tür</button><button data-sim="pick-unknown">Pick-Block: unbekanntes Material</button></div>
+      <label class="check"><input type="checkbox" id="on-plot" checked> auf dem eigenen Grundstück (Truhe zahlt mit)</label>
+    </section>
+    <section>
+      <h2>Abbauen</h2>
+      <div class="row"><button data-sim="break-stair">Treppe ganz abbauen</button><button data-sim="break-carved">Angeschnittene Treppe</button><button data-sim="break-door">Tür abbauen</button></div>
+      <div class="row"><button data-sim="dig">Lasso graben: 400 Erde</button><button data-sim="tree">Baum: 12 Holz</button><button data-sim="undo">Ctrl+Z: 30 Stein zurück</button></div>
+    </section>
+    <section>
+      <h2>Welt</h2>
+      <div class="row"><button data-sim="loot">Beute: 5 Kupfer</button><button data-sim="fish">Fisch: Gräte + Schuppe</button><button data-sim="key">Fund: Ruinenschlüssel</button></div>
+      <div class="row"><button data-sim="chest">Truhe öffnen (E)</button><button data-sim="death">Sterben</button><button data-sim="day">1 Spieltag vergeht</button></div>
+      <div class="row" id="piles"></div>
+    </section>
+    <section id="log-box"><h2>Was geschah</h2><ol id="log"></ol></section>
+  </div>
+  <div class="notes">
+    <h2>Woraus das besteht</h2>
+    <ul>
+      <li><b>Bronzefaden von Codex</b> (Sheet N2, deine Wahl, noch nicht freigegeben), danach Pixel-Nacharbeit: Fadenprofil und Töne aus dem Sheet, Nieten und Rauten neu auf ganzen Texeln. Das Glas selbst ist nicht gezeichnet: Das Spiel legt es als Tönung in Deckkraftstufen darunter. Sockel und Icons sind die freigegebenen, die Szene ist eine echte Spielaufnahme.</li>
+      <li><b>Drei Lagen statt einer Platte:</b> Glas 38 %, leeres Fach 20 % dazu, volles Fach 50 % dazu. So bleibt die Welt sichtbar, und die Dichte sitzt nur dort, wo gelesen wird. Kein Raster, kein Dither.</li>
+      <li><b>Verpixeltes Glas:</b> Hinter dem Panel liegt die Welt als 8-Pixel-Mosaik. Das beruhigt den Grund, ohne weich zu werden. Im Spiel wäre das ein Screen-Read nur unter dem Panel (Godot: BackBufferCopy, hint_screen_texture), keine Bildschirmfilter-Überlagerung.</li>
+      <li><b>Lesbarkeit gerechnet:</b> Für 4,5:1 ohne Kontur bräuchte reine Tönung auf Schnee 71 %, auf Wüste 67 %, auf hellem Gras 55 %. Deshalb tragen alle Texte die dunkle Spielkontur (dann kommt der Kontrast von der Kontur), und die Deckkraft wird eine Einstellung für den Spieler.</li>
+      <li><b>Prüfen:</b> oben auf Schnee stellen und den Regler ziehen.</li>
+    </ul>
+    <h2>Entschieden in den Fragerunden (2026-10-31)</h2>
+    <ul>
+      <li><b>24 Slots (8 × 3), Hotbar 8</b> auf den Tasten 1–8, fest in der Alpha. Stapel: Rohstoffe 999, Formen 99, Teile und Möbel 20.</li>
+      <li><b>Hotbar sind Verweise:</b> Sie zeigt die Summe und bleibt bei 0 stehen. Sie gilt nur in Bauen. Graben ist ein fester Platz davor.</li>
+      <li><b>Rohstoff baut Blöcke und Lasso-Striche;</b> Formen, Teile und Möbel werden hergestellt, zu den heutigen Kosten, überall im Inventar. Passt das Ergebnis nicht: rot abgelehnt, nichts verbraucht.</li>
+      <li><b>Abbau</b> gibt das Teil selbst zurück; eine angeschnittene Form gibt ihren Rest als Rohstoff.</li>
+      <li><b>Voll:</b> Der Rest landet im Fundhaufen (wie das Echo: jeder darf nehmen, zerfällt nach 1 Spieltag). <b>Tod:</b> 10 % je Stapel, abgerundet, ins Echo.</li>
+      <li><b>Truhe:</b> 24 Slots im selben Raster. Bauen und Herstellen zahlen auf dem eigenen Grundstück erst aus dem Inventar, dann aus der Truhe.</li>
+      <li><b>Besonderes:</b> eigener Bereich für Schlüssel und Story-Gegenstände, kostet keinen Slot, geht nie verloren.</li>
+    </ul>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="model.js"></script>
+<script src="inventory.js"></script>
+</body>
+</html>
