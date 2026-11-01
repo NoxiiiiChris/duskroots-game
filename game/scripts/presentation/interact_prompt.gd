@@ -9,6 +9,9 @@ extends Node3D
 ## It moves on the world's beat (user 2026-10-14): it pops in when it
 ## appears, bobs a texel and is pressed now and then (a texel below its rest,
 ## darker), in whole texels of a whole number of screen pixels each.
+## The key shows alone, without a speech bubble: the things and animals it
+## stands over do not speak (user 2026-10-26, which took back the bubble of
+## 2026-10-24; Documentation/plan/speech-bubbles.md §4).
 
 const ACTION := "interact"
 ## World metres per texel of the icon (user 2026-10-14: 1.4 times the old
@@ -92,6 +95,10 @@ static func pressed(beat: int) -> bool:
 ## Texels it stands over its rest on `beat` (under it while pressed).
 static func lift(beat: int) -> int:
 	if pressed(beat): return -PRESS_DEPTH
+	return bob(beat)
+
+## Texels its bob lifts it on `beat`, pressed or not (speech bubbles bob alike).
+static func bob(beat: int) -> int:
 	@warning_ignore("integer_division")
 	return BOB_TEXELS if posmod(beat/BOB_BEATS,2)==0 else 0
 
@@ -123,14 +130,14 @@ func place(beat: int, pixels_per_metre: float) -> void:
 
 func _process(_delta: float) -> void:
 	if not is_visible_in_tree(): return
-	place(beat_now(),DamageNumbers.pixels_per_metre(get_viewport()))
 	var input := input_on(HintLine.device)
 	# A device without a binding keeps showing the other one's.
 	if input.is_empty(): input = input_on(HintLine.DEVICE_PAD if HintLine.device==HintLine.DEVICE_KEYBOARD else HintLine.DEVICE_KEYBOARD)
 	var key := "%s|%s" % [input,InputIcons.connected_pad() if input.begins_with("joy_") else ""]
-	if key==_shown: return
-	_shown = key
-	show_input(input)
+	if key!=_shown:
+		_shown = key
+		show_input(input)
+	place(beat_now(),DamageNumbers.pixels_per_metre(get_viewport()))
 
 ## Shows `input` as its icon, or as its settings label where it has none.
 func show_input(input: String) -> void:

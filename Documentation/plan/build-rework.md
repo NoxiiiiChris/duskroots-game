@@ -8,8 +8,9 @@ built ("Nur Vorarbeiten ohne Code"). The binding decisions are the user's of
 [base-and-housing.md §7.3](base-and-housing.md)) appears here only where part
 8 must leave room for it. Packages 1 to 5c and 7 are built (2026-10-20 to
 2026-10-24 on `feature/a48-build-rework`, §3) and in `main` since 2026-10-24;
-package 6 follows on a branch from `main` once spells v1 and the ults are in
-it.
+package 6 (the band, placing, breaking, the previews) and 4b (the break's
+terrain op) are built on the same branch (2026-10-25/26, §3) and in `main`
+since 2026-10-26 (`d5f6b2560`).
 
 Labels: **READ** (from the code at `fbbc63d3a`, with anchors under
 `game/scripts/`), **PROPOSED** (this design), **DECIDED** (the user's answers
@@ -160,8 +161,9 @@ lines and `terrain_edit_authority.gd` 478.
 §2.9) and was split before the merge into `main` (user 2026-10-24): its edit
 intents and the reload of the saved edits went into `WorldEditing` (static
 functions over the world; the public entry points stay as one-line
-delegates), 552 lines. `rift_tool.gd` and `mode_wheel_hud.gd` are split with
-package 6.
+delegates), 552 lines. `rift_tool.gd` and `mode_wheel_hud.gd` were split
+with package 6 (step 1, `9b94fe9ca`: `RiftToolInput`, `ModeWheelDiscs`,
+`ModeWheelTexts`); after 6d they have 526 and 520 lines.
 
 ## 2. The design (PROPOSED)
 
@@ -180,6 +182,18 @@ hollow's faces become targets under a tunnel roof. A pure helper split out of
 `RiftToolAim` computes it; the authority re-derives what the anchor implies
 (final cells, shape and direction, rock above, protection, staleness, reach,
 support, occupants, costs) and never trusts the client's result.
+
+BUILT (package 6a, `4da5f5131`): `FaceAnchor`, pure data over a `BuildSpace`.
+Its owner comes from the collider (ground, a plate, a piece by the `PIECES`
+layer; an echo without collider by the old 3 x 3 rule). A top places on it
+and breaks `[top - 2, top)`, a ceiling hangs a block under it, a side face
+places beside it at its band. A face whose air side lies in its own column (a
+stair's riser, a slope) is that cell's top. The ground's collision follows
+contours, so a ground hit takes its column's run within `CONTOUR_SLACK` (two
+steps) or gives no anchor (Codex 2026-10-25). `RiftToolAim` adds the cliff
+layer in Bauen and a hollow's faces under a tunnel roof. A face met from
+behind is read from the ray's side (`RiftToolAim.facing`, 2026-10-26): cave
+and hollow wall collision is wound toward the rock.
 
 ### 2.2 The catalogue
 
@@ -202,6 +216,18 @@ the entries add no assets, run headless and load nothing in play; Resources
 are kept for the kit's pieces, which carry meshes. Rejected: Resource files for
 the block entries (they would copy `MaterialRegistry` and add loads) and JSON
 (no types).
+
+BUILT (package 6a, `4da5f5131`): `BuildCatalogue` as designed, with each
+entry's form (thickness and shape), material, piece, name, disc and cell
+cost. Furniture stays in the band off the own plot, dimmed, and a turn passes
+over it. The plate and the gable and hip roofs left the band, and the
+material swap went with the templates: the structure op `swap`, the terrain
+op `swap` (4b) and their matter. The shapes are in the band from the start,
+and drawing no longer discovers them (user 2026-10-25). A shape remnant find
+gives a matter cache instead, and the learned shapes stay in the save,
+unread. The shapes' own discs (`shape_half`, `shape_stair`, `shape_slope`,
+sheet W8, icons v7) replaced the stand-ins on 2026-10-26 (ability-icons.md
+§9).
 
 ### 2.3 Records
 
@@ -252,6 +278,16 @@ which buys nothing once a new material locks older builds out anyway.
 - Cost: one unit of the material per step and column, as plates today (a
   block costs two).
 
+BUILT (package 4, `34bd5abce`: plates in air and support through the
+occupancy query; package 6a, `4da5f5131`: the gesture). A left click places
+the entry on the aimed face. A held drag paints a row at the start band
+(`RiftToolStroke.row_cells`): one plates intent with every cell, one undo
+step. A stair step or a slope rises away from the figure along the dominant
+axis (`FaceAnchor.away`), on a single cell and along a row. Pieces and
+furniture stand on the floor under the air cell, which the authority finds;
+the preview asks the same. Stairs and a ladder with nothing to reach are
+refused as `no_landing`, with no rise as a fallback (user 2026-10-25).
+
 ### 2.5 Breaking
 
 A held right click breaks the anchor under the cursor, a drag every anchor it
@@ -275,7 +311,8 @@ change (Codex 2026-10-18, 15).
   `ROOF` over it, as Graben's break-through does.
 - **Water**: a band under lake or stream water is not broken; the click scoops
   the water as Dissolve does today and the bed stays (A3 rule), so water stays
-  a material the player can gather.
+  a material the player can gather. SUPERSEDED by package 8 (user 2026-10-27):
+  a right click breaks the bed under water too, Shift + right click scoops.
 - **A natural side band below the top** (a niche): a hollow span `[low, high)`
   through a new hollow key with an explicit floor and ceiling instead of
   `floor + HEIGHT` (`terrain_hollow_ops.gd:60`, schema
@@ -297,6 +334,63 @@ change (Codex 2026-10-18, 15).
   package 4 tests a niche beside, over and under a corridor and next to a
   body's feet (`TunnelDepth` follows only the first overlapping neighbour
   span, `world/tunnel_depth.gd:30, 45`; Codex 2026-10-18, 6).
+
+BUILT (6a `4da5f5131`, 4b `9cc17ce54`, 6b `135c0fb33`):
+
+- A held right click (the pad's LT, once per pull) breaks the aimed face
+  (`RiftToolBreak.plan`). An echo or a piece is removed and refunded, a
+  plate's band is cut (structure `cut` in `[low, high)`, the plate split) and
+  the ground goes through the terrain op `break`.
+- The terrain op `break` (4b, `TerrainHollowOps`) takes one band `[x, z, low,
+  high]` per column by the hollow's rule. A band under the top is a niche or
+  deepens a hollow. A band reaching the top takes it: the top falls to the
+  band's low step, a roof left thinner than `ROOF` breaks through, and the
+  props on a broken top go with it. Under lake or stream water the bed stays
+  and the band scoops the water (A3). The removed volume is charged and
+  yielded, capped in a cave, and the span limit is checked on what the
+  break-through leaves (Codex).
+- Locks by interval (4b): a break keeps plot protection and every floor a
+  solid piece stands on (`TerrainHollowOps.takes_floor`). A `set` cut asks
+  the same instead of the whole column's lock, so the ground over a tunnel
+  that holds a chest may be lowered. Raising and levelling keep the column's
+  lock.
+- A right drag (6b) breaks a row at the start band (`RiftTool.break_path`,
+  `RiftToolBreak.plan_row`). Every column with a plate in the band joins one
+  structure `cut` and every column with ground one terrain `break`; pieces
+  and echoes go only by a single click. It is one undo step, and a row speaks
+  one refusal. SUPERSEDED by the hold of package 8 (the row drag is gone).
+- One water solve per gesture (6b): `TerrainEditAuthority.hold_flow` and
+  `release_flow` (through `WorldEditing.hold_water` and `release_water`) keep
+  the flow's columns while both parts are submitted and solve them once
+  afterwards.
+
+BUILT, package 8 "build feel" (user 2026-10-27, look and play test approved
+2026-10-29; `ecd3b4241` to `07a74a5fc`):
+
+- Faces by the normal (`FaceAnchor`, H1): a hit on a natural wall takes the
+  rock column round it with air toward the ray, so building and breaking into
+  cliff walls works as on blocks; a diagonal corner beside an open side and a
+  hit on a column's edge anchor too (look sweep 2026-10-27).
+- The projection (H2, `BuildProjection`, `dr_world_build_projection.gdshader`):
+  the aimed face's square on its own plane, teal, amber or red, rebuilt from
+  the depth texture and hidden only by what stands nearer outside the face's
+  own cells; on a wall exactly as on a block (user 2026-10-27). The ghost is
+  drawn without a depth test, hidden outside each cell's own space, its gold
+  rim seen through rock; the crystal stands upright before the face.
+- Read-only checks (H3, `StructureAuthority.check`, `TerrainEditAuthority.check`)
+  give the preview its verdict; red only for refusals. The reasons' glyphs wait
+  for icon art (v9).
+- Hold (H4, `RiftToolHold`): a held right click breaks on and on, every cell
+  the aim moves onto, at most one each 0.18 s, waiting while the aimed chunk
+  is rebuilt (`WorldEditing.settling`); one undo step (`WorldUndo` gesture)
+  and one water solve. Only the first accepted cell confirms with the tool's
+  cue, the rest sound with their own break (user 2026-10-29).
+- Under water (H5): a right click breaks the bed, Shift + right click (pad
+  LB + LT) scoops (terrain op `scoop`, `TerrainScoop`: the water above the
+  aimed cell's waterline, a tunnel ceiling's water from the air cell below it,
+  open ponds too).
+- Hot path (H6): the aim reuses its query and caches the anchor by the exact
+  hit; previews compare fields (`RiftToolSeen`) instead of building keys.
 
 ### 2.6 One occupancy query and one prospective check
 
@@ -507,6 +601,19 @@ button does; a stroke is press, aim polled while held, release. Rejected:
 raw mouse button checks per mode and a second action bound to the same
 button, which could consume one press twice.
 
+BUILT (package 6 step 1, `9b94fe9ca`: the splits `RiftToolInput`,
+`ModeWheelDiscs` and `ModeWheelTexts`, no behaviour change; package 6a,
+`4da5f5131`, which took in the planned 6c). Bauen holds the band
+(`ModeWheel.BAND`, filled by `RiftToolWheel` from the catalogue). The
+second button is the action `tool_second`: right mouse, or the pad's LT once
+per pull (`RiftToolInput.hold` heals a held state that missed its release).
+It breaks in Bauen, switches the layer in Magie and is left free in Kampf. The
+pad switches the mode on d-pad up and the layer on d-pad down; LB + d-pad up
+and down set Graben's width and slope only. `tool_style`, `tool_level_lock`
+and `tool_whole` are gone with their keys. The middle button picks into the
+band (`RiftToolPick`): a piece or furniture its entry and rotation, a plate
+its block or shape, the ground the block of its material.
+
 ### 2.11 Previews and the HUD
 
 - The ghost shows the block or the row on the aimed face; a break outlines
@@ -517,6 +624,26 @@ button, which could consume one press twice.
   `CutawayPieces`.
 - Little text: the status line shows cost and stock only (§4.2, row "Status
   and cost").
+
+BUILT (6a `4da5f5131`: the HUD; 6d `49624d521`: the ghosts). The HUD reads
+the band. Bauen has no layer chain, no height gauge and no stroke height, and
+while placing it shows cost and stock and the keys that drop a row. The ghost
+shaders `dr_world_ghost` (depth-tested) and `dr_world_ghost_through` (drawn
+through the ground) on `dr_world_ghost.gdshaderinc` replace the
+StandardMaterial3D ghosts in their vertex colour and alpha. They are cut per
+fragment by `cutaway_discards`, as the structures are, and draw the block,
+row, piece and break ghosts, Graben's track, the grid and the reach ring.
+`RenderWarmup` draws them ahead (performance.md section 8, rule 1), and the
+two "rift ghost" entries left `GeneratedLooks` (rule 2). A stair step's and
+a slope's ghost shows its shape (`PlateLook`'s stair boxes and slope faces),
+rising away from the figure. A break outlines the band in every column the
+plan takes. Review: `capture_build_looks.gd --stage=tool` (block, shapes,
+row, break, break row, Graben on the surface) and `--stage=cave_tool`
+(Graben in a cave corridor) in `artifacts/build_rework/`, and
+`capture_mode_wheel.gd` for the band in the HUD; both approved by the user
+on 2026-10-26 ("passt so"). In tall grass a ghost stays faint, because it is
+depth-tested behind the grass cover, and Graben's preview in a cave corridor
+hides behind the near wall; the user kept both as they are.
 
 ### 2.12 What is built already
 
@@ -620,11 +747,12 @@ records next to their presentation (Codex 2026-10-18, 17).
 
 Then the docs in one pass and the phase end's audio check.
 
-BUILT on `feature/a48-build-rework` and in `main` since 2026-10-24, each with
-its tests in the suite and a Codex gate pass unless named (the user's order of 2026-10-23: 7 before 6, and
-6 only once `feature/spells-v1` and `feature/spells-ults` are in `main`, since
-both change `rift_tool.gd`, `rift_tool_wheel.gd`, `mode_wheel.gd` and
-`mode_wheel_hud.gd`):
+BUILT on `feature/a48-build-rework`, each with its tests in the suite and a
+Codex gate pass unless named; up to package 7 in `main` since 2026-10-24,
+package 6 and 4b built 2026-10-25/26 and in `main` since 2026-10-26 (`d5f6b2560`) (the user's order of
+2026-10-23: 7 before 6, and 6 only once `feature/spells-v1` and
+`feature/spells-ults` are in `main`, since both change `rift_tool.gd`,
+`rift_tool_wheel.gd`, `mode_wheel.gd` and `mode_wheel_hud.gd`):
 
 | Package | Commit | What it made |
 |---|---|---|
@@ -638,7 +766,13 @@ both change `rift_tool.gd`, `rift_tool_wheel.gd`, `mode_wheel.gd` and
 | 5c Jobs | `9e6455110` | structure chunks through `WorldJobs` (§2.9 BUILT) |
 | 7 Ores | `19c60ab3a`, `deda0cef5` | §2.13 BUILT; committed without a Codex verdict on the user's word, Codex's three majors and a minor fixed in the follow-up (Codex pass), the Dämmerstein a light island |
 | – Split before the merge | `33b864289` | `generated_world.gd`'s edit intents and reload into `WorldEditing` (§1.6 BUILT) |
-| 6 Input, band, previews | – | waits (above) |
+| 6 step 1 Splits | `9b94fe9ca` | `RiftToolInput`, `ModeWheelDiscs`, `ModeWheelTexts` (no behaviour change) |
+| 6a Band, placing, breaking | `4da5f5131` | §2.1, §2.2, §2.4, §2.5 (on today's ops) and §2.10 BUILT; the pad part of 6c pulled in after Codex's block (6c needs no commit of its own) |
+| 4b The break's terrain op | `9cc17ce54` | terrain op `break`, locks by interval (§2.5 BUILT) |
+| 6b Breaking a row | `135c0fb33` | the right drag, one water solve per gesture (§2.5 BUILT) |
+| 6d Ghosts with the cut | `49624d521` | §2.11 BUILT |
+| 6d Back faces, shape discs | `8d3c97dd2`, `f75988f9d` | `RiftToolAim.facing` (§2.1 BUILT), the review stages `tool` and `cave_tool`; the shapes' discs, icons v7 |
+| – Audio check | `a5261e6ec` | blocks sound in the material their edit took or gave back, the copper, iron and silver blocks as metal, the swap's sound removed (sfx-backlog.md) |
 
 ## 4. Risks and what must hold
 

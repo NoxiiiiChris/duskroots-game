@@ -333,12 +333,28 @@ static func _is(value: Dictionary, flag: String) -> bool:
 ## thick, KINDS "flat"); hanging ladders and wall pictures leave the ground
 ## free.
 func covers_ground(column: Vector2i, low: int, high: int) -> bool:
-	if occupied(column,low,high): return true
+	return spans_overlap(ground_spans(column),low,high)
+
+## The steps on `column` that covers_ground holds, as [low, high) pairs in a
+## flat array: a solid piece's span, a plate's, and a flat piece's one step.
+## A snapshot of them lets the ground cover grow on a worker (GroundCover,
+## 2026-10-27).
+func ground_spans(column: Vector2i) -> PackedInt32Array:
+	var result := PackedInt32Array()
 	for id: String in _column_pieces.get(column,[]):
 		var other := piece(id)
-		if not _is(other,"flat"): continue
-		var level := int(other.level)
-		if low<=level and level<high: return true
+		if _is(other,"solid"):
+			var span := piece_span(other,column)
+			result.append_array([span.x,span.y])
+		if _is(other,"flat"): result.append_array([int(other.level),int(other.level)+1])
+	for bottom: int in plate_levels(column): result.append_array([bottom,bottom+plate(column,bottom).y])
+	return result
+
+## Whether steps [low, high) overlap one of the pairs of `spans`
+## (ground_spans).
+static func spans_overlap(spans: PackedInt32Array, low: int, high: int) -> bool:
+	for k in range(0,spans.size(),2):
+		if low<spans[k+1] and high>spans[k]: return true
 	return false
 
 ## The columns a structures_changed result (StructureAuthority) built on or

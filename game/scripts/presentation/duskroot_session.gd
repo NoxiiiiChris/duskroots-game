@@ -4,6 +4,10 @@ extends Node
 const World = preload("res://scripts/gameplay/duskroot_world.gd")
 const Saves = preload("res://scripts/persistence/save_system.gd")
 const Clock = preload("res://scripts/gameplay/time_system.gd")
+
+## A player's emote was accepted (EmoteEvent): the presentation shows it over
+## that actor (speech-bubbles.md §4).
+signal emoted(event: EmoteEvent)
 ## The open world's authority state; null while no world is open.
 var world: World = null
 var saver: RefCounted = null
@@ -29,6 +33,9 @@ const SOLO_ACTOR := "local"
 var actor_id := SOLO_ACTOR
 ## The climate whose water and open air chill (TerracedWorldGenerator.BIOMES).
 const COLD_CLIMATE := "snow"
+## The notes for an edge the pull-up did not grab (PlayerLedge.refused) and
+## for wings the flight did not open (PlayerFlight.refused).
+const LEDGE_NOTES := {PlayerLedge.NO_ROOM:"LEDGE_NO_ROOM",PlayerLedge.TOO_HIGH:"LEDGE_TOO_HIGH",PlayerLedge.NO_ENERGY:"TOOL_NO_ENERGY",PlayerFlight.UNDERGROUND:"FLIGHT_UNDERGROUND"}
 ## The wind shown here (WorldWind): eased towards what the authority's seed,
 ## minute and weather ask for; scripts that move with the air read it here.
 var wind := WorldWind.new()
@@ -36,14 +43,44 @@ var wind := WorldWind.new()
 var status_feedback := StatusFeedback.new()
 ## The developer switch for spells before A6 (SpellsDevSettingsAdapter): this
 ## host hands it to the authority of the open world and of every world it
-## opens.
+## opens; with it spells cost no rift energy (user 2026-10-18).
 var spells_unlocked := false:
 	set(value):
 		spells_unlocked = value
-		if world!=null: world.spells.unlocked = value
+		if world!=null: _hand_spells(world)
+## The tick of each actor's last accepted emote (EmoteEvent.accept).
+var _emote_ticks := {}
+## The local player's voice (VoiceSettingsAdapter); it goes with the player's
+## identity, so the others hear it in co-op (A5).
+var player_voice := VoiceChoice.new()
+## Where the local player's ears are for the ambience: a cave's depth, deep
+## ground (A4.8 phase end, user 2026-10-29).
+var _place := AmbiencePlace.new()
+## The rush of air of a long fall (A4.8, user 2026-10-08): it sets in after
+## FALL_WIND_AFTER_S of falling and ends when the body is held (ground, a
+## glide, a climb, water, spread rift wings) or the fall is over.
+const FALL_WIND_KEY := &"fall_wind"
+const FALL_WIND := &"sfx_ply_fall_wind_loop"
+const FALL_WIND_AFTER_S := 1.0
+var _falling_s := 0.0
+
+## Hands the developer switch to `target`'s spells: unlocked and free.
+func _hand_spells(target: World) -> void:
+	target.spells.unlocked = spells_unlocked
+	target.spells.free = spells_unlocked
 
 func configure(owner_app: Node3D) -> void:
 	app = owner_app
+
+## The player's voice from now on, the figure's at once.
+func set_player_voice(choice: VoiceChoice) -> void:
+	player_voice = choice if choice!=null else VoiceChoice.new()
+	var body: Variant = app.get("player") if app!=null else null
+	if body is Node3D: voice_player(body)
+
+## Gives the local player's figure `body` its voice (heard without position).
+func voice_player(body: Node3D) -> void:
+	VoiceSpeaker.of(body).configure(player_voice.voice,player_voice.pitch)
 
 ## Opens the authority state for `target` (null: an unsaved developer/test
 ## world). A catalogue world loads its own save; a new one takes `element`
@@ -52,7 +89,7 @@ func open(target: WorldDescriptor, catalogue: WorldCatalogue, element: String = 
 	close()
 	if target==null:
 		world = World.new()
-		world.spells.unlocked = spells_unlocked
+		_hand_spells(world)
 		save_status = DuskrootLocale.t("MSG_TEST_WORLD")
 		tick = AuthorityPlayerTick.new(world)
 		return {"ok":true,"message":save_status}
@@ -77,7 +114,7 @@ func open(target: WorldDescriptor, catalogue: WorldCatalogue, element: String = 
 		var keys := InputIcons.action_inputs("save_session",false)
 		save_status = DuskrootLocale.t("MSG_NEW_WORLD_SAVED") % SettingsSchema.input_label(keys[0] if not keys.is_empty() else "")
 	world = candidate
-	world.spells.unlocked = spells_unlocked
+	_hand_spells(world)
 	saver = candidate_saver
 	_stats_path = catalogue.stats_path(target)
 	stats = WorldStats.read(_stats_path)
@@ -122,10 +159,14 @@ func _process(delta: float) -> void:
 	app.apply_atmosphere(Clock.night_factor(minute))
 	app.music.set_day_minute(minute)
 	_watch_health()
+	_watch_fall(delta)
 	var biome := _biome_here()
 	var night := Clock.night_factor(minute)
 	var sheltered: bool = app.base!=null and app.base.at_home
-	app.ambience.update_state(biome,night,str(world.state.weather),sheltered,app.player.global_position,delta)
+	var feet: Vector3 = app.player.global_position
+	var cave := AmbiencePlace.cave_depth(app.spaces,feet)
+	var gorge := 0.0 if cave>=0.0 else _place.update(app.world_root,feet,delta)
+	app.ambience.update_state(biome,night,str(world.state.weather),sheltered,feet,delta,cave,gorge)
 	# Idle variants and the rest follow the weather, biome and time (user 2026-09-30).
 	app.player.clips.set_surroundings(biome,night,str(world.state.weather),sheltered)
 	app.player.seat.night = night
@@ -148,6 +189,19 @@ func _watch_health() -> void:
 	var low := vitals!=null and vitals.alive() and vitals.health<=vitals.health_max*DuskrootHud.LOW_FRACTION
 	if low and not app.audio.is_looping(&"low_health"): app.audio.start_loop(&"low_health",&"sfx_ply_low_hp_loop")
 	elif not low and app.audio.is_looping(&"low_health"): app.audio.stop_loop(&"low_health")
+
+## The fall wind's loop while the local player falls freely (the rift
+## wings' flight is not on every branch yet: read where it is).
+func _watch_fall(delta: float) -> void:
+	var player = app.player
+	var flyer: Variant = player.get("flight")
+	var falling: bool = not player.grounded() and player.velocity.y<0.0 and not player.glide.active and not player.swim.active \
+		and not player.ledge.active() and not player.fate.active() and not (flyer!=null and flyer.spread())
+	_falling_s = _falling_s+delta if falling else 0.0
+	var wind_on := _falling_s>=FALL_WIND_AFTER_S
+	if wind_on==app.audio.is_looping(FALL_WIND_KEY): return
+	if wind_on: app.audio.start_loop(FALL_WIND_KEY,FALL_WIND,player)
+	else: app.audio.stop_loop(FALL_WIND_KEY)
 
 ## Surface biome at the local player ("" while its chunk is not resident).
 func _biome_here() -> String:
@@ -177,6 +231,18 @@ func _physics_process(delta: float) -> void:
 		return
 	if app.player.stamina_spender.is_null():
 		app.player.stamina_spender = func(cost: float) -> bool: return world.spend_stamina(actor_id,cost)
+	if app.player.rift_spender.is_null():
+		# The pull-up and the glide spend rift energy through the authority;
+		# until A6 only the test switch unlocks them (MovementUnlocks).
+		app.player.rift_spender = func(cost: float) -> bool: return world.spend_rift_energy(actor_id,cost)
+		app.player.rift_reader = func() -> float:
+			var vitals := world.player_vitals(actor_id)
+			return vitals.rift_energy if vitals!=null else 0.0
+		app.player.unlocks = MovementUnlocks.from_switch()
+		app.player.ledge.refused.connect(_on_ledge_refused)
+		# The flight's wings stay shut under ground (user 2026-10-29).
+		app.player.flight.refused.connect(_on_ledge_refused)
+		app.player.flight.underground = func() -> bool: return PlayerFlight.below_ground(app.spaces!=null and app.spaces.in_cave(),app.world_root,app.player.global_position)
 	if not app.player.fell.is_connected(_on_player_fell): app.player.fell.connect(_on_player_fell)
 	if not world.player_hurt.is_connected(_on_player_hurt):
 		world.player_hurt.connect(_on_player_hurt)
@@ -213,6 +279,8 @@ func _on_player_fell(height: float) -> void:
 	var vitals: PlayerVitalsState = world.player_vitals(actor_id)
 	if vitals==null or not vitals.alive(): return
 	var feet: Vector3 = app.player.global_position
+	var falls := Footfalls.of(app.player)
+	if falls!=null: falls.fall(feet,height)
 	var ground := FallDamage.ground_at(app.world_root,feet)
 	if ground!=FallDamage.Ground.WATER: app.tremor.kick(feet,FallDamage.kick(height))
 	var share := FallDamage.share(height,ground)
@@ -228,6 +296,13 @@ func _on_player_fell(height: float) -> void:
 func _on_player_hurt(player_id: String, amount: float, element: String, steady: bool) -> void:
 	var numbers := DamageNumbers.of(app)
 	if player_id==actor_id and numbers!=null: numbers.hurt(app.player,HEAD_METRES,amount,element,true,steady)
+	# A blow (not damage over time) makes a body at an edge let go.
+	if player_id==actor_id and not steady and app.player!=null: app.player.ledge.hit()
+
+## The pull-up did not grab an edge: the note the rift tool shows.
+func _on_ledge_refused(reason: StringName) -> void:
+	if app.tool==null: return
+	app.tool.say(DuskrootLocale.t(LEDGE_NOTES.get(reason,"LEDGE_NO_ROOM")))
 
 func _on_player_healed(player_id: String, amount: float) -> void:
 	var numbers := DamageNumbers.of(app)
@@ -250,6 +325,25 @@ func handle_input(event: InputEvent) -> bool:
 		save_session()
 		return true
 	return false
+
+## The local player emotes `emote_id`: one EmoteEvent of this actor at this
+## physics tick through the session. Applied here today; A5 sends it to the
+## server reliably and applies what comes back. False when it is refused.
+func send_emote(emote_id: String) -> bool:
+	return apply_emote(EmoteEvent.make(actor_id,emote_id,Engine.get_physics_frames()).to_dict())
+
+## An emote event from anyone (this machine today, the network in A5): only
+## a well-formed known emote, an actor's emotes EmoteEvent.REPEAT_SECONDS
+## apart, is told to the presentation (emoted). False when refused.
+func apply_emote(data: Variant) -> bool:
+	var event := EmoteEvent.from_dict(data)
+	if not EmoteEvent.accept(event,_emote_ticks): return false
+	emoted.emit(event)
+	return true
+
+## Whether it is night by the open world's clock (a greeting shows its moon).
+func night_now() -> bool:
+	return world!=null and Clock.night_factor(int(world.state.minute))>=OverheadBubbles.NIGHT_FROM
 
 ## A new day began (the authority has rested its actors): the body's place
 ## and the day's save.

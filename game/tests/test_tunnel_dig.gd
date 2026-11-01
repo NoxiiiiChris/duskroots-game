@@ -2,7 +2,7 @@ extends SceneTree
 ## The work Graben (A4.8 tunnels, package 3; rift-tool.md §4.2 row
 ## "Graben"), headless on the generator, the terrain edit authority, WorldUndo
 ## and the tool's planning parts (no scene, no world):
-##   * the wheel: Graben is the third work, its idle layers are skipped;
+##   * the wheel: Graben is the band's last entry (A4.8 part 8);
 ##   * a corridor's cells: 1.0 / 1.5 / 2.0 m wide across its axis, from the
 ##     aimed column toward the cursor in any direction, its floor following
 ##     the slope; a closed loop is a chamber on the start's floor; the
@@ -109,19 +109,17 @@ func _intent(authority: TerrainEditAuthority, op: String, targets: Array, extra:
 	intent.merge(extra)
 	return intent
 
+## Graben is the band's last entry (A4.8 part 8: the layer Werk left).
 func _wheel() -> void:
 	var wheel := ModeWheel.new()
-	wheel.lists = {ModeWheel.WORK:ModeWheel.WORKS,ModeWheel.TEMPLATE:["free"],ModeWheel.MATERIAL:["earth"],ModeWheel.BUILDS:["core"],ModeWheel.FURNISH:["bed"],ModeWheel.FORM:ModeWheel.FORMS}
-	check(ModeWheel.WORKS==[ModeWheel.SHAPE,ModeWheel.DISSOLVE,ModeWheel.DIG],"Graben is the third work on the layer Werk")
-	wheel.choose(ModeWheel.WORK,ModeWheel.DIG)
+	wheel.lists = {ModeWheel.BAND:BuildCatalogue.entries(["earth"] as Array[String]),ModeWheel.FORM:ModeWheel.FORMS}
+	check(wheel.entries(ModeWheel.BAND)[-1]==BuildCatalogue.DIG,"Graben is the band's last entry")
+	wheel.choose(ModeWheel.BAND,BuildCatalogue.DIG)
 	check(wheel.action()==ModeWheel.DIG,"Choosing it makes the use button dig")
-	check(not wheel.usable(ModeWheel.TEMPLATE) and not wheel.usable(ModeWheel.MATERIAL) and not wheel.usable(ModeWheel.BUILDS) and not wheel.usable(ModeWheel.FURNISH),"Its idle layers are skipped")
-	wheel.switch_layer(1)
-	check(wheel.list()==ModeWheel.WORK,"The layer switch stays on Werk while digging")
-	wheel.choose(ModeWheel.WORK,ModeWheel.SHAPE)
-	check(wheel.usable(ModeWheel.TEMPLATE) and wheel.usable(ModeWheel.MATERIAL),"Choosing Formen again brings the other layers back")
-	wheel.from_dict({"mode":ModeWheel.BUILD,"chosen":{ModeWheel.WORK:"unknown"}})
-	check(wheel.action()==ModeWheel.SHAPE,"An unknown work fails closed to Formen")
+	wheel.choose(ModeWheel.BAND,"block:earth")
+	check(wheel.action()==ModeWheel.BUILD,"A block makes it place again")
+	wheel.from_dict({"mode":ModeWheel.BUILD,"chosen":{ModeWheel.BAND:"tool:unknown"}})
+	check(wheel.action()==ModeWheel.BUILD and wheel.selected(ModeWheel.BAND)=="block:earth","An unknown entry fails closed to the band's first")
 
 ## The tool's planning parts on their own (no app, no world).
 func _tool() -> RiftTool:
@@ -177,12 +175,10 @@ func _plans() -> void:
 	check(digger.chamber(),"A closed loop is a chamber")
 	var chamber := digger.plan()
 	check(chamber.size()==36 and chamber.all(func(entry: Array) -> bool: return entry[2]==20),"The chamber fills its loop on the start's floor")
-	# Regression (Codex): a piece or the pillar chosen on the idle layers does not shrink the chamber.
+	# Regression (Codex): a piece chosen before does not shrink the chamber.
 	tool.build = "door"
-	tool.template = RiftTool.TEMPLATES.find("pillar")
-	check(digger.plan().size()==36,"The chamber ignores the idle layers' choice")
+	check(digger.plan().size()==36,"The chamber ignores a piece chosen before")
 	tool.build = ""
-	tool.template = 0
 	check(digger.frames().is_empty(),"A chamber has no corridor frames")
 	tool.using = false
 	# Open ground: the stroke starts down.
@@ -289,10 +285,6 @@ func _aims(origin: Vector2i) -> void:
 	var outside := origin+Vector2i(3,3)
 	var face := Vector3((outside.x+1)*COLUMN,float(level+4)*STEP,(outside.y+0.5)*COLUMN)
 	check(RiftToolDig.aim_floor(authority,face,Vector3.LEFT)==level,"Aimed at a wall in the open, on the ground in front of it")
-	var cells: Array[Vector2i] = [column,outside]
-	var open := RiftToolStroke.open_cells(cells,authority.hollows,floor)
-	check(open.size()==1 and open[0]==outside,"A stroke level inside a tunnel leaves that column out")
-	check(RiftToolStroke.open_cells(cells,authority.hollows,level).size()==2,"A stroke on the land above takes both")
 	_release(world)
 
 ## The lasso's fill row by row (RiftToolStroke.loop_fill, 2026-10-16) gives

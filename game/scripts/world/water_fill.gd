@@ -23,7 +23,8 @@ extends Node
 ## update took away drains the same way backwards (user 2026-10-04):
 ## drained() names its columns, drain() keeps the old mesh's liquid surfaces
 ## on them for the time they sink and thin out. Presentation only: the
-## state is the model's, the same on every peer.
+## state is the model's, the same on every peer. A new fill and a drain each
+## sound once where their water runs in or away (_sound).
 
 const NAME := "WaterFill"
 const DRAIN_NAME := "WaterDrain"
@@ -36,6 +37,9 @@ const RISE_SECONDS := 0.6
 const MAX_RISE := -TerrainEdits.MIN_HEIGHT*TerrainEdits.STEP_METRES
 ## The liquid surfaces (TerrainPresenter.SHADERS) that fill.
 const KINDS := ["water","stream","lava"]
+## The sounds of a fill that starts and of a drain that starts.
+const FILL_SOUND := &"sfx_wx_fill_in"
+const DRAIN_SOUND := &"sfx_wx_drain_out"
 
 var _visual: MeshInstance3D
 var _surfaces: Array[int] = []
@@ -151,6 +155,7 @@ static func _natural(water: TerrainWater, column: Vector2i, then: bool) -> bool:
 ## for the mesh before: without new columns that animation goes on where it
 ## was, with them it starts again together with them.
 static func attach(body: StaticBody3D, origin: Vector2i, plan: Dictionary, running: Dictionary = {}) -> void:
+	var fresh := plan
 	var started := 0.0 if not plan.is_empty() else float(running.get("time",0.0))
 	if not running.is_empty():
 		plan = plan.duplicate()
@@ -176,6 +181,8 @@ static func attach(body: StaticBody3D, origin: Vector2i, plan: Dictionary, runni
 		fill.free()
 		return
 	body.add_child(fill)
+	# Only fresh columns start a fill; an animation that goes on is silent.
+	_sound(body,FILL_SOUND,visual.mesh,fill._surfaces,fresh)
 
 ## Lets the water on the columns of `plan` (drained) in `body`'s chunk drain
 ## away: called before the chunk's mesh is replaced, it keeps the old
@@ -204,6 +211,23 @@ static func drain(body: StaticBody3D, origin: Vector2i, plan: Dictionary) -> voi
 	fill._temporary.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	fill.add_child(fill._temporary)
 	body.add_child(fill)
+	_sound(body,DRAIN_SOUND,mesh,range(mesh.get_surface_count()),plan)
+
+## Plays `sound` once at the middle of the surfaces `indices` of `mesh` (a
+## chunk's, its vertices in world space) over the columns of `columns`; silent
+## outside the game (`body` finds the audio) and where no such surface lies.
+static func _sound(body: StaticBody3D, sound: StringName, mesh: Mesh, indices: Array, columns: Dictionary) -> void:
+	var audio := AudioDirector.of(body)
+	if audio==null or columns.is_empty(): return
+	var sum := Vector3.ZERO
+	var count := 0
+	for index: int in indices:
+		var vertices: PackedVector3Array = mesh.surface_get_arrays(index)[Mesh.ARRAY_VERTEX]
+		for vertex: Vector3 in vertices:
+			if not columns.has(TerrainEdits.column_at(vertex.x,vertex.z)): continue
+			sum += vertex
+			count += 1
+	if count>0: audio.play(sound,sum/float(count))
 
 ## The mask of a chunk's columns in `plan` ({texture, last (the longest
 ## delay)}); empty when the chunk holds none.

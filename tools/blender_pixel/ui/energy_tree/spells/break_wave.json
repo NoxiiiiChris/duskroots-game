@@ -10,8 +10,8 @@
  },
  "icon": "dissolve.burst",
  "text": {
-  "de": "Ein Ring von 3 m um den Zielpunkt löst eine Stufe auf, gibt die Materie und lässt Wesen taumeln.",
-  "en": "A ring of 3 m around the target dissolves one step, yields the matter and makes beings stagger."
+  "de": "Ein Ring von {radius_m} m um den Zielpunkt löst eine Stufe auf, gibt die Materie und lässt Wesen taumeln.",
+  "en": "A ring of {radius_m} m around the target dissolves one step, yields the matter and makes beings stagger."
  },
  "levels": [
   {

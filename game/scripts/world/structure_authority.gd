@@ -22,10 +22,8 @@ extends RefCounted
 ##           in [low, high) of each column, 0.25 m step by step: a plate is
 ##           trimmed from the top or split, every step returns its material
 ##           exactly; costs rift energy per step like terrain (`energy`)
-##   swap    cells [[x, z, low, high], ...], material (A4.5 QOL, user
-##           2026-09-28): the plate steps in [low, high) become `material`
-##           in place (as much as the actor holds, in stroke order); the
-##           old steps come back 1:1, no energy
+##           (the material swap of A4.5 left with the build rework, A4.8
+##           part 8: breaking and placing again replaces it)
 ##   door    id (open/close; everyone)
 ##   chest   id, material, amount (> 0 stores from the actor, < 0 takes)
 ##   stash   id, keep, nearby (A4.5 QOL quick-store, user 2026-09-28): all
@@ -44,7 +42,7 @@ extends RefCounted
 ## switched them off; cores of "village:<id>" owners trust everyone).
 ## Plots keep PLOT_GAP columns between their boundaries.
 ## A4.5 QOL (alpha-plan §15, user 2026-09-28): building costs (pieces,
-## plates, swaps, lintels, upgrades; terrain strokes through the rift tool)
+## plates, lintels, upgrades; terrain strokes through the rift tool)
 ## are paid by `pay`: the matter memory first, then the chests on the plot
 ## the actor stands on (its own or trusted, not a village) nearest first.
 ## Storing into a chest takes from the memory only.
@@ -240,7 +238,7 @@ func submit(intent: Variant) -> Dictionary:
 		"place": return StructurePieceOps.place(self,intent,feet)
 		"plates": return plate_ops.plates(intent,feet)
 		"remove": return _remove(intent,feet)
-		"cut","swap": return plate_ops.carve(intent,feet)
+		"cut": return plate_ops.carve(intent,feet)
 		"door": return _door(intent,feet)
 		"chest": return supply.chest(intent,feet)
 		"stash": return supply.stash(intent,feet)
@@ -248,6 +246,21 @@ func submit(intent: Variant) -> Dictionary:
 		"trust": return _trust(intent,feet)
 		"bed": return _bed(intent,feet)
 	return reject("invalid")
+
+## What `intent` would do, read only (the rift tool's preview, A4.8 part 8
+## package 8): the refusals of `submit` without the intent gate (its rate
+## and replay state belong to the submissions) and without paying: {reason}
+## and, for plates and a cut, their plan (StructurePlateOps.plan_plates,
+## plan_carve; a cut's rift energy is the submit's `energy` hook).
+func check(intent: Variant) -> Dictionary:
+	var reason := StructureIntentSchema.check(intent)
+	if not reason.is_empty(): return {"reason":reason}
+	var feet: Variant = terrain.actor_position.call(intent.actor)
+	if not feet is Vector3: return {"reason":"unknown_actor"}
+	match str(intent.op):
+		"plates": return plate_ops.plan_plates(intent,feet)
+		"cut": return plate_ops.plan_carve(intent,feet)
+	return {"reason":""}
 
 ## What a piece costs (and returns when dissolved).
 static func piece_cost(kind: String, data: Dictionary = {}) -> Dictionary:

@@ -13,7 +13,8 @@ extends SceneTree
 ##     good (also after a save and a reopened world);
 ##   * no rift core can be placed underground;
 ##   * an edit in the cave is saved into the cave's own folder, never into
-##     the overworld's edits;
+##     the overworld's edits, with the cave's layout version (CaveVersion),
+##     and the reopened cave is built at that version;
 ##   * the cave view hides the rock over the player's floor, the cave is dark;
 ##   * leaving: the same overworld again, the player where they stepped in;
 ##   * a cave left with unsaved edits keeps them until the next save, and
@@ -86,8 +87,8 @@ func _travels() -> void:
 	check(spaces.gates!=null and not spaces.in_cave(),"the overworld shows its gates")
 	var tool: Node = app.tool
 	var stood: Vector3 = app.player.position
-	tool.dial.choose(ModeWheel.BUILDS,"roof_gable")
-	check(tool.dial.refusal().is_empty(),"a roof can be built in the overworld")
+	tool.set_shape("stair")
+	check(tool.dial.refusal().is_empty() and tool.entry=="shape:stair","a stair step is chosen on the band in the overworld")
 	var overworld_mobs: Node = app.mobs
 	check(spaces.enter(rift),"the player steps into the rift")
 	check(spaces.get("_planning")!=null and spaces.get("_plan")==null,"the key's frame leaves the cave's plan to a worker (CavePlan.Job)")
@@ -116,11 +117,10 @@ func _travels() -> void:
 	view = null
 	check(is_equal_approx(app.spaces.darkness(),1.0) and app.environment_settings.ambient_light_energy<=app.CAVE_AMBIENT_ENERGY+0.001,"the cave is dark")
 	check(str(cell.get("biome",""))==CaveLayout.BIOME and int(cell.get("level",0))==int(layout.rooms[0].level),"the cells are the layout's")
-	# The tool keeps what was chosen; roof forms are not built underground.
-	check(app.tool.build=="roof_gable" and app.tool.wheel.mode_id()==ModeWheel.BUILD,"the cave's tool takes the selection over")
-	check(not app.tool.dial.refusal().is_empty(),"no roof underground")
-	app.tool.dial.choose(ModeWheel.BUILDS,"plate")
-	check(app.tool.dial.refusal().is_empty(),"a plate is built underground")
+	# The tool keeps what was chosen, the shape's material with it (A4.8 part 8).
+	check(app.tool.entry=="shape:stair" and app.tool.material==tool.material and app.tool.wheel.mode_id()==ModeWheel.BUILD,"the cave's tool takes the selection over")
+	app.tool.set_build("door")
+	check(app.tool.dial.refusal().is_empty() and app.tool.build=="door","a piece is chosen underground (the authority refuses the core there)")
 	# What the figure's glow showed is remembered.
 	var saved_mark := layout.arrival+MEMORY_MARKS[0]
 	var unsaved_mark := layout.arrival+MEMORY_MARKS[1]
@@ -140,6 +140,7 @@ func _travels() -> void:
 	check(DirAccess.dir_exists_absolute(cave_folder) and _files(cave_folder,".dked")>=1,"the cave's edits and its mined vein lie in its own folder")
 	check(_files(folder+"/"+WorldCatalogue.EDITS_FOLDER,".dked")==0,"the overworld's edits hold none of it")
 	check(FileAccess.file_exists(cave_folder+"/"+CaveMemory.FILE),"the cave's memory lies with them")
+	check(cave.cave.version==CaveLayout.VERSION and CaveVersion.of(cave_folder)==CaveLayout.VERSION and FileAccess.file_exists(cave_folder+"/"+CaveVersion.FILE),"a cave never saved is built at the newest layout and saves that version with it")
 	spaces.memory.visit(unsaved_mark)
 	# A second edit stays unsaved over the way out and back in.
 	cave.edits.set_column(home+EDIT_OFFSETS[1],Vector3i(int(layout.rooms[0].level)+EDIT_STEPS,TerrainEdits.HARD,TerrainEdits.NO_WATER),cave.edits.revision+1)
@@ -147,7 +148,7 @@ func _travels() -> void:
 	await _travel()
 	check(app.world_root==overworld and overworld.is_inside_tree() and not overworld.parked and not spaces.in_cave(),"the same overworld again")
 	check(app.tool==tool and app.tool.world==overworld and app.mobs==overworld_mobs,"with its own tool and mobs")
-	check(app.tool.build=="plate","which takes the cave's selection back")
+	check(app.tool.build=="door" and app.tool.entry=="piece:door","which takes the cave's selection back")
 	check(not overworld.structure_view.depth_view.view.has("cut") and is_zero_approx(app.spaces.darkness()),"the cave view and its dark are gone")
 	check(app.player.position.distance_to(stood)<0.5 and app.player.controls_enabled,"the player stands where they stepped in")
 	check(app.player.visible and not app.player.scripted and app.player.is_physics_processing(),"thrown out and the physics' again")
@@ -176,6 +177,7 @@ func _travels() -> void:
 	await _travel()
 	cave = app.world_root
 	check(cave.edits.has_column(home+EDIT_OFFSETS[0]) and not cave.edits.has_column(home+EDIT_OFFSETS[1]),"the cave reads its saved edits")
+	check(cave.cave.version==CaveVersion.of(cave_folder),"and is built at the layout version saved with it")
 	check(mined.is_empty() or not cave.finds_left().any(func(find: Dictionary) -> bool: return str(find.key)==mined),"a mined vein stays gone in a reopened world")
 	check(app.spaces.memory.seen_at(saved_mark)>0.0 and app.spaces.memory.seen_at(unsaved_mark)==0.0,"and what was seen of it")
 	check(app.close_world(false),"the world closes")

@@ -22,6 +22,10 @@ const LUNGE_TOLERANCE := 0.02
 ## The body may not move this far in a step while its base stands (m).
 const SLIDE_EPS := 0.0005
 const FAR := Vector3(60.0,0.0,0.0)
+## A camera standing as the game's does (App.CAMERA_OFFSET) and the ticks a
+## form's light is given to show (SlimeForm.LIGHT_LOOK_S and the budget).
+const GAME_CAMERA_OFFSET := Vector3(22.0,22.0,22.0)
+const LIGHT_TICKS := 45
 ## The foe stands at this share of the lunge's range: only the last leap of
 ## the lunge reaches it there (the step that ends on the hit window's end).
 const FOE_SHARE := 0.95
@@ -362,6 +366,21 @@ func _forms() -> void:
 	await physics_frame
 	var lit := plain.form.light
 	_check(lit!=null and plain.eye_material.next_pass!=null and float(plain.eye_material.get_shader_parameter("glow_lo"))<SlimeForm.NO_GLOW.x,"forms: the magma form brings its light, its ring and its glow band")
+	# Its light shows under a camera standing as the game's does, far off its
+	# picture, and goes dark once the point it looks at is beyond the sight
+	# (regression, user 2026-10-26: measured from the camera itself, about
+	# 38 m off, it never showed); it goes through the effect lights' budget.
+	var view := Camera3D.new()
+	root.add_child(view)
+	view.global_position = plain.global_position+GAME_CAMERA_OFFSET
+	view.look_at(plain.global_position,Vector3.UP)
+	view.make_current()
+	for i in range(LIGHT_TICKS): await physics_frame
+	_check(is_instance_valid(lit) and lit.visible and EffectLights.shown()>=1,"forms: its light shows under the game's camera (%.1f m from the camera, %.1f m from what it looks at)" % [view.global_position.distance_to(plain.global_position),CreatureLook.from_view(view,plain.global_position)])
+	view.global_position += Vector3(SlimeForm.LIGHT_SIGHT*2.0,0.0,0.0)
+	for i in range(LIGHT_TICKS): await physics_frame
+	_check(is_instance_valid(lit) and not lit.visible,"forms: and goes dark when the camera looks far off it")
+	view.queue_free()
 	plain.set_element(PLAIN_ELEMENT)
 	await physics_frame
 	_check(plain.form.id().is_empty() and plain.form.light==null and not is_instance_valid(lit) and plain.eye_material.next_pass==null

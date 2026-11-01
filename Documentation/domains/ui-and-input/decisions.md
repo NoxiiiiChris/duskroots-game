@@ -1,5 +1,22 @@
 # Decisions
 
+## 2026-10-25 — Menu entries "Runenstein" (user decision after mockups)
+
+Status: `Implemented` on `feature/menu-buttons`. The user found the floating
+entries and their gem arrow cheap-looking and chose, from three mockups (rift
+plate, rune stone, rift glint), direction B. Idle entries are slate text with
+an engraved edge below. The focused entry is lit from within: pale rift-white
+letters in two stepped rift bands (1 and 2 canvas units, no soft glow). One
+rune stone per menu floats before it. On a focus change the stone glides in
+whole texels to the new entry (0.12 s); on a new screen it stands there at
+once. It then breathes on the world beat and lifts one texel in the bright
+half. Pixel pieces stand on the HUD grid (2 canvas units per texel, 4 px at
+1080p). The title row keeps its diamonds and lines on that grid in the slate
+and rift colours, with room for the stone between two entries. The codex's
+ink buttons stay as they are. Code: `MenuEntry`, `MenuMarker`, `MenuRow`,
+`MenuStyle` in `game/scripts/presentation/menu/`. This replaces the focus look
+of 2026-09-24 below (gold, blue glow, HUD gem).
+
 ## 2026-09-24 — Menu redesign direction (user decision after mockups)
 
 Status: `Partially Implemented` while the pass is in progress. From three

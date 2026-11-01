@@ -10,7 +10,7 @@ extends SceneTree
 ##     a plain version 2 file still loads;
 ##   * the plates op takes a shape per cell (schema: six numbers, hard, two
 ##     steps) and stores it; a cut through part of a shaped block leaves plain
-##     plates, a swap of the whole block keeps its shape;
+##     plates, and the swap op is gone (A4.8 part 8);
 ##   * a stair step is two boxes (the low half one step, the high half the
 ##     block), a slope a wedge rising toward its direction whose faces are
 ##     wound as Godot's front faces round outward normals, in all four
@@ -125,11 +125,9 @@ func _ops() -> void:
 		"A shape of one step is refused")
 	check(_intent(builds,"plates",{"cells":[[other.x,other.y,other_top,2,StructureLayer.SHAPE_SLOPE,4]],"material":"stone"}).reason=="invalid",
 		"A direction beyond the four is refused")
-	# A swap of the whole block keeps its shape; a cut through one step leaves a plain plate.
-	var swapped := _intent(builds,"swap",{"cells":[[column.x,column.y,top,top+2]],"material":"cobblestone"})
-	var turned := builds.layer.plate(column,top)
-	check(swapped.ok and MaterialRegistry.id_of(turned.x)=="cobblestone" and StructureLayer.shape_of(turned)==StructureLayer.SHAPE_STAIR,
-		"A swap of the whole block keeps its shape: %s" % [swapped.reason])
+	# A cut through one step leaves a plain plate (the material swap left with
+	# the build rework, A4.8 part 8).
+	check(_intent(builds,"swap",{"cells":[[column.x,column.y,top,top+2]],"material":"cobblestone"}).reason=="invalid","The swap is gone")
 	var cut := _intent(builds,"cut",{"cells":[[column.x,column.y,top+1,top+2]]})
 	var rest := builds.layer.plate(column,top)
 	check(cut.ok and rest.y==1 and StructureLayer.shape_of(rest)==StructureLayer.SHAPE_NONE,"A cut through one step leaves a plain half: %s" % [cut.reason])

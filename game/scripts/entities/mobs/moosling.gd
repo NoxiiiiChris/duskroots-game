@@ -214,12 +214,15 @@ func can_be_tamed() -> bool:
 	return not is_tamed() and trust>=TRUST_NEEDED and _player_distance()<=INTERACT_RADIUS
 
 func tame() -> bool:
-	if not can_be_tamed(): return false
+	if not can_be_tamed():
+		if not is_tamed() and _player_distance()<=INTERACT_RADIUS: react("heartbreak")
+		return false
 	state = State.FOLLOW
 	entity.faction_id = "player_companion"
 	entity.entity_revision += 1
 	tame_playing = visual.sprite_frames.has_animation("tame_"+facing)
 	tamed.emit(self)
+	react("heart")
 	return true
 
 ## Restores an already-tamed companion (save load) without the trust ritual.
@@ -233,7 +236,9 @@ func follow() -> void:
 func take_hit(amount: float, from: Vector3, element: String = "", push: float = 0.0, attacker: Node = null) -> float:
 	if vitals==null or contact==null or spared_by(attacker): return 0.0
 	contact.knock(from,push)
-	if state!=State.FOLLOW: state = State.WARY
+	if state!=State.FOLLOW:
+		state = State.WARY
+		react("sweat")
 	var taken := vitals.take(amount,element)
 	if taken>0.0: _voice.hurt(self)
 	return taken
@@ -262,6 +267,8 @@ func _player_hectic() -> bool:
 
 func _physics_process(delta: float) -> void:
 	if entity==null: return
+	delta = SimTiers.step(self,delta)
+	if delta<=0.0: return
 	vitals.step(delta)
 	var distance := _player_distance()
 	if walker.led:
@@ -269,6 +276,12 @@ func _physics_process(delta: float) -> void:
 		_gait = walker.led_gait
 		_look = walker.led_look
 	else: _think(delta,distance)
+	# Shoved into deep water it paddles ashore with its walk, whatever it
+	# wanted (ActorWater; its contact steers the body there).
+	if contact.paddling():
+		_way = contact.shore_way()
+		_gait = GAIT_WANDER
+		_look = Vector3.ZERO
 	_walk(delta,distance)
 	prompt.visible = can_be_tamed()
 
@@ -283,6 +296,7 @@ func _think(delta: float, distance: float) -> void:
 	timer -= delta
 	if state!=State.FOLLOW:
 		if distance<=TRUST_RADIUS and not _player_hectic():
+			if trust<TRUST_NEEDED and trust+delta>=TRUST_NEEDED: react("heart")
 			trust = minf(TRUST_NEEDED*1.5,trust+delta)
 		elif distance<=WARY_RADIUS and _player_hectic():
 			trust = maxf(0.0,trust-delta*2.0)
@@ -290,8 +304,10 @@ func _think(delta: float, distance: float) -> void:
 		State.IDLE, State.WANDER:
 			if distance<=WARY_RADIUS and _player_hectic():
 				state = State.WARY
+				react("alert")
 			elif distance<=CURIOUS_RADIUS:
 				state = State.CURIOUS
+				react("alert")
 			elif state==State.IDLE and timer<=0.0:
 				var angle := _roll()*TAU
 				wander_to = home+Vector3(cos(angle),0,sin(angle))*(1.0+_roll()*3.0)
@@ -311,6 +327,7 @@ func _think(delta: float, distance: float) -> void:
 			elif distance>CURIOUS_RADIUS*1.3:
 				state = State.IDLE
 				timer = 1.0
+				react("question")
 			elif distance>COMFORT_DISTANCE+(COMFORT_SLACK if walker.resting() else 0.0):
 				way = to_player
 			else:
@@ -319,6 +336,7 @@ func _think(delta: float, distance: float) -> void:
 			if distance>=SAFE_DISTANCE or (not _player_hectic() and distance>WARY_RADIUS):
 				state = State.IDLE
 				timer = 1.5
+				react("question")
 			else:
 				way = -to_player
 				gait = GAIT_WEARY if vitals.exhausted() else GAIT_FLEE
@@ -372,9 +390,10 @@ func _walk(delta: float, distance: float) -> void:
 	var target := contact.steer(Vector2(stride.x,stride.z)/delta)
 	velocity = Vector3(target.x,0,target.y)
 	var before := global_position
-	move_and_slide()
+	slide()
 	# The way really made, after the footing guard (plate edges are no collision).
 	var made := contact.guard(before)
+	contact.stepped(stride)
 	var heading := walker.heading()
 	# What reads its pace (cover particles, a hop's speed) sees the gait's.
 	velocity = heading*walker.speed_of(walker.gait) if not walker.gait.is_empty() else Vector3.ZERO
@@ -388,7 +407,7 @@ func _walk(delta: float, distance: float) -> void:
 	var blocked := state==State.FOLLOW and wait_time<=0.0 and ((distance>FOLLOW_FAR and _wanted_m>=STUCK_MIN_M and _made_m<_wanted_m*STUCK_SPEED_SHARE) or other_level)
 	stuck_time = stuck_time+delta if blocked else 0.0
 	contact.settle(delta,heading)
-	_animate()
+	_animate(delta)
 	# After a hop or a fall the contact's own landing speaks for the feet.
 	if not grounded: _set_down = true
 	_place_feet(heading)
@@ -400,8 +419,8 @@ func _rest_clip() -> String:
 	return "idle"
 
 ## Shows the walk's pose, or at rest its own clips at their own pace.
-func _animate() -> void:
-	_voice.update(self,STATE_NAMES[state],0.0,get_physics_process_delta_time())
+func _animate(delta: float) -> void:
+	_voice.update(self,STATE_NAMES[state],0.0,delta)
 	facing = walker.facing
 	if walker.resting():
 		var base := _rest_clip()

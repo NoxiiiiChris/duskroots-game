@@ -122,6 +122,8 @@ func _place() -> void:
 	var pose := clampi(int(_body.visual.frame),0,_way.size()-1)
 	var lift := _lift[pose] if pose<_lift.size() else 0.0
 	_body.position = _from.lerp(_to,_way[pose])+Vector3.UP*lift
+	# Placed each frame, drawn as placed (PhysicsRate).
+	_body.reset_physics_interpolation()
 	_ground_shadow(lift)
 
 func _ground_shadow(lift: float) -> void:

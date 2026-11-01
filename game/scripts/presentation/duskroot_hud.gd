@@ -72,6 +72,9 @@ var clock_size: float = 1.0: set = set_clock_size
 var last_state: Dictionary = {}
 var active_night_factor := 0.0
 var fade_controller := Fade.new()
+## How much of the HUD shows beside its own fades (1 whole): an ult's cinema
+## bars fade it out (UltCinema, user 2026-10-18).
+var veil := 1.0
 var hover_rect := Rect2()
 var entity_revision_seen := -1
 var element_seen := ""
@@ -176,11 +179,13 @@ func sync_visibility() -> void:
 		return
 	output_layer.visible = is_visible_in_tree()
 	fade_controller.reset_fade()
-	output.modulate.a = 1.0
+	output.modulate.a = veil
+	if plaque!=null: plaque.modulate.a = veil
 
 func update_hover(pointer: Vector2, delta: float) -> void:
 	fade_controller.set_hovered(hover_rect.has_point(pointer))
-	output.modulate.a = fade_controller.advance(delta)
+	output.modulate.a = fade_controller.advance(delta)*veil
+	if plaque!=null: plaque.modulate.a = veil
 
 func _process(delta: float) -> void:
 	if not is_inside_tree() or not is_visible_in_tree():

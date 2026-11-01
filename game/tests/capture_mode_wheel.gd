@@ -1,7 +1,8 @@
 extends SceneTree
 ## Mode wheel review captures (not a test): the wheel in every mode and
-## layer, collapsed, with the held matter list and with the height gauge of a
-## drawn stroke. Fixed time. Usage:
+## layer, Bauen's band on a block, a shape, a piece, furniture and Graben,
+## collapsed, with the held matter list and with a drawn row. Fixed time.
+## Usage:
 ## Godot --path game --script res://tests/capture_mode_wheel.gd -- [tag] [--lang=de|en]
 ## Writes artifacts/mode-wheel/<tag>_<shot>.png (the frame) and
 ## <tag>_<shot>_wheel.png (the lower right corner, as drawn).
@@ -51,44 +52,32 @@ func run() -> void:
 	var gains := {}
 	for id: String in MaterialRegistry.IDS.slice(1): gains[id] = STOCK
 	world.credit_matter("local",gains)
-	world.learn_shape("local","stairs")
-	world.learn_shape("local","wall")
 	for i in range(60): await process_frame
 	_point_at(app.player.global_position+Vector3(2.0,0,0.5))
 	var wheel := tool.wheel
-	# Bauen, layer by layer.
-	tool.set_action("shape")
-	wheel.set_mode(0)
-	await _shot("01_bauen_werk",HINT_FRAMES)
-	for name: String in ["02_bauen_vorlage","03_bauen_material","04_bauen_bauten"]:
-		wheel.switch_layer(1)
-		tool.dial.sync()
-		if name=="02_bauen_vorlage": tool.dial.choose(ModeWheel.TEMPLATE,"stairs")
-		if name=="04_bauen_bauten": tool.dial.choose(ModeWheel.BUILDS,"door")
-		await _shot(name,HINT_FRAMES)
-	# An undiscovered shape under the pointer.
-	wheel.layer[ModeWheel.BUILD] = 1
-	tool.dial.choose(ModeWheel.TEMPLATE,"ramp")
-	await _shot("05_bauen_unbekannte_form")
-	# Dissolving: Material, Bauten and Einrichten dimmed in place.
-	tool.dial.choose(ModeWheel.TEMPLATE,"free")
-	tool.set_action("dissolve")
-	wheel.layer[ModeWheel.BUILD] = 0
-	wheel.touch()
-	await _shot("06_bauen_aufloesen")
-	tool.set_action("shape")
-	# A drawn stroke: the band is the height gauge.
-	wheel.layer[ModeWheel.BUILD] = 2
-	tool.dial.choose(ModeWheel.MATERIAL,"stone")
-	tool.dial.choose(ModeWheel.TEMPLATE,"free")
-	tool.steps = 6
+	# Bauen's band: a block, a shape, a piece, furniture (off the plot:
+	# dimmed), Graben.
+	tool.set_action(ModeWheel.BUILD)
+	tool.set_material("stone")
+	await _shot("01_bauen_block",HINT_FRAMES)
+	tool.set_shape("stair")
+	await _shot("02_bauen_form")
+	tool.set_build("door")
+	await _shot("03_bauen_teil")
+	# The ladder: the furniture beside it is dimmed off the own plot.
+	tool.set_build("ladder")
+	await _shot("04_bauen_moebel_gedimmt")
+	tool.set_action(ModeWheel.DIG)
+	await _shot("05_bauen_graben")
+	# A drawn row of stone blocks.
+	tool.set_action(ModeWheel.BUILD)
+	tool.set_material("stone")
 	for i in range(10): await process_frame
 	if tool.target_column!=null:
 		var start: Vector2i = tool.target_column
 		tool._begin()
 		for x in range(5): tool.strokes.extend(start+Vector2i(x,0))
-		for y in range(4): tool.strokes.extend(start+Vector2i(4,y))
-		await _shot("07_strich_hoehe",HINT_FRAMES)
+		await _shot("07_reihe",HINT_FRAMES)
 		tool.drop_stroke()
 	# Matter: the held full list.
 	Input.action_press("wheel_matter")
@@ -104,7 +93,6 @@ func run() -> void:
 	await _shot("12_kampf_fokusform_kommt")
 	# At rest: hub and chosen entry.
 	wheel.set_mode(0)
-	wheel.layer[ModeWheel.BUILD] = 2
 	await _shot("13_eingeklappt",COLLAPSE_FRAMES)
 	print("Mode wheel captures done")
 	for node: Node in root.get_children():

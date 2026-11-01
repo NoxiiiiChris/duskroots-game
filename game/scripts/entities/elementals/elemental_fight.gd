@@ -159,4 +159,34 @@ func _ram() -> void:
 
 func as_data() -> Dictionary:
 	return {"seed":random.seed,"state":random.state,"pause_left":pause_left,"attacks_done":attacks_done,"last_attack":last_attack,
-		"rush_along":[rush_along.x,rush_along.z],"rush_left":rush_left,"arts":arts.as_data()}
+		"rush_along":[rush_along.x,rush_along.z],"rush_left":rush_left,"clock":clock,
+		"rammed":_rammed.map(func(body: Variant) -> String: return ElementalState.body_id(body)),"arts":arts.as_data()}
+
+## Whether `saved` is its fight's state (as_data; ElementalState checks the whole).
+func valid_data(saved: Variant) -> bool:
+	if not saved is Dictionary: return false
+	var held: Dictionary = saved
+	if not held.get("seed") is int or not held.get("state") is int or not held.get("last_attack") is String: return false
+	if not ElementalState.whole(held.get("attacks_done"),0,ElementalState.MAX_COUNT) or not held.get("rammed") is Array: return false
+	if not (held.rammed as Array).all(func(id: Variant) -> bool: return id is String): return false
+	if not held.get("rush_along") is Array or (held.rush_along as Array).size()!=2 or not (held.rush_along as Array).all(func(item: Variant) -> bool: return ElementalState.number(item)): return false
+	for key: String in ["pause_left","rush_left","clock"]:
+		if not ElementalState.number(held.get(key)): return false
+	return arts.valid_data(held.get("arts"))
+
+## Sets it back as `saved` holds it (as_data; valid_data was asked first):
+## the random state, the timers, the rush and whom it rammed, its arts.
+func restore(saved: Dictionary) -> void:
+	random.seed = int(saved.seed)
+	random.state = int(saved.state)
+	pause_left = float(saved.pause_left)
+	attacks_done = int(saved.attacks_done)
+	last_attack = str(saved.last_attack)
+	rush_along = Vector3(float(saved.rush_along[0]),0.0,float(saved.rush_along[1]))
+	rush_left = float(saved.rush_left)
+	clock = float(saved.clock)
+	_rammed = []
+	for id: Variant in saved.rammed:
+		var body := ElementalState.body_of(actor,str(id))
+		if body!=null: _rammed.append(body)
+	arts.restore(saved.arts)

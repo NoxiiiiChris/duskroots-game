@@ -17,6 +17,11 @@ extends Node3D
 ## (user 2026-09-28: no visible reloading).
 
 const ACTOR_GROUP := "ground_cover_actors"
+## Shadow casters without a body (a flying bolt's ProjectileSustain, user
+## 2026-10-25): their `contact_shadow` darkens the cover like an actor's, in
+## the slots the actors leave free; they push, sink and hide nothing (their
+## slot's push radius is 0, which every other use of a slot skips).
+const SHADOW_GROUP := "ground_cover_shadows"
 ## An actor's sprite depth radius (dr_sprite_depth.gdshaderinc: its sprite
 ## sorts on a plane this far in front of its feet); the shader default when
 ## an actor sets none. Grass rooted between the feet and that plane is drawn
@@ -163,7 +168,8 @@ func _process(delta: float) -> void:
 	var seen := {}
 	for index in range(mini(actors.size(),MAX_ACTORS)):
 		var actor: Node3D = actors[index]
-		var feet := actor.global_position
+		# Where it is drawn, between its physics ticks (PhysicsRate).
+		var feet := actor.get_global_transform_interpolated().origin
 		var push := float(actor.get_meta(PUSH_RADIUS_META,PUSH_METRES))
 		var id := actor.get_instance_id()
 		seen[id] = true
@@ -184,8 +190,9 @@ func _process(delta: float) -> void:
 		# Its contact shadow (shrinks while airborne) falls on the grass.
 		var shadow := actor.get("contact_shadow") as Node3D
 		if shadow!=null and shadow.is_inside_tree() and shadow.visible:
-			var at := shadow.global_position
-			var scale := shadow.global_transform.basis.get_scale()
+			var drawn := shadow.get_global_transform_interpolated()
+			var at := drawn.origin
+			var scale := drawn.basis.get_scale()
 			shadows[index] = Vector4(at.x,at.z,scale.x*0.5,scale.z*0.5)
 			widths[index] = maxf(push,scale.x*0.5)*SPRITE_WIDTH_SHARE
 		if actor.has_meta(DEPTH_WIDTH_META): widths[index] = float(actor.get_meta(DEPTH_WIDTH_META))
@@ -220,6 +227,11 @@ func _process(delta: float) -> void:
 	var ticks := GroundCoverTrail.now_ticks(now)
 	var trail := PackedVector4Array(_trail)
 	var used := mini(actors.size(),MAX_ACTORS)
+	for caster: Node3D in _shadow_casters(focus,MAX_ACTORS-used):
+		var cast := (caster.get("contact_shadow") as Node3D).global_transform
+		slots[used] = Vector4(cast.origin.x,cast.origin.y,cast.origin.z,0.0)
+		shadows[used] = Vector4(cast.origin.x,cast.origin.z,cast.basis.get_scale().x*0.5,cast.basis.get_scale().z*0.5)
+		used += 1
 	var tufts := GroundCover.tuft_materials()
 	var layers := GroundCover.layer_materials()
 	for list: Array[ShaderMaterial] in [tufts,layers]:
@@ -244,6 +256,20 @@ func _process(delta: float) -> void:
 ## (GroundCover.GRID_PAD) holds a touched column regrow; an undo regrows
 ## its whole chunks and their borders. Data-only changes (a door swung, a
 ## chest filled) leave the cover alone.
+## The shadow casters near `focus` whose shadow shows, nearest first, at
+## most `room` of them.
+func _shadow_casters(focus: Vector3, room: int) -> Array[Node3D]:
+	var casters: Array[Node3D] = []
+	if room<=0: return casters
+	for node: Node in get_tree().get_nodes_in_group(SHADOW_GROUP):
+		var caster := node as Node3D
+		var shadow := caster.get("contact_shadow") as Node3D if caster!=null else null
+		if shadow==null or not shadow.is_visible_in_tree(): continue
+		if Vector2(shadow.global_position.x-focus.x,shadow.global_position.z-focus.z).length()>ACTIVE_METRES: continue
+		casters.append(caster)
+	casters.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_squared_to(focus)<b.global_position.distance_squared_to(focus))
+	return casters.slice(0,room)
+
 func _on_structures_changed(result: Dictionary) -> void:
 	var quadrants := {}   # quadrant grid coordinate -> true
 	var pad := Vector2.ONE*GroundCover.GRID_PAD
@@ -311,8 +337,8 @@ func has_work() -> bool:
 func queued_within(centre: Vector2, metres: float) -> int:
 	return _builds.queued_within(centre,metres)
 
-## The next step of the cover as a job (GroundCoverQueue.next_build).
-func next_build() -> Callable:
+## The next step of the cover as a job {name, job} (GroundCoverQueue.next_build).
+func next_build() -> Dictionary:
 	return _builds.next_build()
 
 func clear_queue() -> void:
@@ -458,7 +484,12 @@ static func _body_height(actor: Node3D) -> float:
 ## How high a creature lifts its sprite above its feet (m).
 static func _sprite_lift(actor: Node3D) -> float:
 	var visual := actor.get("visual") as Node3D
-	return visual.position.y if visual!=null else 0.0
+	if visual==null: return 0.0
+	# Its height over its parent where both are drawn (PhysicsRate): a lift
+	# set at the ticks changes smoothly from frame to frame.
+	var parent := visual.get_parent() as Node3D
+	if parent==null: return visual.position.y
+	return visual.get_global_transform_interpolated().origin.y-parent.get_global_transform_interpolated().origin.y
 
 ## One burst of a set's "burst" tones thrown aside
 ## at `at`; the emitter frees itself when done.

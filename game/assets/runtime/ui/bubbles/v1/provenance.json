@@ -1,0 +1,22 @@
+{
+ "built_by": "tools/blender_pixel/bubbles/build.py (Blender render -> post.py), branch feature/speech-bubbles",
+ "approved": "user 2026-10-25 on the review sheet build/bubbles/review.png (\"Freigegeben\")",
+ "backup": "~/Desktop/Duskroot_Archive/2026-10-25_speech_bubbles_v1/ (sheet, manifest, review, bubbles.json, SHA256SUMS)",
+ "reference": "the look of a third-party bubble sheet kept outside the repository; nothing of it is copied or traced: every shape is geometry in Blender in the HUD's colours",
+ "inputs": {
+  "tools/blender_pixel/bubbles/bubbles.json": "8547851281e080d7b92206970c61aa1029c1436c58cb419cb9c067d439490ad5"
+ },
+ "outputs": {
+  "manifest.json": {
+   "sha256": "33539905b75b3841893d50ac1afa311d3755075c65b5517664a2eb24033d16f5"
+  },
+  "sheet.png": {
+   "sha256": "7a6bbc57bc215f971bcd13470e14d0043300f72b1e6ae4585160c4f9cd657efd",
+   "pixels_sha256": "f0dfb1ae9516bcb9d7010a05736cae4e1722f938fcc7825174b67394d9fa281a",
+   "size": [
+    128,
+    94
+   ]
+  }
+ }
+}

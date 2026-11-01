@@ -196,6 +196,7 @@ func _init() -> void:
 	hurt_sound = &"sfx_cr_snipe_hurt"
 	death_sound = &"sfx_cr_snipe_death"
 	flinch_resume = {"dive":"stalk","frostfieder":"stalk","eissplitter":"stalk","alert":"alert","hop":"perch","land":"","takeoff":""}
+	reactions = {"alert":"alert","circle":"question","dive":"anger","eissplitter":"anger","frostfieder":"anger","retreat":"sweat"}
 
 ## It hops and flies only by its planned clips: without them in its export it fails closed.
 func _ready() -> void:

@@ -9,8 +9,10 @@ source; its own loader (`tree_model.export`) checks texts in every language, ref
 spell sources and the sample state. This tool adds what the game screen needs on top: every node
 has a socket in the art version's roots.json (the sixth seam one per screen edge, `<id>:east` and
 `<id>:west`), the other sockets are the core and the eight sealed ones, and every parent link of the
-tree is a drawn root and every drawn root a parent link. The game loads the copy at the world's
-start (plan progression.md section 6.2, "Opening, world and data").
+tree is a drawn root and every drawn root a parent link, and every number a spell's texts name
+({key} or {key|one|many}, filled by the game's SpellText) is a number of that spell's entry in
+game/data/spells/combat.json, the one source of the values (user 2026-10-21). The game loads the
+copy at the world's start (plan progression.md section 6.2, "Opening, world and data").
 """
 from __future__ import annotations
 
@@ -32,6 +34,7 @@ ART = ROOT / "game/assets/runtime/ui/riftweave" / ART_VERSION / "roots.json"
 ICONS_SCRIPT = ROOT / "game/scripts/presentation/ability_icons.gd"
 ICONS = ROOT / "game" / re.search(r'const FOLDER := "res://([^"]+)"', ICONS_SCRIPT.read_text(encoding="utf-8")).group(1) / "index.json"
 TARGET = ROOT / "game/data/riftweave"
+COMBAT = ROOT / "game/data/spells/combat.json"
 DATA = "riftweave.json"
 INDEX = "index.json"
 SIDES = ("east", "west")          # a seam at both screen edges has one socket per side
@@ -81,6 +84,32 @@ def check_discs(tree: dict, icons: set) -> None:
         fail(f"discs missing from {ICONS.relative_to(ROOT)}: {unknown}")
 
 
+def texts(value):
+    """Every string inside `value`."""
+    if isinstance(value, dict):
+        for item in value.values():
+            yield from texts(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from texts(item)
+    elif isinstance(value, str):
+        yield value
+
+
+def check_numbers(tree: dict, combat: dict) -> None:
+    """Every number a spell's texts name is a number of its combat entry (the game's SpellText fills it)."""
+    entries = combat.get("spells", {})
+    wrong = set()
+    for sid, spell in tree["spells"].items():
+        for text in texts(spell):
+            for match in tree_model.SPELL_FIELD.finditer(text):
+                value = entries.get(sid, {}).get(match.group(1))
+                if isinstance(value, bool) or not isinstance(value, (int, float)):
+                    wrong.add(f"{sid}: {{{match.group(1)}}}")
+    if wrong:
+        fail(f"spell texts name numbers their combat data lacks: {sorted(wrong)}")
+
+
 def build() -> tuple[bytes, bytes]:
     """The game's data file and its index, as bytes."""
     try:
@@ -92,6 +121,7 @@ def build() -> tuple[bytes, bytes]:
     art_bytes = ART.read_bytes()
     check_art(tree, json.loads(art_bytes))
     check_discs(tree, set(json.loads(ICONS.read_text())["icons"]))
+    check_numbers(tree, json.loads(COMBAT.read_text(encoding="utf-8")))
     data = json.dumps({"art": ART_VERSION, **tree}, indent=1, ensure_ascii=False).encode() + b"\n"
     index = {"data": DATA, "sha256": digest(data), "art": {"file": str(ART.relative_to(ROOT)), "sha256": digest(art_bytes)},
              "sources": {str(path.relative_to(ROOT)): digest(path.read_bytes()) for path in sources()}}

@@ -45,6 +45,14 @@ const DROP_WEIGHT_PER_M := 0.5
 const DROP_MAX_M := 4.0
 const LAND_DB := 4.0
 const CREATURE_STEP_DB := -6.0
+## A fall from FallDamage.SAFE_METRES up lands with a sound of its own at
+## the place (user 2026-10-29): in water the big splash, in snow the thud, on
+## hard ground the heavy landing when it throws the body down or kills
+## (FallDamage.TUMBLE_SHARE) and the light one below.
+const FALL_WATER := &"sfx_wx_splash_big"
+const FALL_SNOW := &"sfx_act_fall_snow_thud"
+const FALL_HARD := &"sfx_act_fall_land_hard"
+const FALL_LIGHT := &"sfx_act_fall_land_light"
 ## Particle colours of water, of its rings and of the biomes' ground.
 const WATER_COLOURS := [Color("4f8fd0"),Color("a8d4f0")]
 const RIPPLE_COLOURS := [Color("a8d4f0"),Color("e6f4fa")]
@@ -125,6 +133,19 @@ func _puff(at: Vector3, weight: float, heading: Vector3, puff: float, gait: Stri
 	if wading: ripple(from,scale*WADE_RIPPLE_SCALE)
 	elif gait=="trudge": particles.emit("chunks",from,colours,scale*TRUDGE_KICK_SCALE,back*TRUDGE_KICK_BACK)
 
+## The sound of a fall of `drop` m onto `ground`.
+static func fall_sound(ground: FallDamage.Ground, drop: float) -> StringName:
+	if ground==FallDamage.Ground.WATER: return FALL_WATER
+	if ground==FallDamage.Ground.SNOW: return FALL_SNOW
+	return FALL_HARD if FallDamage.share(drop,FallDamage.Ground.HARD)>=FallDamage.TUMBLE_SHARE else FALL_LIGHT
+
+## A body came down at `at` after `drop` m of falling (every body's landing,
+## FallDamage's metres): from SAFE_METRES up the sound of the fall on the
+## ground there, beside the landing step (`land`); below it nothing.
+func fall(at: Vector3, drop: float) -> void:
+	if app.audio==null or not is_finite(drop) or drop<FallDamage.SAFE_METRES: return
+	app.audio.play(fall_sound(FallDamage.ground_at(app.world_root,at),drop),at)
+
 ## The step sound at `at`: the gait's own, else the ground surface's.
 func step_sound(gait: String, at: Vector3, volume_db: float) -> void:
 	if app.audio==null: return
@@ -139,10 +160,16 @@ func ripple(at: Vector3, scale: float) -> void:
 	particles.emit("ripple",surface,RIPPLE_COLOURS,scale)
 	if not is_nan(level): _wave(surface,scale)
 
+## Bubbles rising to the water's surface over `at` and breaking there (a
+## defeated fish, FishLook.vanish), at `at` itself without water.
+func bubbles(at: Vector3, scale: float) -> void:
+	var level := _surface(at)
+	particles.emit("bubbles",Vector3(at.x,(at.y if is_nan(level) else level)+LIFT_M,at.z),RIPPLE_COLOURS,scale)
+
 ## A body of `weight` steps from dry ground into water at `at`: a splash and
-## a wave SPLASH_WAVE times its weight.
-func splash(at: Vector3, weight: float) -> void:
-	if app.audio!=null: app.audio.play(SPLASH_ENTER,at)
+## a wave SPLASH_WAVE times its weight; `sound` its own (a fish's leap).
+func splash(at: Vector3, weight: float, sound: StringName = SPLASH_ENTER) -> void:
+	if app.audio!=null: app.audio.play(sound,at)
 	var scale := clampf(weight,MIN_SCALE,MAX_SCALE)
 	particles.emit("splash",at+Vector3.UP*LIFT_M,WATER_COLOURS,scale)
 	var level := _surface(at)
@@ -166,7 +193,9 @@ static func follow(body: Node3D, contact: ActorContact, weight: float) -> void:
 	LiquidWake.track(body,weight)
 	contact.touched_down.connect(func(drop: float, _hopped: bool) -> void:
 		var falls := Footfalls.of(body)
-		if falls!=null: falls.land(body.global_position,weight*(1.0+clampf(drop,0.0,DROP_MAX_M)*DROP_WEIGHT_PER_M),0.0,Vector3.ZERO,LAND_DB))
+		if falls==null: return
+		falls.land(body.global_position,weight*(1.0+clampf(drop,0.0,DROP_MAX_M)*DROP_WEIGHT_PER_M),0.0,Vector3.ZERO,LAND_DB)
+		falls.fall(body.global_position,drop))
 	contact.entered_water.connect(func() -> void:
 		var falls := Footfalls.of(body)
 		if falls!=null: falls.splash(body.global_position,weight))

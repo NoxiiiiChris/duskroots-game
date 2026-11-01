@@ -8,7 +8,6 @@ extends RefCounted
 
 ## Matter summary of an intent over `planned` (see the authority's cost_check).
 static func matter_of(authority: TerrainEditAuthority, intent: Dictionary, planned: Dictionary, props: Array = [], water_scooped: int = 0) -> Dictionary:
-	if intent.get("op","")=="swap": return _swap_matter(authority,intent,planned)
 	var material: String = str(intent.get("material",""))
 	var built := {}
 	var dissolved := {}
@@ -29,16 +28,6 @@ static func matter_of(authority: TerrainEditAuthority, intent: Dictionary, plann
 			dissolved[id] = int(dissolved.get(id,0))+int(info.yield[id])
 	if water_scooped>0: dissolved["water"] = int(dissolved.get("water",0))+water_scooped
 	return {"built":built,"dissolved":dissolved,"water":water_scooped,"props":props,"removed_steps":removed,"raised_steps":raised}
-
-## Swap: `steps` of the material per column built, the old steps dissolved.
-static func _swap_matter(authority: TerrainEditAuthority, intent: Dictionary, planned: Dictionary) -> Dictionary:
-	var depth := int(intent.steps)
-	var dissolved := {}
-	for column: Vector2i in planned:
-		var now := authority.height(column)
-		for id: String in cut_materials(authority,column,now,now-depth): dissolved[id] = int(dissolved.get(id,0))+1
-	var built := {str(intent.material):depth*planned.size()} if not planned.is_empty() else {}
-	return {"built":built,"dissolved":dissolved,"water":0,"props":[],"removed_steps":0,"raised_steps":0}
 
 ## Material of the level ending at step `step` of a column (the one a cut
 ## down from `step` would remove first), or "" above the ground.

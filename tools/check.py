@@ -250,6 +250,9 @@ commands = [
     # A4.8: the water model of edited terrain (determinism, undo, no damming,
     # lake gates, joins, save/load).
     ('water-model-tests', ['--headless', '--script', 'res://tests/test_water_model.gd']),
+    # A4.8: the gait reads the water model on open ground (a dug pit wades,
+    # a diverted stream's dried bed is plain ground, a lava pit is a pond).
+    ('water-gait-tests', ['--headless', '--script', 'res://tests/test_water_gait.gd']),
     # A4.8: no liquid standing past its ground (every surface edge and every
     # falling sheet of the generated chunk meshes, three seeds).
     ('water-fit-tests', ['--headless', '--script', 'res://tests/test_water_fit.gd']),
@@ -275,8 +278,33 @@ commands = [
     # A4.8: creature spawn sites (the warden's chamber and its pillars, cave
     # slimes, the arrival hall's shelter, the moving Erzknacker, the slain heap).
     ('cave-spawn-site-tests', ['--headless', '--script', 'res://tests/test_cave_spawn_sites.gd']),
-    # A4.8: the spawn sites in the real app (an earth and a frost cave of tier 1).
+    # A4.8: the spawn sites in the real app (an earth and a frost cave of tier
+    # 1), the boss room's pieces, the warden's calm and return, the room's states.
     ('cave-spawn-site-app-tests', ['--headless', '--script', 'res://tests/test_cave_spawn_sites_app.gd']),
+    # A4.8 boss rooms: a cave's layout version (cave.json; version 1 byte for
+    # byte, version 2's boss hall, refused versions, the version file).
+    ('cave-layout-version-tests', ['--headless', '--script', 'res://tests/test_cave_layout_versions.gd']),
+    # A4.8 boss rooms: the room kit and plan (every built warden's template,
+    # the pieces on the hall's floor, the seal's way, variety), the hall's
+    # steps and its shelter.
+    ('boss-room-tests', ['--headless', '--script', 'res://tests/test_boss_room.gd']),
+    # A4.8 boss rooms: the room's own cave cut (variant A) and the pieces that
+    # go with it.
+    ('boss-room-cut-tests', ['--headless', '--script', 'res://tests/test_boss_room_cut.gd']),
+    # A4.8 boss rooms: a flame hall's lava channel (real lava of the cave's
+    # waters, no end basin, the dry floor still walks, its vents beside it).
+    ('boss-channel-tests', ['--headless', '--script', 'res://tests/test_boss_channel.gd']),
+    # A4.8 boss rooms: a warden's fight on the host (who takes part, its
+    # health by the players in its hall, the rewards, the first victory in
+    # the findings block of save schema 10).
+    ('warden-encounter-tests', ['--headless', '--script', 'res://tests/test_warden_encounter.gd']),
+    # A4.8 boss rooms BR5: a warden fights from its data alone where nothing
+    # is drawn, the very fight of one that is shown (the creature trace's
+    # scenario, its lines compared), its splinters flying unseen.
+    ('elemental-unseen-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_elemental_unseen.gd']),
+    # A4.8 boss rooms BR5: a warden's running fight handed to a late joiner
+    # goes on as the host's; states that do not fit are refused whole.
+    ('elemental-state-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_elemental_state.gd']),
     # A4.8: everything drawn in the world goes with the cave view and the
     # Riss-Sog (world pieces, the particle pool, creatures by their ground,
     # followed pieces, the creature shaders' raster line).
@@ -292,6 +320,11 @@ commands = [
     # tunnel and above it, footing and ground rays on the mesher's collision,
     # the way to the open air and its dark, the local tunnel view.
     ('tunnel-body-tests', ['--headless', '--script', 'res://tests/test_tunnel_bodies.gd']),
+    # The build look sweep's terrain findings (user 2026-10-29): rays through
+    # the floor collision's shared edges meet the ground (the faces overlap),
+    # and no flood water stands over the ground level with a lake's shore.
+    ('floor-edge-ray-tests', ['--headless', '--script', 'res://tests/test_floor_edge_rays.gd']),
+    ('shore-film-tests', ['--headless', '--script', 'res://tests/test_shore_film.gd']),
     # A4.8 tunnels, the tool Graben: the work on the wheel, corridor and
     # chamber cells, the aim's floor, the cave cap, props at a break-through.
     ('tunnel-dig-tests', ['--headless', '--script', 'res://tests/test_tunnel_dig.gd']),
@@ -434,6 +467,14 @@ commands = [
     # and pad, wheel turns, Ctrl/Cmd + wheel zoom, matter list, collapse by
     # frames, every old entry reachable, nothing left of the old selection UI).
     ('mode-wheel-tests', ['--headless', '--script', 'res://tests/test_mode_wheel.gd']),
+    ('build-band-tests', ['--headless', '--script', 'res://tests/test_build_band.gd']),
+    # A4.8 part 8 package 8: faces on a seed's real walls (a natural wall
+    # drawn inside its columns is a side face of its rock, not the crown).
+    ('face-anchor-tests', ['--headless', '--script', 'res://tests/test_face_anchor.gd']),
+    # A4.8 phase end audio (user 2026-10-29): the falls' landings, the steam,
+    # fill and drain sounds, and the cave's and deep ground's ambience.
+    ('a48-sound-tests', ['--headless', '--script', 'res://tests/test_a48_sounds.gd']),
+    ('cave-ambience-tests', ['--headless', '--script', 'res://tests/test_cave_ambience.gd']),
     # Locomotion rework (complete 2026-10-09): each mob led through its gaits
     # outside a world (paces against its gait table, only planned clips, turns,
     # changes, its fight); the Slime's also guards its forms and both shaders.
@@ -462,15 +503,56 @@ commands = [
     # from there.
     ('spawn-place-tests', ['--headless', '--script', 'res://tests/test_spawn_place.gd']),
     # The player's trajectory (player simulation plan, P1): scripted input on
-    # a fixed stage against the golden record; one tick per frame.
-    ('player-motion-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_motion.gd']),
+    # a fixed stage against the golden record; one tick per frame at the
+    # record's 60 ticks (PhysicsRate.OLD_SWITCH; the body steps at 60 a
+    # second at the game's 30 Hz too).
+    ('player-motion-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_motion.gd', '--', '--physics-60']),
     # Movement package II: the step hop, narrow holes and caught bodies on
     # real terrain, and swimming; one tick per frame.
-    ('player-step-speed-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_step_speed.gd']),
-    ('player-swim-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_swim.gd']),
+    ('player-step-speed-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_player_step_speed.gd']),
+    ('player-swim-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_player_swim.gd']),
+    # The mobs' part of it (2026-10-25): narrow holes walked over by every
+    # mob; deep water's lids, a shoved mob floating sunk and paddling ashore
+    # past blocked banks (a real Slime too), the water form, the tint.
+    ('mob-footing-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_mob_footing.gd']),
+    ('mob-water-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_mob_water.gd']),
+    # Living water (fish F1/F2, 2026-10-25): every fish export loads with its
+    # forms, swim table and released sheets; the swimming body keeps its band,
+    # the beat and the water (banks, wading, head-on bodies, a leap's reach).
+    ('fish-library-tests', ['--headless', '--script', 'res://tests/test_fish_libraries.gd']),
+    ('fish-swim-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_swim.gd']),
+    # Where wild fish live (F3): the chunk plan by the waters table, a cave's
+    # lake for the cave kinds only, the spawner settling them in their band.
+    ('fish-habitat-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_habitat.gd']),
+    # A fish's mind and its school (F4): roaming, fleeing and coming back,
+    # rest by day, leaps, a school's shape, a predator's meal.
+    ('fish-mind-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_mind.gd']),
+    # A fish's health, hits and drops (F6): classes by length, the fall's
+    # bones and scale, the nine materials and their icons, blows, the aim and
+    # flights finding a fish, its flight, defeat and credit; its sounds.
+    ('fish-vitals-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_fish_vitals.gd']),
+    # The fish stage (F7): the nearest lake with a deep part, its shore, every
+    # form in groups within reach, no mob or wild fish, predators fed.
+    ('fish-stage-tests', ['--headless', '--script', 'res://tests/test_fish_stage.gd']),
+    # The simulation tiers (world actors' performance, 2026-10-26): near every
+    # tick, the middle every third in even slots going as far, frozen beyond
+    # and woken, the picture eased with no jump, the exemptions, groups in
+    # step, full rate when the tiers are off or gone.
+    ('sim-tier-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_sim_tiers.gd']),
     # The rescue hop's way (regression, Codex 2026-10-24): a low ceiling
     # flattens it, a wall between rules the place out.
     ('player-unstuck-arc-tests', ['--headless', '--script', 'res://tests/test_player_unstuck_arc.gd']),
+    # The ledge pull-up by tiers and the glide (movement package II, locked
+    # until A6): the mechanics without their clips; one tick per frame.
+    ('player-pullup-glide-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_pullup_glide.gd']),
+    # The glide's rift lightning (GlideLightning: the thread umbrella, the
+    # wings the flight's) on a stand-in figure: shapes, the glide clips' hand
+    # anchors, opening, holding, tearing and rest.
+    ('glide-lightning-tests', ['--headless', '--script', 'res://tests/test_glide_lightning.gd']),
+    # The rift wings' flight (movement package III, locked until its story
+    # quest): opening, beats, height limit, sink, speed, cost, dive and fall,
+    # what ends it, under ground, the tool's rest, the glide beside it.
+    ('player-flight-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_player_flight.gd']),
     # The scripted moves the base drives (a ladder's climb and its release),
     # on a test world: what the trajectory test's stage cannot show.
     ('scripted-move-tests', ['--headless', '--script', 'res://tests/test_scripted_moves.gd']),
@@ -483,12 +565,48 @@ commands = [
     # Status effects: stacks, elements, pair rules, records and the 8 -> 9 reader.
     ('status-effect-tests', ['--headless', '--script', 'res://tests/test_status_effects.gd']),
     ('spell-book-tests', ['--headless', '--script', 'res://tests/test_spell_book.gd']),
+    # The spell resolver: focus-form shapes, modifiers, a cast's snapshot, spell numbers in texts.
+    ('spell-resolver-tests', ['--headless', '--script', 'res://tests/test_spell_resolver.gd']),
     ('spell-bolt-tests', ['--headless', '--script', 'res://tests/test_spell_bolt.gd']),
-    ('spell-cast-tests', ['--headless', '--fixed-fps', '60', '--script', 'res://tests/test_spell_cast.gd']),
+    ('spell-cast-tests', ['--headless', '--fixed-fps', '30', '--script', 'res://tests/test_spell_cast.gd']),
+    ('spell-sprites-tests', ['--headless', '--script', 'res://tests/test_spell_sprites.gd']),
+    ('spell-fx-tests', ['--headless', '--script', 'res://tests/test_spell_fx.gd']),
+    # The rift lightning: its look, its leader, beats built ahead, steady past the flash budget.
+    ('spell-lightning-tests', ['--headless', '--script', 'res://tests/test_spell_lightning.gd']),
+    # At most three bright flashes a second on screen, shared by every source.
+    ('flash-limiter-tests', ['--headless', '--script', 'res://tests/test_flash_limiter.gd']),
+    ('spell-aim-tests', ['--headless', '--script', 'res://tests/test_spell_aim.gd']),
+    # Where an attack is aimed: the creature under the pointer, a wall's foot, a prop's ground; hit marks.
+    ('combat-aim-tests', ['--headless', '--script', 'res://tests/test_combat_aim.gd']),
+    # The bolt's launch kit: the charge at the hand, its light, puff, ground answer and after-glow.
+    ('bolt-launch-tests', ['--headless', '--script', 'res://tests/test_bolt_launch.gd']),
+    # PixelParticles' spell options: colour and size stepped on the beat, the ramp, the hops on the ground.
+    ('pixel-particles-tests', ['--headless', '--script', 'res://tests/test_pixel_particles.gd']),
+    # The figure's optical recoil: whole texels against the shot, home on the beat.
+    ('player-recoil-tests', ['--headless', '--script', 'res://tests/test_player_recoil.gd']),
+    # Strong hits hold the world a beat: alone the time scale, in co-op the effects' picture.
+    ('hit-stop-tests', ['--headless', '--script', 'res://tests/test_hit_stop.gd']),
     # The player HUD on a stage of its own: parts, vials, portrait, status row, plaque.
     ('hud-vitals-tests', ['--headless', '--script', 'res://tests/test_hud_vitals.gd']),
-    # The hint over something to use: the interact input's icon, per device.
+    # The hint over something to use: the interact input's icon, per device, alone (no speech bubble).
     ('interact-prompt-tests', ['--headless', '--script', 'res://tests/test_interact_prompt.gd']),
+    # Speech and emote bubbles (speech-bubbles.md): the art's manifest, the pop,
+    # bob, loop and close on the beat, one bubble per head by priority, every
+    # tool message fitting a bubble in both languages, fails closed without art.
+    ('world-bubble-tests', ['--headless', '--script', 'res://tests/test_world_bubble.gd']),
+    # Creature reactions: one shared Creature.react with cooldowns for every kind,
+    # its bubble at the bar's head, every hook and state table naming known emotes.
+    ('creature-react-tests', ['--headless', '--script', 'res://tests/test_creature_react.gd']),
+    # The rift tool's words over the player: each tool message sent once to the
+    # player's bubble; hints, discoveries and messages without a bubble in the HUD.
+    ('bubble-routing-tests', ['--headless', '--script', 'res://tests/test_bubble_routing.gd']),
+    # Player emotes: EmoteEvent round trip and checks, the repeat gap, the
+    # session's send and apply, V tap and hold, the wheel's places and names.
+    ('emote-wheel-tests', ['--headless', '--script', 'res://tests/test_emote_wheel.gd']),
+    # The figures' syllable voices (voice-palette.md): the shipped palette and the
+    # letter map, a line's schedule and melody, the speaker's timing, cut and bed,
+    # the bubble typing and growing with it, silent repeats, the voice settings.
+    ('voice-palette-tests', ['--headless', '--script', 'res://tests/test_voice_palette.gd']),
     # The creatures' health bars: who shows, the fade, the pale rest of a blow, the names.
     ('mob-bar-tests', ['--headless', '--script', 'res://tests/test_mob_bars.gd']),
     # Animals take a blow's damage but are never defeated: exhaustion, recovery, a spared companion.

@@ -23,6 +23,13 @@ const RINGS := 1
 const ROLE := "ahead_ring"
 ## The developer switch that leaves the ring out (a reading's comparison).
 const OFF_SWITCH := "--no-kinds-ahead"
+## Once the ring stands, the chunks a move brings into it are planned nearest
+## first within this much of a frame's time (µs, at least one a frame): a
+## crossing's whole new row planned in one frame was a hitch of 35 to 50 ms
+## at every chunk crossing (user 2026-10-26; Codex). A chunk about to become
+## resident is planned at once (ensure). The world start's first laying plans
+## the whole ring (its reveal waits for it).
+const PLAN_BUDGET_USEC := 2000
 
 ## Whether the ring is laid at all (the developer switch).
 static var enabled := not (OFF_SWITCH in OS.get_cmdline_user_args())
@@ -38,7 +45,7 @@ static var waits: PackedStringArray = []
 static var open := {}
 static var _opened := 0
 ## Diagnostics for the measuring tool: how often the ring was laid anew and
-## its longest laying (ms, the main thread's).
+## its longest work in one frame (ms, the main thread's).
 static var laid := 0
 static var laid_peak_ms := 0.0
 
@@ -52,6 +59,12 @@ var planned := {}
 var _sites := {}
 ## The roots owned under ROLE.
 var _owned := {}
+## Chunk key -> ChunkCoord: the ring's chunks still to plan, in `_order`
+## (nearest the centre first).
+var _waiting := {}
+var _order: Array[String] = []
+## The time a frame's planning may take (µs; PLAN_BUDGET_USEC, a test sets its own).
+var budget_usec := PLAN_BUDGET_USEC
 
 static func create(owner: MobDirector) -> KindsAhead:
 	var ring := KindsAhead.new()
@@ -70,11 +83,15 @@ func follow() -> void:
 	if not enabled or world==null or world.cave!=null or world.status=="FAILED_FALLBACK": return
 	if world.runtime==null or world.runtime.center==null: return
 	var at: ChunkCoord = world.runtime.center
-	if at.key()==centre: return
-	var started := Time.get_ticks_usec()
+	if at.key()==centre:
+		if not _order.is_empty(): _drain(budget_usec)
+		return
+	var first := centre==""
 	centre = at.key()
 	var reach := _resident_radius()+(0 if world.is_stage() else RINGS)
 	var near := {}
+	_waiting.clear()
+	_order.clear()
 	for ring in range(reach+1):
 		for x in range(at.x-ring,at.x+ring+1):
 			for y in range(at.y-ring,at.y+ring+1):
@@ -83,14 +100,46 @@ func follow() -> void:
 				if coord==null: continue
 				var key := ChunkRuntimeCoordinator.key_for(coord)
 				near[key] = true
-				if not planned.has(key): _plan(key,coord)
+				if planned.has(key): continue
+				_waiting[key] = coord
+				_order.append(key)
 	for key: String in planned.keys():
 		if near.has(key): continue
 		planned.erase(key)
 		_sites.erase(key)
-	_own()
 	laid += 1
+	_drain(-1 if first else budget_usec,true)
+
+## Plans the waiting chunks nearest first within `budget_usec` (every one for
+## a negative budget; at least one a call) and owns what the ring plans
+## (`own`: also when nothing new was planned, the ring having moved).
+func _drain(budget_usec: int, own: bool = false) -> void:
+	var started := Time.get_ticks_usec()
+	while not _order.is_empty():
+		var key: String = _order.pop_front()
+		var coord: ChunkCoord = _waiting.get(key)
+		_waiting.erase(key)
+		if coord==null or planned.has(key): continue
+		_plan(key,coord)
+		own = true
+		if budget_usec>=0 and Time.get_ticks_usec()-started>=budget_usec: break
+	if own: _own()
 	laid_peak_ms = maxf(laid_peak_ms,(Time.get_ticks_usec()-started)/1000.0)
+
+## A chunk about to become resident (MobDirector._on_chunk_resident): planned
+## and its kinds owned at once while the ring still waits for it (fail-safe:
+## its residency never asks for a kind the ring does not hold).
+func ensure(key: String) -> void:
+	var coord: ChunkCoord = _waiting.get(key)
+	if coord==null: return
+	_waiting.erase(key)
+	_order.erase(key)
+	_plan(key,coord)
+	_own()
+
+## The ring's chunks still to plan (tests, the measuring tool).
+func pending() -> int:
+	return _order.size()
 
 ## The chunks round the centre the world keeps resident (its streaming
 ## configuration's active radius).
@@ -182,6 +231,8 @@ func clear() -> void:
 	planned.clear()
 	_sites.clear()
 	_owned.clear()
+	_waiting.clear()
+	_order.clear()
 	centre = ""
 
 ## Tests and the measuring tool: the notes forgotten.

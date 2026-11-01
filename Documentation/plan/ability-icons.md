@@ -254,6 +254,26 @@ icon is the skill `.claude/skills/duskroot-icons`.
   `generate.py` passes the Codex model (`-m gpt-6.1-sol`). The v5 runtime
   folder went on the user's yes; every version's backup lies in
   `~/Desktop/Duskroot_Archive/` (`2026-10-24_ability_icons_v6.zip`).
+- Done 2026-10-26 (build rework package 6d, build-rework.md §2.2): the
+  band's block shapes `shape_half`, `shape_stair` and `shape_slope` in the
+  player's colour replace the stand-ins (`bld_plate`, `tpl_stairs`,
+  `tpl_ramp`). Sheet W7 (picks 1, 3 and 5) was rejected on its proof as below
+  the other icons' quality; W8, its second round with the build discs'
+  surface detail (carved stone, cracks, chipped corners, a glint), gave a
+  stone slab, a stone step and a stone wedge (pictures 1, 3 and 5), approved
+  by the user as discs in all nine ramps beside the door and the stairs.
+  Masters v7 and runtime atlas v7 (139 icons and the padlock; the 136 of v6
+  byte-identical); the v6 runtime folder is removed, its backup and v7's
+  (`2026-10-26_ability_icons_v7.zip`) lie in the archive.
+- Done 2026-10-27 (fish F6, creatures.md §8.1c): the fish's nine materials in
+  their own colours, eight individually painted element scales (user
+  2026-10-27: not one motif recoloured) and the fish bones. Sheets M8 (six
+  scales, all approved), M9 (moon and star scale, rejected: they read as the
+  moon and a crystal; fish bones in four takes, take 3 approved) and M10
+  (the moon and star scale again as scales, takes 1 and 4 approved). Masters
+  v8 and runtime atlas v8 (148 icons and the padlock; the 139 of v7
+  byte-identical); the v7 runtime folder is removed, its backup and v8's
+  (`2026-10-27_ability_icons_v8.zip`) lie in the archive.
 - The sounds and the figure's feedback of the new effects; effects on
   creatures and their place on the creature bars; other players' bars; a
   boss bar for the Ancients; the wheel's backing. The user leaves the
@@ -305,6 +325,16 @@ rounds; sheets and mockups in `~/Downloads/Inspo/hud_mockups/`.
   amount as text under it. Level and experience under the portrait. The
   liquid is a shader (`dr_ui_vial`): a stepped surface that rocks and ripples,
   stirred when the amount changes or the body moves, flashing when low.
+- **Fourth vial, the ult meter (planned; user 2026-10-18 and 2026-10-20,
+  open):** a fourth socket on the chain after stamina shows the ult meter
+  (`SpellAuthority.meter`, `UltMeter.share`): its liquid fills with the damage
+  dealt and is full when the ult can be cast (the developer switch shows it
+  full). Its symbol comes from the equipped ult's data, a fitting one for
+  every ult, built to scale for the ults to come. Asked when it is built:
+  each ult's symbol (a new one through the icon pipeline and the user's art
+  gate), the liquid's colour, the full state (a glow or pulse, a sound), the
+  socket's place in the panel. The meter is on `feature/spells-ults`; the
+  spec is `Documentation/plan/ults.md` §7.
 - **Status effects** stand under the vials as free icons (thick dark
   outline, drop shadow, about 22 texels, two screen pixels per texel); the
   share of time gone darkens an icon from its top; a stack above one shows
@@ -319,11 +349,13 @@ rounds; sheets and mockups in `~/Downloads/Inspo/hud_mockups/`.
   colour), with hand repairs as data. Game side: `DuskrootHud`,
   `HudVitalsArt`, `HudClockPlaque`, `HudParts`; drawn in HUD units scaled by
   the HUD factor like the wheel, without the old low-resolution viewport.
-- **Bars** (user 2026-10-14/15): the experience bar under the level and the
-  loading screen's bar are Codex art, `game/assets/runtime/ui/bars/v1`
-  (variant A of both: bronze frames with diamond caps; the loading bar's
-  rift crystal at the head of the fill and phase marks on the frame, lit once
-  passed). Sheets L1 and X1 by `tools/ability_icons/panel_sheet.py` from
+- **Bars** (user 2026-10-14/15): the experience bar under the level is
+  Codex art, `game/assets/runtime/ui/bars/v1` (variant A: bronze frame with
+  diamond caps). The loading screen's bar of the same sheet set is retired
+  (user 2026-10-24): the loading screen shows its progress as the rift ring
+  round the planet (`MedallionOrbit`, `dr_ui_load_ring`); its `load_*` parts
+  left the folder on 2026-10-25 (backup
+  `~/Desktop/Duskroot_Archive/2026-10-25_hud_bars_v1_before_load_parts_removal.zip`). Sheets L1 and X1 by `tools/ability_icons/panel_sheet.py` from
   `prompts/hud_bars_v1.md`, cut by `bar_parts.py` at each sheet's own pitch
   with magenta as the only key (backup
   `~/Desktop/Duskroot_Archive/2026-10-15_hud_bars_v1.zip`). The fills are a
@@ -331,8 +363,8 @@ rounds; sheets and mockups in `~/Downloads/Inspo/hud_mockups/`.
   swirls, rising bubbles, sparkles on the loading bar, on the 8-steps beat on
   the GPU; the experience bar's silver takes the element's colour and is
   stirred by experience gained and by moving). Game side: `BarParts`,
-  `LoadBar`, `HudVitalsArt.xp_fill_rect`, `DuskrootHud.xp_fill`; the loading
-  screen loads every bar part, so the HUD reads none in play.
+  `HudVitalsArt.xp_fill_rect`, `DuskrootHud.xp_fill`; the loading screen
+  loads every bar part, so the HUD reads none in play.
 - **Effects and rules** (`StatusEffects`, save schema 9):
 
   | Effect | Does | Source | Repeat |

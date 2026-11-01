@@ -68,7 +68,7 @@ class TraceImpacts extends WorldImpacts:
 		for body: Node3D in creatures:
 			if bool(blow.get("mobs",true)) and is_instance_valid(body) and not spare.has(body) and Vector2(body.global_position.x-at.x,body.global_position.z-at.z).length()<=float(blow.get("reach",0.0)):
 				hit.append(body)
-		return {"hit":hit,"player":bool(blow.get("player",true)) and is_instance_valid(player) and _reaches(blow,player,Player.BODY_RADIUS)}
+		return {"hit":hit,"player":bool(blow.get("player",true)) and is_instance_valid(player) and reaches(blow,player,Player.BODY_RADIUS)}
 
 ## Flat ground at height 0; every query is recorded with where it started.
 class TraceWorld extends GeneratedWorld:

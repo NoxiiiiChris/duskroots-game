@@ -8,8 +8,9 @@ extends SpotLoops
 ## courses (diverted streams, lava led away; a pit full of lava too, still
 ## water is silent), lake shores (lake water beside dry ground), waterfalls
 ## (the chunk bodies' "falls" from the mesher) and lava
-## (TerrainAsh.live_lava; lava falls count as lava) each sound at their
-## nearest few spots; lava throws a bubble burst now and then.
+## (TerrainAsh.live_lava; lava falls count as lava) and the steam where lava
+## meets water (the chunk bodies' "meets", MeetSteam.points) each sound at
+## their nearest few spots; lava throws a bubble burst now and then.
 
 ## Cells (2 m) scanned around the player, as a radius.
 const SCAN_CELLS := 12
@@ -19,6 +20,7 @@ const KINDS := {
 	"shore": {"id":&"sfx_wx_lake_shore","budget":1},
 	"waterfall": {"id":&"sfx_wx_waterfall","budget":2},
 	"lava": {"id":&"sfx_wx_lava_loop","budget":2},
+	"steam": {"id":&"sfx_wx_steam_hiss_loop","budget":1},
 }
 ## Cell kinds whose water is a lake's (TerracedWorldGenerator.Field.cell).
 const LAKE_KINDS := ["water_shallow","water_deep"]
@@ -65,6 +67,9 @@ func spots(at: Vector3) -> Dictionary:
 			(found[kind] as Array).append(Vector3((c.x+0.5)*metres,float(cell.get("level",0))*TerrainPresenter.STEP_METRES,(c.y+0.5)*metres))
 		for fall: Dictionary in body.get_meta("falls",[]):
 			(found.lava if bool(fall.get("lava",false)) else found.waterfall).append(body.to_global(fall.at))
+		# A meeting point of two chunks' windows may be listed twice: spots sound SPACING apart.
+		for point: Vector3 in MeetSteam.points(body.get_meta("meets",{})):
+			if maxi(absi(floori(point.x/metres)-home.x),absi(floori(point.z/metres)-home.y))<=SCAN_CELLS: (found.steam as Array).append(point)
 	_courses(home,found)
 	return found
 

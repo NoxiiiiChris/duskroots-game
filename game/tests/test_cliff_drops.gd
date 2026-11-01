@@ -48,9 +48,12 @@ const CORNER_START := 3.0
 const WALKER_HEIGHT := 1.6
 const MOB_RADIUS := 0.3
 const MOB_HEIGHT := 0.8
-const FRAMES := 240
-const DELTA := 1.0/60.0
-const JUMP_EVERY := 30
+## The physics rate (project.godot physics/common; PhysicsRate).
+const FPS := 30
+## The steps of a walk (4 s) and how often a walker jumps (every half second).
+const FRAMES := 4*FPS
+const DELTA := 1.0/FPS
+const JUMP_EVERY := FPS/2
 const SHOVE := 6.0
 const MATCH := 0.01
 ## A rail's side is the nearest of the four: within 45 degrees of its wall's

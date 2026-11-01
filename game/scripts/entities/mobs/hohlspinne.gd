@@ -112,6 +112,8 @@ func _init() -> void:
 	# Hanging or on its wall no blow reaches it; an attack resumes in the hunt.
 	flinch_resume = {"lurk_thread":"","descend":"","land":"","lurk_wall":"","wall_leap":"","bite":"hunt","web":"hunt",
 		"flinch":"hunt","back_off":"hunt","home":"hunt"}
+	reactions = {"hunt":"alert","descend":"alert","wall_leap":"alert","home":"question","rest":"sleep","bite":"anger","web":"anger",
+		"back_off":"sweat"}
 
 ## It walks only by its gaits: without them in its export it fails closed.
 func _ready() -> void:
@@ -341,6 +343,7 @@ func _enter_rest() -> void:
 
 func _tick_rest(delta: float) -> void:
 	drive(Vector3.ZERO,0.0,delta)
+	react("sleep")
 	if _sees_player() and not player_guarded():
 		set_state("hunt")
 	elif rest_clip.is_empty():

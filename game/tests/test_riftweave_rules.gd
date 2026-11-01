@@ -2,6 +2,7 @@ extends SceneTree
 ## The Rissgeflecht's data and rules, headless and without a scene (plan
 ## progression.md §6.1, §6.2; the prototype's rules.js):
 ##   * the game's copy of the tree loads, and malformed data fails closed;
+##   * a spell's texts show its numbers from combat.json (placeholders);
 ##   * the sample state loads and round-trips;
 ##   * a node opens when any parent is set, a seam when both are, a ring by
 ##     its branch's deed; a node no root reaches stays in runes;
@@ -61,6 +62,17 @@ func _data(tree: RiftweaveTree) -> void:
 	var broken_ring: Dictionary = tree_copy(tree)
 	broken_ring.nodes["shape.lasso"].ring = {"x":1}
 	check(not RiftweaveTree.from_data(broken_ring).valid,"a ring that is no number: invalid")
+	# A spell's numbers come from its combat data (user 2026-10-21: one source).
+	var discharge := SpellBook.spec("discharge")
+	var text_de := RiftweaveTree.text(tree.spell("discharge").text,"de")
+	var text_en := RiftweaveTree.text(tree.spell("discharge").text,"en")
+	check(not "{" in text_de and not "{" in text_en and ("%s m" % SpellText.number(discharge.value("length_m"),"de")) in text_de
+		and ("hold %s second" % SpellText.number(discharge.value("charge_s"),"en")) in text_en,"a spell's texts show its combat numbers")
+	check(("%s m" % SpellText.number(SpellBook.spec("break_wave").value("radius_m"),"en")) in RiftweaveTree.text(tree.spell("break_wave").text,"en"),
+		"Bruchwelle's ring shows its combat radius")
+	var unknown_number: Dictionary = tree_copy(tree)
+	unknown_number.spells["discharge"].text.de += " {no_such_value}"
+	check(not RiftweaveTree.from_data(unknown_number).valid,"a number the combat data lacks: invalid")
 
 func tree_copy(tree: RiftweaveTree) -> Dictionary:
 	var resource: JSON = load(RiftweaveTree.PATH)

@@ -109,7 +109,7 @@ func _strikes() -> void:
 			if frame==int(STRIKE_SHOT_SECONDS*Engine.physics_ticks_per_second): await _shot("strike_%d" % index,false)
 	print("[strike combo x3] ",_compress(log))
 	print("  first slash after ",first_slash," ms; attack_active now ",player.attack_active)
-	app.tool.set_action("shape")
+	app.tool.set_action(ModeWheel.BUILD)
 
 func _gestures() -> void:
 	await _reset("south")

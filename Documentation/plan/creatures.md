@@ -86,6 +86,15 @@ in the deepest hall of a medium and a hard cave (protected placeholder pillars; 
 built leaves it empty), the arrival hall as a shelter, light keeping the Hohlspinne's sites empty, the Erzknacker
 moving to another vein, and slimes of the rift's element in every cave (always there, their level by the rift).
 
+The wardens' boss rooms (A4.8, user 2026-10-24/25, built 2026-10-24 to 26; [boss-rooms.md](boss-rooms.md), plan/world.md
+§3.2 row "Caves: boss rooms") put earth and flame into rooms of their own in caves of layout version 2: the warden
+keeps to its hall and is woken at the seal, the hall is a shelter, the nearest player in it is its target; at zero
+health it **calms** for 3 game days and comes back (`CaveResidents.calm`; an old-rule slain warden reads as calmed).
+`WardenEncounter` holds the fight on the host (co-op health, participants, each one's drop, the first victory per
+element and player in the `findings` block). The fight runs from the library's data where nothing is drawn
+(`ElementalExport.fights_from`, the shared `MobProjectile` flies unseen), and a late joiner receives the warden's
+whole state (`ElementalState`); no new attacks, clips or art.
+
 ### 8.1b Twelve new wild creatures (user 2026-10-16)
 
 From a research on elemental toy creatures (generic animal archetypes only, never a toy's design) the user picked
@@ -132,6 +141,154 @@ Decided for the game (user 2026-10-24):
 - **Look under water.** A sprite shader tints a fish towards the water's colour by its depth and hides it with a
   hard edge below a limit (no screen filter, no raster); jumpers break the surface with spray and rings.
 - **Wild fish are not saved;** they are rebuilt from the seed like every wild creature.
+- **F1 runtime export (built 2026-10-25, in `main` since 2026-10-25; user answers 2026-10-24):** the morphs are forms of one kind (the Slime's pattern): `game/assets/runtime/creatures/fish_<kind>/v1/` is the first morph, `v1_<morph>/` each other, the plain `library.json` (schema 2) names them in `forms` (label, element, plain, glow colour of a glowing element); the pivot is the body's middle (the axis over the fish's lowest point, `anatomy.Model.axis_z`); `runtime.swim` holds the length, the paces in m/s, the turns, the loops, a jumper's phases and whether a bottom fish rests; the strength and reach of a glowing kind's real light are decided with the depth look (F5). 30 folders, 7,496 frames byte-identical to the approved review export, each packed into 6s sheets (one page each, imports pinned); the sheets are released (F2b, user 2026-10-25, all 13 kinds) after the window comparison `capture_sheet_compare.gd --kind=fish_<kind>` (every form, 336 shots by day and night, sheets/frames/sheets identical), each folder's row in `sheet_release.json`. Tool `tools/blender_pixel/fish/export_fish.py`; tests `test_fish_libraries.gd`, `test_fish.py`.
+- **F2 the swimming body (built 2026-10-25 on `claude/fish-f2`; user answers 2026-10-25):** `Fish` (a
+  `Creature`, `game/scripts/entities/fish/`) with `FishSwim`. It glides at the pace of the clip it shows while its
+  poses change at the 100 ms beat, on `BeatLoops`, the beat `FragmentFlight` now shares (hover, swim, sprint, rest
+  for the four bottom fish; start and stop between hover and the strokes; a 45-degree turn clip per octant); it swims
+  where it faces. **Depth bands** after the real models, a third of the water column each (surface: Mohnfeder,
+  Sonnensegel, Sternlaterne; middle: Glutforelle, Schieferbarsch, Frosthecht, Kristallsalmler, Mondschleier; bottom:
+  Moosrücken, Nebelwels, Mondsteinstör, Kieselgroppe, Tropfsteinschmerle; `game/data/creatures/fish.json`, written by
+  `tools/blender_pixel/fish/fish_table.py` with each kind's back and belly over its axis from its anatomy). **Wading
+  water** is allowed while the belly clears the bed (5 cm; a hard rule, the body is lifted over a rising bed at
+  once); there its back breaks the surface with a ripple on each beat it moves; it takes no stroke on to where the
+  water ends, its belly would touch the bed or lava begins, looking as far ahead as it needs to stop (its snout,
+  its braking distance and one tick), and its snout never glides past the water's edge. **No shove:** within its
+  own length past another body's edge (the player, every mob) it dives under it, 10 cm under its feet, where the
+  water under that body allows, else it turns away first (none of its way toward the body) and closes on it no
+  further than its snout at the body's edge; its body collides only with walls, rocks and pieces. **Jump** (Glutforelle, Sonnensegel, Mondschleier): a
+  ballistic arc under the world's gravity (24 m/s^2), its belly one body length over the surface at the top (about
+  0.4 s in the air), forward at its jump clip's pace, the takeoff pose bringing it up to the surface, the rise and
+  fall poses held, the top for its own pose, a splash leaving and entering; it leaps only where its whole leap
+  (takeoff, arc and entry at the jump pace, a tick more for each) comes down in water and ends with its snout in
+  it, and in the water its snout keeps to it; when it jumps is F4's. Fixes of 2026-10-29 (user picks after an
+  audit, verified and checked by Codex; `FishLeap`): water under its whole way (read every 5 cm), no body within its
+  reach of its way, in the air too it closes on no body past its edge; each tick in the air moves at the tick's mean
+  speed (the first tick rose without gravity: the top was 18 % too high); where the water is gone under it in
+  flight it falls to the ground and lies there stranded (it dived into the air and hung). On dry ground it is
+  stranded (noted once). Ponds join with F3 (a world-level pond surface; today the water model, the courses and
+  filled pits). Checked by `game/tests/test_fish_swim.gd` (50 checks: a sprinting Frosthecht at the bank, head-on at a mob on a
+  shelf and a leap at a flat bank among them) and the table tests in `test_fish.py`.
+- **F3 habitat and spawning (built 2026-10-26 on `claude/fish-f2`; user answers 2026-10-25):** `FishHabitat`
+  plans a chunk's fish from its world's generator alone (natural water: nothing spawns in water the player dug or
+  filled, though a fish may swim in where it joins its water; wild fish are not saved): per 16 m chunk 0 to 3 groups
+  by its share of water (3 cells at least). A group's kind fits its anchor cell's water (brooks above the lakes'
+  level, rivers that flow, still lakes, special waters: craters, sinkholes, mountain lakes; a cave's lakes and
+  brooks), the climate round it and, for the rare ones (Frosthecht, Nebelwels, Mondsteinstör: alone), deep water;
+  never ice, a frozen brook or lava. **The waters table** (user 2026-10-25): brooks and rivers Glutforelle (stone,
+  grove, ash) 2-3, Sonnensegel (grass, grove, desert) 2-4, Kieselgroppe (stone, grove, forest) 1-2; lakes and rivers
+  Mohnfeder school 6-12 (grass, grove, swamp), Schieferbarsch 3-5 (stone, grass, grove), Moosrücken 2-3 (grass,
+  forest, swamp); deep lakes Frosthecht (stone, snow, forest), Nebelwels (swamp, forest, grass), Mondsteinstör (every
+  climate but desert); caves only Kristallsalmler school 6-12, Tropfsteinschmerle 1-3; special waters Sternlaterne
+  school 6-12, Mondschleier 1-2. One form a group, the kind's first about half the time, the others sharing the rest;
+  each fish its own size within 15 % of its kind's (body, sprite and paces). **Natural ponds stay without fish** (user
+  2026-10-25: a pond is a 1.5 cm film on flat ground, no basin). The table lives in `game/data/creatures/fish.json`
+  (schema 2: waters, climates, group, deep, rare, school and the export's forms, written by `fish_table.py`).
+  `FishSpawner`, a part of `MobDirector`, brings a group into a resident chunk once its form's library is loaded (the
+  chunk plan, so the ring ahead loads it too; a cave's fish are asked for at its mounting and hold the director's
+  readiness, so the passage opens with them), places each fish at its spot inside its group's chunk and settles it
+  into its band before its first tick (a spot the water no longer takes, or over ground with no collision yet, stays
+  empty: a bed is never made up) and frees them with the chunk. Checked by
+  `game/tests/test_fish_habitat.gd` (over 2,304 chunks of one seed: 1,563 groups, all eleven overworld kinds, lakes,
+  rivers, brooks and special waters, the first form 0.49; a cave's lake holds only the cave kinds and its libraries
+  hold the readiness of a loader on threads; the spawner on the swim stage, no fish over unbuilt ground) and
+  `test_fish.py`.
+- **F4 minds and schools (built 2026-10-26 on `claude/fish-f2`; user answers 2026-10-26):** `FishBrain` (a
+  RefCounted mind per fish, ticked before its body, its rolls from a generator seeded by its spawn id, looking round
+  every 0.1 s) only sets the fish's wishes, its leaps and snaps. **Free roaming** (no home): a heading kept 3-8 s or
+  turned up to 90 degrees, at once away from what blocks it; it hovers a quarter of its turns, a glowing kind by day
+  more than half. **Shy, coming back:** it flees at a sprint for 2.5 s from the player in the water within 3 m, the
+  player running (faster than 3 m/s) on the bank within 5 m, a blow into the water or digging within 6 m and a
+  hunting predator within 3 m; then it keeps still 3-6 s and swims back to where it fled from (12 s at most) and
+  roams on. **Rest:** the four bottom fish that rest lie on the bed by day (the creatures' day parts,
+  `SlimeHabitat.part_of_day`). **Leaps:** a jumper's chance is about one a minute by day, six times that at dusk,
+  three times in rain (`DuskrootWorld.state.weather`); a leap wished for rises out of the band toward the surface.
+  **Schools** (`FishSchool`): one heading for the school, its members steered by separation (1.5 body lengths),
+  alignment and cohesion; a member that flees leaves it (the school bursts) and is drawn back once calm.
+  **Predators** (Frosthecht, Nebelwels; `predator` in fish.json): hungry every 40-90 s, they hunt the nearest fish
+  of at most half their length within 6 m at a sprint and at its height, snap near it (the body's snap clip, its bite
+  at the second pose) and **eat** what the bite reaches (gone until its chunk is planned again); they never attack the
+  player. A fish left on dry ground (its water drained) vanishes after 1 s. Fish roam out of their spawn chunk, so
+  `FishSpawner` frees a fish with the chunk it swims in (one that swam on into a resident chunk stays, and its own
+  chunk's next visit does not bring it twice). `MobDirector.noise` (digging) and `WorldImpacts.landed` reach the
+  fish through their spawner. A school lives while any member does (members roam into other chunks) and its
+  members spawned again join it; a prey is eaten once however many bites reach it in a frame; a snap's lunge keeps
+  clear of every body as swimming does, and a flight stops a snap. No shove, sharpened: a fish closes on a body it
+  can dive under no further than the body's edge until it is under it (a sprint or a snap outruns its dive).
+  Checked by `game/tests/test_fish_mind.gd` (52 checks: roaming, the same spawn id roaming alike, fleeing and coming back, the bank, rest by day, leaps, a
+  school's shape, burst and gathering, a school kept across an eviction, a Frosthecht eating one of a school, two
+  bites on one prey, a snap toward a body on the shelf and one floating over deep water, a stranded fish
+  vanishing, the fish cap).
+- **F5 the look under water (built 2026-10-26 on `claude/fish-f2`; user picks 2026-10-26 on the pictures of
+  `game/tests/capture_fish_depth.gd`):** `FishLook` (presentation only) tints a fish toward the water's colour by
+  its depth, a tenth of it just under the surface and 60 % at 1.2 m, and draws none of its pixels below 1.2 m: a
+  hard edge, no raster (`depth_cut` in `dr_creature_water.gdshaderinc`, honoured by the crack glow and halo shaders
+  the fish wear; far below and so off for every other creature). Picked from four variants (0.8 m/50 %, 1.2 m/60 %,
+  1.8 m/70 %, the whole fish hidden): B with the cut line. **Glow colour (user 2026-10-29, on
+  `artifacts/fish-glow/glow_bank_night.png`):** a glowing form's glow and halo take its glow colour
+  (`element_tint` on its passes, `Fish._ready`), as its cracks and its light do; they were white. **Light:** a glowing form carries a real light in its
+  glow colour, energy 1.2 and 3 m reach, dimmed by the same share and dark below the limit, shown within 24 m of
+  the point the camera looks at, through the one budget of every creature's effect lights (`EffectLights`, at most
+  six shown); a school has one light (its first member's, reaching further per member). In
+  open water it lights nothing visible (the surface takes no light, the bed is hidden), at the bank little; its
+  effect under water is tuned with the visual finish (A8.5, user 2026-10-26). **Surface:** a leap leaving and
+  entering the water splashes with a wave (`Footfalls.splash`), a fish wading with its back out ripples
+  (`Footfalls.ripple`). Checked by `test_fish_swim.gd` (41 checks, the look and the light budget among them).
+- **F6 status and drops (built 2026-10-27 on `claude/fish-f2`; user answers 2026-10-26/27):** `FishVitals` (a
+  RefCounted part of `Fish`, its `Entity` record) gives a fish health by its kind's size class, by the kind's body
+  length: small under 0.5 m 12 (Kieselgroppe, Tropfsteinschmerle, Kristallsalmler, Sonnensegel, Sternlaterne,
+  Schieferbarsch, Mohnfeder, Glutforelle, Mondschleier), middle under 1 m 25 (Moosrücken), large 50 (Frosthecht,
+  Mondsteinstör, Nebelwels), times its own size. Blows find it through `WorldImpacts.QUARRY_GROUP`: `strike` hits it
+  like a creature (its edge half its length round it, the same level), and the aim, a projectile's flight and the
+  lightning beast find it like another animal (`WorldImpacts.targets`; user 2026-10-27), but it is no world actor,
+  so it never holds a creature's blow (`BlowHold`), draws a probe or changes how fish keep clear of bodies. Hit, it flees as from a
+  fright, whoever dealt the blow, and its health shows from then on (`MobBars`, its kind named: Ember Trout /
+  Glutforelle, Slate Perch, Frost Pike, Mossback, Mist Catfish, Sunsail, Poppyfin, Moonstone Sturgeon, Pebble
+  Sculpin, Crystal Tetra, Dripstone Loach, Moonveil, Star Lantern; registered at its first hit, not at its spawn);
+  defeated, it vanishes at once in a water ring and bubbles (`FishLook.vanish`,
+  `Footfalls.bubbles`, the particle preset `bubbles`) and is gone until its chunk is planned again, as an eaten one.
+  Its fall leaves one Gräte (a large fish one or two) and, with 30 %, the scale of its kind's element, credited to
+  the player's matter memory like a fragment mob's drops (`MobDirector.credited_actor`; the scale with the
+  ingredient drop's sound); the roll is seeded by its spawn id and its count of falls. The materials are appended to
+  `MaterialRegistry.IDS` (`fish_bone`, `scale_<element>` in `Entity`'s order; ingredients whose use is decided
+  later), named Gräten, Moos-, Erd-, Nebel-, Glut-, Frost-, Sonnen-, Mond- and Sternschuppe (Fish Bones; Moss, Earth,
+  Mist, Ember, Frost, Sun, Moon, Star Scale). Their icons (eight individually painted scales and the bones, user
+  2026-10-27) are in ability icons v8 (`ability-icons.md`). Checked by `game/tests/test_fish_vitals.gd`.
+- **F7 the fish stage (built 2026-10-27 on `claude/fish-f2`; user answers 2026-10-27):** `--stage=fish --play` (or a
+  script setting `app.developer_stage = FishStage.ID` before `open_world(null)`) opens the world of seed 1 on the shore of the nearest lake with a deep
+  part (`FishStage.find_lake`: FishHabitat's still water, 60 cells at least, 8 of them deep, under 900 so the sea is
+  passed; seed 1's is 744 cells, 177 deep, found in about 2.5 s at the start), on open ground beside its deep cell
+  nearest the spawn (`GeneratedWorld.spawn_pick`, `TerrainSpots.near` with any climate). The mobs and the wild fish
+  stay off; every form of every kind (30) swims as a group of its kind's natural size (the middle of its range; a
+  school as a school, the rare ones alone) within 30 m of the start, so the chunks round the player hold them, the
+  deep kinds on deep cells, groups 4 m apart (`FishHabitat.members_round`, shared with the world's plan). Its
+  predators are fed (they never hunt here). A group comes once its chunk is resident and comes back with it. Checked
+  by `game/tests/test_fish_stage.gd` (the lake, the shore, the plan, the real app as the stage: every form comes).
+- **Fish performance (user 2026-10-26: the frame rate dropped visibly near fish):** measured with
+  `game/tests/bench_fish.gd` (the real game, seed 1, by the nearest river: 120 fish in 13 chunks; windowed, in a
+  measuring window, the two runs back to back): before 30.5 fps with the fish and 50.3 without, their bodies 9.7 ms a
+  physics tick, their minds 1.1 ms, their looks 0.4 ms; after 38.6 and 50.0 fps, 3.9, 0.4 and 0.3 ms (a pair earlier
+  that day on a quieter machine: 25.6 -> 56.8 fps with the fish, 60.3 and 57.8 without). What changed, the picture unchanged: a fish
+  reads the water's surface over a 0.5 m terrain column again only after 6 ticks (`FishSwim.COLUMN_TICKS`), the bed
+  always by a ray at the point itself (an edge under water can lie inside a terrain column, Codex 2026-10-26; the
+  bodies 4.0 ms then; regression in `test_fish_swim.gd`), under a fish holding its place every 6 ticks; holding its
+  place it does not look ahead, the actors are
+  gathered once a physics frame for every fish, its headings are worked out once per facing; the alarm asks only the
+  predators; its look sets a shader parameter only when it changed and its light every 0.25 s.
+- **Fish cap (user 2026-10-27, after 3 fps in a world of many lakes: 486 fish loaded round the player):** at most
+  `FishSpawner.MAX_FISH` (120) fish swim at once, the nearest groups first, as Minecraft's mob cap. A planned group
+  comes only whole and only while it fits under the cap, else it waits with its chunk (`FishSpawner.waiting`); every
+  `BALANCE_S` (1 s) the nearest waiting group comes when it fits, else takes the place of the farthest swimming group
+  when it lies `SWAP_MARGIN_M` (16 m) nearer the player and fits once that group has left (one group a turn; the
+  margin keeps a group at the edge from coming and going); else the nearest waiting group that fits takes the free
+  places (user 2026-10-29: no group leaves for one that cannot come, no free places behind a group too big for
+  them). A group released for room waits at its planned spots, its school made anew when it comes back;
+  a fish eaten, defeated or stranded stays gone until its chunk is planned again, also across a swap. A chunk
+  leaving takes its waiting groups with it. `--no-fish-cap` (`FishSpawner.OFF_SWITCH`) leaves the cap out for a
+  reading's comparison. Checked by `test_fish_mind.gd` (a cap of 6 and two groups of 4: the second waits whole,
+  the nearer takes the farther's place both ways, an eaten fish stays gone, a small group takes free places a big
+  one cannot, no swap for a group that would not fit). A school's light and burst are its first living member's
+  (`FishSchool.first`, 2026-10-29). Readings in `performance.md` §10.
 
 Pulled ahead (user 2026-10-24), independent of package 7: **W0 "reactive water"**: rings round standing figures,
 a waterline foam rim, a wave field on the one water surface, drift plants bobbing on it and a pile-up wave and
@@ -170,7 +327,15 @@ ones):
 - step sound by surface plus dust, snow or splash;
 - water (wading) and lava by one rule;
 - steps and falls are animated, no teleporting; companions teleport only at a
-  really far distance.
+  really far distance;
+- drawn between the physics ticks (30 Hz with Godot's physics interpolation
+  since 2026-10-27, `PhysicsRate`, `performance.md` §10): every creature is
+  switched on as it enters (`ActorContact.enter`), a walker's pose step is
+  drawn at once (`ActorContact.stepped`, user 2026-10-27: the step stays
+  hard, the planted foot never slides), a teleport too (`ActorContact.reset`);
+  a middle-tier creature is drawn where its tick left it and eased by
+  `SimTiers`. What follows a creature each frame (bars, bubbles, the cover's
+  push) reads where it is drawn (`get_global_transform_interpolated`).
 
 **Abilities act on the world, also as gameplay:** damage and knockback, cover
 and props react, terrain changes, water and lava react. Ancients only on the
@@ -218,6 +383,33 @@ WP2 as built:
   out of lava (a flame slime is at home in it since 2026-10-09: it neither
   burns nor stops); Moosling and Fadenfuchs keep out of lava but take no
   damage (they have no hurt or death path).
+- **Deep water** (movement package II, user 2026-10-23/24/25; `ActorWater`,
+  `game/scripts/entities/contact/actor_water.gd`, one per contact, built
+  2026-10-25): deep water's lids (`PhysicsLayers.DEEP_WATER`) hold every mob;
+  only a water form (at home in `WATER`: the water Slime) passes them, floats
+  with 15 % of its height under the surface and hops there as on land, steered
+  by its own mind. Any other body a shove carries in floats sunk (two thirds
+  of its height under, head and back out) and paddles to the nearest bank at
+  0.6 m/s with its walk clip whatever its mind wants (`ActorContact.steer`):
+  Moosling and Fadenfuchs with their walk, the fragment mobs with their
+  slowest gait in a state of their own (`paddle`: a recoil plays its hurt
+  clip to its end first; ashore it takes up its fight with the player, else
+  what it did, as after a flinch), the Slime hopping (its hops and lunges go
+  through the same steering, `SlimeMotion._move`); at a bank it can climb it
+  hops out. The bank
+  is looked for in rings round the body in a fixed order, one whose way
+  through the water is free; a bank it comes no 0.1 m nearer within 2 s is
+  given up for the next (noted in the log); a flier aloft passes over deep
+  water. By itself no body that is no water
+  form steps into water deeper than it stands in (a filled pit has no lids).
+  Under water its sprite is tinted like the swimming player: every creature
+  shader includes `dr_creature_water.gdshaderinc` and `CreatureLook` sets its
+  water line from the contact (the albedo half toward the player's water
+  colour, glows dimmed). Every mob also walks over a gap narrower than its
+  body (`MobFooting.bridged`, the player's rule since 2026-10-23). Not yet:
+  Ancients and Elementals float but neither paddle nor are tinted (their
+  `LayeredFigure` holds no contact); own swim clips may come with A7. Checked
+  by `game/tests/test_mob_water.gd` and `game/tests/test_mob_footing.gd`.
 - **Companion** (tamed Moosling): jumps to the player only beyond 30 m (was
   22 m, and also whenever it was stuck for 1.2 s or the player stood on
   another level); blocked by a cliff or wall it now waits 2 s and tries again.

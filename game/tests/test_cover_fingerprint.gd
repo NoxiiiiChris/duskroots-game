@@ -6,10 +6,13 @@ extends SceneTree
 ## Moving the cover's build (rays, worker, queueing) must leave it equal; a
 ## wanted change of the cover's look updates EXPECTED in the same commit.
 ## Then the queue: an arriving neighbour rebuilds no border quadrant it left
-## unchanged, a plain queue rebuilds. Before both, on data: what the
-## signature of a quadrant holds (GroundCoverInputs).
+## unchanged, a plain queue rebuilds, a quadrant comes as short jobs. Last,
+## structures by the spawn: the cover grows round them on a worker from a
+## snapshot of their columns. Before all, on data: what the signature of a
+## quadrant holds (GroundCoverInputs).
 
 const CaptureStart := preload("res://tests/capture_start.gd")
+const CoverSpot := preload("res://tests/cover_spot.gd")
 ## Chunk rings round the spawn's chunk that are fingerprinted.
 const RINGS := 1
 const IDLE_MSEC := 180000
@@ -18,6 +21,13 @@ const SETTLE_FRAMES := 30
 const SNAP := 1000.0
 const TINT_STEPS := 255.0
 const EXPECTED := "f6fc85e3f1e755e1"
+## Jobs a queued quadrant may take before it counts as stuck (_check_jobs).
+const MOST_JOBS := 16
+## Heights round the ground asked of the snapshot and the live layer (m).
+const ASKED_HEIGHTS := [-0.5,-0.25,0.0,0.25,0.5,1.0]
+## The cover's reach above them (m, a tall tuft).
+const ASKED_REACH := 0.5
+
 
 var checks := 0
 var failures := 0
@@ -69,6 +79,99 @@ func _idle(world: GeneratedWorld) -> void:
 	var waited := Time.get_ticks_msec()
 	while not world.jobs_idle() and Time.get_ticks_msec()-waited<IDLE_MSEC: await process_frame
 	for frame in range(SETTLE_FRAMES): await process_frame
+
+## A queued quadrant's main-thread part comes as short jobs (2026-10-27): its
+## height grid a band of rows a job, equal to the grid read in one go, then
+## its other inputs, each layered set's columns a band of rows a job, and its
+## plan; the cover it grows is the one it had, also after a prop it read
+## left before its plan.
+func _check_jobs(world: GeneratedWorld, body: StaticBody3D, centre: ChunkCoord, lines: PackedStringArray) -> void:
+	var size := GroundCoverField.QUADRANT_METRES
+	world.cover.queue(body,centre,[0])
+	var names := PackedStringArray()
+	var banded := PackedFloat32Array()
+	while world.cover.has_work() and names.size()<MOST_JOBS:
+		var entry: Dictionary = world.cover.next_build()
+		if entry.name==GroundCoverQueue.INPUTS_JOB: banded = world.cover._builds._reading.grid.heights
+		names.append(entry.name)
+		(entry.job as Callable).call()
+		if entry.name==GroundCoverQueue.PLAN_JOB: break
+	var origin := Vector2(centre.x,centre.y)*ChunkRuntimeCoordinator.CHUNK_METRES
+	var layered := {}
+	for cell: Variant in GroundCover._ground_cells(world,origin,size):
+		if cell!=null and GroundCover.has_layer(cell[0]): layered[cell[0]] = true
+	var bands := ceili(float(GroundCover.grid_nodes(size))/GroundCoverQueue.GRID_ROWS_PER_JOB)
+	var expected := PackedStringArray()
+	for band in range(bands): expected.append(GroundCoverQueue.ROWS_JOB)
+	expected.append(GroundCoverQueue.INPUTS_JOB)
+	var layer_bands := ceili(float(GroundCover.layer_rows(origin,size))/GroundCoverQueue.LAYER_ROWS_PER_JOB)
+	for job in range(layered.size()*layer_bands): expected.append(GroundCoverQueue.LAYER_JOB)
+	expected.append(GroundCoverQueue.PLAN_JOB)
+	check(names==expected,"a quadrant is read in %d bands of rows, its inputs and %d layered sets, then planned (%s)" % [bands,layered.size(),", ".join(names)])
+	var whole: PackedFloat32Array = GroundCover.heights(world,body,origin,size).heights
+	check(banded.to_byte_array()==whole.to_byte_array(),"the grid read in bands is the grid read in one go")
+	await _idle(world)
+	# A prop read in the inputs job that is freed before the plan: the
+	# quadrant is read anew, nothing touches the freed node (Codex 2026-10-27).
+	world.cover.queue(body,centre,[0])
+	var freed := Node3D.new()
+	var requeued := false
+	for step in range(MOST_JOBS):
+		if not world.cover.has_work(): break
+		var entry: Dictionary = world.cover.next_build()
+		if entry.name==GroundCoverQueue.PLAN_JOB:
+			(world.cover._builds._reading.read.near as Array).append(freed)
+			freed.free()
+		(entry.job as Callable).call()
+		if entry.name==GroundCoverQueue.PLAN_JOB:
+			requeued = world.cover._builds._queued.has("%s|0" % ChunkRuntimeCoordinator.key_for(centre))
+			break
+	check(requeued,"a quadrant whose read prop was freed before its plan is queued to be read anew")
+	await _idle(world)
+	var prefix := "%d,%d|0: " % [centre.x,centre.y]
+	var node := body.get_node_or_null(GroundCover.NAME+"0") as Node3D
+	for line: String in lines:
+		if line.begins_with(prefix): check(prefix+(quadrant_print(node) if node!=null else "none")==line,"the quadrant read in bands grows the cover it had")
+
+## Structures by the spawn (2026-10-27): the plan carries a snapshot of
+## their columns (GroundCover._structure_columns with StructureLayer
+## ground_spans) instead of the live layer, so the cover round them grows on
+## a worker; the snapshot answers as the live layer (built_over) on every
+## structure column at heights round the ground, and no tuft roots on the
+## floor once the cover is rebuilt.
+func _check_structures(world: GeneratedWorld, app: Node) -> void:
+	var floor_columns := CoverSpot.build_by(app,"cover_fingerprint")
+	check(not floor_columns.is_empty(),"a floor is built by the spawn")
+	await _idle(world)
+	var size := GroundCoverField.QUADRANT_METRES
+	var quadrants := {}
+	for column: Vector2i in floor_columns:
+		var at := (Vector2(column)+Vector2.ONE*0.5)*TerrainEdits.COLUMN_METRES
+		quadrants[(at/size).floor()*size] = true
+	var asked := 0
+	var differ := 0
+	var on_floor := 0
+	for origin: Vector2 in quadrants:
+		var built := GroundCover._structure_columns(world.structures,origin-Vector2.ONE*GroundCover.GRID_PAD,size+2.0*GroundCover.GRID_PAD)
+		for column: Vector2i in built:
+			var x := (column.x+0.5)*TerrainEdits.COLUMN_METRES
+			var z := (column.y+0.5)*TerrainEdits.COLUMN_METRES
+			var ground := float(world.authority.height(column))*TerrainEdits.STEP_METRES
+			for lift: float in ASKED_HEIGHTS:
+				asked += 1
+				if GroundCover._blocks(built,x,z,ground+lift,ASKED_REACH)!=GroundCover.built_over(world.structures,x,z,ground+lift,ASKED_REACH): differ += 1
+		var body: StaticBody3D = world.terrain.get(ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(Vector3(origin.x+1.0,0.0,origin.y+1.0))))
+		var quadrant := int(posmod(int(origin.x/size),2)+2*posmod(int(origin.y/size),2))
+		var node := body.get_node_or_null(GroundCover.NAME+str(quadrant)) if body!=null else null
+		if node==null: continue
+		for child: Node in node.get_children():
+			var tufts := child as MultiMeshInstance3D
+			if tufts==null: continue
+			for index in range(tufts.multimesh.instance_count):
+				var root := tufts.global_transform*tufts.multimesh.get_instance_transform(index).origin
+				if floor_columns.has(TerrainEdits.column_at(root.x,root.z)): on_floor += 1
+	check(asked>0 and differ==0,"the structures' snapshot answers as the live layer (%d of %d differ)" % [differ,asked])
+	check(on_floor==0,"no tuft roots on the floor (%d)" % on_floor)
 
 ## The signature holds what a neighbour's arrival can change about a
 ## quadrant, and for tufts nothing else (the padded rim changes with every
@@ -179,8 +282,10 @@ func run() -> void:
 		for id: int in _cover_nodes(world,centre):
 			if not before.has(id): fresh += 1
 		check(fresh>0,"a plain queue rebuilds its quadrants (%d new)" % fresh)
+		await _check_jobs(world,middle,centre,lines)
 	check(tufts>0,"the chunks round the spawn carry cover (%d tufts)" % tufts)
 	check(fingerprint==EXPECTED,"the cover's fingerprint is unchanged (%s, expected %s)" % [fingerprint,EXPECTED])
+	await _check_structures(world,app)
 	if fingerprint!=EXPECTED: print("\n".join(lines))
 	print("COVER FINGERPRINT %s: %d tufts, %d checks, %d failures" % [fingerprint,tufts,checks,failures])
 	for player: Node in app.find_children("*","AudioStreamPlayer",true,false)+app.find_children("*","AudioStreamPlayer3D",true,false):

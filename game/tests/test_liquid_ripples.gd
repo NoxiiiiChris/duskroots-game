@@ -5,9 +5,13 @@ extends SceneTree
 ## BODIES bodies and forgets them on begin) and lays them out as the shaders
 ## read them; LiquidWake leaves a body standing in water a ring once a beat
 ## (none while it moves, a heavier body more slowly, none out of water) and
-## its waterline every frame, also in an open natural pond (a decal on flat
-## ground: no frozen pond, no puddle); every publish binds its own texture
-## again (a cave's world binds its own while it is shown); the water, stream,
+## its waterline every frame (moving within MOVING_MS of its last wake step,
+## treading water after: the wake's arms only while it moves, user
+## 2026-10-26), also in an open natural pond (a decal on flat
+## ground: no frozen pond, no puddle); changed sources go into the next of
+## its textures (at most once a frame), unchanged ones write none, and a
+## texture holding the global is not bound again (a cave's world binds its
+## own while it is shown, the world takes it back); the water, stream,
 ## floating-leaf and water-plant shaders still compile with the waves (the
 ## headless renderer parses them: their uniform lists hold the new uniforms,
 ## the water's and the stream's also those of the figure's lapping, foaming
@@ -38,6 +42,7 @@ func run() -> void:
 	_standing()
 	_ponds()
 	_rebinding()
+	await _turns()
 	_shaders()
 	print("LIQUID RIPPLE TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
@@ -75,7 +80,10 @@ func _layout() -> void:
 	var at := LiquidRipples.RINGS*LiquidRipples.TEXELS_PER_SOURCE
 	var body := image.get_pixel(at,0)
 	check(is_equal_approx(body.r,-2.0) and is_equal_approx(body.g,7.0) and is_equal_approx(body.b,0.16),"a body's first texel: x, z, radius")
-	check(is_equal_approx(image.get_pixel(at+1,0).g,LiquidRipples.KIND_BODY),"a body's second texel: kind body")
+	check(is_equal_approx(image.get_pixel(at+1,0).g,LiquidRipples.KIND_BODY) and is_zero_approx(image.get_pixel(at+1,0).b),"a body's second texel: kind body, treading water")
+	ripples.begin()
+	ripples.body(Vector3(-2.0,0.5,7.0),0.16,true)
+	check(is_equal_approx(ripples.image().get_pixel(at+1,0).b,1.0),"a moving body's second texel says it moves")
 
 func _standing() -> void:
 	var wake := LiquidWake.new()
@@ -103,6 +111,16 @@ func _standing() -> void:
 	line.standing(5,Vector3(1.0,0.0,2.0),0.5,1.0,10,0)
 	var waterline := line.ripples.image().get_pixel(LiquidRipples.RINGS*LiquidRipples.TEXELS_PER_SOURCE,0)
 	check(is_equal_approx(waterline.r,1.0) and is_equal_approx(waterline.b,LiquidWake.WATERLINE_RADIUS),"a body in water has its waterline every frame")
+	# Regression (user 2026-10-26): treading water in a current its waterline
+	# trails no wake arms; just after a wake step it does.
+	var tread := LiquidWake.STAND_RING_SECONDS*1000.0
+	line.ripples.begin()
+	line.standing(5,Vector3(1.0,0.0,2.0),0.5,1.0,int(tread),0)
+	var treading := line.ripples.image().get_pixel(LiquidRipples.RINGS*LiquidRipples.TEXELS_PER_SOURCE+1,0)
+	line.ripples.begin()
+	line.standing(5,Vector3(1.0,0.0,2.0),0.5,1.0,int(tread),int(tread)-LiquidWake.MOVING_MS/2)
+	var swimming := line.ripples.image().get_pixel(LiquidRipples.RINGS*LiquidRipples.TEXELS_PER_SOURCE+1,0)
+	check(is_zero_approx(treading.b) and is_equal_approx(swimming.b,1.0),"treading water its waterline trails no arms, moving it does")
 	for node: LiquidWake in [wake,moving,heavy,dry,line]: node.free()
 
 ## Regression (Codex 2026-10-24): a natural pond (TerrainPools, its decal a
@@ -132,26 +150,64 @@ func _ponds() -> void:
 	check(is_equal_approx(waterline.r,feet.x) and is_equal_approx(waterline.g,feet.z),"and has its waterline")
 	wake.free()
 
-## Regression (Codex 2026-10-24): every publish binds its texture to the
-## global again, so a world shown again after a cave's takes it back.
+## Regression (Codex 2026-10-24): a world shown again after a cave's takes
+## the global back. Performance (user 2026-10-26): unchanged sources write
+## no texture and a texture holding the global is not bound again.
 func _rebinding() -> void:
 	var bound := {}
 	var overworld := BindRecorder.new(bound)
 	var cave := BindRecorder.new(bound)
 	overworld.publish(1.0)
+	var binds := int(bound.get(BindRecorder.BINDS,0))
+	overworld.publish(1.5)
+	check(int(bound.get(BindRecorder.BINDS,0))==binds and is_equal_approx(float(bound.get(LiquidRipples.CLOCK,0.0)),1.5),"a texture holding the global is not bound again, the clock is")
 	cave.publish(1.0)
 	check(bound.get(LiquidRipples.TEXTURE)==cave.texture(),"the cave's waves are drawn while it is shown")
 	overworld.publish(2.0)
 	check(bound.get(LiquidRipples.TEXTURE)==overworld.texture(),"the overworld's waves are drawn again after the cave")
 
+## Performance (user 2026-10-26): changed sources go into the next of
+## LiquidRipples.TEXTURES (the GPU may still draw with the one before), at
+## most once a frame; unchanged ones write none.
+func _turns() -> void:
+	var bound := {}
+	var ripples := BindRecorder.new(bound)
+	ripples.publish(1.0)
+	var first := ripples.texture()
+	ripples.ring(Vector3.ZERO,0.01,0.3,1.0)
+	ripples.publish(1.1)
+	check(ripples.texture()==first,"a change within the frame waits for the next frame")
+	await _next_frame()
+	ripples.publish(1.2)
+	var second := ripples.texture()
+	check(second!=first and bound.get(LiquidRipples.TEXTURE)==second,"the next frame writes the change into the next texture and binds it")
+	await _next_frame()
+	ripples.publish(1.3)
+	check(ripples.texture()==second,"unchanged sources write no texture")
+	var seen := [first,second]
+	for turn in range(LiquidRipples.TEXTURES-1):
+		ripples.ring(Vector3(float(turn+1),0.0,0.0),0.01,0.3,1.0)
+		await _next_frame()
+		ripples.publish(1.4)
+		seen.append(ripples.texture())
+	check(seen.slice(0,LiquidRipples.TEXTURES).all(func(texture: Variant) -> bool: return seen.count(texture)==(2 if texture==first else 1)) and seen.back()==first,"the textures are written in turn (%d of them)" % LiquidRipples.TEXTURES)
+
+## Waits until the engine counts another frame (the first process_frame may
+## come within the frame that is running).
+func _next_frame() -> void:
+	var frame := Engine.get_process_frames()
+	while Engine.get_process_frames()==frame: await process_frame
+
 ## LiquidRipples whose global parameters land in a shared record.
 class BindRecorder extends LiquidRipples:
+	const BINDS := &"binds"
 	var record: Dictionary
 	func _init(shared: Dictionary) -> void:
 		super()
 		record = shared
 	func _bind(parameter: StringName, value: Variant) -> void:
 		record[parameter] = value
+		if parameter==LiquidRipples.TEXTURE: record[BINDS] = int(record.get(BINDS,0))+1
 
 func _shaders() -> void:
 	for path: String in SHADERS:

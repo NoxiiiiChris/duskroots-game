@@ -20,13 +20,8 @@ extends RefCounted
 ## TerrainWater computed from the terrain, solved again with every accepted
 ## edit; a result's `flowed` lists the columns whose water changed; the A1
 ## one-time flooding is gone).
-## Energy/material costs join in A2/A3 through `cost_check`.
-## A4.5 QOL material swap (alpha-plan §15, user 2026-09-28): op "swap" with
-## targets (their height is ignored), material and steps turns the top
-## `steps` steps of every target column into `material` in place: height and
-## shape stay (natural ground becomes a soft edit), what was there comes back
-## like dissolving (natural ground included), no energy. Columns whose top
-## already is all `material` are left out.
+## Energy/material costs join in A2/A3 through `cost_check`. (The A4.5 QOL
+## material swap left with the build rework, A4.8 part 8.)
 ## A3 (matter memory, alpha-plan §5.1): a "set" intent may carry
 ## material: the buildable material raised steps are built from (stored as
 ## column layers; dissolving gives back exactly what was built, natural
@@ -44,7 +39,14 @@ extends RefCounted
 ## A4.8 tunnels: `hollows` holds the roofed hollows under the ground; the op
 ## "hollow" digs them and every edit that leaves less than
 ## TerrainHollows.ROOF of ground over one breaks through (TerrainHollowOps).
-## A result's `hollowed` lists the columns whose hollows changed.
+## A4.8 part 8: the op "break" takes one band [x, z, low, high] per column
+## (the rift tool's right click; TerrainHollowOps), and a cut asks the locks
+## by interval: plot protection (`guards`) and a solid piece standing on the
+## top it lowers (`bears`), so the ground over a tunnel that holds a chest
+## may be cut.
+## A result's `hollowed` lists the columns whose hollows changed, `opened`
+## those whose ground broke into a hollow below it (a tunnel's roof gone, the
+## ground caving in: WorldSounds; absent from a refusal and an undo).
 ## A4.8 tunnels, package 3 (user 2026-10-10): in a cave every dissolved
 ## column costs and yields at most `yield_cap` steps (CAVE_YIELD_STEPS, 2 m;
 ## 0 = the real volume, the overworld), for Dissolve and Graben alike.
@@ -106,9 +108,10 @@ var prop_keys := func(_column: Vector2i) -> Array: return []
 ##   yield: {material: amount}, find: Dictionary} or {} when unknown/gone.
 var prop_info := func(_key: String) -> Dictionary: return {}
 ## A4 structures: (actor, column) -> bool: the column may not be edited by
-## this actor (a foreign plot, ground under a solid piece); skipped in lasso
-## strokes, refused for brushes. (column, from) -> int: the highest height
-## ground may rise to (the lowest structure above).
+## this actor (a foreign plot, ground under a solid piece at any height);
+## skipped in raising and levelling strokes, refused for brushes (a cut asks
+## `guards` and `bears` instead, A4.8 part 8). (column, from) -> int: the
+## highest height ground may rise to (the lowest structure above).
 var locked := func(_actor: String, _column: Vector2i) -> bool: return false
 ## (actor, column) -> bool: plot protection alone, without the ground under a
 ## solid piece (A4.8 part 8, build-rework.md §2.5): a hollow that leaves the
@@ -124,6 +127,10 @@ var guarded := Callable()
 var bears := Callable()
 var ceiling := func(_column: Vector2i, _from: int) -> int: return TerrainEdits.MAX_HEIGHT
 var gate := IntentGate.new()
+## Who holds the water back (`hold_flow`: a gesture's owner -> true), and
+## the columns held parts touched meanwhile.
+var _flow_holders := {}
+var _held_flow := {}
 
 static func create(source_edits: TerrainEdits, source_natural: TerrainNaturalField) -> TerrainEditAuthority:
 	if source_edits==null or source_natural==null: return null
@@ -155,7 +162,32 @@ static func height_of(source_edits: TerrainEdits, source_natural: TerrainNatural
 ## the columns whose water changed (TerrainWater.update), for the re-mesh.
 func flow(columns: Array) -> Array[Vector2i]:
 	var none: Array[Vector2i] = []
+	if not _flow_holders.is_empty():
+		for column: Vector2i in columns: _held_flow[column] = true
+		return none
 	return liquids.update(columns) if liquids!=null else none
+
+## Holds the water back for the parts of one gesture of `owner` (a held
+## right click breaking cell after cell, A4.8 part 8 package 8; Codex
+## 2026-10-18, 15 and 2026-10-27): each part's columns are kept, none moves
+## the water, so no part decides on water another part let in. Holds of
+## several owners stack; only the owner ends its own (`release_flow`).
+func hold_flow(owner: String) -> void:
+	_flow_holders[owner] = true
+
+## Ends `owner`'s hold; once no hold is left the water is solved once over
+## every column the held parts touched. The columns whose water changed
+## (none while another owner holds it).
+func release_flow(owner: String) -> Array[Vector2i]:
+	var none: Array[Vector2i] = []
+	if not _flow_holders.erase(owner) or not _flow_holders.is_empty(): return none
+	var columns: Array = _held_flow.keys()
+	_held_flow.clear()
+	return flow(columns)
+
+## True while some gesture holds the water back.
+func flow_held() -> bool:
+	return not _flow_holders.is_empty()
 
 ## Water surface over a column (lake or flood), or NO_WATER.
 func water(column: Vector2i) -> int:
@@ -195,6 +227,30 @@ static func area(a: Vector2i, b: Vector2i, ellipse: bool) -> Array[Vector2i]:
 func submit(intent: Variant) -> Dictionary:
 	return _submit(intent,false)
 
+## What `intent` would do, read only (the rift tool's preview, A4.8 part 8
+## package 8): the refusals of `submit` up to its cost hook, without the
+## intent gate (its rate and replay state belong to the submissions): {reason}
+## and, for a hollow or break intent, its plan (TerrainHollowOps.plan).
+func check(intent: Variant) -> Dictionary:
+	var reason := _schema(intent)
+	if not reason.is_empty(): return {"reason":reason}
+	if str(intent.actor)==WORLD_ACTOR: return {"reason":"unknown_actor"}
+	var feet: Variant = _feet(intent)
+	if feet is String: return {"reason":feet}
+	if intent.op in [TerrainHollowOps.OP,TerrainHollowOps.BREAK]: return TerrainHollowOps.plan(self,intent,feet as Vector3)
+	if intent.op==TerrainScoop.OP: return TerrainScoop.plan(self,intent,feet as Vector3)
+	return {"reason":""}
+
+## The feet an intent is judged from (the world's at its centre), or the
+## refusal: an unknown actor, a centre out of reach.
+func _feet(intent: Dictionary) -> Variant:
+	var center := Vector2i(int(intent.center[0]),int(intent.center[1]))
+	var middle := (Vector2(center)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
+	var feet: Variant = Vector3(middle.x,0.0,middle.y) if intent.actor==WORLD_ACTOR else actor_position.call(intent.actor)
+	if not feet is Vector3: return "unknown_actor"
+	if Vector2((feet as Vector3).x,(feet as Vector3).z).distance_to(middle)>REACH_METRES: return "range"
+	return feet
+
 ## An edit by the world itself (see the class notes): explicit cuts only.
 func submit_as_world(intent: Dictionary) -> Dictionary:
 	if intent.get("actor")!=WORLD_ACTOR or intent.get("op")!="set" or intent.get("fit")!="cut" or intent.has("props"): return _reject("invalid")
@@ -208,14 +264,12 @@ func _submit(intent: Variant, by_world: bool) -> Dictionary:
 	if (actor==WORLD_ACTOR)!=by_world: return _reject("unknown_actor")
 	var passed := gate.check(str(intent.intent_id),actor)
 	if not passed.is_empty(): return _reject(passed)
+	var feet: Variant = _feet(intent)
+	if feet is String: return _reject(feet)
 	var center := Vector2i(int(intent.center[0]),int(intent.center[1]))
-	var middle := (Vector2(center)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
-	var feet: Variant = Vector3(middle.x,0.0,middle.y) if actor==WORLD_ACTOR else actor_position.call(actor)
-	if not feet is Vector3: return _reject("unknown_actor")
-	if Vector2((feet as Vector3).x,(feet as Vector3).z).distance_to(middle)>REACH_METRES: return _reject("range")
 	if intent.op=="set": return _submit_targets(intent,feet as Vector3)
-	if intent.op==TerrainHollowOps.OP: return TerrainHollowOps.submit(self,intent,feet as Vector3)
-	if intent.op=="swap": return _submit_swap(intent,feet as Vector3)
+	if intent.op in [TerrainHollowOps.OP,TerrainHollowOps.BREAK]: return TerrainHollowOps.submit(self,intent,feet as Vector3)
+	if intent.op==TerrainScoop.OP: return TerrainScoop.submit(self,intent,feet as Vector3)
 	var shape: String = intent.get("shape","disc")
 	var footprint := brush(center,int(intent.size))
 	if shape!="disc":
@@ -256,11 +310,11 @@ func _submit_targets(intent: Dictionary, feet: Vector3) -> Dictionary:
 		var middle := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
 		if Vector2(feet.x,feet.z).distance_to(middle)>REACH_METRES: return _reject("range")
 		if chunk_revision(TerrainEdits.chunk_of(column))>int(intent.base_revision): return _reject("stale")
-		if locked.call(intent.actor,column):
-			skipped_protected = true
-			continue
 		var now := height(column)
 		var target := clampi(int(entry[2]),TerrainEdits.MIN_HEIGHT,mini(TerrainEdits.MAX_HEIGHT,int(ceiling.call(column,now))))
+		if _locks(intent,column,now,target):
+			skipped_protected = true
+			continue
 		if fit=="cut" and water(column)!=TerrainEdits.NO_WATER and water(column)>=now:
 			# Dissolving lake water scoops it; the bed stays (A3). Natural lake
 			# columns sit at their surface level (the bed shelves visually).
@@ -277,43 +331,19 @@ func _submit_targets(intent: Dictionary, feet: Vector3) -> Dictionary:
 	if _buries(raised): return _reject("occupied")
 	return _apply(intent,planned,STYLES[intent.style],props,water_scooped)
 
-func _submit_swap(intent: Dictionary, feet: Vector3) -> Dictionary:
-	var depth := int(intent.steps)
-	var material: String = intent.material
-	var planned := {}
-	var skipped := "bounds"
-	for entry: Array in intent.targets:
-		var column := Vector2i(int(entry[0]),int(entry[1]))
-		if planned.has(column): continue
-		var middle := (Vector2(column)+Vector2(0.5,0.5))*TerrainEdits.COLUMN_METRES
-		if Vector2(feet.x,feet.z).distance_to(middle)>REACH_METRES: return _reject("range")
-		if chunk_revision(TerrainEdits.chunk_of(column))>int(intent.base_revision): return _reject("stale")
-		if locked.call(intent.actor,column):
-			skipped = "protected"
-			continue
-		if _blocked(column,{}):
-			skipped = "blocked_prop"
-			continue
-		var now := height(column)
-		# Lake beds stay; a top that already is the material stays too.
-		if water(column)!=TerrainEdits.NO_WATER and water(column)>now: continue
-		if TerrainMatter.cut_materials(self,column,now,now-depth).all(func(id: String) -> bool: return id==material): continue
-		planned[column] = now
-	if planned.is_empty(): return _reject(skipped)
-	var reason: String = cost_check.call(intent,planned,matter_of(intent,planned))
-	if not reason.is_empty(): return _reject(reason)
-	if planned.is_empty(): return _reject("material")
-	var matter := matter_of(intent,planned)
-	var next := edits.revision+1
-	var changed: Array[Vector2i] = []
-	for column: Vector2i in planned:
-		var now := height(column)
-		var style := edits.column(column).y if edits.has_column(column) else TerrainEdits.SOFT
-		var runs := TerrainMatter.stack(TerrainMatter.next_layers(self,column,now,now-depth,""),material,depth)
-		edits.set_column(column,Vector3i(now,style,water(column)),next)
-		edits.set_layers(column,runs,next)
-		changed.append(column)
-	return {"ok":true,"reason":"","revision":next,"changed":changed,"hollowed":[],"flowed":[],"matter":matter,"removed_props":[],"actor":intent.actor}
+## True when a "set" target column stays as it is for `intent`'s actor: a cut
+## from `now` to `target` asks the locks by interval (plot protection, and no
+## floor a solid piece stands on may go: the top it lowers, a hollow's floor
+## its break-through takes; A4.8 part 8), raising and levelling the whole
+## column's lock (`locked`). Unwired `bears` (no structures) falls back to
+## `locked`.
+func _locks(intent: Dictionary, column: Vector2i, now: int, target: int) -> bool:
+	if str(intent.get("fit",""))!="cut" or not bears.is_valid(): return bool(locked.call(intent.actor,column))
+	if guards(intent.actor,column): return true
+	if target>=now: return false
+	var before := hollows.spans(column)
+	var after: Array = TerrainHollows.settled(before,target)
+	return TerrainHollowOps.takes_floor(self,str(intent.actor),column,before,now,after[1],int(after[0]))
 
 func _blocked(column: Vector2i, freeing: Dictionary) -> bool:
 	if not blocked.call(column): return false
@@ -366,12 +396,13 @@ func _apply(intent: Dictionary, planned: Dictionary, style: int, props: Array = 
 	var removed_props := drop_props(props,planned,next,changed)
 	if changed.is_empty() and removed_props.is_empty(): edits.revision = maxi(edits.revision,next)
 	TerrainHollowOps.square(self,str(intent.actor),changed,hollowed,next)
-	return {"ok":true,"reason":"","revision":next,"changed":changed,"hollowed":hollowed,"flowed":flow(changed),"matter":matter,"removed_props":removed_props,"actor":intent.actor}
+	return {"ok":true,"reason":"","revision":next,"changed":changed,"hollowed":hollowed,"opened":hollowed,"flowed":flow(changed),"matter":matter,"removed_props":removed_props,"actor":intent.actor}
 
-## Something of the world gone for good without an edit (a cave's warden
-## slain, user 2026-10-16): `key` joins `chunk`'s removed set, saved with
-## the edits. It keeps the chunk's revision (no edit in flight turns stale)
-## and stays out of any open undo step (nothing undoes a death).
+## Something of the world marked for good without an edit (a cave's warden
+## slain under the old rule, user 2026-10-16; since the boss rooms the mark
+## that such a warden was read, CaveResidents.READ_KEY): `key` joins
+## `chunk`'s removed set, saved with the edits. It keeps the chunk's revision
+## (no edit in flight turns stale) and stays out of any open undo step.
 func retire(chunk: Vector2i, key: String) -> bool:
 	if key.is_empty() or key.length()>TerrainEdits.MAX_KEY or key.to_utf8_buffer().size()!=key.length(): return false
 	if edits.is_removed(chunk,key): return true
@@ -431,26 +462,29 @@ func _schema(intent: Variant) -> String:
 			if typeof(value)!=TYPE_INT or absi(int(value))>1000000000: return "invalid"
 	if intent.has("material") and (typeof(intent.material)!=TYPE_STRING or not MaterialRegistry.buildable(intent.material)): return "invalid"
 	if intent.has("props"):
-		if typeof(intent.props)!=TYPE_ARRAY or (intent.props as Array).size()>MAX_PROPS or intent.op not in ["set",TerrainHollowOps.OP]: return "invalid"
+		if typeof(intent.props)!=TYPE_ARRAY or (intent.props as Array).size()>MAX_PROPS or intent.op not in ["set",TerrainHollowOps.OP,TerrainHollowOps.BREAK]: return "invalid"
 		for key: Variant in intent.props:
 			if typeof(key)!=TYPE_STRING or (key as String).is_empty() or (key as String).length()>TerrainEdits.MAX_KEY: return "invalid"
 	if intent.has("steps") and (typeof(intent.steps)!=TYPE_INT or int(intent.steps)<1 or int(intent.steps)>MAX_STEPS): return "invalid"
 	if typeof(intent.intent_id)!=TYPE_STRING or (intent.intent_id as String).is_empty() or (intent.intent_id as String).length()>96: return "invalid"
 	if typeof(intent.actor)!=TYPE_STRING or (intent.actor as String).is_empty() or (intent.actor as String).length()>64: return "invalid"
-	if intent.op not in ["raise","lower","set","swap",TerrainHollowOps.OP] or not STYLES.has(intent.style): return "invalid"
-	if intent.op==TerrainHollowOps.OP:
+	if intent.op not in ["raise","lower","set",TerrainHollowOps.OP,TerrainHollowOps.BREAK,TerrainScoop.OP] or not STYLES.has(intent.style): return "invalid"
+	if intent.op in [TerrainHollowOps.OP,TerrainHollowOps.BREAK,TerrainScoop.OP]:
 		for key: String in OPTIONAL:
 			if key not in ["targets","props"] and intent.has(key): return "invalid"
-	if intent.op=="swap" and (not intent.has("material") or not intent.has("steps")): return "invalid"
-	if intent.op in ["set","swap",TerrainHollowOps.OP]:
+	# A scoop names one column and the step the aim met: [[x, z, level]].
+	if intent.op==TerrainScoop.OP and (typeof(intent.get("targets"))!=TYPE_ARRAY or (intent.targets as Array).size()!=1): return "invalid"
+	if intent.op in ["set",TerrainHollowOps.OP,TerrainHollowOps.BREAK,TerrainScoop.OP]:
 		if (intent.op=="set" and intent.get("fit","") not in FITS) or typeof(intent.get("targets"))!=TYPE_ARRAY: return "invalid"
 		var targets: Array = intent.targets
 		if targets.is_empty() or targets.size()>MAX_AREA: return "invalid"
 		for entry: Variant in targets:
 			if typeof(entry)!=TYPE_ARRAY: return "invalid"
-			# A hollow may name its ceiling (A4.8 part 8, a niche): [x, z, floor, ceiling].
+			# A hollow may name its ceiling (A4.8 part 8, a niche): [x, z, floor,
+			# ceiling]; a break always names its band [x, z, low, high].
 			var size := (entry as Array).size()
-			if size!=3 and not (size==4 and intent.op==TerrainHollowOps.OP): return "invalid"
+			if intent.op==TerrainHollowOps.BREAK and size!=4: return "invalid"
+			if size!=3 and not (size==4 and intent.op in [TerrainHollowOps.OP,TerrainHollowOps.BREAK]): return "invalid"
 			for value: Variant in entry:
 				if typeof(value)!=TYPE_INT or absi(int(value))>1000000000: return "invalid"
 			if size==4 and (int(entry[3])<=int(entry[2]) or int(entry[3])-int(entry[2])>TerrainHollows.HEIGHT): return "invalid"

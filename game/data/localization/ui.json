@@ -35,6 +35,10 @@
   "en": "Sit",
   "de": "Sitzen"
  },
+ "ACTION_FLY_DIVE": {
+  "en": "Dive (flight)",
+  "de": "Sturzflug"
+ },
  "ACTION_WAVE": {
   "en": "Wave",
   "de": "Winken"
@@ -700,8 +704,40 @@
   "de": "Element"
  },
  "SPELL_ELEMENT_BOLT": {
-  "en": "Element Bolt",
-  "de": "Elementbolzen"
+  "en": "Element Shot",
+  "de": "Elementgeschoss"
+ },
+ "SPELL_ELEMENT_BOLT_FLAME": {
+  "en": "Ember Orb",
+  "de": "Glutkugel"
+ },
+ "SPELL_ELEMENT_BOLT_FROST": {
+  "en": "Frost Shard",
+  "de": "Frostsplitter"
+ },
+ "SPELL_ELEMENT_BOLT_WATER": {
+  "en": "Water Pearl",
+  "de": "Wasserperle"
+ },
+ "SPELL_ELEMENT_BOLT_EARTH": {
+  "en": "Earth Chunk",
+  "de": "Erdbrocken"
+ },
+ "SPELL_ELEMENT_BOLT_NATURE": {
+  "en": "Vine Seed",
+  "de": "Rankensame"
+ },
+ "SPELL_ELEMENT_BOLT_SUN": {
+  "en": "Sun Spark",
+  "de": "Sonnenfunke"
+ },
+ "SPELL_ELEMENT_BOLT_MOON": {
+  "en": "Moon Sickle",
+  "de": "Mondsichel"
+ },
+ "SPELL_ELEMENT_BOLT_STAR": {
+  "en": "Star Shard",
+  "de": "Sternsplitter"
  },
  "SPELL_DISCHARGE": {
   "en": "Rift Discharge",
@@ -723,6 +759,10 @@
   "en": "Break Wave",
   "de": "Bruchwelle"
  },
+ "SPELL_DRAGON_STORM": {
+  "en": "Dragon-Storm",
+  "de": "Dragon-Storm"
+ },
  "SPELL_COMING": {
   "en": "Still being built",
   "de": "Noch im Bau"
@@ -730,6 +770,22 @@
  "SPELL_COOLDOWN": {
   "en": "Not ready yet",
   "de": "Noch nicht bereit"
+ },
+ "ULT_METER_EMPTY": {
+  "en": "The ult is not charged yet",
+  "de": "Die Ulti ist noch nicht geladen"
+ },
+ "SPELL_BUSY": {
+  "en": "Not now",
+  "de": "Nicht jetzt"
+ },
+ "SPELL_LOADING": {
+  "en": "Still loading",
+  "de": "Lädt noch"
+ },
+ "SPELL_ALL_FLYING": {
+  "en": "All projectiles in flight",
+  "de": "Alle Geschosse unterwegs"
  },
  "SPELL_ELEMENT_REFUSED": {
   "en": "This element cannot be cast",
@@ -951,10 +1007,6 @@
   "en": "Height limit reached",
   "de": "Höhengrenze erreicht"
  },
- "TOOL_HEIGHT": {
-  "en": "height",
-  "de": "Höhe"
- },
  "TOOL_LOCKED": {
   "en": "Unlocks later (%s)",
   "de": "Kommt später (%s)"
@@ -963,17 +1015,9 @@
   "en": "Bind",
   "de": "Binden"
  },
- "TOOL_MODE_DISSOLVE": {
-  "en": "Dissolve",
-  "de": "Auflösen"
- },
  "TOOL_MODE_FIGHT": {
   "en": "Fight",
   "de": "Kampf"
- },
- "TOOL_MODE_SHAPE": {
-  "en": "Shape",
-  "de": "Formen"
  },
  "TOOL_NO_ENERGY": {
   "en": "Not enough rift energy",
@@ -986,38 +1030,6 @@
  "TOOL_RANGE": {
   "en": "Out of reach",
   "de": "Außer Reichweite"
- },
- "TOOL_STYLE_HARD": {
-  "en": "hard",
-  "de": "hart"
- },
- "TOOL_STYLE_SOFT": {
-  "en": "soft",
-  "de": "weich"
- },
- "TOOL_TPL_FREE": {
-  "en": "Free",
-  "de": "Frei"
- },
- "TOOL_TPL_LEVEL": {
-  "en": "Level",
-  "de": "Planieren"
- },
- "TOOL_TPL_PILLAR": {
-  "en": "Pillar",
-  "de": "Säule"
- },
- "TOOL_TPL_RAMP": {
-  "en": "Ramp",
-  "de": "Rampe"
- },
- "TOOL_TPL_STAIRS": {
-  "en": "Stairs",
-  "de": "Treppe"
- },
- "TOOL_TPL_WALL": {
-  "en": "Wall",
-  "de": "Mauer"
  },
  "WORLDS_EMPTY": {
   "en": "No worlds yet.\nCreate your first one.",
@@ -1058,10 +1070,6 @@
  "TOOL_LEARNED_MATERIAL": {
   "en": "New material: %s",
   "de": "Neues Material: %s"
- },
- "TOOL_LEARNED_SHAPE": {
-  "en": "New shape: %s",
-  "de": "Neue Form: %s"
  },
  "TOOL_LEARNED_RECIPE": {
   "en": "New recipe: %s",
@@ -1291,9 +1299,25 @@
   "en": "Not while swimming",
   "de": "Nicht beim Schwimmen"
  },
- "TOOL_NO_ROOF_UNDERGROUND": {
-  "en": "No roofs underground",
-  "de": "Unter Tage gibt es keine Dächer"
+ "TOOL_CLIMBING": {
+  "en": "Not while climbing",
+  "de": "Nicht beim Klettern"
+ },
+ "TOOL_FLYING": {
+  "en": "Not while flying",
+  "de": "Nicht beim Fliegen"
+ },
+ "LEDGE_NO_ROOM": {
+  "en": "No room up there",
+  "de": "Kein Platz"
+ },
+ "LEDGE_TOO_HIGH": {
+  "en": "Too high to pull up",
+  "de": "Zu hoch"
+ },
+ "FLIGHT_UNDERGROUND": {
+  "en": "No room to fly down here",
+  "de": "Hier unten kein Platz zum Fliegen"
  },
  "TOOL_PLOT_OVERLAP": {
   "en": "Too close to another plot",
@@ -1339,18 +1363,6 @@
   "en": "Chest",
   "de": "Truhe"
  },
- "BUILD_PLATE": {
-  "en": "Plate",
-  "de": "Platte"
- },
- "BUILD_ROOF_GABLE": {
-  "en": "Gable Roof",
-  "de": "Satteldach"
- },
- "BUILD_ROOF_HIP": {
-  "en": "Hip Roof",
-  "de": "Walmdach"
- },
  "BASE_HOME": {
   "en": "Home",
   "de": "Zuhause"
@@ -1358,18 +1370,6 @@
  "BASE_RESPAWN_ECHO": {
   "en": "You fell – an echo of your matter stays behind",
   "de": "Gefallen – ein Echo deiner Materie bleibt zurück"
- },
- "TOOL_LEVEL_LOCKED": {
-  "en": "Level locked · %s m",
-  "de": "Ebene gesperrt · %s m"
- },
- "TOOL_LEVEL_FREE": {
-  "en": "Level free",
-  "de": "Ebene frei"
- },
- "TOOL_LEVEL_TAG": {
-  "en": "Level %s m locked",
-  "de": "Ebene %s m gesperrt"
  },
  "MAT_FIBRE": {
   "en": "Fibre",
@@ -1535,10 +1535,6 @@
   "en": "Material not known yet",
   "de": "Material noch unbekannt"
  },
- "TOOL_TPL_SWAP": {
-  "en": "Swap",
-  "de": "Tauschen"
- },
  "TOOL_GRID_ON": {
   "en": "Grid on",
   "de": "Raster an"
@@ -1627,22 +1623,6 @@
   "en": "Preparing light and sound…",
   "de": "Bereite Licht und Klang vor …"
  },
- "LOAD_PHASE_TERRAIN": {
-  "en": "Terrain",
-  "de": "Gelände"
- },
- "LOAD_PHASE_SPAWN": {
-  "en": "Start",
-  "de": "Startplatz"
- },
- "LOAD_PHASE_SURROUNDINGS": {
-  "en": "Surroundings",
-  "de": "Umgebung"
- },
- "LOAD_PHASE_WARMUP": {
-  "en": "Warm-up",
-  "de": "Vorwärmen"
- },
  "HINT_WORD_CHOOSE": {
   "en": "choose",
   "de": "wählen"
@@ -1727,26 +1707,6 @@
   "en": "Magic",
   "de": "Magie"
  },
- "WHEEL_LAYER_WORK": {
-  "en": "Work",
-  "de": "Werk"
- },
- "WHEEL_LAYER_TEMPLATE": {
-  "en": "Template",
-  "de": "Vorlage"
- },
- "WHEEL_LAYER_MATERIAL": {
-  "en": "Material",
-  "de": "Material"
- },
- "WHEEL_LAYER_BUILDS": {
-  "en": "Builds",
-  "de": "Bauten"
- },
- "WHEEL_LAYER_FURNISH": {
-  "en": "Furnish",
-  "de": "Einrichten"
- },
  "WHEEL_LAYER_FORM": {
   "en": "Focus form",
   "de": "Fokusform"
@@ -1771,14 +1731,6 @@
   "en": "Shard",
   "de": "Splitter"
  },
- "WHEEL_UNKNOWN_SHAPE": {
-  "en": "Unknown shape",
-  "de": "Unbekannte Form"
- },
- "WHEEL_UNDISCOVERED": {
-  "en": "not discovered yet",
-  "de": "noch nicht entdeckt"
- },
  "WHEEL_COMING": {
   "en": "Comes with %s",
   "de": "Kommt mit %s"
@@ -1786,18 +1738,6 @@
  "WHEEL_STOCK": {
   "en": "Stock %s",
   "de": "Bestand %s"
- },
- "WHEEL_SUB_SHAPE": {
-  "en": "Draw a lasso to build up",
-  "de": "Lasso ziehen baut auf"
- },
- "WHEEL_SUB_DISSOLVE": {
-  "en": "The lasso cuts down, matter returns",
-  "de": "Lasso trägt ab, Materie kehrt zurück"
- },
- "WHEEL_DEPTH": {
-  "en": "Depth",
-  "de": "Tiefe"
  },
  "MAT_COPPER": {
   "en": "Copper",
@@ -2015,10 +1955,6 @@
   "en": "Dig",
   "de": "Graben"
  },
- "WHEEL_SUB_DIG": {
-  "en": "Dig a tunnel into a wall or the ground",
-  "de": "Gräbt einen Tunnel in Wand oder Boden"
- },
  "TOOL_DIG_WIDTH": {
   "en": "Width %s m",
   "de": "Breite %s m"
@@ -2074,5 +2010,209 @@
  "MAT_WHIRL_CORE_STAR": {
   "en": "Whirl Core (Star)",
   "de": "Wirbelkern (Stern)"
+ },
+ "EMOTE_ALERT": {
+  "en": "Hey!",
+  "de": "Hey!"
+ },
+ "EMOTE_QUESTION": {
+  "en": "Huh?",
+  "de": "Hä?"
+ },
+ "EMOTE_SURPRISE": {
+  "en": "What?!",
+  "de": "Was?!"
+ },
+ "EMOTE_DOTS": {
+  "en": "Hmm …",
+  "de": "Hm …"
+ },
+ "EMOTE_HEART": {
+  "en": "Heart",
+  "de": "Herz"
+ },
+ "EMOTE_HEARTBREAK": {
+  "en": "Broken heart",
+  "de": "Gebrochenes Herz"
+ },
+ "EMOTE_ANGER": {
+  "en": "Angry",
+  "de": "Wütend"
+ },
+ "EMOTE_SWEAT": {
+  "en": "Nervous",
+  "de": "Nervös"
+ },
+ "EMOTE_SLEEP": {
+  "en": "Sleepy",
+  "de": "Müde"
+ },
+ "EMOTE_NOTE": {
+  "en": "Humming",
+  "de": "Summen"
+ },
+ "EMOTE_IDEA": {
+  "en": "Idea",
+  "de": "Idee"
+ },
+ "EMOTE_THUMB_UP": {
+  "en": "Thumbs up",
+  "de": "Daumen hoch"
+ },
+ "EMOTE_THUMB_DOWN": {
+  "en": "Thumbs down",
+  "de": "Daumen runter"
+ },
+ "EMOTE_GREET": {
+  "en": "Greet",
+  "de": "Grüßen"
+ },
+ "BUILD_SHAPE_HALF": {
+  "en": "Half Block",
+  "de": "Halbblock"
+ },
+ "BUILD_SHAPE_STAIR": {
+  "en": "Stair Step",
+  "de": "Stufe"
+ },
+ "BUILD_SHAPE_SLOPE": {
+  "en": "Slope",
+  "de": "Schräge"
+ },
+ "SET_VOICES_VOLUME": {
+  "en": "Voices volume",
+  "de": "Stimmenlautstärke"
+ },
+ "SET_PLAYER_VOICE": {
+  "en": "Your voice",
+  "de": "Deine Stimme"
+ },
+ "SET_PLAYER_PITCH": {
+  "en": "Voice pitch",
+  "de": "Stimmhöhe"
+ },
+ "SET_VOICE_SAMPLE": {
+  "en": "Hear your voice",
+  "de": "Stimme anhören"
+ },
+ "VOICE_SAMPLE_LINE": {
+  "en": "Hello! This is how I sound.",
+  "de": "Hallo! So klinge ich."
+ },
+ "VOICE_BRIGHT": {
+  "en": "Bright",
+  "de": "Hell"
+ },
+ "VOICE_SOFT": {
+  "en": "Soft",
+  "de": "Weich"
+ },
+ "VOICE_LOW": {
+  "en": "Low",
+  "de": "Tief"
+ },
+ "VOICE_RASPY": {
+  "en": "Raspy",
+  "de": "Rau"
+ },
+ "TOOL_NO_TARGET": {
+  "en": "Nothing to aim at",
+  "de": "Kein Ziel"
+ },
+ "TOOL_RATE": {
+  "en": "Too fast",
+  "de": "Zu schnell"
+ },
+ "TOOL_NO_WATER": {
+  "en": "No water here",
+  "de": "Hier ist kein Wasser"
+ },
+ "MAT_FISH_BONE": {
+  "en": "Fish Bones",
+  "de": "Gräten"
+ },
+ "MAT_SCALE_NATURE": {
+  "en": "Moss Scale",
+  "de": "Moosschuppe"
+ },
+ "MAT_SCALE_EARTH": {
+  "en": "Earth Scale",
+  "de": "Erdschuppe"
+ },
+ "MAT_SCALE_WATER": {
+  "en": "Mist Scale",
+  "de": "Nebelschuppe"
+ },
+ "MAT_SCALE_FLAME": {
+  "en": "Ember Scale",
+  "de": "Glutschuppe"
+ },
+ "MAT_SCALE_FROST": {
+  "en": "Frost Scale",
+  "de": "Frostschuppe"
+ },
+ "MAT_SCALE_SUN": {
+  "en": "Sun Scale",
+  "de": "Sonnenschuppe"
+ },
+ "MAT_SCALE_MOON": {
+  "en": "Moon Scale",
+  "de": "Mondschuppe"
+ },
+ "MAT_SCALE_STAR": {
+  "en": "Star Scale",
+  "de": "Sternschuppe"
+ },
+ "CREATURE_FISH_TROUT": {
+  "en": "Ember Trout",
+  "de": "Glutforelle"
+ },
+ "CREATURE_FISH_PERCH": {
+  "en": "Slate Perch",
+  "de": "Schieferbarsch"
+ },
+ "CREATURE_FISH_PIKE": {
+  "en": "Frost Pike",
+  "de": "Frosthecht"
+ },
+ "CREATURE_FISH_CARP": {
+  "en": "Mossback",
+  "de": "Moosrücken"
+ },
+ "CREATURE_FISH_WELS": {
+  "en": "Mist Catfish",
+  "de": "Nebelwels"
+ },
+ "CREATURE_FISH_GRAYLING": {
+  "en": "Sunsail",
+  "de": "Sonnensegel"
+ },
+ "CREATURE_FISH_RUDD": {
+  "en": "Poppyfin",
+  "de": "Mohnfeder"
+ },
+ "CREATURE_FISH_STURGEON": {
+  "en": "Moonstone Sturgeon",
+  "de": "Mondsteinstör"
+ },
+ "CREATURE_FISH_BULLHEAD": {
+  "en": "Pebble Sculpin",
+  "de": "Kieselgroppe"
+ },
+ "CREATURE_FISH_CAVE_TETRA": {
+  "en": "Crystal Tetra",
+  "de": "Kristallsalmler"
+ },
+ "CREATURE_FISH_CAVE_LOACH": {
+  "en": "Dripstone Loach",
+  "de": "Tropfsteinschmerle"
+ },
+ "CREATURE_FISH_VEIL": {
+  "en": "Moonveil",
+  "de": "Mondschleier"
+ },
+ "CREATURE_FISH_LANTERN": {
+  "en": "Star Lantern",
+  "de": "Sternlaterne"
  }
 }

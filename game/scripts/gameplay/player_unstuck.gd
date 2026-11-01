@@ -15,9 +15,10 @@ extends RefCounted
 ## while it hops, the body's place, velocity, step phase and support.
 
 ## How long a caught body asks to move without moving before it hops (s),
-## and what counts as not moving in a tick (m).
+## and what counts as not moving (m/s: 0.002 m in a 60 Hz tick, kept at
+## 30 Hz; PhysicsRate).
 const STUCK_SECONDS := 0.5
-const STILL_METRES := 0.002
+const STILL_SPEED := 0.12
 ## The places tried: rings round the body (m), DIRECTIONS on each, the
 ## first along the input; ground is read from the highest the body may
 ## reach down to REACH_DOWN under it.
@@ -71,7 +72,7 @@ func watch(before: Vector3, delta: float) -> void:
 	if not _may():
 		_still = 0.0
 		return
-	if player.global_position.distance_to(before)>=STILL_METRES:
+	if player.global_position.distance_to(before)>=STILL_SPEED*delta:
 		_still = 0.0
 		return
 	_still += delta

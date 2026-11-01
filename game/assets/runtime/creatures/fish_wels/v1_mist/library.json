@@ -1,0 +1,119 @@
+{
+ "schema_version": 2,
+ "character": "fish_wels",
+ "version": "v1",
+ "source": "tools/blender_pixel/fish (self-modelled fish palette, review export of review_clips.py)",
+ "label": "Nebelwels Nebel",
+ "element": "water",
+ "profile": "duskroot_pixel_creature_192",
+ "frame_size": [
+  192,
+  192
+ ],
+ "pivot": [
+  96,
+  128
+ ],
+ "directions": [
+  "south",
+  "south-west",
+  "west",
+  "north-west",
+  "north",
+  "north-east",
+  "east",
+  "south-east"
+ ],
+ "pixel_size": 0.0177,
+ "loop": {
+  "hover": true,
+  "rest": true,
+  "snap": false,
+  "sprint": true,
+  "swim": true,
+  "swim_start": false,
+  "swim_stop": false,
+  "turn_left": false,
+  "turn_right": false
+ },
+ "timing_ms": {
+  "hover": [
+   200,
+   200,
+   200,
+   200
+  ],
+  "rest": [
+   300,
+   300,
+   300,
+   300
+  ],
+  "snap": [
+   100,
+   100,
+   100
+  ],
+  "sprint": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "swim": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "swim_start": [
+   100,
+   100,
+   100
+  ],
+  "swim_stop": [
+   100,
+   100,
+   100
+  ],
+  "turn_left": [
+   100,
+   100,
+   100
+  ],
+  "turn_right": [
+   100,
+   100,
+   100
+  ]
+ },
+ "events": {},
+ "frame_semantics": {},
+ "runtime": {
+  "swim": {
+   "length_m": 1.5,
+   "paces_m_s": {
+    "sprint": 2.7,
+    "swim": 0.9,
+    "swim_start": 0.54,
+    "swim_stop": 0.36,
+    "turn_left": 0.45,
+    "turn_right": 0.45
+   },
+   "turn_deg": {
+    "turn_left": 45.0,
+    "turn_right": -45.0
+   },
+   "loops": [
+    "swim",
+    "sprint",
+    "hover",
+    "rest"
+   ],
+   "rests": true
+  }
+ },
+ "variant": "mist"
+}

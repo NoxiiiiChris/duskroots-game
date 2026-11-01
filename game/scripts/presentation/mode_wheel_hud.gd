@@ -6,8 +6,12 @@ extends Control
 ## the active layer with the chosen one at a fixed pointer; beside it stand the
 ## entry's name, what the use button does and cost / stock. At rest it
 ## collapses to hub and chosen entry. It only reads the tool's ModeWheel.
-## Drawn in native pixels scaled like the HUD; angles in degrees, clockwise
-## from +x.
+## The tool's messages go to the speech bubble over the player
+## (OverheadBubbles, user 2026-10-24); the HUD draws a message only where no
+## bubble can show it and when the tool keeps it out of the bubble (its
+## discoveries, user 2026-10-25). The name hint after a switch and the matter
+## flashes stay in the HUD (user 2026-10-25). Drawn in native pixels scaled like the
+## HUD; angles in degrees, clockwise from +x.
 
 const ACCENT := RiftToolHud.ACCENT
 const IDLE := RiftToolHud.IDLE
@@ -20,8 +24,6 @@ const GAIN := Color("9ae6a0")
 const GEM_CORE := Color("3a7cf0")
 const GEM_OFF := RiftToolHud.GEM_OFF
 const FILL := Color(0.05,0.07,0.12,0.9)
-const BAND_FILL := RiftToolHud.RADIAL_FILL
-const GAUGE_OFF := Color(0.63,0.6,0.53,0.45)
 
 ## Dial geometry (native px; the concept's stage values halved).
 const MARGIN := 38.0
@@ -69,12 +71,6 @@ const DOT_MARGIN_DEG := 10.0
 const MARKER_GAP := 4.5
 const MARKER_LENGTH := 5.0
 const MARKER_HALF := 3.0
-## Height gauge of a drawn stroke: degrees per step, inset of the ticks (the
-## current step's is longer) and their width.
-const GAUGE_STEP_DEG := 6.0
-const GAUGE_INSET := 6.0
-const GAUGE_INSET_CURRENT := 3.0
-const GAUGE_WIDTH := 2.0
 ## Hub: the mode's disc in its frame; one gem per mode set into the frame's
 ## lower rim, either side of its stud (radius, degrees from the stud to the
 ## first gem and between two gems).
@@ -140,22 +136,8 @@ const EDGE := 8.0
 const SCREEN_PAD := 4.0
 
 const MODE_KEYS := {ModeWheel.BUILD:"WHEEL_MODE_BUILD",ModeWheel.FIGHT:"TOOL_MODE_FIGHT",ModeWheel.MAGIC:"WHEEL_MODE_MAGIC",ModeWheel.BIND:"TOOL_MODE_BIND"}
-const LAYER_KEYS := {ModeWheel.WORK:"WHEEL_LAYER_WORK",ModeWheel.TEMPLATE:"WHEEL_LAYER_TEMPLATE",ModeWheel.MATERIAL:"WHEEL_LAYER_MATERIAL",
-	ModeWheel.BUILDS:"WHEEL_LAYER_BUILDS",ModeWheel.FURNISH:"WHEEL_LAYER_FURNISH",ModeWheel.FORM:"WHEEL_LAYER_FORM",
-	ModeWheel.SPELLS:"WHEEL_LAYER_SPELLS",ModeWheel.ELEMENT:"WHEEL_LAYER_ELEMENT"}
-const BUILD_ICONS := {"core":"bld_core","door":"bld_door","window":"bld_window","fence":"bld_fence","chest":"bld_chest",
-	"plate":"bld_plate","roof_gable":"roof_gable","roof_hip":"roof_hip",
-	# A4.5 placeholders until the GPT icons are reviewed.
-	"stairs":"tpl_stairs","ladder":"mat_fibre"}
-## Ability icons: the prefix of a list's entries and of a mode's disc.
-const DISC_PREFIX := {ModeWheel.WORK:"work_",ModeWheel.TEMPLATE:"tpl_",ModeWheel.MATERIAL:"mat_",ModeWheel.BUILDS:"bld_",ModeWheel.FURNISH:"furn_"}
-const MODE_DISC := "mode_"
-const LAYER_DISC := "layer_"
-## The element discs (AbilityIcons): the Element layer's entries.
-const ELEMENT_DISC := "element_"
-## Stand-ins until the Magie layers and the bolt have discs of their own
-## (spells.md §7: the bolt's icon comes through the duskroot-icons skill).
-const LAYER_STAND_IN := {ModeWheel.SPELLS:"mode_magic"}
+## The layers' names (Bauen's one list, the band, goes unnamed).
+const LAYER_KEYS := {ModeWheel.FORM:"WHEEL_LAYER_FORM",ModeWheel.SPELLS:"WHEEL_LAYER_SPELLS",ModeWheel.ELEMENT:"WHEEL_LAYER_ELEMENT"}
 
 var tool: RiftTool
 ## Physical pixels per HUD unit (the tool layer cancels the engine's
@@ -169,23 +151,21 @@ var _open_age: float = 0.0
 var _seen_amounts: Dictionary = {}
 ## Material -> [delta, seconds left].
 var _flashes: Dictionary = {}
+## The tool's last message sent to the player's bubble, and whether the
+## bubble shows it (the HUD then does not draw it).
+var _message_seen := 0
+var message_in_bubble := false
 
 func configure(owner_tool: RiftTool) -> void:
+	# A new tool (another space): its counters start from what it has said so
+	# far, and nothing of the old tool's stands in a bubble.
+	if owner_tool!=tool and owner_tool!=null:
+		_message_seen = owner_tool.message_serial
+		message_in_bubble = false
 	tool = owner_tool
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-
-## Icon name (RiftUiArt) of entry `id` of list `list`.
-static func entry_icon(list: String, id: String) -> String:
-	match list:
-		ModeWheel.WORK: return "mode_"+id
-		ModeWheel.TEMPLATE: return "tpl_"+id
-		ModeWheel.MATERIAL: return "mat_"+id
-		ModeWheel.BUILDS: return str(BUILD_ICONS.get(id,""))
-		ModeWheel.FURNISH: return "furn_"+id
-		ModeWheel.FORM: return "mode_fight" if id==ModeWheel.STRIKE else "form_"+id
-	return ""
 
 ## How far the wheel is open: 1 open, 0 collapsed (it moves in steps).
 func openness() -> float:
@@ -212,6 +192,23 @@ func step(delta: float) -> void:
 		_open = move_toward(_open,target,OPEN_STEP)
 		_open_age = 0.0
 	_track_matter(delta)
+	_route_message()
+
+## Sends a new tool message to the player's bubble once, for the time the
+## message still stands (RiftTool.MESSAGE_SECONDS when fresh); a message the
+## tool keeps for the HUD (RiftTool.message_to_bubble false) stays here.
+func _route_message() -> void:
+	if tool.message_serial==_message_seen: return
+	_message_seen = tool.message_serial
+	var bubbles := player_bubbles()
+	var left := tool.message_left()
+	message_in_bubble = tool.message_to_bubble and bubbles!=null and not tool.message.is_empty() and left>0.0 \
+		and bubbles.say(tool.message,OverheadBubbles.HINT,left)
+
+## The bubbles over the player, or null without a player.
+func player_bubbles() -> OverheadBubbles:
+	var player: Variant = tool.app.get("player") if tool.app!=null else null
+	return OverheadBubbles.of(player,OverheadBubbles.PLAYER_HEAD) if player is Node3D else null
 
 func _track_matter(delta: float) -> void:
 	var memory := tool.matter()
@@ -257,18 +254,20 @@ func _draw() -> void:
 	var chosen := wheel.index_of(list)
 	var rest_radius := lerpf(HUB+REST_GAP,BAND_RADIUS,_open)
 	_draw_layers(c,wheel,list,whole*_open)
-	if not list.is_empty() and _drawing(): _draw_gauge(c,whole)
-	elif not items.is_empty(): _draw_entries(c,wheel,list,items,chosen,rest_radius,whole)
+	if not items.is_empty(): _draw_entries(c,wheel,list,items,chosen,rest_radius,whole)
 	_draw_hub(c,wheel,whole)
 	_draw_label(c,wheel,list,items,chosen,rest_radius,whole)
 	_draw_status(c,wheel,list,whole)
 	_draw_flashes(Vector2(screen.x-EDGE,c.y-FLASH_RISE))
 	if tool.dial.matter_held: _draw_matter(Vector2(screen.x-EDGE,c.y-LIST_RISE))
 
-## True while a terrain stroke is drawn (the band is its height gauge;
-## Graben has no height, its slope shows in the label).
+## True while a row is drawn in Bauen (Graben's slope shows in the label).
 func _drawing() -> bool:
-	return tool.using and tool.terrain_mode() and not tool.digging()
+	return tool.using and tool.building()
+
+## The key that drops a drawn stroke on the device in use: Esc, pad B.
+func _cancel_key() -> String:
+	return "tool_cancel" if tool.pad else "menu"
 
 func _at(c: Vector2, degrees: float, radius: float) -> Vector2:
 	return c+Vector2.from_angle(deg_to_rad(degrees))*radius
@@ -282,12 +281,6 @@ func _right(at: Vector2, value: String, size: float, colour: Color, font: Font =
 
 func _width(value: String, size: float, font: Font = DuskrootTypography.SCREEN_REGULAR) -> float:
 	return RiftUiArt.text_width(font,value,size,float(_pixel))
-
-func _sector(c: Vector2, inner: float, outer: float, from: float, to: float) -> PackedVector2Array:
-	var points := PackedVector2Array()
-	for k in range(ARC_POINTS+1): points.append(_at(c,lerpf(from,to,float(k)/ARC_POINTS),outer))
-	for k in range(ARC_POINTS+1): points.append(_at(c,lerpf(to,from,float(k)/ARC_POINTS),inner))
-	return points
 
 ## The size of what grows with the wheel: `most` while it is open, 1 at rest
 ## (in the steps the wheel opens in).
@@ -324,19 +317,10 @@ func _draw_layers(c: Vector2, wheel: ModeWheel, list: String, alpha: float) -> v
 		var id := str(layers[index])
 		var at := _at(c,POINTER_DEG+(index-(layers.size()-1)*0.5)*TAB_STEP_DEG,TAB_RADIUS)
 		var shade := shades[index]
-		WheelChain.draw_half(self,AbilityIcons.texture(layer_disc(id,tool.element),tool.element),at,_pixel,alpha*shade)
+		WheelChain.draw_half(self,AbilityIcons.texture(ModeWheelDiscs.layer_disc(id,tool.element),tool.element),at,_pixel,alpha*shade)
 		WheelChain.draw(self,WheelChain.SMALL,at,_pixel,alpha*minf(1.0,shade+SOCKET_LIFT))
 		if id==list: draw_arc(at,TAB_RING,0.0,TAU,ARC_POINTS*2,Color(SELECT,alpha),RIM)
 
-## While a stroke is drawn a dark band shows its height: 16 steps of 0.25 m.
-func _draw_gauge(c: Vector2, alpha: float) -> void:
-	var half := (RiftTool.MAX_STEPS-RiftTool.MIN_STEPS+2)*0.5*GAUGE_STEP_DEG
-	draw_colored_polygon(_sector(c,BAND_RADIUS-BAND*0.5,BAND_RADIUS+BAND*0.5,POINTER_DEG-half,POINTER_DEG+half),Color(BAND_FILL,BAND_FILL.a*alpha))
-	for level in range(RiftTool.MIN_STEPS,RiftTool.MAX_STEPS+1):
-		var degrees := POINTER_DEG+(level-(RiftTool.MAX_STEPS+1)*0.5)*GAUGE_STEP_DEG
-		var inset := GAUGE_INSET_CURRENT if level==tool.steps else GAUGE_INSET
-		draw_line(_at(c,degrees,BAND_RADIUS-BAND*0.5+inset),_at(c,degrees,BAND_RADIUS+BAND*0.5-inset),
-			Color(SELECT,alpha) if level<=tool.steps else Color(GAUGE_OFF,GAUGE_OFF.a*alpha),GAUGE_WIDTH)
 
 func _draw_entries(c: Vector2, wheel: ModeWheel, list: String, items: Array, chosen: int, rest_radius: float, alpha: float) -> void:
 	var frame := int(wheel.turn_age/FRAME)
@@ -356,13 +340,13 @@ func _draw_entries(c: Vector2, wheel: ModeWheel, list: String, items: Array, cho
 		var place := float(_away(index,chosen,items.size()))+offset
 		var blocked := not tool.dial.blocked(list,id).is_empty()
 		# Every entry is a disc: in the player's element colour, a material in its own.
-		var picture := AbilityIcons.texture(entry_disc(list,id,tool.magic.cast_element()),tool.element)
+		var picture := AbilityIcons.texture(ModeWheelDiscs.entry_disc(list,id,tool.magic.cast_element()),tool.element)
 		# A disc that cannot be used is dimmed by its own state, not by its alpha.
 		var shade := _slot_shade(place,index==chosen)*(BLOCKED_ALPHA if blocked and picture==null else 1.0)
 		if shade<=0.0: continue
 		var at := _at(c,POINTER_DEG+place*STEP_DEG,rest_radius if index==chosen else BAND_RADIUS)
 		var grown := _grown(CHOSEN_GROW) if index==chosen else 1.0
-		if picture!=null: AbilityDisc.draw(self,picture,at,_pixel,alpha*shade,disc_state(list,id),false,disc_veil(list,id),grown)
+		if picture!=null: AbilityDisc.draw(self,picture,at,_pixel,alpha*shade,ModeWheelDiscs.disc_state(tool,list,id),false,ModeWheelDiscs.disc_veil(tool,list,id),grown)
 		else: _entry_icon(list,id,at,SELECTED_ICON if index==chosen else ENTRY_ICON,alpha*shade,index==chosen and not blocked,blocked)
 		# Its socket: the chosen entry's is the notched gold one.
 		WheelChain.draw(self,WheelChain.CHOSEN if index==chosen else WheelChain.SOCKET,at,_pixel,alpha*minf(1.0,shade+SOCKET_LIFT),grown)
@@ -378,41 +362,11 @@ func _draw_entries(c: Vector2, wheel: ModeWheel, list: String, items: Array, cho
 	var side := Vector2(-out.y,out.x)
 	draw_colored_polygon(PackedVector2Array([tip,tip+out*MARKER_LENGTH+side*MARKER_HALF,tip+out*MARKER_LENGTH-side*MARKER_HALF]),Color(SELECT,alpha))
 
-## The ability icon (AbilityIcons) of entry `id` of list `list`. A spell
-## without a disc of its own (the bolt) shows its element's disc meanwhile.
-static func entry_disc(list: String, id: String, element: String = "") -> String:
-	match list:
-		ModeWheel.MATERIAL: return RiftUiArt.ingredient(id)
-		ModeWheel.FORM: return id
-		ModeWheel.ELEMENT: return ELEMENT_DISC+id
-		ModeWheel.SPELLS: return id if AbilityIcons.has(id) else ELEMENT_DISC+element
-	return str(DISC_PREFIX.get(list,""))+id
-
-## The disc of layer `id`: its own, or a stand-in (the Element layer shows
-## the element of the player, `element`).
-static func layer_disc(id: String, element: String) -> String:
-	if id==ModeWheel.ELEMENT: return ELEMENT_DISC+element
-	return str(LAYER_STAND_IN.get(id,LAYER_DISC+id))
-
-## How the disc of entry `id` of list `list` stands: a rune disc for a shape
-## that is not discovered, locked for what cannot be picked, starved while
-## the pool does not hold a slash.
-func disc_state(list: String, id: String) -> AbilityDisc.State:
-	if not tool.dial.blocked(list,id).is_empty(): return AbilityDisc.State.UNKNOWN if list==ModeWheel.TEMPLATE else AbilityDisc.State.LOCKED
-	if list==ModeWheel.FORM and id==ModeWheel.STRIKE and not tool.fight.can_afford(): return AbilityDisc.State.STARVED
-	if list==ModeWheel.SPELLS and not tool.magic.can_afford(id): return AbilityDisc.State.STARVED
-	return AbilityDisc.State.READY
-
-## The steps of the cooldown veil still closed on the disc of entry `id`.
-func disc_veil(list: String, id: String) -> int:
-	if list==ModeWheel.SPELLS: return AbilityDisc.veil_steps(tool.magic.cooldown_left(id),tool.magic.cooldown_of(id))
-	return AbilityDisc.veil_steps(tool.fight.cooldown_left(),RiftToolFight.COOLDOWN) if list==ModeWheel.FORM and id==ModeWheel.STRIKE else 0
-
 ## An entry without a disc (a material that is an element): its icon, the
 ## padlock on what cannot be picked. An entry without any art shows the
 ## padlock alone.
 func _entry_icon(list: String, id: String, at: Vector2, size: float, alpha: float, emphasis: bool, blocked: bool) -> void:
-	var icon := entry_icon(list,id)
+	var icon := ModeWheelDiscs.entry_icon(list,id)
 	if RiftUiArt.tex(icon+"_hd")==null and RiftUiArt.tex(icon)==null:
 		AbilityDisc.lock(self,at,_pixel,alpha)
 		return
@@ -427,7 +381,7 @@ func _draw_hub(c: Vector2, wheel: ModeWheel, alpha: float) -> void:
 	var pulse: float = PULSE_FRAMES[clampi(int(wheel.switch_age/FRAME),0,PULSE_FRAMES.size()-1)]
 	var grown := _grown(HUB_GROW)
 	draw_circle(c,AbilityDisc.SIZE*0.5*grown,Color(FILL,FILL.a*alpha))
-	AbilityDisc.draw(self,AbilityIcons.texture(MODE_DISC+mode,tool.element),c,_pixel,alpha*pulse,
+	AbilityDisc.draw(self,AbilityIcons.texture(ModeWheelDiscs.MODE_DISC+mode,tool.element),c,_pixel,alpha*pulse,
 		AbilityDisc.State.LOCKED if not wheel.locked_phase(mode).is_empty() else AbilityDisc.State.READY,false,0,grown)
 	WheelChain.draw(self,WheelChain.HUB,c,_pixel,alpha,grown)
 	var count := ModeWheel.MODES.size()
@@ -438,41 +392,30 @@ func _draw_hub(c: Vector2, wheel: ModeWheel, alpha: float) -> void:
 		_gem(_at(c,HUB_STUD_DEG+away,HUB_GEM_RADIUS*grown),GEM_ACTIVE if index==wheel.mode else GEM_REST,index==wheel.mode,alpha)
 
 ## Name and second line of the chosen entry beside the pointer (while a
-## stroke is drawn: its height and the keys that set and drop it).
+## stroke is drawn: the key that drops it, Graben's slope and its key).
 func _draw_label(c: Vector2, wheel: ModeWheel, list: String, items: Array, chosen: int, rest_radius: float, alpha: float) -> void:
 	var at := _at(c,POINTER_DEG,rest_radius+LABEL_GAP+WheelChain.SOCKET_RADIUS*(_grown(CHOSEN_GROW)-1.0))
 	var bold := DuskrootTypography.SCREEN_BOLD
 	if tool.using and tool.digging():
 		_right(at,tool.digger.slope_text(),NAME_SIZE,Color(ACCENT,alpha),bold)
-		_hint_keys(at+Vector2(0,SUB_DROP),[["wheel_entry_prev",DuskrootLocale.t("TOOL_DIG_SLOPE")],["wheel_layer_next",DuskrootLocale.t("HINT_WORD_CANCEL")]],alpha)
+		_hint_keys(at+Vector2(0,SUB_DROP),[["wheel_entry_prev",DuskrootLocale.t("TOOL_DIG_SLOPE")],[_cancel_key(),DuskrootLocale.t("HINT_WORD_CANCEL")]],alpha)
 		return
 	if _drawing():
-		_right(at,_height_text(),NAME_SIZE,Color(ACCENT,alpha),bold)
-		_hint_keys(at+Vector2(0,SUB_DROP),[["wheel_entry_prev",DuskrootLocale.t("TOOL_HEIGHT")],["wheel_layer_next",DuskrootLocale.t("HINT_WORD_CANCEL")]],alpha)
+		_right(at,RiftToolWheel.entry_name(ModeWheel.BAND,tool.entry),NAME_SIZE,Color(ACCENT,alpha),bold)
+		_hint_keys(at+Vector2(0,SUB_DROP),[[_cancel_key(),DuskrootLocale.t("HINT_WORD_CANCEL")]],alpha)
 		return
 	if items.is_empty():
 		_right(at,DuskrootLocale.t(MODE_KEYS[wheel.mode_id()]),NAME_SIZE,Color(DIM,alpha),bold)
 		return
 	var id := str(items[chosen])
 	var why: String = tool.dial.blocked(list,id)
-	var title := RiftToolWheel.entry_name(list,id)
+	var title := RiftToolWheel.entry_name(list,id,tool.magic.cast_element())
 	var sub := why
-	if list==ModeWheel.TEMPLATE and not why.is_empty(): title = DuskrootLocale.t("WHEEL_UNKNOWN_SHAPE")
-	elif why.is_empty() and list==ModeWheel.MATERIAL: sub = DuskrootLocale.t("WHEEL_STOCK") % _short(_stock(id))
-	elif why.is_empty() and list==ModeWheel.WORK: sub = DuskrootLocale.t("WHEEL_SUB_"+id.to_upper())
+	# A block or shape names the stock of its material.
+	if why.is_empty() and list==ModeWheel.BAND and BuildCatalogue.is_cell(id):
+		sub = DuskrootLocale.t("WHEEL_STOCK") % _short(ModeWheelTexts.stock(tool,BuildCatalogue.material_of(id) if BuildCatalogue.kind_of(id)==BuildCatalogue.BLOCK else tool.material))
 	_right(at,title,NAME_SIZE,Color(DIM if not why.is_empty() else ACCENT,alpha),bold)
 	if not sub.is_empty() and _open>0.0: _right(at+Vector2(0,SUB_DROP),sub,SUB_SIZE,Color(WARN if not why.is_empty() else IDLE,alpha*_open))
-
-## What the player can build with of material `id`: memory plus feeding chests.
-func _stock(id: String) -> int:
-	if tool.world!=null and tool.world.builds!=null: return tool.world.builds.supply.available(tool.actor(),id)
-	var memory := tool.matter()
-	return memory.amount(id) if memory!=null else 0
-
-func _height_text() -> String:
-	var metres := tool.steps*TerrainEdits.STEP_METRES
-	if tool.current_mode()==ModeWheel.SHAPE and not tool.swapping(): return "%s %s m" % [DuskrootLocale.t("TOOL_HEIGHT"),DuskrootLocale.decimal(metres,2,true)]
-	return "%s −%s m" % [DuskrootLocale.t("WHEEL_DEPTH"),DuskrootLocale.decimal(metres,2)]
 
 ## Key hints ending at `at`: the icon of each action's input on the device
 ## in use (InputIcons), followed by its word.
@@ -499,10 +442,10 @@ func _draw_status(c: Vector2, wheel: ModeWheel, list: String, alpha: float) -> v
 	var at := c+STATUS_OFFSET
 	var bold := DuskrootTypography.SCREEN_BOLD
 	var title := DuskrootLocale.t(MODE_KEYS[wheel.mode_id()])
-	if not list.is_empty(): title += " · "+DuskrootLocale.t(LAYER_KEYS[list])
+	if LAYER_KEYS.has(list): title += " · "+DuskrootLocale.t(LAYER_KEYS[list])
 	_right(at-Vector2(0,TITLE_RISE),title,NAME_SIZE,Color(ACCENT,alpha),bold)
 	var x := at.x
-	for cost: Array in costs():
+	for cost: Array in ModeWheelTexts.costs(tool):
 		var need := int(cost[1])
 		var have := int(cost[2])
 		var value := "%s / %s" % [_short(need),_short(have)] if need>0 else _short(have)
@@ -510,43 +453,9 @@ func _draw_status(c: Vector2, wheel: ModeWheel, list: String, alpha: float) -> v
 		x -= _width(value,STATUS_SIZE,bold)+AbilityDisc.SIZE*0.5+COST_ICON_GAP
 		_material(str(cost[0]),Vector2(x,at.y-COST_ICON_RISE),alpha)
 		x -= AbilityDisc.SIZE*0.5+COST_GAP
-	_right(Vector2(x,at.y),status_line(),STATUS_SIZE,Color(IDLE,alpha))
+	_right(Vector2(x,at.y),ModeWheelTexts.status_line(tool),STATUS_SIZE,Color(IDLE,alpha))
 	if wheel.hint_left>0.0: _draw_hint(at-Vector2(0,HINT_RISE),wheel)
-	if not tool.message.is_empty(): _right(at-Vector2(0,MESSAGE_RISE),tool.message,STATUS_SIZE,WARN,bold)
-
-## What the use button does with the current selection (it does not repeat
-## the entry's label in fight mode).
-func status_line() -> String:
-	var wheel := tool.wheel
-	if not wheel.locked().is_empty(): return DuskrootLocale.t("TOOL_LOCKED") % wheel.locked()
-	if not tool.terrain_mode(): return ""
-	if tool.digging():
-		# Graben: its width and slope (rift-tool.md §4.2 row "Graben").
-		return "%s · %s · %s" % [DuskrootLocale.t("TOOL_MODE_DIG"),tool.digger.width_text(),tool.digger.slope_text()]
-	var template :=RiftToolWheel.entry_name(ModeWheel.TEMPLATE,tool.current_template())
-	if not tool.dial.blocked(ModeWheel.TEMPLATE,tool.current_template()).is_empty(): template = DuskrootLocale.t("WHEEL_UNKNOWN_SHAPE")
-	var status := ""
-	if tool.current_mode()==ModeWheel.DISSOLVE:
-		status = "%s · %s · %s" % [DuskrootLocale.t("TOOL_MODE_DISSOLVE"),template,_height_text()]
-	elif tool.build=="":
-		status = "%s · %s · %s" % [template,_height_text(),DuskrootLocale.t("TOOL_STYLE_"+tool.style.to_upper())]
-	else:
-		status = RiftTool.build_name(tool.build)
-		if tool.build in RiftTool.LIDS: status += " · %s m" % DuskrootLocale.decimal((tool.steps-RiftTool.MIN_STEPS)*TerrainEdits.STEP_METRES,2,true)
-	if tool.level_lock: status += " · "+DuskrootLocale.t("TOOL_LEVEL_TAG") % DuskrootLocale.decimal(float(tool.lock_level)*TerrainEdits.STEP_METRES,2,true)
-	return status
-
-## What the current action charges: [material, need, have] rows. A piece
-## lists its materials; a stroke the chosen material (need known while drawing).
-func costs() -> Array:
-	var rows: Array = []
-	if tool.current_mode()!=ModeWheel.SHAPE or not tool.wheel.locked().is_empty(): return rows
-	if not tool.cost_preview.is_empty():
-		for id: String in tool.cost_preview: rows.append([id,int(tool.cost_preview[id]),_stock(id)])
-	elif tool.build=="" or tool.build in RiftTool.LIDS:
-		var charged := tool.using and tool.need>0
-		rows.append([tool.material,tool.need if charged else 0,tool.have if charged else _stock(tool.material)])
-	return rows
+	if not tool.message.is_empty() and not message_in_bubble: _right(at-Vector2(0,MESSAGE_RISE),tool.message,STATUS_SIZE,WARN,bold)
 
 ## The names of all modes or layers, the active one bright, right aligned,
 ## led by the key that switches them.
@@ -566,7 +475,7 @@ func _draw_hint(at: Vector2, wheel: ModeWheel) -> void:
 		if index>0:
 			_right(Vector2(x,at.y),HINT_SEPARATOR,HINT_SIZE,DIM)
 			x -= _width(HINT_SEPARATOR,HINT_SIZE)
-	_hint_keys(Vector2(x-KEY_GAP,at.y),[["wheel_mode_next" if modes else "wheel_layer_next",""]],1.0)
+	_hint_keys(Vector2(x-KEY_GAP,at.y),[["wheel_mode_next" if modes else ("wheel_layer_next" if tool.pad else "tool_second"),""]],1.0)
 
 func _draw_flashes(at: Vector2) -> void:
 	var row := 0

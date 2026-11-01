@@ -11,30 +11,35 @@ const BINDINGS := {
 	# Mode wheel (A4.8 part 6, user 2026-10-09): Tab switches to the next mode,
 	# a held key shows the full matter list.
 	"wheel_mode_next":[KEY_TAB], "wheel_matter":[KEY_G],
-	# Rift tool (A2): stroke height, soft/hard.
-	"tool_size_up":[KEY_BRACKETRIGHT], "tool_size_down":[KEY_BRACKETLEFT], "tool_style":[KEY_H],
+	# Rift tool: Graben's width before a drag and its slope while dragging
+	# (A4.8 part 8: the size keys serve Graben only).
+	"tool_size_up":[KEY_BRACKETRIGHT], "tool_size_down":[KEY_BRACKETLEFT],
 	# Matter memory (A3): the fusion panel.
 	"tool_fusion":[KEY_F],
-	# A4: rotate the piece being placed (layer Bauten).
+	# A4: rotate the piece or furniture being placed.
 	"tool_rotate":[KEY_R],
-	# A4.5: lock the targeted level (toggle); held while dissolving a plate:
-	# the plate's whole group instead of steps.
-	"tool_level_lock":[KEY_Q], "tool_whole":[KEY_SHIFT],
 	# A4.5 QOL (user 2026-09-28): the 0.5 m grid around the cursor.
 	"tool_grid":[KEY_N],
 	# The Rissgeflecht (user 2026-10-15); on the pad Back held, see RiftTool.
-	"riftweave":[KEY_K]
+	"riftweave":[KEY_K],
+	# The ult key (user 2026-10-18; on the pad LB held with RB: RiftTool).
+	"tool_ult":[KEY_X],
+	# The rift wings' dive (user 2026-10-29 after the second play test): held,
+	# the wings fold; let go, they open by themselves.
+	"fly_dive":[KEY_CTRL]
 }
 
 ## Ctrl + key (macOS also Cmd + key), matched by the key's label so that
 ## Z stays Z on a German keyboard (A4.5 undo / redo, user 2026-09-28).
 const CTRL_BINDINGS := {"tool_undo":[KEY_Z], "tool_redo":[KEY_Y]}
 
-## Mode wheel: right click switches to the next layer (free in fight mode;
-## it drops a started stroke), the mouse wheel turns the entries.
+## The tool's two buttons (A4.8 part 8, build-rework.md §2.10): left uses
+## (places in Bauen), right is the second button, whose meaning the mode
+## decides (Bauen breaks, Magie switches the layer, Kampf leaves it free);
+## the mouse wheel turns the entries.
 const MOUSE_BINDINGS := {
 	"tool_use": [MOUSE_BUTTON_LEFT],
-	"wheel_layer_next": [MOUSE_BUTTON_RIGHT],
+	"tool_second": [MOUSE_BUTTON_RIGHT],
 	"wheel_entry_prev": [MOUSE_BUTTON_WHEEL_UP],
 	"wheel_entry_next": [MOUSE_BUTTON_WHEEL_DOWN],
 	# A4.5 pipette (user 2026-09-28; pad: LB held + Y, RiftTool).
@@ -49,31 +54,35 @@ const CTRL_MOUSE_BINDINGS := {"zoom_wheel_in":[MOUSE_BUTTON_WHEEL_UP], "zoom_whe
 
 ## Controller defaults (not remappable yet): the left stick moves, face
 ## buttons act; the rift tool uses RT and the right stick aims (RiftTool).
-## Mode wheel (user 2026-10-09): LT switches the mode, d-pad up/down the
-## layer, d-pad left/right turns the entries, L3 held shows the matter list;
-## the stroke height is LB held + d-pad up/down.
+## LT is the second button, the twin of the right mouse button (A4.8 part 8,
+## build-rework.md §6.3: it breaks in Bauen); the mode wheel (user
+## 2026-10-09, moved 2026-10-18): d-pad up the next mode, d-pad down the
+## next layer, forward only as Tab and right click are; d-pad left/right
+## turns the entries, L3 held shows the matter list; Graben's width and slope
+## are LB held + d-pad up/down.
 const JOY_AXES := {
 	"move_left": [JOY_AXIS_LEFT_X,-1.0], "move_right": [JOY_AXIS_LEFT_X,1.0],
 	"move_up": [JOY_AXIS_LEFT_Y,-1.0], "move_down": [JOY_AXIS_LEFT_Y,1.0],
-	"tool_use": [JOY_AXIS_TRIGGER_RIGHT,1.0], "wheel_mode_next": [JOY_AXIS_TRIGGER_LEFT,1.0]
+	"tool_use": [JOY_AXIS_TRIGGER_RIGHT,1.0], "tool_second": [JOY_AXIS_TRIGGER_LEFT,1.0],
+	# The rift wings' dive on the pad (user 2026-10-29): LT, which the tool
+	# leaves alone in flight (RiftToolInput).
+	"fly_dive": [JOY_AXIS_TRIGGER_LEFT,1.0]
 }
 const JOY_BUTTONS := {
 	"wheel_entry_prev": [JOY_BUTTON_DPAD_LEFT], "wheel_entry_next": [JOY_BUTTON_DPAD_RIGHT],
-	"wheel_layer_prev": [JOY_BUTTON_DPAD_UP], "wheel_layer_next": [JOY_BUTTON_DPAD_DOWN],
+	"wheel_mode_next": [JOY_BUTTON_DPAD_UP], "wheel_layer_next": [JOY_BUTTON_DPAD_DOWN],
 	"wheel_matter": [JOY_BUTTON_LEFT_STICK],
 	"jump": [JOY_BUTTON_A], "interact": [JOY_BUTTON_X], "sit": [JOY_BUTTON_Y],
 	"sprint": [JOY_BUTTON_RIGHT_SHOULDER], "menu": [JOY_BUTTON_START],
 	# Back: short press opens the fusion panel, held 0.5 s toggles the grid
 	# (A4.5 QOL, RiftTool); an open fusion panel closes on press.
 	"tool_back": [JOY_BUTTON_BACK],
-	# A4: drop a started stroke (keyboard: Esc through "menu", mouse: RMB).
+	# A4: drop a started stroke (keyboard: Esc through "menu").
 	"tool_cancel": [JOY_BUTTON_B],
 	"tool_rotate": [JOY_BUTTON_LEFT_SHOULDER],
-	# A4.5 (user 2026-09-28): R3 locks the level, LB held dissolves a whole plate group.
-	"tool_level_lock": [JOY_BUTTON_RIGHT_STICK], "tool_whole": [JOY_BUTTON_LEFT_SHOULDER],
 	# A4.5 QOL (user 2026-09-28): LB held is the chord key: + d-pad left/right
-	# undo / redo, + d-pad up/down the stroke height (2026-10-09), + Y
-	# pipette; LB alone rotates a piece on release.
+	# undo / redo, + d-pad up/down Graben's width and slope, + Y pipette;
+	# LB alone rotates a piece on release.
 	"tool_chord": [JOY_BUTTON_LEFT_SHOULDER]
 }
 

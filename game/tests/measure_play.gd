@@ -66,6 +66,8 @@ extends SceneTree
 ## The app's own developer options pass through (`--spawn-biome=<id>`,
 ## `--stage=<id>` with `--ancient=<id>`): a start in another biome, or a
 ## stage whose figure spawns in the settle frames before the reading.
+##   --heading=<x>,<z> the walk's direction on the ground (DIRECTION without it):
+##                   a player's way through a place it stuttered (its probe)
 ##   --speed=<m/s>   the slid walk's speed (SPEED: the player's run); a reading
 ##                   of how far a kind loads ahead (KindsAhead) at a faster
 ##                   walk, as a status effect makes it
@@ -567,7 +569,8 @@ func run() -> void:
 	var world: GeneratedWorld = app.world_root
 	var player: CharacterBody3D = app.player
 	if not by_input: player.stillness.hold_physics(PlayerStillness.SCRIPTED)
-	var direction := DIRECTION.normalized()
+	var heading := _option("heading","").split_floats(",",false)
+	var direction := (Vector2(heading[0],heading[1]) if heading.size()==2 else DIRECTION).normalized()
 	var pace := float(_option("pace","0"))
 	var speed := float(_option("speed",str(SPEED)))
 	var paced := 0.0

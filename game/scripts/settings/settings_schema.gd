@@ -24,10 +24,10 @@ const RENDER_RESOLUTIONS := RenderResolution.STEPS
 ## "menu" stays on Escape so a bad binding can never lock the player out;
 ## the rift tool keeps its cursor-aimed mouse buttons (left use, right for
 ## the wheel's layer).
-const REBINDABLE := ["move_up","move_down","move_left","move_right","sprint","jump","interact","sit","emote_wave","zoom_in","zoom_out","save_session","riftweave"]
+const REBINDABLE := ["move_up","move_down","move_left","move_right","sprint","jump","fly_dive","interact","sit","emote_wave","zoom_in","zoom_out","save_session","riftweave"]
 ## Translation keys (data/localization/ui.json) of the rebindable actions.
 const ACTION_LABELS := {"move_up":"ACTION_MOVE_UP","move_down":"ACTION_MOVE_DOWN","move_left":"ACTION_MOVE_LEFT","move_right":"ACTION_MOVE_RIGHT",
-	"sprint":"ACTION_SPRINT","jump":"ACTION_JUMP","interact":"ACTION_INTERACT","sit":"ACTION_SIT","emote_wave":"ACTION_WAVE","zoom_in":"ACTION_ZOOM_IN","zoom_out":"ACTION_ZOOM_OUT","save_session":"ACTION_QUICK_SAVE",
+	"sprint":"ACTION_SPRINT","jump":"ACTION_JUMP","fly_dive":"ACTION_FLY_DIVE","interact":"ACTION_INTERACT","sit":"ACTION_SIT","emote_wave":"ACTION_WAVE","zoom_in":"ACTION_ZOOM_IN","zoom_out":"ACTION_ZOOM_OUT","save_session":"ACTION_QUICK_SAVE",
 	"riftweave":"ACTION_RIFTWEAVE"}
 ## Inputs that can never be bound: Escape opens the menu and cancels capture;
 ## the left mouse button is the attack.
@@ -61,6 +61,11 @@ static func definitions() -> Array[Dictionary]:
 	result.append({"id":"audio/ambience_volume","category":"audio","type":"float","default":0.8,"min":0.0,"max":1.0,"label":"SET_AMBIENCE_VOLUME"})
 	result.append({"id":"audio/sfx_volume","category":"audio","type":"float","default":0.8,"min":0.0,"max":1.0,"label":"SET_SFX_VOLUME"})
 	result.append({"id":"audio/ui_volume","category":"audio","type":"float","default":0.7,"min":0.0,"max":1.0,"label":"SET_UI_VOLUME"})
+	result.append({"id":"audio/voices_volume","category":"audio","type":"float","default":0.8,"min":0.0,"max":1.0,"label":"SET_VOICES_VOLUME"})
+	result.append({"id":VoiceSettingsAdapter.VOICE,"category":"audio","type":"enum","default":str(VoiceChoice.DEFAULT_VOICE),"options":VoiceSettingsAdapter.options(),
+		"label":"SET_PLAYER_VOICE"})
+	result.append({"id":VoiceSettingsAdapter.PITCH,"category":"audio","type":"float","default":VoiceChoice.DEFAULT_PITCH,"min":VoiceChoice.MIN_PITCH,
+		"max":VoiceChoice.MAX_PITCH,"label":"SET_PLAYER_PITCH"})
 	result.append({"id":"audio/master_mute","category":"audio","type":"bool","default":false,"label":"SET_MUTE"})
 	_definitions = result
 	return _definitions

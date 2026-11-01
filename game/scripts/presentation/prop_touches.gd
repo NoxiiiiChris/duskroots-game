@@ -10,8 +10,9 @@ extends Node
 ## back (WorldPropScatter.touch); floating leaves drift a few texels and
 ## settle. Presentation only: it follows the actors, it drives nothing.
 
-## A body counts as moving from this step per physics frame (m).
-const MIN_STEP := 0.01
+## A body counts as moving from this speed on (m/s: 0.01 m in a 60 Hz tick,
+## kept at 30 Hz; PhysicsRate).
+const MIN_SPEED := 0.6
 const RETOUCH := 0.6
 ## A touch's kick by the body's push radius over the player's
 ## (GroundCoverField), inside this range; a solid prop a body runs into
@@ -45,7 +46,7 @@ static func create(owner_app: Node) -> PropTouches:
 	touches.app = owner_app
 	return touches
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var world := app.world_root as GeneratedWorld if app!=null else null
 	if world==null:
 		_last.clear()
@@ -64,7 +65,7 @@ func _physics_process(_delta: float) -> void:
 		_last[id] = at
 		step.y = 0.0
 		# A body in a tunnel touches nothing that stands on the land above it.
-		if step.length()<MIN_STEP or world.ground.roofed(at): continue
+		if step.length()<MIN_SPEED*delta or world.ground.roofed(at): continue
 		var radius := float(actor.get_meta(GroundCoverField.PUSH_RADIUS_META,GroundCoverField.PUSH_METRES))
 		var before: Dictionary = _inside.get(id,{})
 		var inside := {}

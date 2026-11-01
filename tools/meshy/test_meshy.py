@@ -16,6 +16,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import meshy_generate as gen  # noqa: E402
+import preview_sheet  # noqa: E402
 from glb_info import GlbError, info_from_bytes  # noqa: E402
 from meshy_api import ApiError, MeshyClient, Response, check_asset_url  # noqa: E402
 
@@ -173,6 +174,69 @@ class GenerateTests(unittest.TestCase):
         todo = gen.pending(plan, manifest, "mesh", {"beast"})
         self.assertEqual(gen.new_spend("mesh", todo), 20)  # variant 1 is paid, variant 2 is new
 
+    def posts(self, transport):
+        return sum(1 for m, _ in transport.calls if m == "POST")
+
+    def mesh_record(self, variant="1"):
+        manifest = json.loads((self.out / "manifest.json").read_text())
+        return manifest["items"]["beast"]["variants"][variant]["mesh"]
+
+    def test_lost_create_answer_is_never_sent_again_across_starts(self):
+        first = self.routes()
+        first.routes[("POST", "https://api.meshy.ai")] = [ConnectionError("reset"), ok({"result": "t2"})]
+        self.assertEqual(self.run_main("--stage", "mesh", "--only", "beast", "--max-credits", "40",
+                                       transport=first), 1)
+        self.assertEqual(self.posts(first), 2)
+        self.assertEqual(self.mesh_record()["status"], "UNRESOLVED")
+        self.assertNotIn("task_id", self.mesh_record())
+        self.assertEqual(self.mesh_record("2")["status"], "SUCCEEDED")
+        second = self.routes()
+        self.assertEqual(self.run_main("--stage", "mesh", "--only", "beast", "--max-credits", "40",
+                                       transport=second), 1)
+        self.assertEqual(self.posts(second), 0)
+        self.assertEqual(self.run_main("--adopt", "beast:mesh:1=0193bfc5-ee4f"), 0)
+        third = self.routes()
+        self.assertEqual(self.run_main("--stage", "mesh", "--only", "beast", "--max-credits", "0",
+                                       transport=third), 0)
+        self.assertEqual(self.posts(third), 0)
+        self.assertEqual(self.mesh_record()["status"], "SUCCEEDED")
+
+    def test_create_cut_off_mid_request_is_never_sent_again(self):
+        manifest = {"items": {"beast": {"picked": None, "variants": {"1": {"mesh": {
+            "endpoint": "/openapi/v1/image-to-3d", "status": "CREATING"}}}}}}
+        self.out.mkdir()
+        (self.out / "manifest.json").write_text(json.dumps(manifest))
+        transport = self.routes()
+        self.assertEqual(self.run_main("--stage", "mesh", "--only", "beast", "--max-credits", "20",
+                                       transport=transport), 1)
+        self.assertEqual(self.posts(transport), 1)  # variant 2 only
+        self.assertEqual(self.mesh_record()["status"], "CREATING")
+
+    def test_server_error_on_create_stays_unresolved_and_a_refusal_may_be_resent(self):
+        transport = self.routes()
+        transport.routes[("POST", "https://api.meshy.ai")] = [Response(502, b""), Response(402, b"no credits")]
+        self.assertEqual(self.run_main("--stage", "mesh", "--only", "beast", "--max-credits", "40",
+                                       transport=transport), 1)
+        self.assertEqual(self.mesh_record()["status"], "UNRESOLVED")
+        self.assertEqual(self.mesh_record("2")["status"], "REFUSED")  # 402 stopped the run
+        again = self.routes()
+        self.assertEqual(self.run_main("--stage", "mesh", "--only", "beast", "--max-credits", "20",
+                                       transport=again), 1)
+        self.assertEqual(self.posts(again), 1)  # the refused variant 2, never variant 1
+        self.assertEqual(self.mesh_record("2")["status"], "SUCCEEDED")
+
+    def test_abandon_allows_a_new_create_and_only_unresolved_creates_resolve(self):
+        transport = self.routes()
+        transport.routes[("POST", "https://api.meshy.ai")] = [ConnectionError("reset"), ok({"result": "t2"})]
+        self.run_main("--stage", "mesh", "--only", "beast", "--max-credits", "40", transport=transport)
+        self.assertEqual(self.run_main("--adopt", "beast:mesh:2=0193bfc5-ee4f"), 2)  # variant 2 succeeded
+        self.assertEqual(self.run_main("--adopt", "beast:mesh:1=bad id"), 2)
+        self.assertEqual(self.run_main("--abandon", "beast:mesh:1"), 0)
+        again = self.routes()
+        self.assertEqual(self.run_main("--stage", "mesh", "--only", "beast", "--max-credits", "20",
+                                       transport=again), 0)
+        self.assertEqual(self.posts(again), 1)
+
     def test_pick_needs_a_finished_mesh_and_texture_follows_the_pick(self):
         self.assertEqual(self.run_main("--pick", "beast=1"), 2)
         transport = self.routes()
@@ -201,6 +265,51 @@ class GenerateTests(unittest.TestCase):
         bad.write_text(json.dumps({"batch": "Pilot!", "date": "2026-10-20", "items": []}))
         with self.assertRaises(gen.PlanError):
             gen.load_plan(bad)
+
+
+class PreviewTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.out = self.tmp / "preview"
+        self.renders = 0
+
+    def glb(self, folder: str, triangles: int) -> Path:
+        path = self.tmp / folder / "model.glb"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(make_glb(triangles=triangles))
+        return path
+
+    def fake_blender(self, command, **_):
+        self.renders += 1
+        views_dir = Path(command[-1])
+        views_dir.mkdir(parents=True, exist_ok=True)
+        for view in preview_sheet.VIEW_NAMES:
+            (views_dir / f"{view}.png").write_bytes(PNG)
+        return mock.Mock(returncode=0, stderr="")
+
+    def run_sheet(self, *paths: Path) -> list:
+        rows = []
+        with mock.patch.object(preview_sheet.subprocess, "run", self.fake_blender), \
+                mock.patch.object(preview_sheet, "build_sheet", lambda r, target, *a: rows.extend(r) or target):
+            self.assertEqual(preview_sheet.main(["--out", str(self.out), *map(str, paths)]), 0)
+        return rows
+
+    def test_same_stem_other_model_is_rendered_anew_and_captioned_by_hash(self):
+        first, second = self.glb("a", 2), self.glb("b", 5)
+        rows = self.run_sheet(first, second)
+        self.assertEqual(self.renders, 2)
+        self.assertNotEqual(rows[0][1][0].parent, rows[1][1][0].parent)
+        self.assertIn("sha ", rows[1][0])
+
+    def test_unchanged_model_reuses_its_views_and_a_changed_one_does_not(self):
+        path = self.glb("a", 2)
+        self.run_sheet(path)
+        self.run_sheet(path)
+        self.assertEqual(self.renders, 1)
+        path.write_bytes(make_glb(triangles=7))
+        rows = self.run_sheet(path)
+        self.assertEqual(self.renders, 2)
+        self.assertIn("7 triangles", rows[0][0])
 
 
 if __name__ == "__main__":

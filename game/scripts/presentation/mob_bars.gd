@@ -84,9 +84,11 @@ static func track(from: Node, record: Entity, body: Node3D, head: float, fights:
 ## Shows a creature's health on the HUD: damage numbers over its head and,
 ## unless `bar` is false, its bar (track). A body not yet in the world (one
 ## placed before add_child) is shown once it enters, so every spawn order
-## works. The one entry point for creatures.
+## works. The one entry point for creatures; its head is the creature's
+## (Creature.head), so its speech bubble stands where its bar does.
 static func show_creature(record: Entity, body: Node3D, head: float, fights: Callable, boss: bool = false, bar: bool = true) -> void:
 	if record==null or body==null: return
+	if body is Creature and head>0.0 and is_finite(head): (body as Creature).head = head
 	if not body.is_inside_tree():
 		body.tree_entered.connect(func() -> void: show_creature(record,body,head,fights,boss,bar),CONNECT_ONE_SHOT)
 		return
@@ -110,6 +112,18 @@ func _forget(entry: Dictionary) -> void:
 func _exit_tree() -> void:
 	for entry: Dictionary in _entries: _forget(entry)
 	_entries.clear()
+
+## The bodies that fight the player now or took a blow within HIT_SECONDS:
+## body -> true (SimTiers keeps them at full rate).
+func engaged() -> Dictionary:
+	var bodies := {}
+	for entry: Dictionary in _entries:
+		if is_instance_valid(entry.body) and _engaged(entry): bodies[entry.body] = true
+	return bodies
+
+func _engaged(entry: Dictionary) -> bool:
+	var fights: Callable = entry.fights
+	return _now-float(entry.hit)<HIT_SECONDS or (fights.is_valid() and bool(fights.call()))
 
 ## The share of health `record` has left (0..1).
 static func share_of(record: Entity) -> float:
@@ -163,8 +177,7 @@ func step(delta: float, player_at: Vector3) -> void:
 			entry.until = -1.0
 			continue
 		var near := bool(entry.boss) or (entry.body as Node3D).global_position.distance_to(player_at)<=NEAR
-		var fights: Callable = entry.fights
-		var engaged := _now-float(entry.hit)<HIT_SECONDS or (fights.is_valid() and bool(fights.call()))
+		var engaged := _engaged(entry)
 		# Health below its maximum counts as struck (a burn, a fall, lost before it was tracked).
 		if share_of(record)<1.0: entry.struck = true
 		if engaged and near and (bool(entry.struck) or bool(entry.boss)): entry.until = _now+LINGER
@@ -194,7 +207,8 @@ func _draw() -> void:
 			bosses += 1
 			continue
 		if camera==null: continue
-		var over: Vector3 = (entry.body as Node3D).global_position+Vector3.UP*(float(entry.head)+HEAD_GAP)
+		# Over the head where it is drawn (PhysicsRate), not its tick pose.
+		var over: Vector3 = (entry.body as Node3D).get_global_transform_interpolated().origin+Vector3.UP*(float(entry.head)+HEAD_GAP)
 		if camera.is_position_behind(over): continue
 		var at := (camera.unproject_position(over)*stretch/p).round()
 		_bar(Vector2(at.x-roundf(BAR.x*0.5),at.y-BAR.y),BAR,SEGMENTS,entry,alpha,SYMBOL,TEXT_SIZE,p)

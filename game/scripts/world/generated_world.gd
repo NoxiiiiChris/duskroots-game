@@ -34,6 +34,10 @@ var edits_folder := ""
 ## Developer/test start (App --spawn-biome=<biome>): spawn on the nearest
 ## open ground of this biome that the camera sees; "" = the normal spawn.
 var spawn_biome := ""
+## A developer start's own anchor (FishStage: the shore of the nearest lake):
+## Callable(generator) -> Vector3, read once the generator stands; invalid:
+## the normal spawn.
+var spawn_pick := Callable()
 ## Test stage (App developer_stage, AncientStage; user 2026-09-30): the
 ## generator makes this climate biome everywhere, streaming stays on the stage
 ## centre (the spawn anchor) and the player within stage_half_m of it.
@@ -189,6 +193,7 @@ func _ready() -> void:
 	add_child(cover)
 	if cave!=null: _settle_anchor(Vector3(cave.arrival.x,SPAWN.y,cave.arrival.y))
 	# A developer start reads its anchor at once (AncientStage.prepare).
+	elif spawn_pick.is_valid(): _settle_anchor(spawn_pick.call(runtime.generator))
 	elif is_stage() or not spawn_biome.is_empty(): _settle_anchor(TerrainSpots.near(runtime.generator,SPAWN))
 	else: spawn_search.request(runtime.generator)
 
@@ -348,9 +353,20 @@ func _detach(key: String) -> void:
 ## The ground at x, z met from the height `from` down (the sky: the land's
 ## top; a body's head height: the floor it stands over, also in a tunnel).
 func terrain_ray(x: float, z: float, actor: RID = RID(), from: float = RAY_TOP) -> Dictionary:
-	var query := PhysicsRayQueryParameters3D.create(Vector3(x,from,z),Vector3(x,MobFooting.RAY_FLOOR,z),1)
-	query.exclude = [get_node("BootstrapSurface").get_rid(),actor] if actor.is_valid() else [get_node("BootstrapSurface").get_rid()]
+	var query := terrain_query(actor)
+	query.from = Vector3(x,from,z)
+	query.to = Vector3(x,MobFooting.RAY_FLOOR,z)
 	return get_world_3d().direct_space_state.intersect_ray(query)
+
+## A terrain ray's query without its ends (terrain_ray sets them): a caller
+## casting many rays makes it once and sets the ends per ray (the cover's
+## height grid, GroundCover.read_heights: measured 2026-10-27, 31 %
+## cheaper than a query per ray).
+func terrain_query(actor: RID = RID()) -> PhysicsRayQueryParameters3D:
+	var query := PhysicsRayQueryParameters3D.new()
+	query.collision_mask = 1
+	query.exclude = [get_node("BootstrapSurface").get_rid(),actor] if actor.is_valid() else [get_node("BootstrapSurface").get_rid()]
+	return query
 
 func _physics_process(_delta: float) -> void:
 	if status=="FAILED_FALLBACK": return
@@ -398,7 +414,7 @@ func cell_at(x: float, z: float) -> Dictionary:
 
 ## The cells of the resident chunk holding x, z (its own plus the ring).
 func chunk_cells(x: float, z: float) -> Dictionary:
-	var key := ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(Vector3(x,0,z)))
+	var key := ChunkRuntimeCoordinator.key_at(x,z)
 	return terrain[key].get_meta("cells",{}) if terrain.has(key) else {}
 
 ## Whether a 2 m cell holds an edited column.
@@ -430,13 +446,17 @@ func water_level_at(position: Vector3) -> float:
 func lava_at(position: Vector3) -> bool:
 	return ground.lava_at(position)
 
+## The water a swimmer swims in: water_level_at's, NAN in lava (WorldGait.swim_level).
+func swim_level_at(position: Vector3) -> float:
+	return WorldGait.swim_level(self,position)
+
 func lava_cell(x: float, z: float) -> bool:
 	return ground.lava_cell(x,z)
 
 ## Resident ground under a world position (streaming may lag behind sprinting).
 func has_ground(position: Vector3) -> bool:
 	if status!="READY": return true
-	return chunk_manager.can_traverse(ChunkRuntimeCoordinator.key_for(ChunkRuntimeCoordinator.coord_for_position(position)))
+	return chunk_manager.can_traverse(ChunkRuntimeCoordinator.key_at(position.x,position.z))
 
 # --- Terrain edits (WorldEditing) -------------------------------------------
 

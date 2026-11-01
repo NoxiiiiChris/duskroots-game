@@ -115,6 +115,11 @@ func _read(value: Variant) -> String:
 		var record: Variant = spells[id]
 		if not record is Dictionary or not record.get("source") is Dictionary or not record.get("form") is String:
 			return "spell %s needs a source and a casting form" % id
+	# A spell's numbers come from its combat data (SpellText), filled once
+	# here, so every page and the glyph warm-up read the final texts.
+	var texts: Variant = SpellText.filled(spells,LANGUAGES)
+	if texts is String: return texts
+	spells = texts
 	if not value.get("forms",[]) is Array: return "the casting forms are a list"
 	for entry: Variant in value.get("forms",[]):
 		if not entry is Dictionary or not entry.get("id") is String: return "every casting form needs an id"

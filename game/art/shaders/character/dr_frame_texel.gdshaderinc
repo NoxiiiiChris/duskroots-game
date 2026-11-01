@@ -6,15 +6,27 @@
 // pixel (measured in a window, tests/capture_sheet_compare.gd), and a frame of its own reads as through
 // the nearest sampler. SpriteAnimationSystem.read_frame sets these uniforms.
 //
-// Usage: #include it, then read with dr_frame_read(frame_texture, uv). Off (frame_reader false, a kind not
-// moved to the reader) it is the sampler as before.
+// Usage: #include it, then read with dr_frame_read(frame_texture, uv). There is no other way to read a
+// frame (the sampler branch went once the spells read through it, creature-architecture.md 13.10):
+// with frame_reader off, a material no frame was handed yet (a resting pooled sprite, a warm-up draw),
+// the frame is empty, so nothing is drawn (fails closed).
 
+#ifdef DR_FLOCK
+// A fish flock's instance (FishFlock, dr_fish_flock.gdshaderinc): always read, its page origin and its
+// cell set per instance in vertex() from the flock's data texture.
+const bool frame_reader = true;
+uniform vec2 frame_canvas = vec2(96.0);
+varying flat ivec2 frame_page_origin;
+varying flat ivec4 frame_cell;
+#else
+// On once read_frame handed a frame; FrameReader.reads tells a reader shader by it.
 uniform bool frame_reader = false;
 uniform vec2 frame_canvas = vec2(96.0);
 // The page texel of the canvas's texel (0, 0); zero for a frame of its own.
 uniform ivec2 frame_page_origin = ivec2(0);
 // The cell on the canvas (x, y, w, h); outside it a frame is transparent.
 uniform ivec4 frame_cell = ivec4(0, 0, 96, 96);
+#endif
 
 vec4 dr_frame_texel(sampler2D tex, vec2 uv) {
 	ivec2 at = ivec2(floor(uv * frame_canvas));
@@ -25,15 +37,15 @@ vec4 dr_frame_texel(sampler2D tex, vec2 uv) {
 }
 
 vec4 dr_frame_read(sampler2D tex, vec2 uv) {
-	return frame_reader ? dr_frame_texel(tex, uv) : texture(tex, uv);
+	return frame_reader ? dr_frame_texel(tex, uv) : vec4(0.0);
 }
 
 // Opaque texels below `uv` in the same canvas column, up to `max_rows` (the foot of an effect part,
-// dr_sprite_depth_grounded): dr_column_rows of dr_sprite_depth.gdshaderinc read through the reader,
-// row by row down the canvas, a texel outside the cell transparent as the gap below a strip's cell
-// was (creature-architecture.md 13.2, package 7b). Its callers take it with the reader on, the
-// sampler's scan with it off: `frame_reader ? dr_frame_column_rows(...) : dr_column_rows(...)`.
+// dr_sprite_depth_grounded), read through the reader row by row down the canvas, a texel outside the
+// cell transparent as the gap below a strip's cell was (creature-architecture.md 13.2, package 7b;
+// the sampler's scan it replaced went with 13.10). None without a frame handed.
 float dr_frame_column_rows(sampler2D tex, vec2 uv, int max_rows) {
+	if (!frame_reader) return 0.0;
 	ivec2 at = ivec2(floor(uv * frame_canvas));
 	float rows = 0.0;
 	for (int i = 1; i <= max_rows; i++) {

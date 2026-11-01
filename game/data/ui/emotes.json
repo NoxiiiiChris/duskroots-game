@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "notes": "Speech and emote bubbles (Documentation/plan/speech-bubbles.md §2, §6). glyph: the art id in assets/runtime/ui/bubbles/v1/manifest.json; night_glyph: shown instead by night (the greeting). seconds: how long the bubble shows; cooldown: seconds before the same creature shows the same emote again (Creature.react). Names: the locale key EMOTE_<ID> in data/localization/ui.json. call: the speaker's call when a figure with a voice shows it, one to three syllables of its own voice, each the pitch factor given (the mood's melody: a question rises, a broken heart falls; Documentation/plan/voice-palette.md); none: silent. Bubbles themselves pop silently. wheel: the emote wheel's places, clockwise from the top.",
+  "emotes": {
+    "alert": {"group": "reaction", "glyph": "alert", "seconds": 1.6, "cooldown": 6.0, "call": [1.18]},
+    "question": {"group": "reaction", "glyph": "question", "seconds": 1.6, "cooldown": 6.0, "call": [1.0, 1.25]},
+    "surprise": {"group": "reaction", "glyph": "surprise", "seconds": 1.6, "cooldown": 6.0, "call": [1.3]},
+    "dots": {"group": "reaction", "glyph": "dots", "seconds": 2.4, "cooldown": 6.0},
+    "heart": {"group": "feeling", "glyph": "heart", "seconds": 2.0, "cooldown": 6.0, "call": [1.1, 1.22, 1.05]},
+    "heartbreak": {"group": "feeling", "glyph": "heartbreak", "seconds": 2.0, "cooldown": 6.0, "call": [1.1, 0.95, 0.8]},
+    "anger": {"group": "feeling", "glyph": "anger", "seconds": 1.6, "cooldown": 12.0},
+    "sweat": {"group": "feeling", "glyph": "sweat", "seconds": 1.6, "cooldown": 8.0, "call": [1.05, 0.9]},
+    "sleep": {"group": "state", "glyph": "sleep", "seconds": 3.0, "cooldown": 8.0, "call": [0.9, 0.78]},
+    "note": {"group": "state", "glyph": "note", "seconds": 3.0, "cooldown": 6.0, "call": [1.15, 1.0, 1.2]},
+    "idea": {"group": "state", "glyph": "idea", "seconds": 2.0, "cooldown": 6.0},
+    "thumb_up": {"group": "social", "glyph": "thumb_up", "seconds": 2.0, "cooldown": 6.0, "call": [1.05, 1.2]},
+    "thumb_down": {"group": "social", "glyph": "thumb_down", "seconds": 2.0, "cooldown": 6.0, "call": [1.0, 0.82]},
+    "greet": {"group": "social", "glyph": "greet_sun", "night_glyph": "greet_moon", "seconds": 2.0, "cooldown": 6.0, "call": [1.0, 1.15, 1.25]}
+  },
+  "wheel": ["alert", "question", "heart", "thumb_up", "thumb_down", "greet", "note", "sleep"]
+}

@@ -170,6 +170,14 @@ static func top_at(layer: Dictionary, x: float, z: float, ground: float) -> floa
 ## baked contact shadows (GroundCoverProps buckets of the quadrant); null
 ## when no triangle carries the layer.
 static func build(texture_set: String, layer: Dictionary, size: float, offset: Vector3, buckets: Array) -> MeshInstance3D:
+	var made := mesh_arrays(layer,size,offset,buckets)
+	return null if made.is_empty() else mesh_node(texture_set,made)
+
+## The arrays of the layer's mesh (build): plain data from the surface and
+## the buckets, so a worker makes them (GroundCoverBuild.grow, 2026-10-27:
+## up to 1.7 ms of a quadrant's finish on the main thread); empty when no
+## triangle carries the layer.
+static func mesh_arrays(layer: Dictionary, size: float, offset: Vector3, buckets: Array) -> Array:
 	var origin: Vector2 = layer.origin
 	var count: int = layer.count
 	var span: int = layer.span
@@ -204,7 +212,7 @@ static func build(texture_set: String, layer: Dictionary, size: float, offset: V
 			# Depth is kept in UV.x: no triangle where all four corners are bare.
 			if uvs[a].x+uvs[b].x+uvs[c].x+uvs[d].x<=0.0: continue
 			indices.append_array([a,b,c,b,d,c])
-	if indices.is_empty(): return null
+	if indices.is_empty(): return []
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
@@ -212,6 +220,11 @@ static func build(texture_set: String, layer: Dictionary, size: float, offset: V
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	arrays[Mesh.ARRAY_COLOR] = colours
 	arrays[Mesh.ARRAY_INDEX] = indices
+	return arrays
+
+## The layer's node from its mesh arrays (mesh_arrays; the main thread: the
+## mesh goes to the renderer).
+static func mesh_node(texture_set: String, arrays: Array) -> MeshInstance3D:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	var node := MeshInstance3D.new()

@@ -1,0 +1,100 @@
+{
+ "schema_version": 2,
+ "character": "rift_smoke",
+ "version": "v1",
+ "source": "duskroot_blender_pixel_pipeline",
+ "profile": "duskroot_pixel_creature_96",
+ "kind": "smoke",
+ "element": "rift",
+ "frame_size": [
+  288,
+  304
+ ],
+ "pivot": [
+  144,
+  240
+ ],
+ "pixel_size": 0.0079,
+ "texel": 2,
+ "directions": [
+  "south",
+  "south-west",
+  "west",
+  "north-west",
+  "north",
+  "north-east",
+  "east",
+  "south-east"
+ ],
+ "loop": {
+  "burst": false
+ },
+ "timing_ms": {
+  "burst": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   200,
+   200,
+   200
+  ]
+ },
+ "height_px": {
+  "burst": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "movement_weights": {
+  "burst": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "events": {},
+ "frame_semantics": {
+  "burst": [
+   "pose_0",
+   "pose_1",
+   "pose_2",
+   "pose_3",
+   "pose_4",
+   "pose_5",
+   "pose_6",
+   "pose_7",
+   "pose_8",
+   "pose_9",
+   "pose_10"
+  ]
+ },
+ "pose_style": {
+  "burst": "neutral"
+ },
+ "phases": {},
+ "runtime": {
+  "note": "burst: once at the ground point where the Rissentladung's line strikes, drawn in the strike's direction; its last three poses linger (timing_ms)"
+ }
+}

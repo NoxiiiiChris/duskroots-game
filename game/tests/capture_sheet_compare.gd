@@ -24,9 +24,12 @@ extends "res://tests/capture_prop_stage.gd"
 ## differences (cropped quads: the shadow twin and nearest-sampling ties) are
 ## in the history of feature/sheets-6s (tests/sheet_probe.gd, 34e1cbe63).
 ## Any other kind (sheet system S2, `--kind=<id>`): a fragment mob, the
-## Moosling, the fox (adult or juvenile) or a thing flung by its projectile
-## spec, a group a clip (up to CLIPS_SHOWN, and every part of a split clip)
-## in two poses, facings and elements or sizes, or the spec's forms in
+## Moosling, the fox (adult or juvenile), a fish of the fish palette
+## (`fish_<kind>`: its forms side by side, each in two poses and facings, a
+## frame's width apart, its body's middle over the ground, as many forms a
+## group as fit the texel view) or a thing flung by its projectile spec, a
+## group a clip (up to CLIPS_SHOWN, and every part of a split clip) in two
+## poses, facings and elements or sizes, or the spec's forms in
 ## flight; every pass spawns its group afresh on libraries built with that
 ## pass's backend, at the fitting scale, the game's zoom and one screen
 ## pixel a texel of the kind's own sprite.
@@ -63,6 +66,8 @@ const BEASTS: Array[String] = ["moosling","fadenfuchs","fadenfuchs_juvenile"]
 const BEAST_ELEMENTS: Array[String] = ["nature","frost"]
 ## The things flung (projectile spec ids), in the element of their thrower.
 const FLUNG := {"gel_lump":"frost","ice_shard":"frost","rock_splinter":"earth","web_lump":"moon"}
+## A fish kind's id begins with this (its row in fish.json makes it one).
+const FISH_PREFIX := "fish_"
 ## Clips of a kind shown at most, a group each; individuals of a group, side by side.
 const CLIPS_SHOWN := 4
 const PER_GROUP := 2
@@ -110,7 +115,7 @@ func run() -> void:
 		if argument.begins_with("--kind="): kind = argument.trim_prefix("--kind=")
 	dark = "--no-effect-lights" in OS.get_cmdline_user_args()
 	# Only a known kind names a folder (the argument is never a path).
-	if kind!="slime" and not (FRAGMENT_KINDS.has(kind) or BEASTS.has(kind) or (FLUNG.has(kind) and ProjectileSpec.of(kind)!=null)):
+	if kind!="slime" and not (FRAGMENT_KINDS.has(kind) or BEASTS.has(kind) or _is_fish(kind) or (FLUNG.has(kind) and ProjectileSpec.of(kind)!=null)):
 		print("SHEET_COMPARE FAIL: no kind %s" % kind)
 		quit(1)
 		return
@@ -191,7 +196,7 @@ func run() -> void:
 ## The window A/B of `kind`: each group spawned afresh in every pass, on
 ## libraries built with that pass's backend, its candidates on trial.
 func _run_kind(kind: String) -> void:
-	if not (FRAGMENT_KINDS.has(kind) or BEASTS.has(kind) or FLUNG.has(kind)):
+	if not (FRAGMENT_KINDS.has(kind) or BEASTS.has(kind) or FLUNG.has(kind) or _is_fish(kind)):
 		print("SHEET_COMPARE FAIL: no kind %s" % kind)
 		quit(1)
 		return
@@ -259,6 +264,10 @@ static func _roots_of(kind: String) -> Array[String]:
 	elif kind=="moosling": roots.append(Moosling.DATA_ROOT)
 	elif kind=="fadenfuchs": roots.append(Fadenfuchs.DATA_ROOT)
 	elif kind=="fadenfuchs_juvenile": roots.append(Fadenfuchs.JUVENILE_DATA_ROOT)
+	elif _is_fish(kind):
+		for form: String in _fish_forms(kind): roots.append(Fish.root_of(kind,form))
+		# Without its forms (no library) the first folder still names what failed.
+		if roots.is_empty(): roots.append(Fish.root_of(kind,""))
 	else:
 		var probe := _new_fragment(kind)
 		roots.append(probe.data_root)
@@ -271,7 +280,7 @@ static func _groups_of(kind: String) -> Array[int]:
 	if FLUNG.has(kind): return [0]
 	var library: Dictionary = Creature.library_of(_roots_of(kind)[0])
 	if not LookContract.loaded(library): return groups
-	for index in range(_parts_shown(library).size()): groups.append(index)
+	for index in range(_parts_shown(library).size()*_fish_rows(kind,library)): groups.append(index)
 	return groups
 
 ## The parts of `library` shown, a group each: CLIPS_SHOWN spread over its
@@ -307,9 +316,12 @@ func _kind_grid(kind: String, group: int) -> void:
 		_flung(kind)
 		return
 	var library: Dictionary = Creature.library_of(_roots_of(kind)[0])
-	var part: String = _parts_shown(library)[group]
+	var part: String = _parts_shown(library)[group/_fish_rows(kind,library)]
 	var poses: int = (library.frame_maps[part][1] as Array).size()
 	var directions: Array = library.data.directions
+	if _is_fish(kind):
+		_fish_grid(kind,library,part,poses,group)
+		return
 	for slot in range(PER_GROUP):
 		var at := stage.to_global(right*KIND_CELL_M*slot)
 		var facing := str(directions[(group*FACING_GROUP_STEP+slot*FACING_SLOT_STEP) % directions.size()])
@@ -351,6 +363,51 @@ func _kind_grid(kind: String, group: int) -> void:
 		shown.append(node)
 		items.append({"name":kind,"kind":"creature","node":node,"shadow":node.get("contact_shadow"),"model_m":-1.0,
 			"width_m":KIND_CELL_M,"screen_m":KIND_CELL_M,"below_m":0.0,"true_m":1.0,"elevation":0.0})
+
+## Whether `kind` is a fish of the fish palette (its row in fish.json).
+static func _is_fish(kind: String) -> bool:
+	return kind.begins_with(FISH_PREFIX) and not Fish.traits_of(kind).is_empty()
+
+## The forms of the fish `kind`, its first morph first ([] without its library).
+static func _fish_forms(kind: String) -> Array[String]:
+	var forms: Array[String] = []
+	for form: Variant in Creature.library_of(Fish.root_of(kind,"")).get("data",{}).get("forms",{}): forms.append(str(form))
+	return forms
+
+## The forms of a fish group: as many as fit the texel view side by side, a
+## frame's width each and PER_GROUP of each, a frame's room left for the player.
+static func _fish_forms_per_row(library: Dictionary) -> int:
+	var frames := floori(float(VIEWPORT.x-2*FRAME_MARGIN_PX)/float(library.data.frame_size[0]))-1
+	return maxi(1,frames/PER_GROUP)
+
+## The rows a clip of `kind` is shown in: its forms spread over them (1 for
+## any kind but a fish).
+static func _fish_rows(kind: String, library: Dictionary) -> int:
+	if not _is_fish(kind): return 1
+	return maxi(1,ceili(float(_fish_forms(kind).size())/float(_fish_forms_per_row(library))))
+
+## Group `group` of the fish `kind`: `part` in two poses and facings for the
+## forms of its row, a frame's width apart, each body's middle over the
+## ground (its pivot is its middle), its swimming stopped.
+func _fish_grid(kind: String, library: Dictionary, part: String, poses: int, group: int) -> void:
+	var directions: Array = library.data.directions
+	var cell := float(library.data.frame_size[0])*float(library.data.pixel_size)
+	var lift := float(Fish.traits_of(kind).belly_m)
+	var per_row := _fish_forms_per_row(library)
+	var row := group % _fish_rows(kind,library)
+	var forms := _fish_forms(kind).slice(row*per_row,(row+1)*per_row)
+	for form_index in range(forms.size()):
+		for slot in range(PER_GROUP):
+			var index := form_index*PER_GROUP+slot
+			var fish := Fish.new()
+			fish.configure(kind,forms[form_index],null)
+			ActorContact.enter(stage,fish,stage.to_global(right*cell*index+Vector3.UP*lift))
+			fish.set_physics_process(false)
+			fish.turn_to(str(directions[(group*FACING_GROUP_STEP+index*FACING_SLOT_STEP) % directions.size()]))
+			fish.show_pose(part,poses/2 if slot==0 else poses-1)
+			shown.append(fish)
+			items.append({"name":kind,"kind":"creature","node":fish,"shadow":null,"model_m":-1.0,
+				"width_m":cell,"screen_m":cell,"below_m":0.0,"true_m":1.0,"elevation":0.0})
 
 ## The forms of the thing flung `kind` (PER_GROUP of them) hanging in their
 ## flight, their physics stopped, side by side.

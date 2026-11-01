@@ -35,14 +35,18 @@ SPELL_SOURCES = ("node", "element", "find")
 SPELL_NODE_KINDS = ("keystone", "seam")   # the nodes that may unlock a spell
 MAX_SPELL_LEVEL = len(TREE["spell_levels"]) + 1
 STAGE_TEXT_MAX = 100       # characters: a stage's text has to fit the detail page under the stage rows
+SPELL_FIELD = re.compile(r"\{(\w+)(?:\|([^|{}]*)\|([^|{}]*))?\}")   # a spell's number in its texts: {key} or {key|one|many} (SpellText)
 
 
-def _localized(value, where: str, fields: bool = False) -> dict:
-    """A text in every language, printable in the codex pixel font; fields: it may carry {fields} the view fills."""
+def _localized(value, where: str, fields: bool = False, numbers: bool = False) -> dict:
+    """A text in every language, printable in the codex pixel font; fields: it may carry {fields} the view fills;
+    numbers: it may name its spell's numbers ({key} or {key|one|many}, filled by the game from combat.json)."""
     if not isinstance(value, dict) or any(not value.get(lang) for lang in LANGUAGES):
         raise ValueError(f"{where}: needs a text in every language {LANGUAGES}")
     for lang in LANGUAGES:
         shown = re.sub(r"\{\w+\}", "", value[lang]) if fields else value[lang]
+        if numbers:   # the glyphs of a number and its words
+            shown = SPELL_FIELD.sub(lambda m: " ".join(part for part in ("0,5", m.group(2), m.group(3)) if part), shown)
         unknown = {ch for ch in pixelfont.expand(shown) if ch != " " and ch not in pixelfont.G}
         if unknown:
             raise ValueError(f"{where} ({lang}): the pixel font has no glyph for {sorted(unknown)} (add it to pixelfont.G)")
@@ -143,14 +147,14 @@ def spells(all_nodes: dict) -> dict:
         if "levels" in raw and not 1 <= len(raw["levels"]) <= len(TREE["spell_levels"]):
             raise ValueError(f"spell {sid}: 'levels' needs one text per step up (or one for all), at most {len(TREE['spell_levels'])}")
         spell = {"id": sid, "form": raw["form"], "role": raw["role"], "source": source, "icon": raw["icon"],
-                 "name": _localized(raw["name"], sid), "text": _localized(raw["text"], sid)}
+                 "name": _localized(raw["name"], sid), "text": _localized(raw["text"], sid, numbers=True)}
         for key in SPELL_TEXTS:
             if key == "imprint" and key in raw:
-                spell[key] = {e: _localized(raw[key].get(e), f"{sid} imprint {e}") for e in BASE_ELEMENTS}
+                spell[key] = {e: _localized(raw[key].get(e), f"{sid} imprint {e}", numbers=True) for e in BASE_ELEMENTS}
             elif key == "levels" and key in raw:
-                spell[key] = [_localized(level, f"{sid} level") for level in raw[key]]
+                spell[key] = [_localized(level, f"{sid} level", numbers=True) for level in raw[key]]
             elif key in raw:
-                spell[key] = _localized(raw[key], f"{sid} {key}")
+                spell[key] = _localized(raw[key], f"{sid} {key}", numbers=True)
         out[sid] = spell
     for node in all_nodes.values():   # a spell hangs on exactly one keystone or seam, and that node is its source
         if "spell" in node and (node["kind"] not in SPELL_NODE_KINDS or out.get(node["spell"], {}).get("source") != {"node": node["id"]}):

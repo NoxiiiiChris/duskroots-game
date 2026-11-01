@@ -8,8 +8,12 @@ extends SceneTree
 ##   * on the world's beat it bobs a texel, is pressed (a texel under its
 ##     rest, darker) for 2 beats in every 16, and pops in when it appears;
 ##   * its flags stay a look the catalogue holds (GeneratedLooks).
+## Since 2026-10-26 the key shows alone again, without the speech bubble of
+## 2026-10-24: the things and animals it stands over do not speak.
 
 const OLD_PIXEL_SIZE := 0.03
+## A Sprite3D's own pixel size: a key still at it was never placed.
+const UNPLACED_PIXEL := 0.01
 ## Screen pixels per metre of a few zooms (the game's camera), and none.
 const ZOOMS: Array[float] = [23.7,37.3,64.0,101.5,0.0]
 
@@ -59,6 +63,7 @@ func run() -> void:
 	check(not prompt.icon.visible and prompt.label.visible and prompt.label.text==SettingsSchema.input_label("key:%d" % KEY_F24),"an input without an icon shows its settings label")
 	HintLine.device = HintLine.DEVICE_KEYBOARD
 	await _motion(prompt)
+	await _alone()
 	print("INTERACT PROMPT TESTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
 
@@ -107,4 +112,16 @@ func _motion(prompt: InteractPrompt) -> void:
 	prompt.place(pressed_beat+1+InteractPrompt.PRESS_HOLD,zoom)
 	check(prompt.icon.modulate==Color.WHITE,"and lets go again")
 	check(GeneratedLooks.unknown_in(prompt).is_empty(),"its look is one the catalogue holds %s" % [GeneratedLooks.unknown_in(prompt)])
+	await process_frame
+
+## No speech bubble round the key, and on its first frame it stands placed.
+func _alone() -> void:
+	var fresh := InteractPrompt.new()
+	root.add_child(fresh)
+	fresh.visible = true
+	fresh._process(0.0)
+	var sprites := fresh.find_children("*","Sprite3D",false,false)
+	check(sprites.size()==1 and sprites[0]==fresh.icon,"the key shows alone, no speech bubble round it")
+	check(fresh.icon.visible and not is_equal_approx(fresh.icon.pixel_size,UNPLACED_PIXEL),"on its first frame the key already stands placed")
+	fresh.queue_free()
 	await process_frame

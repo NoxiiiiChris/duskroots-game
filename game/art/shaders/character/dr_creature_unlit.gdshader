@@ -8,6 +8,7 @@ render_mode blend_mix, depth_draw_opaque, cull_disabled, diffuse_burley, specula
 
 #include "res://art/shaders/character/dr_frame_texel.gdshaderinc"
 #include "res://art/shaders/world/cutaway.gdshaderinc"
+#include "res://art/shaders/character/dr_creature_water.gdshaderinc"
 
 uniform sampler2D frame_texture : source_color, filter_nearest, repeat_disable, hint_default_transparent;
 // SpriteBase3D's alpha_scissor_threshold default.
@@ -34,6 +35,7 @@ void vertex() {
 			vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz), 0.0),
 			vec4(0.0, 0.0, 0.0, 1.0));
 	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+	DR_CREATURE_WATER_VERTEX
 }
 
 void fragment() {
@@ -42,7 +44,8 @@ void fragment() {
 	if (!IN_SHADOW_PASS && sog_discards(NODE_POSITION_WORLD, FRAGCOORD.xy)) discard;
 	vec4 albedo_tex = dr_frame_read(frame_texture, UV);
 	albedo_tex *= COLOR;
-	ALBEDO = albedo_tex.rgb;
+	// Under water it is tinted like the swimming player (dr_creature_water).
+	ALBEDO = mix(albedo_tex.rgb, water_tint, dr_creature_under_water());
 	ALPHA *= albedo_tex.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_scissor_threshold;
 }

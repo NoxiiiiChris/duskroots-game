@@ -30,6 +30,9 @@ open details are asked, not decided.
   Astravae's avatar passive (§17) stays the real floating with height and
   distance. Open (A6): the tiers' heights and costs, the glide's sink speed,
   steering and drain.
+- **The rift wings' flight is no tree node** (user 2026-10-29): a story quest
+  unlocks it, with the fast travel ([flight.md](flight.md)); the pull-up and
+  the glide stay in the Body/Movement branch.
 
 ### 6.1 Energy tree design (user 2026-10-01, design session; built in A6)
 
@@ -140,7 +143,11 @@ fight (keys 1 to 4 cast the equipped spells in Kampf, right click holds the
 Rissschild) and the fists as a fifth entry beside the four forms. Note for A6: "stairs, ramp, wall, pillar"
 are **discovered** shapes (§5.1), not tree unlocks; the tree's Shape branch
 carries reach, lasso size, new templates, plate span and layered strokes
-instead.
+instead. **Conflict with the build rework** (user 2026-10-25, rift-tool.md
+§4.3): the lasso and the templates are gone, the block shapes are in the
+band from the start and are no longer discovered by drawing. The Shape
+branch (no node acts in code yet) is reinterpreted with A6; candidates such
+as row length or overhang are proposed to the user then, not decided here.
 
 ### 6.3 Concept workshop decisions (user 2026-10-17)
 

@@ -1,16 +1,14 @@
 class_name MenuStyle
 extends RefCounted
 ## Floating menu look (user decision 2026-09-24, mockup variant A): no panels;
-## entries are Rubik text drifting in space. The focused or hovered entry
-## turns the HUD gold accent with a soft blue glow and the HUD gem arrow in
-## front of it. Colours and pixel pieces come from the accepted HUD (hq_v3).
+## entries are Rubik text drifting in space. The focused or hovered entry is
+## the "Runenstein" (user 2026-10-25): letters lit from within in stepped
+## rift bands, a floating rune stone before them (MenuEntry, MenuMarker).
+## Pixel pieces stand on the HUD grid (TEXEL).
 
 const Typography = preload("res://scripts/presentation/duskroot_typography.gd")
 ## Slider sound: at most one tick per this many milliseconds while dragging.
 const SLIDER_TICK_MS := 80
-const GEM := preload("res://art/2d/ui/hq_v3/cap_left.png")
-const GEM_BACK := preload("res://art/2d/ui/hq_v3/cap_right.png")
-const BAR_FRAME := preload("res://art/2d/ui/hq_v3/bar_frame.png")
 
 const IDLE := Color("cec8b2")
 const DIM := Color("96968c")
@@ -19,6 +17,16 @@ const GLOW := Color(0.47,0.67,1.0,0.55)
 const BRONZE := Color("b87a40")
 const ERROR := Color("ffb49a")
 const DISABLED := Color(0.59,0.59,0.55,0.45)
+## Entries (Runenstein): slate when idle, pale rift-white when lit, the rift
+## colour of their bands and of the marker's rune, the engraved edge.
+const ENTRY_IDLE := Color("b2acc6")
+const ENTRY_LIT := Color("e2fff6")
+const ENTRY_DISABLED := Color(0.36,0.345,0.455,0.59)
+const RIFT := Color("6ff2e0")
+const ENGRAVE := Color("050918")
+## Canvas units per texel of the menu's pixel pieces: the HUD's grid (4
+## physical pixels at 1080p).
+const TEXEL := 2
 
 ## Sizes on the logical GUI canvas (UiScale keeps it >= 960x540).
 const ENTRY_SIZE := 22
@@ -95,13 +103,3 @@ static func field(text: String, placeholder: String) -> LineEdit:
 	edit.focus_exited.connect(func() -> void: edit.add_theme_color_override("font_color",IDLE))
 	edit.mouse_entered.connect(func() -> void: if edit.is_visible_in_tree(): edit.grab_focus())
 	return edit
-
-static var _scaled_cache := {}
-static func _scaled(texture: Texture2D, factor: int) -> Texture2D:
-	var key := "%s@%d" % [texture.resource_path,factor]
-	if _scaled_cache.has(key): return _scaled_cache[key]
-	var image := texture.get_image()
-	image.resize(image.get_width()*factor,image.get_height()*factor,Image.INTERPOLATE_NEAREST)
-	var result := ImageTexture.create_from_image(image)
-	_scaled_cache[key] = result
-	return result

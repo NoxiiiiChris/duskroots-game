@@ -44,7 +44,8 @@ var light: OmniLight3D
 
 func setup(effect: GroundEffect) -> void:
 	# Its picture once it is placed (it is placed before it enters): the picture's seed is its place.
-	_paint.call_deferred(effect)
+	# Handed weakly: a puddle freed before then is no argument a deferred call can convert.
+	_paint.call_deferred(weakref(effect))
 	sprite.pixel_size = effect.radius*2.0/float(TEXELS)
 	sprite.rotation_degrees = Vector3(-90.0,0.0,0.0)
 	sprite.position.y = LIFT
@@ -71,8 +72,9 @@ func present(effect: GroundEffect) -> void:
 static func pulse_step(age: float) -> int:
 	return int(floorf((0.5+0.5*sin(age*TAU*PULSE_HZ))*PULSE_STEPS))
 
-func _paint(effect: GroundEffect) -> void:
-	if not is_instance_valid(effect): return
+func _paint(held: WeakRef) -> void:
+	var effect := held.get_ref() as GroundEffect
+	if effect==null: return
 	sprite.texture = ImageTexture.create_from_image(image_of(picture_seed(effect.global_position)))
 
 ## The seed of its picture: where it lies, in whole centimetres (the same on

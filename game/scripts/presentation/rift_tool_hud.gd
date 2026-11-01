@@ -13,7 +13,6 @@ const IDLE := Color("cec8b2")
 const DIM := Color("a09a86")
 ## Bright gold of the chosen entry.
 const SELECT := Color("ffd76a")
-const RADIAL_FILL := Color(0.06,0.08,0.13,0.72)
 const TEAL := Color("1f8c8c")
 const GOLD := Color("e8b45a")
 const BRONZE := Color("c88a4a")
@@ -30,6 +29,10 @@ var _pixel := 2.0
 ## The player's size for this segment (1.0 = 100 %; user 2026-10-16,
 ## through HudScaleSettingsAdapter).
 var hud_size := 1.0
+## Whether the canvas may hold a picture (package 8 H6: the overlay redraws
+## while it shows something and once more to clear, not every frame); set
+## while hidden, so the first frame shown again clears what it still holds.
+var _drawn := true
 
 func configure(owner_tool: RiftTool) -> void:
 	tool = owner_tool
@@ -44,9 +47,25 @@ func live() -> bool:
 
 func _process(_delta: float) -> void:
 	visible = live() and (tool.visible or not tool.lore_card.is_empty())
-	if not visible: return
-	_pixel = DuskrootUiScale.segment_scale(DuskrootUiScale.render_size(get_viewport()),hud_size)
-	queue_redraw()
+	if not visible:
+		_drawn = true
+		return
+	var pixel := DuskrootUiScale.segment_scale(DuskrootUiScale.render_size(get_viewport()),hud_size)
+	var shows := _shows()
+	if shows or _drawn or pixel!=_pixel: queue_redraw()
+	_pixel = pixel
+	_drawn = shows
+
+## True while the overlay has something to draw: the stroke's extent, the
+## lore card or the base toast (each moves or fades every frame).
+func _shows() -> bool:
+	if not tool.lore_card.is_empty(): return true
+	if tool.visible and _extent_shown(): return true
+	var base: BaseController = tool.app.get("base") if tool.visible and tool.app!=null else null
+	return base!=null and not base.toast.is_empty()
+
+func _extent_shown() -> bool:
+	return tool.terrain_mode() and tool.using and not tool.path.is_empty() and (tool.digging() or BuildCatalogue.is_cell(tool.entry) or tool.build=="fence")
 
 func _text(at: Vector2, value: String, align: int, width: float, size: float, colour: Color, font: Font = DuskrootTypography.SCREEN_REGULAR) -> void:
 	RiftUiArt.text(self,font,at,value,align,width,size,colour,float(_pixel))
@@ -61,12 +80,12 @@ func _draw() -> void:
 		# Tool put away: only a lore card (read at an Ancient trace).
 		_draw_lore(font,screen)
 		return
-	if tool.terrain_mode() and tool.using and not tool.path.is_empty() and (tool.digging() or tool.build=="" or tool.build in RiftTool.LIDS or tool.build=="fence"): _draw_extent()
+	if _extent_shown(): _draw_extent()
 	_draw_lore(font,screen)
 	_draw_toast(screen)
 
-## A4.5 QOL (user 2026-09-28): the stroke's live width x depth and height
-## next to the focus crystal (a fence: its extent only).
+## A4.5 QOL (user 2026-09-28): the stroke's live width x depth next to the
+## focus crystal (a row of blocks or a fence; Graben its length and slope).
 func _draw_extent() -> void:
 	var camera: Camera3D = tool.app.camera
 	var anchor: Vector3 = tool.focus.global_position
@@ -76,10 +95,6 @@ func _draw_extent() -> void:
 	if tool.digging():
 		# Graben: the corridor's length and its slope (a chamber: its size).
 		if not tool.digger.chamber(): text = "%s m · %s" % [DuskrootLocale.decimal(tool.digger.length_metres(),1),tool.digger.slope_text()]
-	elif tool.build!="fence":
-		var sign := "+" if tool.current_mode()=="shape" and not tool.swapping() else "−"
-		var steps := tool.steps-(RiftTool.MIN_STEPS if tool.build in RiftTool.LIDS else 0)
-		text += " · %s%s m" % [sign,DuskrootLocale.decimal(steps*TerrainEdits.STEP_METRES,2)]
 	var at := camera.unproject_position(anchor)*DuskrootUiScale.stretch_of(get_viewport())/_pixel+EXTENT_OFFSET
 	_text(at,text,HORIZONTAL_ALIGNMENT_LEFT,0,9,ACCENT,DuskrootTypography.SCREEN_BOLD)
 

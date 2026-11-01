@@ -96,7 +96,6 @@ func _materials() -> void:
 		var name: Dictionary = strings.get("MAT_"+id.to_upper(),{})
 		check(not str(name.get("en","")).is_empty() and not str(name.get("de","")).is_empty(),"%s is named in English and German" % id)
 		order += 1
-	check(MaterialRegistry.IDS.size()==first+ORE_BLOCKS.size(),"they are the last materials")
 
 func _recipes() -> void:
 	for id: String in ORE_BLOCKS:

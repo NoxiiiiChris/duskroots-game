@@ -29,9 +29,13 @@ const WALL_CLEAR := 1.0
 ## Placeholder pillars, as on the elementals' test stage (ElementalStage).
 const PILLAR_RADIUS := 0.45
 const PILLAR_HEIGHT := 2.4
-## The key a slain warden leaves in its chamber's chunk's removed set
-## (TerrainEdits.remove): its heap stays for good, saved with the cave.
-const SLAIN_KEY := "warden@%s"
+## The warden's key: its calm and return lie under it in the world's list of
+## defeated spawns (CaveResidents, A4.8 boss rooms, user 2026-10-24). Under
+## the old rule a slain warden left it in its chamber's chunk's removed set
+## for good; such a key reads as calmed once (CaveResidents.READ_KEY). Its
+## calm is never given up for a creature's cooldown (DuskrootWorld.mark_defeated).
+const WARDEN_PREFIX := "warden@"
+const SLAIN_KEY := WARDEN_PREFIX+"%s"
 ## Its tier as the elemental names it (ElementalActor.tier; its ore by tier
 ## is ElementalDrops.ORE).
 const TIER_NAMES := {1:"medium",2:"hard"}
@@ -39,19 +43,18 @@ const TIER_NAMES := {1:"medium",2:"hard"}
 ## The chamber of the cave `finds` belongs to, or {} for an easy cave or one
 ## without a hall beyond the arrival: {room, centre (m), radius (m), level
 ## (steps), storey, element, key (SLAIN_KEY), chunk (of its centre), pillars
-## (Array[Vector2], m)}.
+## (Array[Vector2], m)}; a boss hall (CaveLayout.BOSS_VERSION on) adds its
+## anteroom's room (ante), the seal (seal: its centre, inward: the way into
+## the hall, along: the way across the neck) and its room plan (BossRoom:
+## template, props, lava), whose cover pillars are its pillars.
 static func of(seed: WorldSeed, finds: CaveFinds) -> Dictionary:
 	if seed==null or finds==null or finds.layout==null: return {}
 	var layout := finds.layout
-	if layout.tier<FROM_TIER: return {}
-	var deepest := -1
-	for index in range(layout.rooms.size()):
-		var room: Dictionary = layout.rooms[index]
-		if index==CaveSpawns.ARRIVAL_ROOM or int(room.kind)!=CaveLayout.HALL: continue
-		if deepest<0 or int(room.level)<int(layout.rooms[deepest].level): deepest = index
+	var deepest := layout.chamber_room()
 	if deepest<0: return {}
 	var hall: Dictionary = layout.rooms[deepest]
 	var centre: Vector2 = hall.centre
+	if layout.boss==deepest: return _boss(seed,layout,hall)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed.domain_hash("cave-chamber","%s|%d" % [layout.id,layout.tier]).substr(0,15).hex_to_int()
 	var count := rng.randi_range(PILLARS.x,PILLARS.y)
@@ -65,6 +68,18 @@ static func of(seed: WorldSeed, finds: CaveFinds) -> Dictionary:
 		_place(pillars,layout,finds,hall,turn,count,index,[GAP])
 	return {"room":deepest,"centre":centre,"radius":float(hall.radius),"level":int(hall.level),"storey":int(hall.storey),
 		"element":layout.element,"key":SLAIN_KEY % layout.id,"chunk":chunk_of(centre),"pillars":pillars}
+
+## A boss hall's chamber: its room plan, its cover pillars as its pillars.
+static func _boss(seed: WorldSeed, layout: CaveLayout, hall: Dictionary) -> Dictionary:
+	var room := BossRoom.plan(seed,layout)
+	var pillars: Array[Vector2] = []
+	for prop: Dictionary in room.props:
+		if str(prop.role)==BossRoomKit.COVER: pillars.append(Vector2(prop.x,prop.z))
+	var centre: Vector2 = hall.centre
+	return {"room":layout.boss,"centre":centre,"radius":float(hall.radius),"level":int(hall.level),"storey":int(hall.storey),
+		"element":layout.element,"key":SLAIN_KEY % layout.id,"chunk":chunk_of(centre),"pillars":pillars,
+		"ante":layout.ante,"seal":layout.seal_centre,"inward":layout.seal_inward,"along":layout.seal_along,
+		"template":room.template,"props":room.props,"lava":room.lava}
 
 ## The `index`th of `count` pillars round the hall, at the first of its
 ## `nudges` and RINGS that carries one; none where nothing does.

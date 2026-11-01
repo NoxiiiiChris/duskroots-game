@@ -145,6 +145,7 @@ func run() -> void:
 	_check(ActorContact.placed_late.size()==noted+1,"its late placement is noted (placed after: %s)" % ", ".join(ActorContact.placed_late))
 	spawner.free()
 	director.fragments.free()
+	director.fishes.free()
 	director.frame_loader.free()
 	director.free()
 	world.free()

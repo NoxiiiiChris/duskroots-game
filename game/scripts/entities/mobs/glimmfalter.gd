@@ -69,6 +69,7 @@ func _init() -> void:
 	glow_strength = GLOW_STRENGTH
 	footfall_weight = FOOTFALL_WEIGHT
 	flinch_resume = {"sit":"takeoff","land":"takeoff","takeoff":"flee","fly":"flee"}
+	reactions = {"flee":"sweat"}
 
 ## It flies only by its flight table: without it in its export it fails closed.
 func _ready() -> void:
@@ -93,8 +94,16 @@ func take_hit(amount: float, from: Vector3, element: String = "", push: float = 
 	if dealt>0.0 and swarm!=null: swarm.startle(from)
 	return dealt
 
+## Its swarm keeps in step (SimTiers: one tier and slot for every moth).
+func sim_group() -> Object:
+	return swarm
+
+## The swarm steps only in a tick its tier gives, by that tick's delta:
+## frozen it stands still with its moths (Codex 2026-10-26); the base asks
+## the tiers again and gets the same answer in this physics frame.
 func _physics_process(delta: float) -> void:
-	if swarm!=null and alive(): swarm.tick(delta,Engine.get_physics_frames(),player)
+	var tick := SimTiers.step(self,delta)
+	if tick>0.0 and swarm!=null and alive(): swarm.tick(tick,Engine.get_physics_frames(),player)
 	super._physics_process(delta)
 
 ## Its pace in a way of flying (library.json runtime.pace_mps; m/s).

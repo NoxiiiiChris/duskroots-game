@@ -20,6 +20,13 @@ const RAY_FLOOR := -50.0
 const MASK := PhysicsLayers.GROUND|PhysicsLayers.STRUCTURES
 ## Moves shorter than this (squared metres) are not guarded.
 const MIN_MOTION := 0.000001
+## A gap narrower than the body is walked over like solid ground (the
+## player's rule since 2026-10-23, every mob's since 2026-10-25): the ground
+## under the body's middle lies more than BRIDGE_DEPTH (m) below its level,
+## yet rims stand at that level on both sides of it along x or along z, read
+## at BRIDGE_REACH of the body's radius out from its middle.
+const BRIDGE_DEPTH := 0.05
+const BRIDGE_REACH := 0.95
 
 ## The ground a mob standing at height `from_y` reaches at (x, z):
 ## {"position": Vector3} to stand on, {"blocked": true} when a structure fills
@@ -34,6 +41,22 @@ static func probe(space: PhysicsDirectSpaceState3D, x: float, z: float, from_y: 
 	# A ray that starts inside a structure reports a zero normal.
 	if down.normal==Vector3.ZERO: return {"blocked":true}
 	return {"position":down.position}
+
+## Whether a body of `radius` standing at `level` over (x, z) stands over a
+## gap narrower than itself (the rims on both sides of it along x or z are at
+## its level): it is held there. `ground` is the mob's probe (x, z, from_y).
+static func bridged(ground: Callable, x: float, z: float, level: float, radius: float) -> bool:
+	if not ground.is_valid(): return false
+	var reach := radius*BRIDGE_REACH
+	for axis: Vector2 in [Vector2.RIGHT,Vector2.DOWN]:
+		var held := true
+		for side: float in [1.0,-1.0]:
+			var rim: Dictionary = ground.call(x+axis.x*reach*side,z+axis.y*reach*side,level)
+			if not rim.has("position") or float(rim.position.y)<level-BRIDGE_DEPTH:
+				held = false
+				break
+		if held: return true
+	return false
 
 ## Undoes the part of a horizontal move from `before` that took the body's
 ## leading edge (`radius` ahead) into a structure it can neither climb nor

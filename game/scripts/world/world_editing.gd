@@ -33,6 +33,26 @@ static func undo(world: GeneratedWorld, intent: Dictionary) -> Dictionary:
 	if not (result.chunks as Array).is_empty(): world.structures_changed.emit({"chunks":result.chunks})
 	return result
 
+## Holds the water back while the parts of `owner`'s gesture are submitted
+## (a held right click breaking cell after cell, TerrainEditAuthority.hold_flow).
+static func hold_water(world: GeneratedWorld, owner: String) -> void:
+	if world.authority!=null: world.authority.hold_flow(owner)
+
+## Ends `owner`'s hold: once none is left the held water is solved once over
+## what the parts touched and the water it moved is re-meshed.
+static func release_water(world: GeneratedWorld, owner: String) -> void:
+	if world.authority==null: return
+	var flowed := world.authority.release_flow(owner)
+	if not flowed.is_empty(): world.rebuilds.schedule([],flowed)
+
+## True while the chunk holding `column` is being rebuilt after an edit: its
+## terrain re-mesh waits, runs or waits to swap in, or its structures' build
+## is on its way. What is drawn and collides there is the old state until then.
+static func settling(world: GeneratedWorld, column: Vector2i) -> bool:
+	var key := ChunkRuntimeCoordinator.key_at((float(column.x)+0.5)*TerrainEdits.COLUMN_METRES,(float(column.y)+0.5)*TerrainEdits.COLUMN_METRES)
+	if world.rebuilds!=null and world.rebuilds.pending(key): return true
+	return world.structure_view!=null and world.structure_view.building(key)
+
 ## Validates and applies one structure intent (StructureAuthority).
 static func structure(world: GeneratedWorld, intent: Dictionary) -> Dictionary:
 	if world.builds==null or world.status!="READY": return StructureAuthority.reject("not_ready")

@@ -114,6 +114,7 @@ func _init() -> void:
 	death_sound = &"sfx_cr_newt_death"
 	# Curled up it does not flinch (and only the player's blows make it curl).
 	flinch_resume = {"windup":"fight","ram":"fight","ram_out":"fight","stomp":"fight","curl":"","curled":"","uncurl":""}
+	reactions = {"stomp":"anger","windup":"anger"}
 
 ## It walks only by its gaits: without them in its export it fails closed.
 func _ready() -> void:
@@ -199,6 +200,7 @@ func _tick_fight(delta: float) -> void:
 	# A player in ground it keeps out of (a cave's arrival hall, the shelter;
 	# user 2026-10-16) is let go at once.
 	if calm_timer>=CALM_DOWN or player_guarded():
+		react("question")
 		set_state("calm")
 		return
 	var stomping := player_near(STOMP_RADIUS) and stomp_cooldown<=0.0

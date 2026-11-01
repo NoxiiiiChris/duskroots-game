@@ -625,6 +625,153 @@ are generated again with larger accents:
    thick edges studded with large bright rivets, rust streaks below them.
 ```
 
+The build rework's block shapes (A4.8 part 8, package 6d; user 2026-10-25:
+own discs instead of the stand-ins bld_plate, tpl_stairs and tpl_ramp): the
+band's half block, stair step and slope, which take the last block's
+material. They stand beside the material cubes, so each shows one block cut
+to its shape; two takes each, the user picks one per shape.
+
+**W7 block shapes, two takes each (3 x 2, key colour flat magenta #ff00ff)**
+
+```
+1. Half block [teal]: one flat slab, a cube cut to half its height, seen at
+   an angle from above, well inside the circle.
+2. Half block, a second take [teal]: a cube drawn as a thin dashed outline,
+   only its lower half solid and filled, seen at an angle, well inside the
+   circle.
+3. Stair step [teal]: one block cut into two steps seen at an angle from
+   above, a low step in front and a step twice as high behind it, well
+   inside the circle.
+4. Stair step, a second take [teal]: one two-step block seen straight from
+   the side, a low step on the left and a high step on the right, well
+   inside the circle.
+5. Slope [teal]: one wedge-shaped block seen at an angle from above, its top
+   a smooth ramp rising toward the back, well inside the circle.
+6. Slope, a second take [teal]: one wedge seen straight from the side, a
+   right triangle rising to the right with a small arrow pointing up its
+   slope, well inside the circle.
+```
+
+Round 1 (2026-10-26): the user picked takes 1, 3 and 5, then found them
+flat beside the door and the stone ("not yet on the level of the others").
+W8 is W7's second round and changes one thing: the blocks get the surface
+detail the build discs have (carved stone, cracks, chipped corners, a bright
+glint), the same shapes and views as takes 1, 3 and 5:
+
+**W8 block shapes with surface detail (3 x 2, key colour flat magenta #ff00ff)**
+
+```
+1. Half block [teal]: one flat slab of carved stone, half as tall as it is
+   wide, seen at an angle from above: a few cracks across its top, one
+   chipped corner, a seam along each side, a bright glint on its front
+   edge, well inside the circle.
+2. Half block, a second take [teal]: one flat slab of stone bricks, half as
+   tall as it is wide, seen at an angle from above: one course of large
+   bricks with dark mortar lines, a bright glint on its front edge, well
+   inside the circle.
+3. Stair step [teal]: one block of carved stone cut into two steps seen at
+   an angle from above, a low step in front and a step twice as high behind
+   it: worn, cracked step tops, chipped front edges, a bright glint on each
+   step's edge, well inside the circle.
+4. Stair step, a second take [teal]: one two-step block of stone bricks seen
+   at an angle from above, a low step in front and a high step behind it:
+   large bricks with dark mortar lines, a bright glint on each step's edge,
+   well inside the circle.
+5. Slope [teal]: one wedge of carved stone seen at an angle from above, its
+   ramp rising toward the back: the ramp face worn with a few cracks, a
+   chipped low edge, a bright glint along the ramp's top edge, well inside
+   the circle.
+6. Slope, a second take [teal]: one wedge of stone bricks seen at an angle
+   from above, its ramp rising toward the back: brick courses with dark
+   mortar lines on its sides, a bright glint along the ramp's top edge, well
+   inside the circle.
+```
+
+Round 2 (2026-10-26): the user picked takes 1, 3 and 5 (the stone slab, step
+and wedge) and approved them as discs in all nine ramps beside the door and
+the stairs; masters and atlas v7.
+
+The fish's drops (fish F6, user 2026-10-26/27): fish bones ("Gräten") and
+one scale per element. Ingredients, so each is the thing itself in its own
+colours; every scale is painted on its own (user 2026-10-27: eight
+individually painted scales, not one motif recoloured), so each has its own
+shape and surface besides its element's hue. Four takes of the bones, the
+user picks one.
+
+**M8 element scales (3 x 2, key colour flat magenta #ff00ff)**
+
+```
+1. Ember scale [flame]: one large rounded fish scale shaped like a shield,
+   glowing orange at its middle, its rim cracked like cooling embers, well
+   inside the circle.
+2. Earth scale [earth]: one thick rounded fish scale shaped like a flat
+   pebble, concentric growth rings across its face like a tree's, well
+   inside the circle.
+3. Frost scale [frost]: one pointed, leaf-shaped fish scale of ice, a white
+   frosted rim and three small ice crystals at its tip, well inside the
+   circle.
+4. Moss scale [nature]: one round fish scale of deep green, its lower half
+   overgrown with a cushion of bright moss, well inside the circle.
+5. Mist scale [water]: one oval fish scale of pale clear blue with three wavy
+   water lines across its face and one curl of mist at its upper edge, drawn
+   as flat shapes, well inside the circle.
+6. Sun scale [warm gold to pale yellow]: one round golden fish scale with a
+   rim of short triangular sun rays along its top edge, well inside the
+   circle.
+```
+
+**M9 two scales and the fish bones (3 x 2, key colour flat magenta #ff00ff)**
+
+```
+1. Moon scale [pale silver-lavender, deep blue shadows]: one crescent-shaped
+   silver fish scale, its inner curve in shadow, a pearly highlight on its
+   outer curve, well inside the circle.
+2. Star scale [pale violet to white]: one diamond-shaped fish scale with a
+   four-pointed star on its face and violet edges, well inside the circle.
+3. Fish bones [pale bone cream, dark grey-brown ground]: one fish skeleton
+   seen from the side: a head, a spine with curved ribs and a forked tail,
+   well inside the circle.
+4. Fish bones, a second take [pale bone cream, dark grey-brown ground]: three
+   fish bones crossed in a small bundle, one of them a spine piece with ribs,
+   well inside the circle.
+5. Fish bones, a third take [pale bone cream, dark grey-brown ground]: one
+   fish skeleton bent in a curve, its head up, two loose ribs lying beside
+   it, well inside the circle.
+6. Fish bones, a fourth take [pale bone cream, dark grey-brown ground]: one
+   fish skull seen from the side with a short spine and three ribs behind
+   it, set on a diagonal, well inside the circle.
+```
+
+Round 1 (2026-10-27): the user approved the six scales of M8 and the fish
+bones of M9 picture 3 (one skeleton from the side). The moon scale (a
+crescent: it read as the moon) and the star scale (a diamond: it read as a
+crystal) are drawn again as scales first, three takes each:
+
+**M10 moon and star scale again (3 x 2, key colour flat magenta #ff00ff)**
+
+```
+1. Moon scale [pale silver-lavender, deep blue shadows]: one rounded fish
+   scale shaped like a fingernail, its face pearly silver with a thin
+   crescent engraved on it, its lower edge overlapping a darker scale behind
+   it, well inside the circle.
+2. Moon scale, a second take [pale silver-lavender, deep blue shadows]: one
+   round pearly fish scale with a dark crescent shadow along one side like
+   the moon's phase and fine growth lines along its rim, well inside the
+   circle.
+3. Moon scale, a third take [pale silver-lavender, deep blue shadows]: one
+   teardrop-shaped silver fish scale with a band of pale lavender shimmer
+   across it like moonlight on water, well inside the circle.
+4. Star scale [pale violet to white]: one rounded violet fish scale with a
+   small four-pointed white star on its face, a pale rim and the edge of a
+   darker scale showing behind it, well inside the circle.
+5. Star scale, a second take [pale violet to white]: one round violet fish
+   scale with five small white star dots on its face like a constellation,
+   fine growth lines along its rim, well inside the circle.
+6. Star scale, a third take [pale violet to white]: one shield-shaped deep
+   violet fish scale whose rim is set with small pale star points, well
+   inside the circle.
+```
+
 ## A sheet is generated again, not repaired, when
 
 - the pictures are not equal squares on the template's grid, or the pixel

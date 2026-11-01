@@ -73,6 +73,7 @@ func configure(owner_world: GeneratedWorld) -> void:
 	add_child(cutaway)
 	depth_view.authority = world.authority
 	depth_view.cave = world.cave!=null
+	depth_view.layout = world.cave
 	_preview_line = MeshInstance3D.new()
 	_preview_line.name = "PlotPreview"
 	_preview_line.material_override = StructureLooks.line_material()
@@ -465,11 +466,12 @@ func _process(delta: float) -> void:
 	# The glowing blocks pulse in hard steps; their lights with them.
 	piece_view.update_lights(delta,StructureLooks.pulse(float(Time.get_ticks_msec())/1000.0))
 
-var _preview_key := ""
+## The plot outline shown (a copy of `preview_plot`, compared by content each
+## frame: no key string built, package 8 H6); null before the first.
+var _preview_shown: Variant = null
 func _update_preview() -> void:
-	var key := str(preview_plot)
-	if key==_preview_key: return
-	_preview_key = key
+	if _preview_shown is Dictionary and preview_plot==_preview_shown: return
+	_preview_shown = preview_plot.duplicate()
 	if preview_plot.is_empty():
 		_preview_line.hide()
 		return

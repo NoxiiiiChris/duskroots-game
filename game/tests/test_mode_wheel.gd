@@ -1,33 +1,39 @@
 extends SceneTree
 ## The mode wheel (A4.8 part 6, rift-tool.md §4.2), headless:
-##   * the wheel's rules on their own: modes, layers, skipped layers, turning,
-##     entries that cannot be turned to, the collapse and the name hint by
+##   * the wheel's rules on their own: modes, layers, Bauen's one band (A4.8
+##     part 8), turning, entries that cannot be turned to (focus forms to
+##     come, furniture off the own plot), the collapse and the name hint by
 ##     counted frames, save and restore;
 ##   * the tool's part: keys and pad switch mode and layer and turn the
-##     entries, one switch per trigger pull, right click stays free in fight
-##     mode, the focus forms to come never take the attack away, a drawn
-##     stroke keeps the wheel for its height, the matter list on a held key,
-##     LB + d-pad sets the height;
+##     entries (the pad's mode on d-pad up, its layer on d-pad down), LT is
+##     the second button once per pull, right click stays free in fight mode,
+##     breaks in Bauen and switches the layer in Magie, the focus forms to come never take the attack
+##     away, a drawn row keeps the band and is dropped by Esc only, the matter
+##     list on a held key, LB + d-pad sets Graben's width;
 ##   * the camera zoom on Ctrl / Cmd + wheel, also after the settings wrote
 ##     the rebindable bindings, and never on the plain wheel;
-##   * every entry of the old strip, rings and list is reachable on the wheel
-##     and has a name and an icon; the HUD's lines, stepped opening and
-##     matter flashes; neither HUD draws the tool of a world that closes;
+##   * every block, shape, piece, furniture kind and Graben is reachable on the
+##     band and has a name and a disc; the HUD's lines (cost and stock only
+##     while placing), stepped opening and matter flashes; neither HUD draws
+##     the tool of a world that closes;
 ##   * the pointer aims the tool only in the focused window, and a capture
 ##     can park it;
-##   * nothing of the old selection UI is left.
+##   * nothing of the old selection UI is left, nor the templates, the level
+##     lock, the style and their keys.
 
 const FRAME := 1.0/60.0
 const OLD_ACTIONS := ["tool_mode_1","tool_mode_2","tool_mode_3","tool_mode_4","tool_mode_5","tool_mode_prev","tool_mode_next","tool_radial","furnish_ring"]
 const OLD_HUD_METHODS := ["radial_choice","furnish_choice","ring_materials","ring_builds","_draw_radial","_draw_furnish","_draw_memory"]
-const OLD_TOOL_MEMBERS := ["radial_open","furnish_open","mode"]
-const OLD_TOOL_METHODS := ["apply_radial","set_mode"]
+const OLD_TOOL_MEMBERS := ["radial_open","furnish_open","mode","template","style","steps","level_lock","lock_level","need","have"]
+const OLD_TOOL_METHODS := ["apply_radial","set_mode","set_template","current_template","swapping","toggle_lock","toggle_style","adjust_steps"]
+## The keys and actions of Bauen that left with the build rework (§6.2).
+const OLD_BUILD_ACTIONS := ["tool_style","tool_level_lock","tool_whole"]
 const OLD_GEMS := "res://art/2d/ui/rift_tool/"
 const STOCK := {"earth":40,"stone":12,"wood":7}
 ## The ability icons (tools/ability_icons): texels along a disc, the icons of
 ## version 1 and the colours an icon is painted in.
 const ICON_SIDE := 48
-const ICON_COUNT := 137
+const ICON_COUNT := 149
 const ICON_COLOURS: Array[String] = ["rift","nature","earth","water","flame","frost","sun","moon","star"]
 const OLD_COMBAT_SYMBOLS := "res://assets/runtime/ui/combat_symbols/v1/combat_symbols.png"
 ## Drawing the wheel: frames per state and where the test's rune disc stands.
@@ -127,14 +133,13 @@ func _check_pointer() -> void:
 
 func _wheel() -> ModeWheel:
 	var wheel := ModeWheel.new()
-	wheel.lists = {ModeWheel.WORK:ModeWheel.WORKS,ModeWheel.TEMPLATE:RiftTool.TEMPLATES,ModeWheel.MATERIAL:["earth","stone"],
-		ModeWheel.BUILDS:RiftTool.BUILDS,ModeWheel.FURNISH:RiftTool.FURNISH,ModeWheel.FORM:ModeWheel.FORMS}
+	wheel.lists = {ModeWheel.BAND:BuildCatalogue.entries(["earth","stone"] as Array[String]),ModeWheel.FORM:ModeWheel.FORMS}
 	wheel.settle()
 	return wheel
 
 func _check_rules() -> void:
 	var wheel := _wheel()
-	check(wheel.mode_id()==ModeWheel.BUILD and wheel.list()==ModeWheel.WORK and wheel.action()==ModeWheel.SHAPE,"a new wheel is on Bauen, layer Werk, shaping")
+	check(wheel.mode_id()==ModeWheel.BUILD and wheel.list()==ModeWheel.BAND and wheel.action()==ModeWheel.BUILD and wheel.selected(ModeWheel.BAND)=="block:earth","a new wheel is on Bauen, its band on the first block")
 	var seen: Array[String] = []
 	for index in range(ModeWheel.MODES.size()):
 		seen.append(wheel.mode_id())
@@ -156,46 +161,28 @@ func _check_rules() -> void:
 	check(wheel.turn(1) and wheel.selected(ModeWheel.FORM)=="force" and wheel.turn(1) and wheel.selected(ModeWheel.FORM)=="shard","a turn passes over such entries")
 	wheel.fixed = {}
 	wheel.set_mode(0)
-	var layers: Array[String] = []
-	for index in range(5):
-		layers.append(wheel.list())
-		wheel.switch_layer(1)
-	check(layers==[ModeWheel.WORK,ModeWheel.TEMPLATE,ModeWheel.MATERIAL,ModeWheel.BUILDS,ModeWheel.FURNISH] and wheel.list()==ModeWheel.WORK,"the layer switch walks the five layers of Bauen and wraps")
-	wheel.switch_layer(-1)
-	check(wheel.list()==ModeWheel.FURNISH and wheel.piece==ModeWheel.FURNISH,"the layer switch also walks back, and a piece layer becomes what is built")
-	# Off the own plot furnishing is skipped and stays dimmed in place.
-	wheel.idle = [ModeWheel.FURNISH]
-	check(wheel.settle() and wheel.list()==ModeWheel.WORK and wheel.piece==ModeWheel.TEMPLATE and not wheel.usable(ModeWheel.FURNISH),"leaving the plot leaves the furnishing layer")
-	wheel.switch_layer(-1)
-	check(wheel.list()==ModeWheel.BUILDS and ModeWheel.FURNISH in wheel.layers(),"the switch skips furnishing off the plot, the layer stays in the list")
-	# Dissolving skips what only building needs.
-	wheel.idle = []
-	wheel.choose(ModeWheel.WORK,ModeWheel.DISSOLVE)
-	check(wheel.action()==ModeWheel.DISSOLVE and wheel.list()==ModeWheel.WORK,"dissolving leaves the builds layer for a usable one")
-	wheel.switch_layer(1)
-	var after_template := wheel.list()
-	wheel.switch_layer(1)
-	check(after_template==ModeWheel.TEMPLATE and wheel.list()==ModeWheel.WORK,"while dissolving only Werk and Vorlage are visited")
-	for id: String in ModeWheel.DISSOLVE_IDLE: check(not wheel.usable(id),"%s has no effect while dissolving" % id)
-	wheel.choose(ModeWheel.WORK,ModeWheel.SHAPE)
+	check(wheel.layers()==[ModeWheel.BAND] and not wheel.switch_layer(1) and wheel.list()==ModeWheel.BAND,"Bauen holds one list, the band: there is no layer to switch to")
 	# Turning.
-	wheel.layer[ModeWheel.BUILD] = 1
-	var templates: Array[String] = []
-	for index in range(RiftTool.TEMPLATES.size()):
-		templates.append(wheel.selected(ModeWheel.TEMPLATE))
-		check(wheel.turn(1),"the template list turns")
-	check(templates==RiftTool.TEMPLATES and wheel.selected(ModeWheel.TEMPLATE)=="free","a full turn visits every template once and wraps")
+	var band: Array = wheel.entries(ModeWheel.BAND)
+	var visited: Array = []
+	for index in range(band.size()):
+		visited.append(wheel.selected(ModeWheel.BAND))
+		wheel.turn(1)
+	check(visited==band and wheel.selected(ModeWheel.BAND)=="block:earth","a full turn visits every entry of the band once and wraps")
 	wheel.turn(-1)
-	check(wheel.selected(ModeWheel.TEMPLATE)=="swap" and wheel.turn_dir==-1 and wheel.turn_age==0.0,"turning back wraps to the last entry and starts the scroll animation")
-	# A material that ran out leaves the list: the selection moves on.
-	wheel.choose(ModeWheel.MATERIAL,"stone")
-	wheel.lists[ModeWheel.MATERIAL] = ["earth"]
-	check(wheel.settle() and wheel.selected(ModeWheel.MATERIAL)=="earth","a vanished entry gives way to the first one")
-	wheel.lists[ModeWheel.MATERIAL] = []
-	wheel.settle()
-	wheel.layer[ModeWheel.BUILD] = 1
-	wheel.switch_layer(1)
-	check(wheel.list()==ModeWheel.BUILDS,"an empty material list is skipped")
+	check(wheel.selected(ModeWheel.BAND)==BuildCatalogue.DIG and wheel.action()==ModeWheel.DIG and wheel.turn_dir==-1 and wheel.turn_age==0.0,
+		"turning back wraps to Graben, the band's last entry, and starts the scroll animation")
+	wheel.turn(1)
+	check(wheel.action()==ModeWheel.BUILD,"every other entry places")
+	# Off the own plot the furniture is shown and turned past.
+	wheel.fixed = {ModeWheel.BAND:band.filter(func(id: String) -> bool: return BuildCatalogue.kind_of(id)==BuildCatalogue.FURN)}
+	wheel.choose(ModeWheel.BAND,"piece:ladder")
+	check(wheel.turn(1) and wheel.selected(ModeWheel.BAND)==BuildCatalogue.DIG,"off the plot a turn passes over the furniture")
+	wheel.fixed = {}
+	# A material that ran out leaves the band: the selection moves on.
+	wheel.choose(ModeWheel.BAND,"block:stone")
+	wheel.lists[ModeWheel.BAND] = BuildCatalogue.entries(["earth"] as Array[String])
+	check(wheel.settle() and wheel.selected(ModeWheel.BAND)=="block:earth","a vanished entry gives way to the first one")
 
 func _check_timing() -> void:
 	var wheel := _wheel()
@@ -216,20 +203,23 @@ func _check_timing() -> void:
 		wheel.tick(FRAME)
 		frames += 1
 	check(frames>=50 and frames<=80,"the names show for about a second (%d frames)" % frames)
-	wheel.set_mode(0)
+	wheel.set_mode(ModeWheel.MODES.find(ModeWheel.MAGIC))
+	wheel.lists[ModeWheel.SPELLS] = ["element_bolt"]
+	wheel.lists[ModeWheel.ELEMENT] = ["flame"]
 	wheel.switch_layer(1)
 	check(wheel.hint==ModeWheel.HINT_LAYER and wheel.hint_left>0.0,"a layer switch shows the layer names")
 
 func _check_saving() -> void:
 	var wheel := _wheel()
-	wheel.switch_layer(1)
 	wheel.turn(1)
-	wheel.choose(ModeWheel.BUILDS,"door")
+	wheel.choose(ModeWheel.BAND,"piece:door")
 	var copy := _wheel()
 	copy.from_dict(JSON.parse_string(JSON.stringify(wheel.to_dict())))
-	check(copy.to_dict()==wheel.to_dict() and copy.selected(ModeWheel.TEMPLATE)=="stairs" and copy.piece==ModeWheel.BUILDS,"the selection survives JSON")
-	copy.from_dict({"mode":"nonsense","layer":{"build":"x","other":3},"chosen":{"template":7,ModeWheel.BUILDS:"no such"},"piece":"hub"})
-	check(copy.mode_id()==ModeWheel.BUILD and copy.selected(ModeWheel.TEMPLATE)=="stairs" and copy.selected(ModeWheel.BUILDS)=="core" and copy.piece==ModeWheel.BUILDS,"unknown saved values are ignored")
+	check(copy.to_dict()==wheel.to_dict() and copy.selected(ModeWheel.BAND)=="piece:door" and not wheel.to_dict().has("piece"),"the selection survives JSON")
+	copy.from_dict({"mode":"nonsense","layer":{"build":"x","other":3},"chosen":{ModeWheel.BAND:7},"piece":"hub"})
+	check(copy.mode_id()==ModeWheel.BUILD and copy.selected(ModeWheel.BAND)=="piece:door","unknown saved values are ignored")
+	copy.from_dict({"chosen":{ModeWheel.BAND:"piece:roof_gable"}})
+	check(copy.selected(ModeWheel.BAND)=="block:earth","an entry that left the band (the roofs) gives way to the first one")
 
 func _key(code: Key, shift: bool = false) -> InputEventKey:
 	var event := InputEventKey.new()
@@ -278,11 +268,11 @@ func _tool(own_plot: bool) -> PlotTool:
 	var app := FakeApp.new()
 	root.add_child(app)
 	app.session.world.memory.credit(STOCK)
-	for shape: String in RiftTool.TEMPLATES: app.session.world.memory.learn_shape(shape)
 	tool.app = app
 	tool.dial.tool = tool
 	tool.fight.tool = tool
 	tool.magic.tool = tool
+	tool.digger.tool = tool
 	app.add_child(tool)
 	tool.set_process(false)
 	tool.set_process_input(false)
@@ -310,7 +300,7 @@ func _check_input() -> void:
 	_tap(tool,_key(KEY_TAB,true))
 	check(wheel.mode_id()==ModeWheel.BIND,"Shift is the sprint: Tab still switches forward")
 	_tap(tool,_key(KEY_TAB))
-	check(wheel.mode_id()==ModeWheel.BUILD and tool.current_mode()=="shape","Tab wraps to Bauen")
+	check(wheel.mode_id()==ModeWheel.BUILD and tool.current_mode()==ModeWheel.BUILD,"Tab wraps to Bauen")
 	tool.handle(_key(KEY_TAB))
 	tool.handle(_key(KEY_TAB))
 	check(wheel.mode_id()==ModeWheel.FIGHT,"a held mode key switches once")
@@ -320,27 +310,30 @@ func _check_input() -> void:
 	_tap(tool,_key(KEY_TAB))
 	check(wheel.mode_id()==ModeWheel.MAGIC,"and again after it was let go")
 	wheel.set_mode(0)
-	check(tool.handle(_mouse(MOUSE_BUTTON_RIGHT)) and wheel.list()==ModeWheel.TEMPLATE,"right click switches the layer")
-	check(tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN)) and tool.current_template()=="stairs" and tool.build=="","the mouse wheel turns the templates")
-	check(tool.handle(_mouse(MOUSE_BUTTON_RIGHT,true)) and wheel.list()==ModeWheel.MATERIAL,"right click with Shift (sprinting) still switches forward")
-	wheel.layer[ModeWheel.BUILD] = 0
-	check(tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN)) and tool.current_mode()=="dissolve","Shape or Dissolve is picked on the layer Werk")
-	tool.handle(_mouse(MOUSE_BUTTON_RIGHT))
-	tool.handle(_mouse(MOUSE_BUTTON_RIGHT))
-	check(wheel.list()==ModeWheel.WORK,"dissolving, the layer switch skips Material, Bauten and Einrichten")
-	tool.handle(_mouse(MOUSE_BUTTON_WHEEL_UP))
-	check(tool.current_mode()=="shape","the wheel turns back to shaping")
-	# A drawn stroke keeps the wheel for its height; right click drops it.
+	check(tool.current_mode()==ModeWheel.BUILD and tool.entry=="block:earth" and tool.material=="earth","Bauen starts on the band's first block")
+	check(tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN)) and tool.entry=="block:stone" and tool.material=="stone","the mouse wheel turns the band")
+	tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN))
+	tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN))
+	check(tool.entry=="shape:half" and tool.material=="wood" and tool.build=="","a shape keeps the last block's material")
+	check(_tap(tool,_mouse(MOUSE_BUTTON_RIGHT)) and wheel.list()==ModeWheel.BAND and tool.entry=="shape:half","right click in Bauen breaks: it switches nothing")
+	check(_tap(tool,_mouse(MOUSE_BUTTON_RIGHT,true)) and tool.entry=="shape:half","also with Shift (sprinting)")
+	check(_tap(tool,_key(KEY_BRACKETRIGHT)) and _tap(tool,_key(KEY_BRACKETLEFT)) and tool.entry=="shape:half","the size keys change nothing while placing")
+	# Graben is an entry of the band.
+	tool.set_action(ModeWheel.DIG)
+	check(tool.current_mode()==ModeWheel.DIG and tool.digging() and tool.entry==BuildCatalogue.DIG and tool.build=="","Graben is an entry of the band")
+	tool.set_action(ModeWheel.BUILD)
+	check(tool.current_mode()==ModeWheel.BUILD and tool.entry=="block:wood","set_action leaves Graben for the building material's block")
+	# A drawn row keeps the band; Esc drops it.
 	tool.using = true
-	tool.steps = 2
 	var before := wheel.to_dict()
-	check(tool.handle(_mouse(MOUSE_BUTTON_WHEEL_UP)) and tool.steps==3 and wheel.to_dict()==before,"while a stroke is drawn the wheel sets the height")
+	check(tool.handle(_mouse(MOUSE_BUTTON_WHEEL_UP)) and wheel.to_dict()==before and tool.entry=="block:wood","while a row is drawn the wheel turns no entry")
 	check(tool.handle(_pad(JOY_BUTTON_DPAD_RIGHT)) and tool.handle(_pad(JOY_BUTTON_DPAD_DOWN)) and wheel.to_dict()==before,"and the d-pad leaves the selection alone")
-	check(tool.handle(_mouse(MOUSE_BUTTON_RIGHT)) and not tool.using and wheel.to_dict()==before,"right click drops the stroke and keeps the layer")
+	check(_tap(tool,_mouse(MOUSE_BUTTON_RIGHT)) and tool.using and wheel.to_dict()==before,"right click no longer drops it")
+	check(tool.handle(_key(KEY_ESCAPE)) and not tool.using and wheel.to_dict()==before,"Esc drops it and keeps the band")
 	tool.using = true
 	check(_tap(tool,_key(KEY_TAB)) and not tool.using,"a mode switch drops the stroke")
-	tool.set_action("shape")
-	check(wheel.mode_id()==ModeWheel.BUILD and tool.current_mode()=="shape","set_action brings the wheel back to Bauen")
+	tool.set_action(ModeWheel.BUILD)
+	check(wheel.mode_id()==ModeWheel.BUILD and tool.current_mode()==ModeWheel.BUILD,"set_action brings the wheel back to Bauen")
 	# The matter list on a held key.
 	var matter := _key(KEY_G)
 	check(matter.is_action_pressed("wheel_matter") and tool.handle(matter),"G is the matter list key (M stays free for the map)")
@@ -350,36 +343,47 @@ func _check_input() -> void:
 	Input.action_release("wheel_matter")
 	tool.dial.tick(FRAME)
 	check(not tool.dial.matter_held,"releasing it hides the list")
-	# Gamepad.
+	# Gamepad (build-rework.md §6.3): the mode on d-pad up, the layer on d-pad
+	# down, LT the second button.
 	wheel.set_mode(0)
-	wheel.layer[ModeWheel.BUILD] = 0
+	check(_tap(tool,_pad(JOY_BUTTON_DPAD_UP)) and wheel.mode_id()==ModeWheel.FIGHT,"d-pad up switches the mode")
+	_tap(tool,_pad(JOY_BUTTON_DPAD_UP))
+	check(wheel.mode_id()==ModeWheel.MAGIC,"and again, forward only")
+	var first_layer := wheel.list()
+	wheel.lists[ModeWheel.SPELLS] = ["element_bolt"]
+	wheel.lists[ModeWheel.ELEMENT] = ["flame"]
 	_pull(tool,JOY_AXIS_TRIGGER_LEFT)
-	check(wheel.mode_id()==ModeWheel.FIGHT,"one LT pull switches the mode once, however many events it sends")
-	_pull(tool,JOY_AXIS_TRIGGER_LEFT)
-	check(wheel.mode_id()==ModeWheel.MAGIC,"the next pull switches again")
+	check(wheel.mode_id()==ModeWheel.MAGIC and wheel.list()!=first_layer,"one LT pull in Magie switches the layer once, however many events it sends")
 	wheel.set_mode(0)
-	check(tool.handle(_pad(JOY_BUTTON_DPAD_DOWN)) and wheel.list()==ModeWheel.TEMPLATE,"d-pad down switches to the next layer")
-	check(tool.handle(_pad(JOY_BUTTON_DPAD_RIGHT)) and tool.current_template()=="ramp","d-pad right turns the entries")
-	check(tool.handle(_pad(JOY_BUTTON_DPAD_LEFT)) and tool.current_template()=="stairs","d-pad left turns them back")
-	check(tool.handle(_pad(JOY_BUTTON_DPAD_UP)) and wheel.list()==ModeWheel.WORK,"d-pad up switches to the layer before")
+	var held := wheel.to_dict()
+	_pull(tool,JOY_AXIS_TRIGGER_LEFT)
+	check(wheel.to_dict()==held and not tool.keys.second_held,"in Bauen LT is the second button: it breaks and switches nothing")
+	wheel.set_mode(0)
+	tool.set_material("earth")
+	check(tool.handle(_pad(JOY_BUTTON_DPAD_DOWN)) and wheel.list()==ModeWheel.BAND and tool.entry=="block:earth","d-pad down finds no other layer in Bauen")
+	check(tool.handle(_pad(JOY_BUTTON_DPAD_RIGHT)) and tool.entry=="block:stone","d-pad right turns the band")
+	check(tool.handle(_pad(JOY_BUTTON_DPAD_LEFT)) and tool.entry=="block:earth","d-pad left turns it back")
 	check(_pad(JOY_BUTTON_LEFT_STICK).is_action_pressed("wheel_matter"),"L3 is the matter list on the pad")
+	tool.set_action(ModeWheel.DIG)
 	Input.action_press("tool_chord")
-	tool.steps = 4
+	tool.digger.width = RiftToolDig.DEFAULT_WIDTH
 	before = wheel.to_dict()
-	check(tool.handle(_pad(JOY_BUTTON_DPAD_UP)) and tool.steps==5 and tool.handle(_pad(JOY_BUTTON_DPAD_DOWN)) and tool.steps==4 and wheel.to_dict()==before,"LB held + d-pad up/down sets the stroke height")
+	check(tool.handle(_pad(JOY_BUTTON_DPAD_UP)) and tool.digger.width==RiftToolDig.DEFAULT_WIDTH+1 and tool.handle(_pad(JOY_BUTTON_DPAD_DOWN))
+		and tool.digger.width==RiftToolDig.DEFAULT_WIDTH and wheel.to_dict()==before,"LB held + d-pad up/down sets Graben's width")
 	Input.action_release("tool_chord")
-	# The pipette brings the wheel along.
+	# The pipette's setters bring the wheel along.
 	tool.set_action("fight")
 	tool.set_build("door")
-	check(wheel.mode_id()==ModeWheel.BUILD and tool.current_mode()=="shape" and tool.build=="door" and wheel.piece==ModeWheel.BUILDS,"picking a piece puts the wheel on Bauen, Formen and that piece")
+	check(wheel.mode_id()==ModeWheel.BUILD and tool.current_mode()==ModeWheel.BUILD and tool.build=="door" and tool.entry=="piece:door","picking a piece puts the wheel on Bauen and that piece")
 	tool.set_material("wood")
-	tool.set_template(RiftTool.TEMPLATES.find("wall"))
-	check(tool.material=="wood" and tool.current_template()=="wall" and tool.build=="" and wheel.selected(ModeWheel.MATERIAL)=="wood","a picked material and template show on the wheel")
+	check(tool.material=="wood" and tool.entry=="block:wood" and tool.build=="","a picked material shows as its block on the band")
+	tool.set_shape("slope")
+	check(tool.entry=="shape:slope" and tool.material=="wood","a picked shape keeps the material")
 	# Off the own plot.
 	var away := _tool(false)
-	away.wheel.layer[ModeWheel.BUILD] = 3
-	away.handle(_pad(JOY_BUTTON_DPAD_DOWN))
-	check(away.wheel.list()==ModeWheel.WORK and not away.dial.blocked(ModeWheel.FURNISH,"bed").is_empty(),"off the plot the pad skips furnishing too")
+	check(not away.dial.blocked(ModeWheel.BAND,"furn:bed").is_empty() and away.dial.blocked(ModeWheel.BAND,"piece:door").is_empty(),"off the plot the furniture is refused, the pieces are not")
+	away.set_build("ladder")
+	check(away.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN)) and away.entry==BuildCatalogue.DIG,"and a turn passes over it")
 	_drop(tool)
 	_drop(away)
 
@@ -404,8 +408,7 @@ func _check_zoom() -> void:
 			if InputBindings.is_wheel(event): wheel_bound = true
 		check(not wheel_bound and not "mouse:%d" % MOUSE_BUTTON_WHEEL_UP in SettingsSchema.default_binding(action) and not "mouse:%d" % MOUSE_BUTTON_WHEEL_DOWN in SettingsSchema.default_binding(action),"%s no longer carries the wheel by default" % action)
 	tool.using = true
-	tool.steps = 3
-	check(not tool.handle(ctrl_in) and tool.steps==3,"Ctrl + wheel zooms while a stroke is drawn, the plain wheel sets its height")
+	check(not tool.handle(ctrl_in) and tool.using,"Ctrl + wheel zooms while a row is drawn")
 	tool.using = false
 	# The settings rewrite the key and mouse events of the rebindable actions
 	# (regression: that dropped the Ctrl + wheel zoom).
@@ -417,14 +420,14 @@ func _check_zoom() -> void:
 	values["controls/zoom_out"] = ["key:%d" % KEY_MINUS,"mouse:%d" % MOUSE_BUTTON_WHEEL_DOWN]
 	check(adapter.apply(values)==OK and InputBindings.zoom_step(plain)==0 and InputBindings.zoom_step(ctrl_in)==ZOOM_IN,"with old saved bindings the plain wheel still does not zoom")
 	wheel.set_mode(0)
-	wheel.layer[ModeWheel.BUILD] = 1
-	tool.dial.choose(ModeWheel.TEMPLATE,"free")
-	check(tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN)) and tool.current_template()=="stairs","and turns the entries")
+	tool.set_material("earth")
+	check(tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN)) and tool.entry=="block:stone","and turns the entries")
 	adapter.apply(SettingsSchema.defaults())
 	_drop(tool)
 
-## Every entry of the old mode strip, radial rings, furnishing ring and
-## matter list is reached by Tab, right click and the mouse wheel alone.
+## Every block, shape, piece, furniture kind and Graben (the old mode strip,
+## rings, lists and layers) is reached by Tab, the d-pad's layer switch and
+## the mouse wheel alone.
 func _check_reach() -> void:
 	var tool := _tool(true)
 	var wheel := tool.wheel
@@ -435,29 +438,24 @@ func _check_reach() -> void:
 			for entry in range(wheel.entries(list).size()):
 				var id := wheel.selected(list)
 				reached["%s:%s:%s" % [tool.current_mode(),list,id]] = true
-				if list==ModeWheel.TEMPLATE: reached["tool-template:"+tool.current_template()] = tool.build==""
-				elif list==ModeWheel.MATERIAL: reached["tool-material:"+tool.material] = true
-				elif list in [ModeWheel.BUILDS,ModeWheel.FURNISH]: reached["tool-build:"+tool.build] = true
+				if list==ModeWheel.BAND: reached["tool-entry:"+tool.entry] = true
 				tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN))
-			tool.handle(_mouse(MOUSE_BUTTON_RIGHT))
+			tool.handle(_pad(JOY_BUTTON_DPAD_DOWN))
 		_tap(tool,_key(KEY_TAB))
 	check(reached.has("fight:form:strike"),"fight is reached")
-	wheel.set_mode(0)
-	wheel.layer[ModeWheel.BUILD] = 0
-	tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN))
-	check(tool.current_mode()=="dissolve","dissolve is reached")
-	for id: String in RiftTool.TEMPLATES: check(reached.get("tool-template:"+id,false),"template %s is reached and built" % id)
-	for id: String in STOCK: check(reached.has("tool-material:"+id),"material %s is reached" % id)
-	for id: String in RiftTool.BUILDS: check(reached.has("tool-build:"+id),"build %s is reached" % id)
-	for id: String in RiftTool.FURNISH: check(reached.has("shape:furnish:"+id),"furniture %s is reached" % id)
-	check(not tool.dial.blocked(ModeWheel.FURNISH,"crystal_lamp").is_empty() and tool.dial.blocked(ModeWheel.FURNISH,"bed").is_empty(),"a special piece stays locked until its splinter is found")
+	check(reached.has("dig:band:"+BuildCatalogue.DIG),"Graben is reached")
+	for id: String in STOCK: check(reached.has("tool-entry:block:"+id),"the block of %s is reached" % id)
+	for id: String in BuildCatalogue.SHAPES: check(reached.has("tool-entry:shape:"+id),"the shape %s is reached" % id)
+	for id: String in BuildCatalogue.PIECES: check(reached.has("tool-entry:piece:"+id),"the piece %s is reached" % id)
+	for id: String in RiftTool.FURNISH: check(reached.has("build:band:furn:"+id),"furniture %s is reached" % id)
+	check(not tool.dial.blocked(ModeWheel.BAND,"furn:crystal_lamp").is_empty() and tool.dial.blocked(ModeWheel.BAND,"furn:bed").is_empty(),"a special piece stays locked until its splinter is found")
 	# Every entry of every list has a name and an icon.
 	for list: String in wheel.lists:
 		for id: String in wheel.entries(list):
 			var title := RiftToolWheel.entry_name(list,id)
 			check(not title.is_empty() and title!=title.to_upper(),"%s %s has a name (%s)" % [list,id,title])
 			# A disc of its own; a material that is an element has its element's disc.
-			check(AbilityIcons.texture(ModeWheelHud.entry_disc(list,id))!=null,"%s %s has a disc (%s)" % [list,id,ModeWheelHud.entry_disc(list,id)])
+			check(AbilityIcons.texture(ModeWheelDiscs.entry_disc(list,id))!=null,"%s %s has a disc (%s)" % [list,id,ModeWheelDiscs.entry_disc(list,id)])
 	# The ability icons: every fight icon in the rift colour and in every element's.
 	var sheet := AbilityIcons.atlas()
 	check(sheet!=null and AbilityIcons.side()==ICON_SIDE and AbilityIcons.icons().size()==ICON_COUNT and AbilityIcons.icons().slice(0,ModeWheel.FORMS.size())==ModeWheel.FORMS,
@@ -477,7 +475,7 @@ func _check_reach() -> void:
 		and AbilityIcons.parse_index("{\"size\":48,\"icons\":[\"a\"],\"colours\":[\"rift\"],\"bound\":{\"b\":\"rift\"}}").is_empty()
 		and not AbilityIcons.parse_index("{\"size\":48,\"icons\":[\"a\"],\"colours\":[\"rift\"]}").is_empty(),"a missing icon and a malformed index fail closed")
 	# Magie's layers show a stand-in until their own discs come (spells.md §7).
-	for list: String in ModeWheelHud.LAYER_KEYS: check(AbilityIcons.texture(ModeWheelHud.layer_disc(list,"flame"))!=null,"layer %s has a disc" % list)
+	for list: String in ModeWheelHud.LAYER_KEYS: check(AbilityIcons.texture(ModeWheelDiscs.layer_disc(list,"flame"))!=null,"layer %s has a disc" % list)
 	for part: String in [WheelChain.SOCKET,WheelChain.CHOSEN,WheelChain.HUB,WheelChain.SMALL]: check(WheelChain.part(part)!=null,"the chain has its %s" % part)
 	check(WheelChain.part("no such")==null,"a missing chain part fails closed")
 	# The chest's casket is stacked from its segments, a row of compartments per row of the chest.
@@ -493,7 +491,7 @@ func _check_reach() -> void:
 		"a socket frames a disc (%d px)" % WheelChain.part(WheelChain.SOCKET).get_width())
 	for element: String in Entity.BASE_ELEMENTS:
 		check(AbilityIcons.bound("element_"+element)==AbilityIcons.RIFT and AbilityIcons.texture(RiftUiArt.ingredient(MaterialRegistry.ELEMENT_PREFIX+element))!=null,"element %s has its disc" % element)
-	for mode: String in ModeWheel.MODES: check(AbilityIcons.texture(ModeWheelHud.MODE_DISC+mode)!=null,"mode %s has a disc" % mode)
+	for mode: String in ModeWheel.MODES: check(AbilityIcons.texture(ModeWheelDiscs.MODE_DISC+mode)!=null,"mode %s has a disc" % mode)
 	check(AbilityIcons.texture(AbilityDisc.LOCK_ICON)!=null,"the padlock is in the atlas")
 	check(AbilityIcons.bound("mat_stone")==AbilityIcons.RIFT and AbilityIcons.texture("mat_stone","flame")==AbilityIcons.texture("mat_stone"),"a material keeps its own colours")
 	for element: String in ["nature","earth","water","flame","frost"]: check(ElementSymbols.has(element),"Magie has the element symbol of %s for its hub" % element)
@@ -504,44 +502,42 @@ func _check_hud() -> void:
 	var wheel := tool.wheel
 	var hud := ModeWheelHud.new()
 	hud.configure(tool)
-	tool.set_action("shape")
-	tool.dial.choose(ModeWheel.TEMPLATE,"wall")
-	check(hud.status_line().begins_with("Wall") and hud.status_line().contains("hard"),"the status line names what the use button does (%s)" % hud.status_line())
-	check(hud.costs()==[["earth",0,int(STOCK.earth)]],"a stroke that is not drawn yet shows the stock of its material (%s)" % str(hud.costs()))
-	tool.using = true
-	tool.need = 60
-	tool.have = 40
-	check(hud.costs()==[["earth",60,40]],"a drawn stroke shows cost / stock")
-	tool.using = false
+	tool.set_action(ModeWheel.BUILD)
+	tool.set_material("earth")
+	check(ModeWheelTexts.status_line(tool).is_empty(),"placing shows no words, only cost and stock (%s)" % ModeWheelTexts.status_line(tool))
+	check(ModeWheelTexts.costs(tool)==[["earth",0,int(STOCK.earth)]],"a block without an aim shows the stock of its material (%s)" % str(ModeWheelTexts.costs(tool)))
+	tool.cost_preview = {"earth":2}
+	check(ModeWheelTexts.costs(tool)==[["earth",2,int(STOCK.earth)]],"what the aim would place shows cost / stock")
 	tool.set_build("door")
 	tool.cost_preview = {"wood":6}
-	check(hud.status_line()=="Door" and hud.costs()==[["wood",6,int(STOCK.wood)]],"a piece shows its name and its materials")
+	check(ModeWheelTexts.status_line(tool).is_empty() and ModeWheelTexts.costs(tool)==[["wood",6,int(STOCK.wood)]],"a piece shows its materials")
 	tool.cost_preview = {}
-	tool.set_action("dissolve")
-	check(hud.status_line().begins_with("Dissolve") and hud.costs().is_empty(),"dissolving charges no material")
+	check(ModeWheelTexts.costs(tool).is_empty(),"a piece without an aim charges nothing yet")
+	tool.set_action(ModeWheel.DIG)
+	check(ModeWheelTexts.status_line(tool).begins_with("Dig") and ModeWheelTexts.costs(tool).is_empty(),"Graben names its width and slope and charges no material")
 	tool.set_action("fight")
-	check(hud.status_line().is_empty(),"fight mode does not repeat the entry's label")
+	check(ModeWheelTexts.status_line(tool).is_empty(),"fight mode does not repeat the entry's label")
 	tool.set_action("bind")
-	check(hud.status_line().contains("A7") and hud.costs().is_empty(),"a locked mode names its phase and charges nothing")
+	check(ModeWheelTexts.status_line(tool).contains("A7") and ModeWheelTexts.costs(tool).is_empty(),"a locked mode names its phase and charges nothing")
 	# The fight discs: the attack is ready, a form to come is locked, an empty
 	# pool starves the attack and a slash's cooldown veils it in steps.
 	var vitals: PlayerVitalsState = tool.app.session.world.vitals
-	check(hud.disc_state(ModeWheel.FORM,ModeWheel.STRIKE)==AbilityDisc.State.READY and hud.disc_state(ModeWheel.FORM,"blade")==AbilityDisc.State.LOCKED,"the attack's disc is ready, a form to come is locked")
+	check(ModeWheelDiscs.disc_state(tool,ModeWheel.FORM,ModeWheel.STRIKE)==AbilityDisc.State.READY and ModeWheelDiscs.disc_state(tool,ModeWheel.FORM,"blade")==AbilityDisc.State.LOCKED,"the attack's disc is ready, a form to come is locked")
 	vitals.rift_energy = 0.0
-	check(hud.disc_state(ModeWheel.FORM,ModeWheel.STRIKE)==AbilityDisc.State.STARVED and hud.disc_state(ModeWheel.FORM,"blade")==AbilityDisc.State.LOCKED,"an empty pool starves the attack; a locked form stays locked")
+	check(ModeWheelDiscs.disc_state(tool,ModeWheel.FORM,ModeWheel.STRIKE)==AbilityDisc.State.STARVED and ModeWheelDiscs.disc_state(tool,ModeWheel.FORM,"blade")==AbilityDisc.State.LOCKED,"an empty pool starves the attack; a locked form stays locked")
 	vitals.rift_energy = RiftToolFight.slash_cost(vitals.rift_energy_max)
-	check(hud.disc_state(ModeWheel.FORM,ModeWheel.STRIKE)==AbilityDisc.State.READY,"a pool that holds one slash is enough")
+	check(ModeWheelDiscs.disc_state(tool,ModeWheel.FORM,ModeWheel.STRIKE)==AbilityDisc.State.READY,"a pool that holds one slash is enough")
 	var veil: Array[int] = []
 	for left: float in [RiftToolFight.COOLDOWN,0.3,0.2,0.1,0.0]: veil.append(AbilityDisc.veil_steps(left,RiftToolFight.COOLDOWN))
 	check(veil==[8,7,5,3,0],"a slash's cooldown veil leaves in steps on the world's beat (%s)" % str(veil))
 	check(AbilityDisc.veil_steps(4.0,8.0)==4 and AbilityDisc.veil_steps(0.01,8.0)==1 and AbilityDisc.veil_steps(1.0,0.0)==0,"a long cooldown leaves in eighths; none has no veil")
-	check(hud.disc_veil(ModeWheel.FORM,ModeWheel.STRIKE)==0 and hud.disc_veil(ModeWheel.FORM,"blade")==0,"a rested attack has no veil")
+	check(ModeWheelDiscs.disc_veil(tool,ModeWheel.FORM,ModeWheel.STRIKE)==0 and ModeWheelDiscs.disc_veil(tool,ModeWheel.FORM,"blade")==0,"a rested attack has no veil")
 	tool.fight._cooldown = 0.2
-	check(hud.disc_veil(ModeWheel.FORM,ModeWheel.STRIKE)==5 and hud.disc_veil(ModeWheel.FORM,"blade")==0,"the veil follows the slash's cooldown; another form has none")
+	check(ModeWheelDiscs.disc_veil(tool,ModeWheel.FORM,ModeWheel.STRIKE)==5 and ModeWheelDiscs.disc_veil(tool,ModeWheel.FORM,"blade")==0,"the veil follows the slash's cooldown; another form has none")
 	tool.fight.tick(0.2)
-	check(hud.disc_veil(ModeWheel.FORM,ModeWheel.STRIKE)==0,"the veil is gone when the cooldown is")
+	check(ModeWheelDiscs.disc_veil(tool,ModeWheel.FORM,ModeWheel.STRIKE)==0,"the veil is gone when the cooldown is")
 	# Opening and collapsing move in steps of one animation frame.
-	tool.set_action("shape")
+	tool.set_action(ModeWheel.BUILD)
 	wheel.touch()
 	hud.step(ModeWheelHud.FRAME)
 	check(hud.openness()==1.0,"an open wheel stays open")
@@ -630,14 +626,18 @@ func _check_sounds() -> void:
 	tool.app.add_child(audio)
 	tool.app.audio = audio
 	tool.wheel.set_mode(0)
-	tool.wheel.layer[ModeWheel.BUILD] = 1
 	tool.dial.sync()
 	tool.handle(_mouse(MOUSE_BUTTON_WHEEL_DOWN))
 	check(audio.played==[RiftToolWheel.SOUND_TICK],"an entry turned ticks (%s)" % str(audio.played))
 	audio.played.clear()
+	# Magie's layers (right click switches them there).
+	tool.wheel.set_mode(ModeWheel.MODES.find(ModeWheel.MAGIC))
+	tool.wheel.lists[ModeWheel.SPELLS] = ["element_bolt"]
+	tool.wheel.lists[ModeWheel.ELEMENT] = ["flame"]
 	tool.handle(_mouse(MOUSE_BUTTON_RIGHT))
 	check(audio.played==[RiftToolWheel.SOUND_LAYER],"a layer switched has its cue (%s)" % str(audio.played))
 	audio.played.clear()
+	tool.wheel.set_mode(0)
 	_tap(tool,_key(KEY_TAB))
 	check(audio.played==[RiftToolWheel.SOUND_MODE],"a mode switched has its cue (%s)" % str(audio.played))
 	audio.played.clear()
@@ -650,7 +650,7 @@ func _check_sounds() -> void:
 func _check_leftovers() -> void:
 	var classes := ProjectSettings.get_global_class_list().map(func(entry: Dictionary) -> String: return str(entry["class"]))
 	check(not "CombatSymbols" in classes and "AbilityIcons" in classes and not ResourceLoader.exists(OLD_COMBAT_SYMBOLS),"the old combat symbols are gone")
-	for action: String in OLD_ACTIONS: check(not InputMap.has_action(action),"the old action %s is gone" % action)
+	for action: String in OLD_ACTIONS+OLD_BUILD_ACTIONS: check(not InputMap.has_action(action),"the old action %s is gone" % action)
 	var old_hud := RiftToolHud.new()
 	for method: String in OLD_HUD_METHODS: check(not old_hud.has_method(method),"RiftToolHud.%s is gone" % method)
 	old_hud.free()
@@ -658,7 +658,7 @@ func _check_leftovers() -> void:
 	for member: String in OLD_TOOL_MEMBERS: check(not member in tool,"RiftTool.%s is gone" % member)
 	for method: String in OLD_TOOL_METHODS: check(not tool.has_method(method),"RiftTool.%s is gone" % method)
 	tool.free()
-	for key: int in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_M]:
+	for key: int in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_M,KEY_Q,KEY_H]:
 		var used := false
 		for action: StringName in InputMap.get_actions():
 			if not str(action).begins_with("ui_") and InputMap.event_is_action(_key(key),action): used = true

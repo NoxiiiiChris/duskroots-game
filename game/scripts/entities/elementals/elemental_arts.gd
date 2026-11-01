@@ -87,3 +87,12 @@ func stop() -> void:
 
 func as_data() -> Dictionary:
 	return {}
+
+## Whether `saved` is its running attack's state (as_data).
+func valid_data(saved: Variant) -> bool:
+	return saved is Dictionary
+
+## Sets its running attack back as `saved` holds it (as_data; valid_data was
+## asked first). The group its effects share starts anew (it comes with A5).
+func restore(_saved: Dictionary) -> void:
+	pass

@@ -113,6 +113,7 @@ func _init() -> void:
 	hurt_sound = &"sfx_cr_glut_hurt"
 	death_sound = &"sfx_cr_glut_death"
 	flinch_resume = {"alert":"chase","hiss":"chase","bite":"chase","spit":"chase","pause":"patrol"}
+	reactions = {"alert":"alert","home":"question","bite":"anger","spit":"anger"}
 
 ## It walks only by its gaits: without them in its export it fails closed.
 func _ready() -> void:
