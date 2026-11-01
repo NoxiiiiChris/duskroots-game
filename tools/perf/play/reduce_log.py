@@ -14,7 +14,7 @@ import re
 import sys
 from datetime import datetime, timedelta
 
-SUMMARY = ("RUN", "COOL", "STATE", "REJECTED", "PLAY engine", "PLAY window:", "PLAY run", "PLAY total", "PLAY fps",
+SUMMARY = ("RUN", "COOL", "STATE", "REJECTED", "PLAY CHECK FAILED", "PLAY engine", "PLAY window:", "PLAY run", "PLAY total", "PLAY fps",
            "PLAY frame ms", "PLAY busy", "PLAY phases", "PLAY world", "PLAY streaming", "PLAY yardstick", "PLAY memory", "PLAY:", "SCRIPT ERROR")
 LINE_LIMIT = 460
 

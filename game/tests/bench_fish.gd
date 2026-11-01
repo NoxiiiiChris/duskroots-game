@@ -459,6 +459,8 @@ func _node_split(app: Node, spawner: FishSpawner) -> void:
 ## still, and the frame with them gone (the rest of the game: taken off, a drift
 ## of the machine's speed falls on both sides). False without fish here.
 func _path_ab(spawner: FishSpawner) -> bool:
+	# As measure_play: a covered window stops drawing.
+	if DisplayServer.get_name()!="headless": DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
 	spawner.set_physics_process(false)
 	var planned := spawner._planned.duplicate()
 	var waiting := spawner.waiting.duplicate()
@@ -471,6 +473,10 @@ func _path_ab(spawner: FishSpawner) -> bool:
 			var block: Dictionary = await _path_block(spawner,planned,waiting,data)
 			(blocks[data] as Array).append(block)
 			print("BENCH FISH PATH: pair %d %s: %d fish, swimming %.3f, still %.3f, gone %.3f ms a frame; by hand mind %.3f, body %.3f ms a tick (%.1f fish ticks a tick); yardstick %.3f" % [pair+1,"data" if data else "node",int(block.fish),block.swimming,block.still,block.gone,block.mind,block.swim,block.ticks,block.yard])
+	# A covered window or a locked screen draws nothing: its frames say nothing.
+	if DisplayServer.get_name()!="headless" and (blocks[true]+blocks[false]).any(func(block: Dictionary) -> bool: return int(block.drawn)<SPLIT_FRAMES/2):
+		print("BENCH FISH PATH: CHECK FAILED, a block drew too few frames (a covered window or a locked screen)")
+		return false
 	# All frozen (nothing ticked): no reading, not a gain.
 	if (blocks[true]+blocks[false]).any(func(block: Dictionary) -> bool: return float(block.ticks)<=0.0):
 		print("BENCH FISH PATH: CHECK FAILED, a block ran no fish tick")
@@ -495,16 +501,22 @@ func _path_block(spawner: FishSpawner, planned: Dictionary, waiting: Dictionary,
 	var fish: Array = spawner.fishes.values().filter(func(body: Variant) -> bool: return FishSpawner.alive(body))
 	var yard := _yardstick()
 	for frame in range(SPLIT_SETTLE): await process_frame
+	var drawn_from := Engine.get_frames_drawn()
 	var swimming := await _frame_ms()
+	var drawn_least := Engine.get_frames_drawn()-drawn_from
 	_own_ticks(fish,spawner,false)
 	var times: Dictionary = await _sample(fish)
 	for frame in range(SPLIT_SETTLE): await process_frame
+	drawn_from = Engine.get_frames_drawn()
 	var still := await _frame_ms()
+	drawn_least = mini(drawn_least,Engine.get_frames_drawn()-drawn_from)
 	_own_ticks(fish,spawner,true)
 	spawner.clear()
 	for frame in range(SPLIT_SETTLE): await process_frame
+	drawn_from = Engine.get_frames_drawn()
 	var gone := await _frame_ms()
-	return {"fish":fish.size(),"swimming":swimming,"still":still,"gone":gone,"mind":float(times.mind)/1000.0/float(SAMPLE_TICKS),"swim":float(times.swim)/1000.0/float(SAMPLE_TICKS),
+	drawn_least = mini(drawn_least,Engine.get_frames_drawn()-drawn_from)
+	return {"drawn":drawn_least,"fish":fish.size(),"swimming":swimming,"still":still,"gone":gone,"mind":float(times.mind)/1000.0/float(SAMPLE_TICKS),"swim":float(times.swim)/1000.0/float(SAMPLE_TICKS),
 		"ticks":float(times.ticks)/float(SAMPLE_TICKS),"yard":yard}
 
 ## A fish's place and velocity as a plain object holds them (the yardstick

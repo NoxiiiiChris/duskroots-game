@@ -187,6 +187,8 @@ var _render := PackedInt32Array()
 ## The engine's count of drawn frames when the row was taken: the row holds the draw one before it
 ## (a probe build's line for that draw names this count less one).
 var _drawn := PackedInt32Array()
+## Too few frames were drawn for a reading (_totals): it ends with a failure.
+var _void := false
 ## The creatures that came into the world since the row before, by their script ("+" between
 ## them): a creature's first ticks are the scripts' peak, by kind.
 var _arrived := PackedStringArray()
@@ -817,7 +819,7 @@ func run() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(shot)
 		print("PLAY picture: %s" % shot)
-	quit(0)
+	quit(1 if _void else 0)
 
 func _slice(values: PackedFloat32Array, from: int, to: int) -> PackedFloat32Array:
 	return _sorted(values.slice(from,to))
@@ -850,6 +852,10 @@ func _totals(world: GeneratedWorld) -> void:
 	print("PLAY kinds ahead%s in the reading: %s" % ["" if KindsAhead.enabled else " (OFF)",KindsAhead.report()])
 	var count := _frame_ms.size()
 	var frames := _sorted(_frame_ms)
+	# A covered window or a locked screen draws nothing and the numbers look good
+	# (2026-11-01: 144.9 fps with no frame drawn).
+	_void = DisplayServer.get_name()!="headless" and not _flag("no-3d") and _drawn[count-1]-_drawn[0]<count/2
+	if _void: print("PLAY CHECK FAILED, the reading is void: %d frames drawn in %d rows" % [_drawn[count-1]-_drawn[0],count])
 	print("PLAY fps: mean %.1f, 1 %% low %.1f, 0.1 %% low %.1f, minimum %.1f" % [1000.0*count/maxf(_at_ms[count-1],0.001),_low_fps(frames,LOW_SHARE),_low_fps(frames,LOWEST_SHARE),1000.0/maxf(_at(frames,1.0),0.001)])
 	print("PLAY frame ms: median %.2f, p95 %.2f, p99 %.2f, p99.9 %.2f, max %.1f; over %.2f ms %d (%.2f %%), over %.2f ms %d (%.2f %%)" % [_at(frames,0.5),_at(frames,0.95),_at(frames,0.99),_at(frames,0.999),_at(frames,1.0),
 		REFRESH_MS,_over(frames,REFRESH_MS),_percent(_over(frames,REFRESH_MS),count),TWO_REFRESHES_MS,_over(frames,TWO_REFRESHES_MS),_percent(_over(frames,TWO_REFRESHES_MS),count)])
