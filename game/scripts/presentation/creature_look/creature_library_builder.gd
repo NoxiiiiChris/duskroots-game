@@ -49,6 +49,8 @@ static func build_library_from(root: String, data: Dictionary, with_backend: Loo
 		if durations is Array: cycle_seconds[clip] = (durations as Array).reduce(func(sum: float, ms: Variant) -> float: return sum+(float(ms)/1000.0 if SpriteAnimationSystem.number(ms) else 0.0),0.0)
 	var errors := LookContract.library_errors(channels,data)
 	if channels.is_empty(): errors.append("no channels in "+root)
+	# A coded export has no frames to fall back to (fails closed: the kind stays away until it is released).
+	if LookContract.coded(data) and with_backend!=LookContract.Backend.SHEETS: errors.append("%s: its coded pages are not released" % root)
 	if not errors.is_empty(): return LookContract.load_result(data,null,cycle_seconds,channels,with_backend,errors)
 	var by_channel := {}
 	var effects := {}
@@ -187,7 +189,7 @@ static func _layered_pages(root: String, data: Dictionary, errors: PackedStringA
 	if loaded.is_empty() or loaded.has(null):
 		errors.append("%s: a page of its unit is missing" % root)
 		return {}
-	return {"cells":sheet.cells,"pages":loaded,"strips":LookContract.strips_of(CreatureLibraries.root_of(root),data)}
+	return {"cells":sheet.cells,"pages":loaded,"palettes":CreatureSheets.palettes(sheet),"lit":CreatureSheets.lit_pages(sheet),"strips":LookContract.strips_of(CreatureLibraries.root_of(root),data)}
 
 ## A strip's cell read from its unit's page: the page's region the table
 ## names, at the strip cell's place on the canvas. A cell the table lacks, or
@@ -207,7 +209,9 @@ static func _page_cell(entry: Dictionary, canvas: Vector2, pages: Dictionary, er
 			or at.x+region.size.x>canvas.x or at.y+region.size.y>canvas.y:
 		errors.append("%s@%d: its page cell %s is not the strip's cell" % [path,int(region.position.x),str(found)])
 		return null
-	return SheetFrame.new(page,cell,Vector2i(at),Vector2i(canvas))
+	var palettes: Array = pages.get("palettes",[])
+	var coded := int(found[0])<palettes.size()
+	return SheetFrame.new(page,cell,Vector2i(at),Vector2i(canvas),palettes[int(found[0])] if coded else null,coded and pages.lit[int(found[0])])
 
 static func _load(path: String) -> Texture2D:
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null

@@ -29,6 +29,10 @@ const TABLE := "sheets.json"
 const SCHEMA := 1
 ## A layered export's unit tables (tools/blender_pixel/layered_sheets.py).
 const LAYERED_SCHEMA := 2
+## A coded table's version (tools/blender_pixel/coded_sheets.py), and what a palette holds.
+const CODED_SCHEMA := 1
+const PALETTE_SIZE := 256
+const RGBA_BYTES := 4
 ## What a table names of the export it was packed from (library.json).
 const IDENTITY: Array[String] = ["character","version","variant","frame_size"]
 ## The exports the game reads from their sheets (sheet system S1, user
@@ -78,7 +82,11 @@ static func table(root: String, library_data: Dictionary, switched: bool = true,
 	if released and not (trial.has(folder) or holds(folder)): return {}
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
 	if not parsed is Dictionary or not parsed.get("pages") is Array: return {}
-	if LookContract.layered(library_data):
+	if LookContract.coded(library_data):
+		var unit := LookContract.unit_of_key(root)
+		if int(parsed.get("schema_version",0))!=CODED_SCHEMA or not parsed.get("cells") is Dictionary or str(parsed.get("unit",""))!=unit \
+				or not unit in units(library_data): return {}
+	elif LookContract.layered(library_data):
 		var unit := LookContract.SET_PART+LookContract.set_of_key(root) if not LookContract.set_of_key(root).is_empty() else ""
 		# A unit its library does not name has no table its release pins.
 		if int(parsed.get("schema_version",0))!=LAYERED_SCHEMA or not parsed.get("cells") is Dictionary or str(parsed.get("unit",""))!=unit \
@@ -91,8 +99,8 @@ static func table(root: String, library_data: Dictionary, switched: bool = true,
 ## The file of the table of `root`'s unit: the base's, or a further ground
 ## set's (`sheets_set_<ground>.json`).
 static func table_file(root: String) -> String:
-	var ground := LookContract.set_of_key(root)
-	return TABLE if ground.is_empty() else "sheets_set_%s.json" % ground
+	var unit := LookContract.unit_of_key(root)
+	return TABLE if unit.is_empty() else "sheets_%s.json" % unit.replace(":","_")
 
 ## Whether the export in `root` is released and its sheets.json and
 ## library.json are the ones released. A row that no longer holds is noted
@@ -133,6 +141,7 @@ static func _library_units(root: String) -> PackedStringArray:
 ## none for any other export.
 static func units(library_data: Dictionary) -> PackedStringArray:
 	var found := PackedStringArray()
+	if LookContract.coded(library_data): return PackedStringArray(library_data.load_units.get("units",[]))
 	if not LookContract.layered(library_data): return found
 	found.append("")
 	var fx: Variant = library_data.get("fx")
@@ -172,6 +181,36 @@ static func page_paths(root: String, sheet: Dictionary) -> PackedStringArray:
 	for page: Variant in sheet.get("pages",[]):
 		paths.append(CreatureLibraries.root_of(root)+str(page.get("file","")) if page is Dictionary else "")
 	return paths
+
+## A coded table's palettes, one 256 x 1 texture a page in the table's order: each code's colour, a lit page's codes
+## from the table's `glow` first_code up its tone of the ramp (coded_sheets.py). Empty for any other table.
+static func palettes(sheet: Dictionary) -> Array[Texture2D]:
+	var made: Array[Texture2D] = []
+	if str(sheet.get("coding",""))!="palette": return made
+	var glow: Dictionary = sheet.get("glow",{})
+	for page: Variant in sheet.get("pages",[]):
+		var bytes := PackedByteArray()
+		bytes.resize(PALETTE_SIZE*RGBA_BYTES)
+		var codes: Array = page.get("palette",[]) if page is Dictionary else []
+		for code in range(mini(codes.size(),PALETTE_SIZE)):
+			for channel in range(RGBA_BYTES): bytes[code*RGBA_BYTES+channel] = int(codes[code][channel])
+		if not glow.is_empty() and bool(page.get("lit",true)):
+			var ramp: Array = glow.get("ramp",[])
+			for code in range(int(glow.get("first_code",PALETTE_SIZE)),PALETTE_SIZE):
+				var tone: int = (code-int(glow.first_code))%int(glow.group_step)
+				if tone>=ramp.size(): continue
+				for channel in range(RGBA_BYTES-1): bytes[code*RGBA_BYTES+channel] = int(ramp[tone][channel])
+				bytes[code*RGBA_BYTES+RGBA_BYTES-1] = 255
+		made.append(ImageTexture.create_from_image(Image.create_from_data(PALETTE_SIZE,1,false,Image.FORMAT_RGBA8,bytes)))
+	return made
+
+## A coded table's pages that hold pixels lit from inside, in the table's order: a page is lit unless it says not, in
+## a table that has a `glow`.
+static func lit_pages(sheet: Dictionary) -> Array[bool]:
+	var lit: Array[bool] = []
+	for page: Variant in sheet.get("pages",[]):
+		lit.append(sheet.has("glow") and page is Dictionary and bool(page.get("lit",true)))
+	return lit
 
 ## The pages as textures (null for one that is missing).
 static func pages(root: String, sheet: Dictionary) -> Array[Texture2D]:

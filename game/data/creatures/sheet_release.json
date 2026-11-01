@@ -81,6 +81,28 @@
 			"date": "2026-10-21",
 			"gate": "capture_sheet_compare --kind=fadenfuchs_juvenile 2026-10-21 (reviewed tool, texel at the kind's own pixel size): 8 groups (the four split parts among them), 48 shots, sheets/frames/sheets identical"
 		},
+		"res://assets/runtime/creatures/firnhauer/v1/": {
+			"sheets_sha256": "2af2b4ba5105fab465220a1af29b2718de4f7be50fab5c562872d9a819f712c7",
+			"tables": {
+				"": "2af2b4ba5105fab465220a1af29b2718de4f7be50fab5c562872d9a819f712c7",
+				"depth": "c54208119e355ea6f392dcf86781444f654e935567b0704a97704286a6bf1126",
+				"group:fight": "fb979681762860a9052d6cd7dd0e2bc53b82123f9b73545b12cd41ab769fabb3",
+				"group:riding": "f0cc295beaefe6f7f5c4be50fba05ce12fc7abf8505aa5486c1fe42c74e9fcc4",
+				"set:stone": "801fae48e9917b9bedd4db1ce305c17473a8a47168c1547172dec985ad7a27cf"
+			},
+			"library_sha256": "5daa07d0eef6868199e49f017458f2d2429b4dc6432a4ca387eabc415c62c3ec",
+			"date": "2026-11-01",
+			"gate": "coded_sheets --check 0 faults; capture_firnhauer_pages 2026-11-01: 36 cells, 0 pixels differ"
+		},
+		"res://assets/runtime/creatures/firnhauer_calf/v1/": {
+			"sheets_sha256": "bbc494bce18485f6e1c5d84e298163a283d199fb8d334fd8ed696e26763d9a03",
+			"tables": {
+				"": "bbc494bce18485f6e1c5d84e298163a283d199fb8d334fd8ed696e26763d9a03"
+			},
+			"library_sha256": "cd1e81e3a5892ab982cf0fac14ae6264db495a4ea11071cfef0ad108aaa1d9a4",
+			"date": "2026-11-01",
+			"gate": "coded_sheets --check 0 faults; capture_firnhauer_pages 2026-11-01: 36 cells, 0 pixels differ"
+		},
 		"res://assets/runtime/creatures/fish_bullhead/v1/": {
 			"sheets_sha256": "769c80ea80dd25ee4eeef7ea89d59255c191537c884d3874ffa57905f7e25ffc",
 			"library_sha256": "ee95ca85d8a135e564a466e61818c50da7b19da9fb0bd318ceea6ed90d8a564c",

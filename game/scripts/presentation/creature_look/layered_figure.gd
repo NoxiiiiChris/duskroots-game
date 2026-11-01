@@ -10,7 +10,7 @@ extends Node3D
 ## (`present`, from the owner's _process); it holds no state of its own beyond
 ## what it shows. Its owner lifts it (ActorContact's lift): its looks present
 ## at their own place. Its kinds: ElementalFigure (and the Elementals'
-## pieces), AncientFigure.
+## pieces), AncientFigure, FirnhauerFigure.
 
 ## The core light never sinks below this height (m), and a pulse lifts the
 ## glow and the light by up to this gain.
@@ -57,7 +57,7 @@ func configure(with_library: Dictionary, part: String = LookContract.BODY) -> bo
 	_body_state.channel = part
 	for state: CreatureLookState in [_body_state,_fx_state]: state.pass_values = [{},{}]
 	light.light_color = band()
-	light.omni_range = float(runtime.light_range_m)
+	light.omni_range = float(runtime.get("light_range_m",0.0))
 	light.shadow_enabled = false
 	add_child(light)
 	return true

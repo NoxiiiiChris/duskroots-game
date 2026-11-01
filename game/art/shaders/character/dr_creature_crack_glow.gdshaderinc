@@ -37,6 +37,14 @@ uniform int swap_count : hint_range(0, 9) = 0;
 uniform vec3 swap_from[9];
 uniform vec3 swap_to[9];
 uniform float swap_glow : hint_range(0.0, 4.0) = 0.0;
+// A body lit from inside (a coded page's lit pixels, user 2026-10-31): each keeps its painted tone, hardly lit by the
+// sun, and shines in its own colour by its crystal's gain this moment.
+uniform float inner_glow : hint_range(0.0, 4.0) = 1.0;
+uniform float inner_albedo : hint_range(0.0, 1.0) = 0.25;
+// A long figure's pixels below its foot row lie under the ground plane, where the sun's shadow map finds the terrain
+// above them. The quad is moved this far along the view ray toward the camera (m; the orthographic picture does not
+// change, dr_sprite_depth still sorts on its plane): its pixels then read the light of the ground they stand on.
+uniform float light_lift = 0.0;
 
 float linear_to_srgb(float c) {
 	return c <= 0.0031308 ? c * 12.92 : 1.055 * pow(c, 1.0 / 2.4) - 0.055;
@@ -49,6 +57,7 @@ vec3 srgb_to_linear(vec3 c) {
 void vertex() {
 	DR_FLOCK_VERTEX
 	DR_SPRITE_WORLD_VERTEX
+	MODELVIEW_MATRIX[3].z += light_lift;
 	DR_CREATURE_WATER_VERTEX
 }
 
@@ -79,6 +88,11 @@ void fragment() {
 	}
 	ALBEDO = mix(body, srgb_to_linear(core) * 0.25, crack);
 	EMISSION = srgb_to_linear(core) * crack_glow * crack + body * swap_glow * swapped * (1.0 - crack);
+	float inner = dr_frame_lit_gain(frame_texture, UV);
+	if (inner > 0.0) {
+		ALBEDO = body * inner_albedo;
+		EMISSION = body * inner_glow * inner;
+	}
 	// Under water it is tinted like the swimming player (dr_creature_water).
 	float wet = dr_creature_under_water();
 	ALBEDO = mix(ALBEDO, water_tint, wet);

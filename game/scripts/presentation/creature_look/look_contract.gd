@@ -63,6 +63,9 @@ const CELL := "cell"
 ## A layered export of cropped strips (library.json `layout`, schema_version).
 const LAYERED_STRIPS := "layered_strips"
 const LAYERED_SCHEMA := 3
+## A layered export that holds only coded pages (tools/blender_pixel/coded_sheets.py), in load units
+## (`load_units`): a clip lies in one unit, the base or a `group:` one that loads when it is wanted; no strips.
+const CODED_PAGES := "coded_pages"
 ## A library.json's key for the version of this contract its channels follow.
 const SCHEMA_KEY := "look_schema"
 ## The part name of a further ground set's unit (set_key).
@@ -86,6 +89,7 @@ enum Pose {FRAME,EMPTY,SOURCE,CELL,INVALID}
 ## today, its poses the single frames under `root`. A ground set's unit key
 ## (`set_key`) has its effects channel in that set alone.
 static func channels_of(root: String, data: Dictionary) -> Array[Dictionary]:
+	if coded(data): return _coded_channels(root,data)
 	var channels: Array[Dictionary] = []
 	var ground := set_of_key(root)
 	if not ground.is_empty():
@@ -110,9 +114,41 @@ static func channels_of(root: String, data: Dictionary) -> Array[Dictionary]:
 		"pivot_by_direction":data.get("pivot_by_direction",{}),"ground":OWN_GROUND,"poses":poses})
 	return channels
 
-## Whether `data` is a layered export of cropped strips this contract reads.
+## Whether `data` is a layered export of cropped strips this contract reads, or of coded pages cut from them.
 static func layered(data: Dictionary) -> bool:
-	return str(data.get("layout",""))==LAYERED_STRIPS and int(data.get("schema_version",0))==LAYERED_SCHEMA
+	return (str(data.get("layout",""))==LAYERED_STRIPS or coded(data)) and int(data.get("schema_version",0))==LAYERED_SCHEMA
+
+## Whether `data` holds only coded pages in load units.
+static func coded(data: Dictionary) -> bool:
+	return str(data.get("layout",""))==CODED_PAGES and data.get("load_units") is Dictionary and int(data.get("schema_version",0))==LAYERED_SCHEMA
+
+## The unit of a key: "" for a base, else the part after its root ("set:stone", "group:fight").
+static func unit_of_key(key: String) -> String:
+	var folder := CreatureLibraries.root_of(key)
+	return key.trim_prefix(folder+CreatureLibraries.PART) if key.length()>folder.length() else ""
+
+## A coded export's channels in one unit: its clips' body and effects (a group's or the base's), a further ground
+## set's effects alone. The poses name strips only as the tables' keys: their texels lie on the unit's pages.
+static func _coded_channels(key: String, data: Dictionary) -> Array[Dictionary]:
+	var folder := CreatureLibraries.root_of(key)
+	var channels: Array[Dictionary] = []
+	var unit := unit_of_key(key)
+	var units: Dictionary = data.load_units.get("clips",{})
+	if unit.begins_with(SET_PART):
+		var ground := unit.trim_prefix(SET_PART)
+		var effects := _fx_channel(folder,data,ground)
+		if not effects.is_empty():
+			var poses: Dictionary = effects.poses
+			for clip: String in poses.keys():
+				if not (data.fx.clips[clip].get("frames",{}) as Dictionary).has(ground): poses.erase(clip)
+			channels.append(effects)
+		return channels
+	for channel: Dictionary in layered_channels(folder,data):
+		var poses: Dictionary = channel.poses
+		for clip: String in poses.keys():
+			if str(units.get(clip,""))!=unit: poses.erase(clip)
+		channels.append(channel)
+	return channels
 
 ## A layered export's channels, read as AncientLook built them (before
 ## package 7): the body (frame_size, pivot), its effects (_fx_channel in the

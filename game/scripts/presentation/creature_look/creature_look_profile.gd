@@ -7,6 +7,7 @@ extends RefCounted
 ## individual's own values are its CreatureLookStyle.
 
 const CRACK_SHADER := preload("res://art/shaders/character/dr_creature_crack_glow.gdshader")
+const FX_SHADER := preload("res://art/shaders/character/dr_creature_fx_glow.gdshader")
 const HALO_SHADER := preload("res://art/shaders/character/dr_creature_crack_halo.gdshader")
 const RAMP_SHADER := preload("res://art/shaders/character/dr_creature_palette_ramp.gdshader")
 const UNLIT_SHADER := preload("res://art/shaders/character/dr_creature_unlit.gdshader")
@@ -16,6 +17,10 @@ const UNLIT_SHADER := preload("res://art/shaders/character/dr_creature_unlit.gds
 const FIRE_SHADER := preload("res://art/shaders/character/dr_creature_fire_glow.gdshader")
 const FIRE_FRINGE_SHADER := preload("res://art/shaders/character/dr_creature_fire_fringe.gdshader")
 const FIRE_HEATS_KEY := "fire_heats"
+## A layered export whose FX layer takes no shadows (library.json runtime; FX_SHADER).
+const FX_NO_SHADOW_KEY := "fx_no_shadow"
+## How far a layered body's lit pass is moved along the view ray (library.json runtime; m; dr_creature_crack_glow).
+const LIGHT_LIFT_KEY := "light_lift_m"
 ## The fire shader's array size (MAX_HEATS).
 const FIRE_SHADER_HEATS := 6
 ## A layered figure's glow core is the band colour itself (crack_white 0;
@@ -50,6 +55,8 @@ var sun_shadow := true
 ## Whether its sprite casts a shadow of its own (false: a figure's FX layer,
 ## whose body alone casts the sun/moon shadow, user 2026-09-30).
 var casts_shadow := true
+## Whether its lit pass takes the sun's shadows (an FX layer below the ground plane must not: FX_SHADER).
+var takes_shadow := true
 ## A fixed frame anchor (texels from the canvas's left, its top) instead of
 ## the channel's pivot per direction; null: the pivot.
 var anchor: Variant = null
@@ -98,6 +105,7 @@ static func layered(data: Dictionary, effects: bool) -> CreatureLookProfile:
 	profile.halo_radius = float(runtime.get("halo_radius_px",1.0))
 	profile.sun_shadow = not effects
 	profile.casts_shadow = not effects
+	profile.takes_shadow = not (effects and bool(runtime.get(FX_NO_SHADOW_KEY,false)))
 	if runtime.has(FIRE_HEATS_KEY):
 		profile.shading = Shading.FIRE
 		for heat: Array in runtime[FIRE_HEATS_KEY]: profile.fire_heats.append(Vector3(heat[0],heat[1],heat[2]))
@@ -108,7 +116,10 @@ static func layered(data: Dictionary, effects: bool) -> CreatureLookProfile:
 		material.set_shader_parameter("depth_bias",LAYERED_FX_BIAS if effects else 0.0)
 		material.set_shader_parameter("column_scan",LAYERED_FX_SCAN if effects else 0)
 		material.set_shader_parameter("texel_world",texel)
-	profile.body_setup = func(material: ShaderMaterial, _data: Dictionary) -> void: material.set_shader_parameter("crack_white",LAYERED_WHITE)
+	var light_lift := 0.0 if effects else float(runtime.get(LIGHT_LIFT_KEY,0.0))
+	profile.body_setup = func(material: ShaderMaterial, _data: Dictionary) -> void:
+		material.set_shader_parameter("crack_white",LAYERED_WHITE)
+		material.set_shader_parameter("light_lift",light_lift)
 	return profile
 
 ## The material chain of one individual (never shared): its passes, head first.
@@ -116,7 +127,7 @@ func materials(data: Dictionary, depth_radius: float) -> Array[ShaderMaterial]:
 	var passes: Array[ShaderMaterial] = []
 	var body := ShaderMaterial.new()
 	match shading:
-		Shading.CRACK_HALO,Shading.CRACK: body.shader = CRACK_SHADER
+		Shading.CRACK_HALO,Shading.CRACK: body.shader = CRACK_SHADER if takes_shadow else FX_SHADER
 		Shading.RAMP: body.shader = RAMP_SHADER
 		Shading.UNLIT: body.shader = UNLIT_SHADER
 		Shading.FIRE: body.shader = FIRE_SHADER

@@ -45,6 +45,7 @@ vec3 srgb_to_linear(vec3 c) {
 
 // The frame is read through dr_frame_texel (a frame of its own or a sheet's cell).
 float is_crack(vec2 uv) {
+	if (dr_frame_lit_gain(frame_texture, uv) > 0.0) return 1.0;   // a pixel lit from inside (a coded page)
 	vec4 c = dr_frame_read(frame_texture, uv);
 	if (halo_source == 1) {
 		return step(0.5, c.a);

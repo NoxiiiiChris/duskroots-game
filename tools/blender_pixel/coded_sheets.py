@@ -8,6 +8,9 @@ loaded on their own, nothing but the pages in the game).
 
     uv run tools/blender_pixel/coded_sheets.py firnhauer --strips <folder> --version v1 [--seat <anchors.json>]
     uv run tools/blender_pixel/coded_sheets.py firnhauer --strips <folder> --version v1 --check
+    uv run tools/blender_pixel/coded_sheets.py firnhauer --version v1 --refresh-runtime   (the unreleased export's runtime block)
+    uv run tools/blender_pixel/coded_sheets.py firnhauer --version v1 --pin-import        (after Godot's import: no 3D detection)
+    uv run tools/blender_pixel/coded_sheets.py firnhauer --strips <folder> --version v1 --release "<gate>"   (check, then the row)
 
 --strips is a layered export (creature_export.py --layers --strips-to) with its library.json; the strips stay out
 of the game as the pages' source and archive. game/assets/runtime/<group>/<creature>/<version>/ holds:
@@ -29,6 +32,7 @@ it follows, where a map of its own would double the memory. The depth unit's pag
 from __future__ import annotations
 
 import argparse
+import datetime
 import fnmatch
 import functools
 import hashlib
@@ -42,8 +46,9 @@ from PIL import Image
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
+import build  # noqa: E402
 from creature_export import GAME, REPO, _source_provenance, git_head, sha256  # noqa: E402
-from creature_sheets import _pack  # noqa: E402
+from creature_sheets import IMPORT_PIN, RELEASE_FILE, _pack  # noqa: E402
 from layered_sheets import MARGIN, SET_PART  # noqa: E402
 
 SCHEMA = 1
@@ -411,14 +416,85 @@ def check(creature: str, strips: Path, version: str) -> list[str]:
     return faults
 
 
+def refresh_runtime(creature: str, version: str) -> Path:
+    """The character's runtime block and ground anchor (what the game reads, no pixels) into an export not released yet."""
+    char, prof = build.load(creature)
+    out = _paths(char, version)
+    key = f"res://{out.relative_to(GAME).as_posix()}/"
+    if key in json.loads(RELEASE_FILE.read_text())["released"]:
+        raise SystemExit(f"{key} is released: an approved export is never changed in place (a new version is)")
+    library = json.loads((out / "library.json").read_text())
+    library["runtime"] = char["runtime"]
+    library["ground_anchor"] = prof["frame_anchor"]
+    (out / "library.json").write_text(json.dumps(library, indent="\t") + "\n")
+    return out
+
+
+def _tables(out: Path) -> dict[str, dict]:
+    library = json.loads((out / "library.json").read_text())
+    return {unit: json.loads((out / table_file(unit)).read_text()) for unit in library["load_units"]["units"]}
+
+
+def pin_import(creature: str, version: str) -> int:
+    """Switches the editor's 3D detection off in every page's .import file; returns how many it changed."""
+    char = json.loads((TOOLS / "characters" / creature / "character.json").read_text())
+    out = _paths(char, version)
+    changed = 0
+    for table in _tables(out).values():
+        for page in table["pages"]:
+            path = out / (page["file"] + ".import")
+            if not path.exists():
+                raise SystemExit(f"{path}: not imported yet (run Godot's import first)")
+            text = path.read_text()
+            if IMPORT_PIN[1] in text:
+                continue
+            if text.count(IMPORT_PIN[0]) != 1:
+                raise SystemExit(f"{path}: no line {IMPORT_PIN[0]}")
+            path.write_text(text.replace(IMPORT_PIN[0], IMPORT_PIN[1]))
+            changed += 1
+    return changed
+
+
+def release(creature: str, strips: Path, version: str, gate: str) -> str:
+    """Writes the export's release row (every unit's table and its library pinned), its pages checked first."""
+    found = check(creature, strips, version)
+    if found:
+        raise SystemExit(f"{creature}: not released, the pages differ from the strips: {found[:5]}")
+    char = json.loads((TOOLS / "characters" / creature / "character.json").read_text())
+    out = _paths(char, version)
+    tables = {unit: sha256(out / table_file(unit)) for unit in _tables(out)}
+    row = {"sheets_sha256": tables[""], "tables": tables, "library_sha256": sha256(out / "library.json"),
+           "date": datetime.date.today().isoformat(), "gate": gate}
+    releases = json.loads(RELEASE_FILE.read_text())
+    key = f"res://{out.relative_to(GAME).as_posix()}/"
+    releases["released"][key] = row
+    releases["released"] = dict(sorted(releases["released"].items()))
+    RELEASE_FILE.write_text(json.dumps(releases, indent="\t") + "\n")
+    return key
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Pack a layered export into coded pages in load groups")
     ap.add_argument("creature")
-    ap.add_argument("--strips", type=Path, required=True)
+    ap.add_argument("--strips", type=Path, default=None)
     ap.add_argument("--version", required=True)
     ap.add_argument("--seat", type=Path, default=None, help="seat anchors of seat_anchor_data.py --write")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--refresh-runtime", action="store_true", help="character.json runtime into the unreleased export")
+    ap.add_argument("--pin-import", action="store_true", help="the pages' .import files: no 3D detection")
+    ap.add_argument("--release", metavar="GATE", default=None, help="check, then write the release row with this gate")
     a = ap.parse_args()
+    if a.refresh_runtime:
+        print("REFRESHED", refresh_runtime(a.creature, a.version))
+        sys.exit(0)
+    if a.pin_import:
+        print("PINNED", pin_import(a.creature, a.version))
+        sys.exit(0)
+    if a.strips is None:
+        ap.error("--strips is needed to pack, check or release")
+    if a.release is not None:
+        print("RELEASED", release(a.creature, a.strips, a.version, a.release))
+        sys.exit(0)
     if a.check:
         found = check(a.creature, a.strips, a.version)
         print(json.dumps({"faults": found[:20], "count": len(found)}, indent=1))

@@ -6492,6 +6492,19 @@
     }
   },
   "runtime": {
+    "note": "what the game shows and stands the figure by (FirnhauerActor, FirnhauerFigure, user 2026-10-31; the gait table below is gait_specs.py's)",
+    "rest_clip": "stance",
+    "body_radius_m": 0.45,
+    "body_height_m": 1.1,
+    "push_radius_m": 0.25,
+    "depth_half_width_m": 0.75,
+    "foot_radius_m": 0.1,
+    "foot_step_gap_m": 0.3,
+    "footfall_weight": 1.0,
+    "footfall_surface_db": -6.0,
+    "fx_no_shadow": true,
+    "light_lift_m": 0.55,
+    "cover_sink_m": 0.1,
     "gaits": {
       "slow": {
         "speed_mps": 0.4,
@@ -6729,7 +6742,8 @@
         1.4
       ],
       "threat_clips": [],
-      "light": null
+      "light": null,
+      "halo_strength": 0.2
     }
   },
   "fx_anchors": {

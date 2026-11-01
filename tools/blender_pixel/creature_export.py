@@ -422,7 +422,7 @@ def export_layers(creature: str, version: str, strips_to: Path | None = None) ->
     clips = [a for a, spec in char["animations"].items() if a != "rig_stress" and spec.get("game") is not False]
     library = {"schema_version": LAYERED_SCHEMA, "layout": "layered_strips", "character": creature,
                "version": version, "source": "duskroot_blender_pixel_pipeline", "profile": prof["profile"],
-               "frame_size": list(size), "pivot": pivot, "pixel_size": char["source_model"]["game_pixel_size"],
+               "frame_size": list(size), "pivot": pivot, "ground_anchor": prof["frame_anchor"], "pixel_size": char["source_model"]["game_pixel_size"],
                "directions": list(tokens), "glow_colour": char["bands"][char["style"]["energy_band"]],
                "crop_margin": CROP_MARGIN, "runtime": char.get("runtime", {}), "loop": {}, "timing_ms": {},
                "frame_semantics": {},

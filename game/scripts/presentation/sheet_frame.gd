@@ -18,12 +18,18 @@ var region := Rect2i()
 var at := Vector2i()
 ## The frame's canvas (library.json frame_size).
 var canvas := Vector2i.ONE
+## A coded page's palette (256 x 1, CreatureSheets.palettes): the frame's colours; null on a page of colours.
+var palette: Texture2D
+## Whether that page's upper codes are pixels lit from inside (dr_frame_lit_gain).
+var lit := false
 
-func _init(on_page: Texture2D = null, page_region := Rect2i(), on_canvas := Vector2i(), canvas_size := Vector2i.ONE) -> void:
+func _init(on_page: Texture2D = null, page_region := Rect2i(), on_canvas := Vector2i(), canvas_size := Vector2i.ONE, page_palette: Texture2D = null, page_lit: bool = false) -> void:
 	page = on_page
 	region = page_region
 	at = on_canvas
 	canvas = canvas_size
+	palette = page_palette
+	lit = page_lit
 
 func _get_width() -> int:
 	return canvas.x

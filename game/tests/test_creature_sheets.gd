@@ -181,6 +181,26 @@ func _compare(data_root: String) -> void:
 	CreatureSheets.trial.erase(data_root)
 	print("%s: %d frames, %d pages" % [data_root,frames,pages.size()])
 
+## A layered export of coded pages alone (coded_sheets.py; its release checks them against its archived strips and a
+## window reads them, capture_firnhauer_pages): every load unit has its table, its pages are imported as one byte a
+## texel, lossless, without mipmaps, and the loader names them; it has no strips to fall back to.
+func _check_coded(data_root: String, data: Dictionary) -> void:
+	check(not LookContract.loaded(CreatureLibraryBuilder.build_library(data_root,LookContract.Backend.FRAMES)),data_root+": without its pages it cannot be shown")
+	for unit: String in CreatureSheets.units(data):
+		var key := data_root if unit.is_empty() else CreatureLibraries.part(data_root,unit)
+		var sheet := CreatureSheets.table(key,data,false,false)
+		check(not sheet.is_empty(),key+": its unit has a table")
+		if sheet.is_empty(): continue
+		var paths := CreatureSheets.page_paths(key,sheet)
+		check(CreatureFrameLoader.frame_paths_of(key,data,LookContract.Backend.SHEETS)==paths,key+": the loader names its pages")
+		for path: String in paths:
+			var settings := ConfigFile.new()
+			var imported := settings.load(path+".import")==OK
+			for param: String in IMPORT_PARAMS: imported = imported and settings.get_value("params",param)==IMPORT_PARAMS[param]
+			var image := (load(path) as Texture2D).get_image()
+			check(imported and image.get_format()==Image.FORMAT_L8 and not image.has_mipmaps() and maxi(image.get_width(),image.get_height())<=PAGE_MAX,
+				path+": imported as one byte a texel, lossless, without mipmaps, 3D detection off, no larger than %d" % PAGE_MAX)
+
 ## A layered export packed as a version of its own (creature package 7c):
 ## each load unit (its base, each further ground set) has its table, and
 ## every channel built from its pages is the one built from its strips frame
@@ -190,6 +210,9 @@ func _compare(data_root: String) -> void:
 ## its strips otherwise and without the sheets.
 func _compare_layered(data_root: String) -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(data_root+"library.json"))
+	if LookContract.coded(data):
+		_check_coded(data_root,data)
+		return
 	var keys: Array[String] = [data_root]
 	for ground: Variant in data.fx.grounds:
 		if str(ground)!=str(data.fx.default_ground): keys.append(LookContract.set_key(data_root,str(ground)))

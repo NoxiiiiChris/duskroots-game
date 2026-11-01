@@ -72,6 +72,10 @@ static func read_frame(material: ShaderMaterial, texture: Texture2D) -> void:
 	material.set_shader_parameter("frame_canvas",Vector2(canvas))
 	material.set_shader_parameter("frame_page_origin",sheet.region.position-sheet.at if sheet!=null else Vector2i.ZERO)
 	material.set_shader_parameter("frame_cell",Vector4i(sheet.at.x,sheet.at.y,sheet.region.size.x,sheet.region.size.y) if sheet!=null else Vector4i(0,0,canvas.x,canvas.y))
+	var palette: Texture2D = sheet.palette if sheet!=null else null
+	material.set_shader_parameter("frame_coded",palette!=null)
+	material.set_shader_parameter("frame_lit",palette!=null and sheet.lit)
+	if palette!=null: material.set_shader_parameter("frame_palette",palette)
 
 ## As build_image_sequences, from sheets of cropped frames (performance
 ## package 6s): per animation one cell a frame, [page, x, y, w, h, frame_x,

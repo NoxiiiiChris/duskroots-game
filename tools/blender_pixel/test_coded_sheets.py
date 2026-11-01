@@ -4,7 +4,7 @@
 # ///
 """Coded pages of a layered export (coded_sheets.py): a page rebuilds every cell of its strips pixel for pixel, one
 byte holds a lit pixel's tone and its crystal's flicker group, cells with the same pixels are stored once, the load
-groups sort the clips, a tampered page is found.
+groups sort the clips, a tampered page is found, a released export is not refreshed in place.
 
     uv run tools/blender_pixel/test_coded_sheets.py
 """
@@ -157,6 +157,15 @@ class GroupTests(unittest.TestCase):
     def test_a_clip_in_two_groups_fails(self):
         with self.assertRaises(SystemExit):
             cs.unit_of_clip({"load_groups": {"a": ["walk"], "b": ["wal*"]}}, ["walk"])
+
+
+class ReleasedTests(unittest.TestCase):
+    def test_a_released_export_is_not_refreshed(self):
+        path = cs.GAME / "assets" / "runtime" / "creatures" / "firnhauer" / "v1" / "library.json"
+        before = path.read_bytes()
+        with self.assertRaises(SystemExit):
+            cs.refresh_runtime("firnhauer", "v1")
+        self.assertEqual(path.read_bytes(), before)
 
 
 if __name__ == "__main__":

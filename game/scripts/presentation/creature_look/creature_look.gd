@@ -180,6 +180,11 @@ func hold_ground(set_name: String, frames: SpriteFrames) -> void:
 func drop_ground(set_name: String) -> void:
 	_ground_sets.erase(set_name)
 
+## Shows the held set `set_name` from now on (a kind that holds its clips in
+## several sets changes it before it names a pose of that set).
+func wear(set_name: String) -> void:
+	if set_name!=ground or (ground!=LookContract.OWN_GROUND and not _ground_sets.has(ground)): _show_ground(set_name)
+
 ## Shows the ground set `set_name` (its own frames for OWN_GROUND) on the
 ## sprite, keeping what the kind plays: animation, pose, progress, direction
 ## and whether it plays (a SpriteFrames swap stops the sprite otherwise).
