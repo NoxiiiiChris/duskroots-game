@@ -151,8 +151,10 @@ func configure(owner_world: GeneratedWorld) -> void:
 
 func _enter_tree() -> void:
 	# Another world, or the overworld back from a cave: the one trail of
-	# every world starts without the prints of the space left behind.
+	# every world starts without the prints of the space left behind, and
+	# learns where this world's layers lie again.
 	GroundCover.trail().reset()
+	_builds.tell_trail()
 
 func _exit_tree() -> void:
 	# The trail's tick on a worker is waited for before the world goes.

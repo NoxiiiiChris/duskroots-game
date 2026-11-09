@@ -2,17 +2,17 @@ class_name GroundCoverTrailCells
 extends RefCounted
 ## The cells of the ground layers' trail (GroundCoverTrail; user 2026-11-01:
 ## every ground pixel a real cell, the way Noita's world is made of its
-## pixels): what a print does to them and how they come to rest, on plain
-## bytes without the scene, so a worker runs it on copies of its own
-## (GroundCoverTrail hands them over) and a test reads it.
+## pixels): what a print does to them and how they come to rest and close
+## again, on plain bytes without the scene, so a worker runs it
+## (GroundCoverTrailTick) and a test reads it.
 ##
 ## A cell is one texel of the tops' screen-aligned grid (TerrainTexel), so a
 ## print is drawn in the ground's own pixels. Two bytes a cell: its height
 ## over the layer's own surface in steps of 1 / UNITS_PER_METRE (REST where
 ## nothing touched it; world matter's mass unit, world-matter.md section 3)
-## and its state (its Matter in MATTER_MASK, its Grain above). A tile's
-## cells are kept as bytes row by row; a region is a rectangle of cells a
-## tick works on, with bytes of its own.
+## and its state (its Matter in MATTER_MASK, its Grain above; OFF: ground
+## without a layer). A tile's cells are kept as bytes row by row; a region
+## is a rectangle of cells a tick works on, with bytes of its own.
 ##
 ## A print presses its cells down to a flat floor with a short wall; what it
 ## pressed out is partly packed away, partly laid round it as a rim, the
@@ -23,6 +23,10 @@ extends RefCounted
 ## a print closes again (user 2026-09-29: tracks drift shut): tile by tile
 ## its cells go back toward their rest, cell by cell, and a tile at rest
 ## again is given up.
+##
+## Prints lie only where the layer does: a cell of ground without it (a
+## hole, paving, water, other ground; OFF in its state) takes no print and
+## nothing is laid or slides onto it (the tick marks them).
 ##
 ## Presentation only (world-matter.md G1: walking moves no mass): nothing
 ## here is saved, sent or read by the simulation.
@@ -36,11 +40,6 @@ enum Grain {SETTLED,LOOSE,PACKED,HARD}
 const BYTES := 2
 ## The map is cut into tiles of TILE x TILE cells (GroundCoverTrail).
 const TILE := 64
-## What moved wakes this many cells round it for the next tick.
-const WAKE := 2
-## A region may hold this many times the cells of the rectangles joined in
-## it (_place).
-const JOIN_SLACK := 1.5
 ## Sliding is noted block by block of this many cells a side (relax).
 const BLOCK := 16
 ## close: a cell's chance of one more unit is out of CHANCES, drawn from its
@@ -48,7 +47,6 @@ const BLOCK := 16
 ## multipliers and the shift down to its mixed bits): another draw every
 ## tick, or the cells drawn low once would never close.
 const CHANCES := 256
-const MSEC_PER_SECOND := 1000.0
 const HASH_STEP := 2654435761
 const HASH_SALT_STEP := 40503
 const HASH_SHIFT := 16
@@ -59,6 +57,8 @@ const UNITS_PER_METRE := 128.0
 const MATTER_MASK := 3
 const GRAIN_SHIFT := 2
 const STATES := 16
+## A cell's state on ground that carries no layer.
+const OFF := 128
 ## The grid as TerrainTexel.centre unfolds it: a cell (u, v) lies at
 ## x = U_METRES * (u + 0.5) + V_METRES * (v + 0.5),
 ## z = V_METRES * (v + 0.5) - U_METRES * (u + 0.5).
@@ -106,7 +106,8 @@ static func stamp_rect(stamp: Dictionary) -> Rect2i:
 
 ## Presses a stamp {x, z, across, along (the oval's half axes, m), dir (the
 ## way walked, a unit vector on the ground), units (its depth), matter} into
-## a region (`bytes` over `rect`): its cells go down to its floor (a deeper
+## a region (`bytes` over `rect`), where the layer lies: its cells go down
+## to its floor (a deeper
 ## one is kept), their matter is packed, and the rim's share of what was
 ## pressed out is laid on the ring round it, loose, to the unit: a full
 ## cell passes its share on to the ring's later cells, and what finds no
@@ -143,11 +144,12 @@ static func press(bytes: PackedByteArray, rect: Rect2i, stamp: Dictionary) -> Di
 			var b := b_0+b_u*u+b_v*v
 			var r := a*a+b*b
 			if r>=rim_edge: continue
+			var at := (row+u)*BYTES
+			if bytes[at+1]>=OFF: continue
 			if r>=1.0:
 				ring += _rim_weight(r,rim_edge)
 				continue
 			var target := REST-roundi(units*(1.0 if r<=flat else (1.0-r)/(1.0-flat)))
-			var at := (row+u)*BYTES
 			if target>=bytes[at]: continue
 			removed += bytes[at]-target
 			bytes[at] = target
@@ -163,8 +165,9 @@ static func press(bytes: PackedByteArray, rect: Rect2i, stamp: Dictionary) -> Di
 			var b := b_0+b_u*u+b_v*v
 			var r := a*a+b*b
 			if r<1.0 or r>=rim_edge: continue
-			passed += _rim_weight(r,rim_edge)
 			var at := (row+u)*BYTES
+			if bytes[at+1]>=OFF: continue
+			passed += _rim_weight(r,rim_edge)
 			# What the ring is owed up to here less what it got: a full
 			# cell's share goes on to the next ones.
 			var give := mini(rim*passed/ring-laid,TOP-bytes[at])
@@ -207,90 +210,6 @@ static func relax(bytes: PackedByteArray, width: int, height: int, flip: bool) -
 		if marks[at]>=0: moved.append(Rect2i(marks[at],marks[at+1],marks[at+2]-marks[at]+1,marks[at+3]-marks[at+1]+1))
 	return moved
 
-## One tick of GroundCoverTrail's cells on a worker. `work`: {tiles (the
-## cells it keeps between ticks: tile -> its bytes; no other thread touches
-## them while a tick is out), queue ([{stamp} or {rect}], the oldest first),
-## window (the cells the map holds now), flip, budget (cells a tick's
-## regions may hold; stamps always go), most (what may wait for the next
-## tick at most), and for the closing of prints: rates (units a second per
-## Matter), now (msec), sweep (tiles a tick), swept (kept like tiles: tile
-## -> when it was swept last), cursor (where the last tick's sweep ended)}.
-## Tiles out of the window are given up; each of the queue finds a region
-## (_place) or waits; the tiles under a region with stamps first close up
-## to now, then a region's stamps are pressed, it slides one pass, and what
-## slid stays awake; then `sweep` tiles close by the time since their last
-## turn (close), and one at rest again is given up. `out`
-## gets {written (tile -> its new bytes), gone (the tiles given up), later
-## (what waits for the next tick, with what still slides), waiting (the
-## stamps among it), refused (stamps out of the window), stilled (sliding
-## let go past `most`), regions, cells, cursor, usec}. It touches nothing
-## but its arguments.
-static func run(work: Dictionary, out: Dictionary) -> void:
-	var began := Time.get_ticks_usec()
-	var tiles: Dictionary = work.tiles
-	var window: Rect2i = work.window
-	var flip: bool = work.flip
-	var budget: int = work.budget
-	var most: int = work.most
-	var stilled := 0
-	var gone: Array[Vector2i] = []
-	var swept: Dictionary = work.swept
-	for address: Vector2i in tiles.keys():
-		if tile_rect(address).intersects(window): continue
-		tiles.erase(address)
-		swept.erase(address)
-		gone.append(address)
-	var regions: Array[Dictionary] = []
-	var later: Array[Dictionary] = []
-	var waiting := 0
-	var refused := 0
-	var held := 0
-	for item: Dictionary in work.queue:
-		var pressing := item.has("stamp")
-		var wanted: Rect2i = stamp_rect(item.stamp).grow(WAKE) if pressing else item.rect
-		var rect := wanted.intersection(window)
-		if not rect.has_area():
-			if pressing: refused += 1
-			continue
-		var region := {} if not pressing and held>=budget and not regions.is_empty() else _place(regions,rect)
-		if region.is_empty():
-			later.append(item)
-			if pressing: waiting += 1
-			continue
-		held += int(region.grew)
-		if pressing: region.stamps.append(item.stamp)
-	var images := {}    # tile -> its cells as this tick's image
-	var changed := {}   # tile -> true
-	for region: Dictionary in regions:
-		if not region.stamps.is_empty(): _close_under(work,changed,region.rect)
-	for region: Dictionary in regions:
-		var rect: Rect2i = region.rect
-		var bytes := _gather(tiles,images,rect)
-		var touched := Rect2i()
-		for stamp: Dictionary in region.stamps:
-			press(bytes,rect,stamp)
-			touched = join(touched,stamp_rect(stamp).intersection(rect))
-		for moved: Rect2i in relax(bytes,rect.size.x,rect.size.y,flip):
-			moved.position += rect.position
-			touched = join(touched,moved)
-			if later.size()<most: later.append({"rect":moved.grow(WAKE)})
-			else: stilled += 1
-		if touched.has_area(): _scatter(tiles,images,changed,rect,bytes,touched)
-	for address: Vector2i in images:
-		if changed.has(address): tiles[address] = images[address].get_data()
-	out.cursor = _sweep(work,changed,gone)
-	var written := {}
-	for address: Vector2i in changed: written[address] = tiles[address]
-	out.written = written
-	out.gone = gone
-	out.later = later
-	out.waiting = waiting
-	out.refused = refused
-	out.stilled = stilled
-	out.regions = regions.size()
-	out.cells = held
-	out.usec = Time.get_ticks_usec()-began
-
 ## Lets a tile's cells close by `seconds` of `rates` (units a second per
 ## Matter): each cell away from its rest goes that far toward it, a share
 ## of a unit as its chance of one more (drawn from its place and `salt`, so
@@ -319,59 +238,6 @@ static func close(bytes: PackedByteArray, rates: PackedFloat32Array, seconds: fl
 		if height==REST: bytes[at+1] = Matter.NONE
 		else: left += 1
 	return Vector2i(moved,left)
-
-## The tiles under `rect` close up to now, before stamps are pressed there
-## (run): a tile closes by the whole time since its last turn, and a fresh
-## print must not age by the time its tile waited for that turn.
-static func _close_under(work: Dictionary, changed: Dictionary, rect: Rect2i) -> void:
-	var tiles: Dictionary = work.tiles
-	var swept: Dictionary = work.swept
-	var now: int = work.now
-	var first := tile_of(rect.position)
-	var last := tile_of(rect.end-Vector2i.ONE)
-	for tile_v in range(first.y,last.y+1):
-		for tile_u in range(first.x,last.x+1):
-			var address := Vector2i(tile_u,tile_v)
-			if not tiles.has(address): continue
-			var since := now-int(swept.get(address,now))
-			swept[address] = now
-			if since<=0: continue
-			var bytes: PackedByteArray = tiles[address]
-			if close(bytes,work.rates,since/MSEC_PER_SECOND,now).x==0: continue
-			tiles[address] = bytes
-			changed[address] = true
-
-## The closing of prints in a tick (run): the next `sweep` tiles after the
-## cursor close by the time since each was swept last. A tile that changed
-## joins `changed`; one whose every cell is at rest again is given up
-## (`gone`). The cursor for the next tick.
-static func _sweep(work: Dictionary, changed: Dictionary, gone: Array[Vector2i]) -> int:
-	var rates: PackedFloat32Array = work.rates
-	var tiles: Dictionary = work.tiles
-	var swept: Dictionary = work.swept
-	var now: int = work.now
-	var cursor: int = work.cursor
-	var addresses: Array = tiles.keys()
-	for turn in range(mini(int(work.sweep),addresses.size())):
-		cursor = (cursor+1)%addresses.size()
-		var address: Vector2i = addresses[cursor]
-		var since := now-int(swept.get(address,now))
-		swept[address] = now
-		if since<=0: continue
-		var bytes: PackedByteArray = tiles[address]
-		var result := close(bytes,rates,since/MSEC_PER_SECOND,now)
-		if result.y>0:
-			if result.x==0: continue
-			tiles[address] = bytes
-			changed[address] = true
-			continue
-		# No cell away from its rest (a tile a print's corner only reached
-		# over is so from the start).
-		tiles.erase(address)
-		swept.erase(address)
-		changed.erase(address)
-		gone.append(address)
-	return cursor
 
 ## The cells of a tile.
 static func tile_rect(address: Vector2i) -> Rect2i:
@@ -403,74 +269,6 @@ static func volume(bytes: PackedByteArray) -> int:
 	for at in range(0,bytes.size(),BYTES): total += bytes[at]-REST
 	return total
 
-## Finds `rect` its region among `regions` ({rect, stamps, grew}), which
-## share no cell (each is one buffer: a cell in two would be written
-## twice): a new one where it meets none, else the rectangle round it and
-## those it meets, as long as that holds at most JOIN_SLACK times their
-## cells and meets no further region (a walker's row of prints would
-## otherwise join into the square round its whole way). {} when it has to
-## wait a tick. `grew`: the cells the regions gained by it.
-static func _place(regions: Array[Dictionary], rect: Rect2i) -> Dictionary:
-	var met: Array[int] = []
-	var cells := rect.get_area()
-	var joined := rect
-	for index in range(regions.size()):
-		var other: Rect2i = regions[index].rect
-		if not other.intersects(rect): continue
-		met.append(index)
-		cells += other.get_area()
-		joined = joined.merge(other)
-	if met.is_empty():
-		var fresh := {"rect":rect,"stamps":[],"grew":rect.get_area()}
-		regions.append(fresh)
-		return fresh
-	if float(joined.get_area())>float(cells)*JOIN_SLACK: return {}
-	for index in range(regions.size()):
-		if not met.has(index) and (regions[index].rect as Rect2i).intersects(joined): return {}
-	var kept: Dictionary = regions[met[0]]
-	kept.grew = joined.get_area()-cells+rect.get_area()
-	kept.rect = joined
-	for at in range(met.size()-1,0,-1):
-		kept.stamps.append_array(regions[met[at]].stamps)
-		regions.remove_at(met[at])
-	return kept
-
-## A region's cells as bytes of its own, read from the tiles under it.
-static func _gather(tiles: Dictionary, images: Dictionary, rect: Rect2i) -> PackedByteArray:
-	var image := blank(rect.size.x,rect.size.y)
-	var first := tile_of(rect.position)
-	var last := tile_of(rect.end-Vector2i.ONE)
-	for tile_v in range(first.y,last.y+1):
-		for tile_u in range(first.x,last.x+1):
-			var address := Vector2i(tile_u,tile_v)
-			var tile := _tile_image(tiles,images,address,false)
-			if tile==null: continue
-			var part := tile_rect(address).intersection(rect)
-			image.blit_rect(tile,Rect2i(part.position-address*TILE,part.size),part.position-rect.position)
-	return image.get_data()
-
-## Writes a region's `touched` cells back into the tiles under them (a tile
-## first touched is made) and notes those tiles in `changed`.
-static func _scatter(tiles: Dictionary, images: Dictionary, changed: Dictionary, rect: Rect2i, bytes: PackedByteArray, touched: Rect2i) -> void:
-	var image := Image.create_from_data(rect.size.x,rect.size.y,false,Image.FORMAT_RG8,bytes)
-	var first := tile_of(touched.position)
-	var last := tile_of(touched.end-Vector2i.ONE)
-	for tile_v in range(first.y,last.y+1):
-		for tile_u in range(first.x,last.x+1):
-			var address := Vector2i(tile_u,tile_v)
-			var part := tile_rect(address).intersection(touched)
-			_tile_image(tiles,images,address,true).blit_rect(image,Rect2i(part.position-rect.position,part.size),part.position-address*TILE)
-			changed[address] = true
-
-## A tile's cells as an image of this tick (`images` keeps it), from its
-## bytes; without any, untouched cells when `make`, else null.
-static func _tile_image(tiles: Dictionary, images: Dictionary, address: Vector2i, make: bool) -> Image:
-	if images.has(address): return images[address]
-	if not tiles.has(address) and not make: return null
-	var image := Image.create_from_data(TILE,TILE,false,Image.FORMAT_RG8,tiles[address]) if tiles.has(address) else blank(TILE,TILE)
-	images[address] = image
-	return image
-
 ## Notes cell (u, v) as changed in its block's entry of `marks` (relax).
 static func _mark(marks: PackedInt32Array, across: int, u: int, v: int) -> void:
 	var at := (v/BLOCK*across+u/BLOCK)*4
@@ -493,11 +291,13 @@ static func _rim_weight(r: float, rim_edge: float) -> int:
 ## The higher of two neighbouring cells gives to the lower one where the
 ## step between them is steeper than its matter holds (`talus` by state):
 ## half of what is too much, and never more than the one has or the other
-## has room for, so no unit is lost. What slid lies loose, but on pressed
+## has room for, so no unit is lost; never onto ground without a layer.
+## What slid lies loose, but on pressed
 ## ground it sticks: a print's floor stays pressed (a floor turned loose
 ## would run flat cell by cell and keep every print sliding for seconds).
 ## True when units moved.
 static func _slide(bytes: PackedByteArray, first: int, second: int, talus: PackedByteArray) -> bool:
+	if (bytes[first+1] | bytes[second+1])>=OFF: return false
 	var giver := first
 	var taker := second
 	var step := bytes[first]-bytes[second]

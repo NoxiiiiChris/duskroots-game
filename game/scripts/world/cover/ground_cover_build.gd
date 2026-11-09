@@ -75,8 +75,9 @@ static func plan(world: GeneratedWorld, body: StaticBody3D, origin: Vector2, siz
 		"rifts":body.get_meta(TerrainRifts.CLEARINGS_META,[])}
 
 ## Grows the plan's cover: {"layers": set -> its layer's mesh arrays
-## (GroundCoverLayer.mesh_arrays), "tufts": set -> MultiMesh buffer}. Reads
-## the plan only.
+## (GroundCoverLayer.mesh_arrays), "tufts": set -> MultiMesh buffer,
+## "surfaces": where its drawn layers lie, each {origin, span, depths}
+## (GroundCoverTrail.ground: prints lie only there)}. Reads the plan only.
 static func grow(plan: Dictionary) -> Dictionary:
 	var origin: Vector2 = plan.origin
 	var size: float = plan.size
@@ -239,10 +240,14 @@ static func grow(plan: Dictionary) -> Dictionary:
 	var tufts := {}
 	for texture_set: String in spots: tufts[texture_set] = _buffer(texture_set,spots[texture_set])
 	var meshes := {}
+	var surfaces: Array[Dictionary] = []
 	for texture_set: String in layers:
-		var arrays := GroundCoverLayer.mesh_arrays(layers[texture_set],size,offset,buckets)
-		if not arrays.is_empty(): meshes[texture_set] = arrays
-	return {"layers":meshes,"tufts":tufts}
+		var surface: Dictionary = layers[texture_set]
+		var arrays := GroundCoverLayer.mesh_arrays(surface,size,offset,buckets)
+		if arrays.is_empty(): continue
+		meshes[texture_set] = arrays
+		surfaces.append({"origin":surface.origin,"span":surface.span,"depths":surface.depths})
+	return {"layers":meshes,"tufts":tufts,"surfaces":surfaces}
 
 ## The MultiMesh buffer of a set's tufts (3D transforms, colours, custom
 ## data: variant, mirror, depth bias, stiffness).

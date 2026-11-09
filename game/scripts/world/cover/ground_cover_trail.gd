@@ -24,10 +24,13 @@ extends RefCounted
 ## met the same).
 ##
 ## The cells are stepped on the world's beat (TICK_MSEC), a tick at a time
-## on a worker (GroundCoverTrailCells.run). The worker keeps the tiles it
+## on a worker (GroundCoverTrailTick.run). The worker keeps the tiles it
 ## works on between its ticks; flush() hands it the stamps that came since
 ## and takes its result when it is done, never waiting for it: the tiles it
 ## changed, as this thread's own pictures for the renderer and for cell().
+## Prints lie only where a quadrant's layer does: GroundCoverQueue tells
+## the trail each quadrant's layers as its cover is built (ground), and the
+## cells there learn it anew.
 ## Left alone, a print closes again in its matter's time (close_in): the
 ## ticks go on while a tile holds cells, a few tiles swept in each, and a
 ## tile at rest again is given up.
@@ -53,6 +56,9 @@ const MAX_WAITING := 256
 const MAX_SLIDING := 2048
 ## Tiles whose prints close in one tick (the worker sweeps them in turn).
 const SWEEP_TILES := 8
+## A quadrant's layers are forgotten this far from the focus (m): its cover
+## tells them again when it is built there once more.
+const GROUND_METRES := 128.0
 ## A frame's tile writes count as slow past this (usec; stats.upload_slow).
 const SLOW_UPLOAD_USEC := 1000
 ## Tiles written to the renderer in one frame at most, the nearest to the
@@ -139,8 +145,9 @@ var _rest := 0
 var _addresses: Array[Vector2i] = []     # slot -> the tile it holds (NO_TILE: none)
 var _images: Array[Image] = []           # slot -> its cells as last taken (null: none)
 ## What the next tick has to do, the oldest first: {stamp} a print to
-## press, {rect} cells that still slide; the stamps among them, and the
-## stamps out with the tick on a worker.
+## press, {rect} cells that still slide, {ground} the cells of a quadrant
+## whose cover was built anew; the stamps among them, and the stamps out
+## with the tick on a worker.
 var _queue: Array[Dictionary] = []
 var _waiting := 0
 var _flying := 0
@@ -154,6 +161,16 @@ var _cursor := 0
 ## it stays), and the slots that hold a tile.
 var _rates := PackedFloat32Array()
 var _held := 0
+## Where the layers lie: quadrant -> its layers as told (ground), a
+## quadrant's side (m), and what the worker reads of it ({} until the first
+## quadrant was told; made anew whenever a quadrant is told, so the worker's
+## copy never changes under it). The worker's own: tile -> its layer mask.
+var _ground: Dictionary = {}
+var _ground_metres := 0.0
+var _ground_told: Dictionary = {}
+var _ground_changed := false
+var _masks: Dictionary = {}
+var _focus_metres := Vector2.ZERO
 ## The tick on a worker, {} without one: {epoch, task, work, out}.
 var _job: Dictionary = {}
 var _epoch := 0
@@ -173,6 +190,22 @@ func _init() -> void:
 ## (0: it stays): shallower ones sooner, a rim with it.
 func close_in(matter: int, seconds: float, depth: float) -> void:
 	_rates[matter] = depth*GroundCoverTrailCells.UNITS_PER_METRE/seconds if seconds>0.0 else 0.0
+
+## The layers of the quadrant whose corner lies at `origin` (`metres` a
+## side), as its cover was just built: each {origin, span, depths} of a
+## GroundCoverLayer.surface, none where no layer lies. From the first call
+## on prints lie only where a told quadrant's layer does, and the cells of
+## this one learn it at the next tick: what the layer left is cleared.
+func ground(origin: Vector2, metres: float, layers: Array[Dictionary]) -> void:
+	var key := Vector2i(floori(origin.x/metres),floori(origin.y/metres))
+	if layers.is_empty(): _ground.erase(key)
+	else: _ground[key] = layers
+	_ground_metres = metres
+	_ground_changed = true
+	var cells_round := Rect2i()
+	for corner: Vector2 in [origin,origin+Vector2(metres,0.0),origin+Vector2(0.0,metres),origin+Vector2(metres,metres)]:
+		cells_round = GroundCoverTrailCells.join(cells_round,Rect2i(GroundCoverTrailCells.cell_of(corner.x,corner.y),Vector2i.ONE))
+	_queue.append({"ground":cells_round})
 
 ## Presses an oval print (half axes `across` sideways and `along` the way
 ## walked, `heading`) `depth` m deep at world (x, z) into `matter`
@@ -194,12 +227,13 @@ func stamp(x: float, z: float, across: float, along: float, heading: Vector2, de
 ## something moves, and writes the changed tiles to the renderer.
 func flush(focus_x: float, focus_z: float) -> void:
 	_focus = GroundCoverTrailCells.cell_of(focus_x,focus_z)
+	_focus_metres = Vector2(focus_x,focus_z)
 	if not _job.is_empty() and WorkerThreadPool.is_task_completed(_job.task): settle()
 	var now := Time.get_ticks_msec()
 	if _job.is_empty() and now-_ticked>=TICK_MSEC and has_work():
 		_ticked = now
 		var job := _plan(now)
-		job.task = WorkerThreadPool.add_task(GroundCoverTrailCells.run.bind(job.work,job.out))
+		job.task = WorkerThreadPool.add_task(GroundCoverTrailTick.run.bind(job.work,job.out))
 		_job = job
 	_upload()
 
@@ -207,10 +241,11 @@ func flush(focus_x: float, focus_z: float) -> void:
 ## flush spreads it over a worker), at `now` msec (the clock's without).
 func step(focus_x: float, focus_z: float, now: int = -1) -> void:
 	_focus = GroundCoverTrailCells.cell_of(focus_x,focus_z)
+	_focus_metres = Vector2(focus_x,focus_z)
 	settle()
 	if not has_work(): return
 	var job := _plan(now if now>=0 else Time.get_ticks_msec())
-	GroundCoverTrailCells.run(job.work,job.out)
+	GroundCoverTrailTick.run(job.work,job.out)
 	_commit(job)
 	_upload()
 
@@ -243,6 +278,10 @@ func reset() -> void:
 	_epoch += 1
 	_kept = {}
 	_swept = {}
+	_masks = {}
+	_ground = {}
+	_ground_told = {}
+	_ground_changed = false
 	_cursor = 0
 	_held = 0
 	_queue = []
@@ -278,8 +317,13 @@ func _plan(now: int) -> Dictionary:
 	var began := Time.get_ticks_usec()
 	_flip = not _flip
 	var window := Rect2i(_focus-Vector2i(REACH,REACH),Vector2i(REACH,REACH)*2)
+	if _ground_changed:
+		_ground_changed = false
+		for key: Vector2i in _ground.keys():
+			if ((Vector2(key)+Vector2(0.5,0.5))*_ground_metres).distance_to(_focus_metres)>GROUND_METRES: _ground.erase(key)
+		_ground_told = {"metres":_ground_metres,"layers":_ground.duplicate()}
 	var work := {"tiles":_kept,"queue":_queue,"window":window,"flip":_flip,"budget":CELL_BUDGET,"most":MAX_SLIDING,
-		"rates":_rates.duplicate(),"now":now,"sweep":SWEEP_TILES,"swept":_swept,"cursor":_cursor}
+		"ground":_ground_told,"masks":_masks,"rates":_rates.duplicate(),"now":now,"sweep":SWEEP_TILES,"swept":_swept,"cursor":_cursor}
 	_queue = []
 	_flying = _waiting
 	_waiting = 0

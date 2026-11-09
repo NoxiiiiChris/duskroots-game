@@ -55,6 +55,10 @@ var _growing: Array[Dictionary] = []
 ## now last), layer_row (that set's next row) and columns (set -> its
 ## layer's columns)}.
 var _reading: Dictionary = {}
+## The layers each built quadrant's cover was grown with: its id ->
+## [origin, surfaces]. Kept with the world, since the trail forgets them
+## when another world enters the tree (tell_trail).
+var _layers: Dictionary = {}
 
 ## Queues the cover of a chunk's quadrants (all four by default). With
 ## `when_changed` a quadrant is rebuilt only if what a neighbour can change
@@ -73,6 +77,7 @@ func forget(key: String) -> void:
 	for quadrant in range(4):
 		_queued.erase(_id(key,quadrant))
 		_centres.erase(_id(key,quadrant))
+		_layers.erase(_id(key,quadrant))
 	if _reading.get("key","")==key: _reading = {}
 
 static func _id(key: String, quadrant: int) -> String:
@@ -252,6 +257,21 @@ func _finish(index: int) -> void:
 	WorkerThreadPool.wait_for_task_completion(job.task)
 	if not _resident(job.body): return
 	_place(job.body,job.quadrant,job.signature,GroundCoverBuild.finish(job.plan,job.out.grown))
+	built(job.id,job.plan.origin,job.out.grown.surfaces)
+
+## A quadrant's cover was built with these layers (GroundCoverBuild.grow's
+## "surfaces"; none: no layer lies there): the trail's prints lie where
+## they do from now on (GroundCoverTrail.ground).
+func built(id: String, origin: Vector2, surfaces: Array[Dictionary]) -> void:
+	if surfaces.is_empty(): _layers.erase(id)
+	else: _layers[id] = [origin,surfaces]
+	GroundCover.trail().ground(origin,QUADRANT_METRES,surfaces)
+
+## Tells the trail every built quadrant's layers again (GroundCoverField,
+## when its world enters the tree: the one trail of every world was reset
+## for it, and a quadrant built before is not built again).
+func tell_trail() -> void:
+	for entry: Array in _layers.values(): GroundCover.trail().ground(entry[0],QUADRANT_METRES,entry[1])
 
 ## Swaps a quadrant's cover for `node` (null: nothing grows there).
 func _place(body: StaticBody3D, quadrant: int, signature: int, node: Node3D) -> void:
