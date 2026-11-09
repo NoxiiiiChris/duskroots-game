@@ -82,11 +82,10 @@ const STRUCTURE_FLUSH_STEPS := 1
 
 static var _materials: Dictionary = {}   # texture set -> tuft ShaderMaterial
 static var _layer_materials: Dictionary = {}   # texture set -> layer ShaderMaterial
-## Every set's tuft and layer materials and the slowest print refill (s):
-## GroundCoverField feeds them every frame (cleared by try_look).
+## Every set's tuft and layer materials: GroundCoverField feeds them every
+## frame (cleared by try_look).
 static var _tuft_list: Array[ShaderMaterial] = []
 static var _layer_list: Array[ShaderMaterial] = []
-static var _slowest_drift := -1.0
 static var _meshes: Dictionary = {}      # texture set -> QuadMesh
 ## The prints of the layer sets (snow, desert): one map, fed by GroundCoverField
 ## (client-side presentation state, like the materials).
@@ -134,7 +133,6 @@ static func try_look(texture_set: String, style: Dictionary) -> void:
 	_layer_materials.erase(texture_set)
 	_tuft_list.clear()
 	_layer_list.clear()
-	_slowest_drift = -1.0
 	_meshes.erase(texture_set)
 	GroundCoverMasks.forget(texture_set)
 
@@ -192,13 +190,6 @@ static func layer_materials() -> Array[ShaderMaterial]:
 		for texture_set: String in STYLES:
 			if has_layer(texture_set): _layer_list.append(layer_material(texture_set))
 	return _layer_list
-
-## The longest time a layer's prints take to drift shut (s; cached).
-static func slowest_drift() -> float:
-	if _slowest_drift<0.0:
-		_slowest_drift = 0.0
-		for texture_set: String in STYLES: _slowest_drift = maxf(_slowest_drift,float(style_of(texture_set).get("drift_seconds",0.0)))
-	return _slowest_drift
 
 static func mesh(texture_set: String) -> QuadMesh:
 	if _meshes.has(texture_set): return _meshes[texture_set]

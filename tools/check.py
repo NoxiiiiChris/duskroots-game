@@ -411,6 +411,10 @@ commands = [
     # The cover's picked looks: meadow zones, transitions and their open map,
     # the bare spots (drawn and cover kinds, props kept off), the atlas cells.
     ('cover-zones-tests', ['--headless', '--script', 'res://tests/test_cover_zones.gd']),
+    # The trail's cells: a print's floor and rim to the unit, sliding that
+    # loses nothing, prints across tiles, the worker's tick, the map's reach,
+    # a reset, the most that may wait, a world entering the tree.
+    ('cover-cells-tests', ['--headless', '--script', 'res://tests/test_cover_cells.gd']),
     # What a chunk brings from its generation task: the scatter's plan places
     # the props the live scatter places, and a chunk admitted with another
     # shadow step's walls gets its own.

@@ -5,8 +5,8 @@ extends RefCounted
 ## mesh lifts the ground by the layer's depth: a base plus small hills from
 ## fractal value noise (fBm), thinning to nothing toward the layer's edge
 ## (other ground, water, edited columns, terrace edges), so it rests on the
-## ground like drifted snow or sand. ground_layer.gdshader draws it and
-## presses the prints of the trail map (GroundCoverTrail) into it. A style
+## ground like drifted snow or sand. ground_layer.gdshader draws it with
+## the prints of the trail's cells (GroundCoverTrail) in it. A style
 ## with tufts too (desert) roots them on the layer's surface (depth_at).
 ## Everything is a pure function of the world position, so neighbouring
 ## quadrants meet without a seam.
@@ -48,13 +48,15 @@ static func material(texture_set: String, style: Dictionary, trail: GroundCoverT
 	result.shader = load(SHADER)
 	result.set_shader_parameter("ground_tile",load(GroundCover.top_tile_path(texture_set)))
 	result.set_shader_parameter("tile_metres",TerrainPresenter.TOP_TILE_METRES)
-	result.set_shader_parameter("trail_map",trail.texture)
-	result.set_shader_parameter("trail_texels",float(GroundCoverTrail.TEXELS))
-	result.set_shader_parameter("trail_px_per_metre",GroundCoverTrail.PX_PER_METRE)
-	result.set_shader_parameter("trail_tile",Vector2(GroundCoverTrail.TILE_X,GroundCoverTrail.TILE_Z))
-	result.set_shader_parameter("stamp_ticks",GroundCoverTrail.STAMP_TICKS)
-	result.set_shader_parameter("time_wrap",float(GroundCoverTrail.TIME_WRAP))
-	result.set_shader_parameter("drift_seconds",float(style.drift_seconds))
+	result.set_shader_parameter("trail_cells",trail.cells)
+	result.set_shader_parameter("trail_table",trail.table)
+	result.set_shader_parameter("trail_tile",float(GroundCoverTrail.TILE))
+	result.set_shader_parameter("trail_tiles",float(GroundCoverTrail.TILES))
+	result.set_shader_parameter("trail_wrap_bias",float(GroundCoverTrail.WRAP_BIAS))
+	result.set_shader_parameter("trail_rest",float(GroundCoverTrailCells.REST))
+	result.set_shader_parameter("trail_units",GroundCoverTrailCells.UNITS_PER_METRE)
+	result.set_shader_parameter("trail_pressed",float(GroundCoverTrailCells.Grain.PACKED<<GroundCoverTrailCells.GRAIN_SHIFT))
+	result.set_shader_parameter("trail_states",float(GroundCoverTrailCells.STATES))
 	var key := CardinalFacing.screen_to_world(KEY_SCREEN)+Vector3.UP*KEY_UP
 	result.set_shader_parameter("key_dir",key.normalized())
 	GroundCover.set_actor_parameters(result)

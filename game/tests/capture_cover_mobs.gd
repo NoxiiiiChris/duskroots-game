@@ -13,7 +13,11 @@ extends SceneTree
 ## COVER_PAVING=1 lays a paved disc (GroundCoverProps.PAVED_GROUP, a ruin's
 ## plaza) across the middle of the walk: no cover grows on it and the trails
 ## break on it.
-## Usage: COVER_BIOME=snow [COVER_KINDS=slime] [COVER_PAVING=1] Godot --path game --script res://tests/capture_cover_mobs.gd
+## COVER_SHIFT=<right>,<down> hops the stand that many metres along the
+## screen first (clear ground beside a tree in the way of the walk).
+## The trail's counts (GroundCoverTrail.stats: its ticks, the tiles written
+## to the renderer and their time) are printed at the end.
+## Usage: COVER_BIOME=snow [COVER_KINDS=slime] [COVER_PAVING=1] [COVER_SHIFT=-5,0] Godot --path game --script res://tests/capture_cover_mobs.gd
 ## Writes artifacts/cover-mobs/<biome>_<stand|walked>.png.
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
@@ -94,6 +98,11 @@ func run() -> void:
 	if not await _stand_in(biome):
 		quit(1)
 		return
+	var shift := OS.get_environment("COVER_SHIFT").split(",")
+	if shift.size()==2:
+		var aside: Vector3 = CardinalFacing.screen_to_world(Vector2.RIGHT)*float(shift[0])+CardinalFacing.screen_to_world(Vector2.DOWN)*float(shift[1])
+		_stage("stand shifted by %s m along the screen" % str(shift))
+		await _travel(_ground(app.player.global_position+aside))
 	app.session.time_frozen = true
 	app.session.world.state.minute = NOON
 	app.player.controls_enabled = false
@@ -142,6 +151,7 @@ func run() -> void:
 	# The trails stay in view: the camera keeps its spot.
 	_stage("walked shot")
 	await _shoot(prefix+"_walked.png")
+	print("trail: %s" % str(GroundCover.trail().stats))
 	quit(0)
 
 ## The player stands in `biome`'s climate: where the start put them, else on

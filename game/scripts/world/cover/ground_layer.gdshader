@@ -9,28 +9,43 @@ shader_type spatial;
 // natural snow, small hills, tracks that stay for a while and drift shut,
 // feet sink in). The mesh (GroundCoverLayer) lifts the ground by the
 // layer's depth (UV.x): a base plus fBm hills, tapering to nothing at its
-// edges. Prints come from the trail map (GroundCoverTrail): every texel
-// knows when it was pressed and how deep, so a print refills on its own
-// over drift_seconds. The surface shows the set's own ground texels (the
-// tops' screen-aligned grid) and is shaded in whole steps by its slope, so
-// hills and prints read as hand-shaded pixel art. It stands in front of
+// edges. Prints come from the trail's cells (GroundCoverTrail; user
+// 2026-11-01: every ground pixel a real cell): a cell is a texel of the
+// tops' screen-aligned grid and holds how far the layer stands over or
+// under its rest there, so a print, its rim and what slid are drawn in the
+// ground's own pixels, raised (user pick 2026-11-09): each texel shows the
+// cell the view meets there, so a rim stands up and a print is looked
+// into. The surface shows the set's own ground texels and is shaded in
+// whole steps by its slope, cell by cell inside a print, so hills and
+// prints read as hand-shaded pixel art. It stands in front of
 // feet and prop bases like real snow or sand: whatever lies below its
 // surface is hidden by the depth test.
 
 uniform sampler2D ground_tile : source_color, filter_nearest, repeat_enable;
 uniform float tile_metres = 8.0;
-uniform sampler2D trail_map : filter_nearest, repeat_enable;
-uniform float trail_texels = 512.0;
-uniform float trail_px_per_metre = 16.0;
-// Tile code factors (GroundCoverTrail.TILE_X, TILE_Z): a texel is a world
-// point's only while the code of its map tile matches.
-uniform vec2 trail_tile = vec2(31.0, 17.0);
-uniform float now_ticks = 0.0;
-uniform float stamp_ticks = 4.0;
-uniform float time_wrap = 65536.0;
-uniform float drift_seconds = 30.0;
-// A print's full depth (m), never below the ground.
-uniform float dent_metres = 0.16;
+// The trail's cells (GroundCoverTrail): tiles of trail_tile cells, a layer
+// a slot, trail_tiles x trail_tiles slots wrapping round the focus. The
+// table names the tile a slot holds: its wrap along u (r low, g high) and
+// along v (b, a), raised by trail_wrap_bias; a slot is a cell's only while
+// that matches. A cell: r its height (trail_rest untouched, trail_units a
+// metre), g its state (GroundCoverTrailCells: matter, grain above it).
+uniform sampler2DArray trail_cells : filter_nearest, repeat_disable;
+uniform sampler2D trail_table : filter_nearest, repeat_disable;
+uniform float trail_tile = 64.0;
+uniform float trail_tiles = 32.0;
+uniform float trail_wrap_bias = 32768.0;
+uniform float trail_rest = 128.0;
+uniform float trail_units = 128.0;
+// A state's grain from here on is pressed (GroundCoverTrailCells.Grain.PACKED
+// above the matter's two bits), within a state's STATES values.
+uniform float trail_pressed = 8.0;
+uniform float trail_states = 16.0;
+// The view is followed this many rows toward it (a rim that high hides
+// what lies behind it) and away from it (a print that deep is looked
+// into); a wall seen from the front is shaded by wall_shade.
+uniform int cell_rows_up = 3;
+uniform int cell_rows_down = 6;
+uniform float wall_shade = 0.78;
 uniform float view_yaw = 0.785398;
 // Stepped slope shading: a fixed key light (world, toward the light), the
 // thresholds relative to the flat layer's light (above each -> its step factor,
@@ -40,7 +55,7 @@ uniform vec3 light_thresholds = vec3(0.025, -0.025, -0.08);
 uniform vec4 light_steps = vec4(1.05, 1.0, 0.93, 0.86);
 // Defaults are snow's (its style overrides nothing); other layers override
 // them through their style's "layer_shader".
-// Fresh prints are tinted at the bottom (snow: a little bluer).
+// Pressed cells under the layer's rest are tinted (snow: a little bluer).
 uniform vec3 dent_tint : source_color = vec3(0.86, 0.9, 1.0);
 // The layer ends where it is thinner than this (m), frayed by noise.
 uniform float edge_metres = 0.035;
@@ -72,24 +87,32 @@ varying float capped;
 // actors lower it (the edge cues read the ground, W3).
 varying float ground_y;
 
-// The trail map texel under world texel w: remaining depth share (0..1).
-float print_at(vec2 w) {
-	vec4 t = texelFetch(trail_map, ivec2(mod(w, trail_texels)), 0);
-	float tile = mod(floor(w.x / trail_texels) * trail_tile.x + floor(w.y / trail_texels) * trail_tile.y, 256.0);
-	if (abs(t.a * 255.0 - tile) > 0.5) return 0.0;
-	float stamped = floor(t.r * 255.0 + 0.5) + floor(t.g * 255.0 + 0.5) * 256.0;
-	float age = mod(now_ticks - stamped, time_wrap) / stamp_ticks;
-	return t.b * clamp(1.0 - age / drift_seconds, 0.0, 1.0);
+// The layer of trail_cells that holds the cells of `tile`, -1 when the map
+// holds none of them.
+float trail_layer(vec2 tile) {
+	vec2 slot = mod(tile, trail_tiles);
+	vec4 tag = texelFetch(trail_table, ivec2(slot), 0);
+	vec2 held = floor(tag.rb * 255.0 + 0.5) + floor(tag.ga * 255.0 + 0.5) * 256.0;
+	vec2 wrap = floor(tile / trail_tiles) + trail_wrap_bias;
+	return all(equal(held, wrap)) ? slot.y * trail_tiles + slot.x : -1.0;
 }
 
-// Bilinear remaining print depth (m) at ground point p: soft bowls.
-float dent_at(vec2 p) {
-	vec2 w = p * trail_px_per_metre - 0.5;
-	vec2 i = floor(w);
-	vec2 f = w - i;
-	float a = mix(print_at(i), print_at(i + vec2(1.0, 0.0)), f.x);
-	float b = mix(print_at(i + vec2(0.0, 1.0)), print_at(i + vec2(1.0, 1.0)), f.x);
-	return mix(a, b, f.y) * dent_metres;
+// Cell c (a texel index of terrain_texel): x how far the layer stands over
+// its rest there (m, under it: negative), y its state.
+vec2 trail_cell(vec2 c) {
+	float layer = trail_layer(floor(c / trail_tile));
+	if (layer < 0.0) return vec2(0.0);
+	vec4 t = texelFetch(trail_cells, ivec3(ivec2(mod(c, trail_tile)), int(layer)), 0);
+	return vec2((floor(t.r * 255.0 + 0.5) - trail_rest) / trail_units, floor(t.g * 255.0 + 0.5));
+}
+
+// The slope the cells round c add to the layer's (world x, z per metre of
+// height): a cell is 1 / TERRAIN_TEXELS m wide along the screen and
+// 1 / (TERRAIN_TEXELS * TERRAIN_SQUASH) m deep toward the view.
+vec2 trail_slope(vec2 c) {
+	float across = (trail_cell(c + vec2(1.0, 0.0)).x - trail_cell(c - vec2(1.0, 0.0)).x) * 0.5 * TERRAIN_TEXELS;
+	float toward = (trail_cell(c + vec2(0.0, 1.0)).x - trail_cell(c - vec2(0.0, 1.0)).x) * 0.5 * TERRAIN_TEXELS * TERRAIN_SQUASH;
+	return (vec2(1.0, -1.0) * across + vec2(1.0, 1.0) * toward) * 0.70710678;
 }
 
 void vertex() {
@@ -98,43 +121,67 @@ void vertex() {
 	ground_y = world_pos.y - depth;
 	baked = COLOR.r;
 	slope = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
-	float dent = min(dent_at(world_pos.xz), depth);
-	capped = clamp(world_pos.y - dent - actor_cap(world_pos.xz, view_yaw), 0.0, max(depth - dent - cap_keep_metres, 0.0));
-	VERTEX.y -= dent + capped;
-	world_pos.y -= dent + capped;
+	capped = clamp(world_pos.y - actor_cap(world_pos.xz, view_yaw), 0.0, max(depth - cap_keep_metres, 0.0));
+	VERTEX.y -= capped;
+	world_pos.y -= capped;
 }
 
 void fragment() {
 	if (cutaway_discards(world_pos, FRAGCOORD.xy)) discard;
 	vec2 p = world_pos.xz;
-	float dent = dent_at(p);
-	float left = depth - dent - capped;
+	vec2 sp;
+	vec2 ground;
+	vec2 px = terrain_texel(p, sp, ground);
+	vec3 n = normalize(slope);
+	// The cell drawn at this texel: the one the view meets there. Only
+	// where the map holds cells within the view's reach (two table reads
+	// say so) is a cell read at all.
+	vec2 seen = px;
+	vec2 cell = vec2(0.0);
+	float wall = 0.0;
+	bool mapped = trail_layer(floor((px + vec2(0.0, float(cell_rows_up))) / trail_tile)) >= 0.0 || trail_layer(floor((px - vec2(0.0, float(cell_rows_down))) / trail_tile)) >= 0.0;
+	if (mapped) {
+		// A row toward the view the layer's own surface rises by this much
+		// of a row on screen (its slope along the view).
+		float rows = 1.0 + (n.x + n.z) / max(n.y, 0.2) * 0.70710678 / TERRAIN_SQUASH;
+		rows = clamp(rows, 0.25, 4.0);
+		for (int k = cell_rows_up; k >= -cell_rows_down; k--) {
+			vec2 c = px + vec2(0.0, float(k));
+			vec2 at = trail_cell(c);
+			// Rows the cell's top stands over this texel's place on screen
+			// (a cell is `rows` of them deep there): from 0 on it hides it,
+			// past its own depth with its wall.
+			float over = at.x * TERRAIN_TEXELS - (float(k) - 0.5) * rows;
+			if (over >= 0.0 || k == -cell_rows_down) {
+				seen = c;
+				cell = at;
+				wall = step(rows, over);
+				break;
+			}
+		}
+		vec2 lean = trail_slope(seen);
+		n = normalize(vec3(n.x - lean.x, n.y, n.z - lean.y));
+	}
+	// A hollow round a sinking actor takes the layer no lower than
+	// cap_keep_metres over a print's own floor (its floor never shows the
+	// ground where the layer is deep).
+	float left = depth + cell.x - min(capped, max(depth + cell.x - cap_keep_metres, 0.0));
 	float fray = terrain_value_noise(p / edge_fray_metres) * edge_fray;
 	if (left < edge_metres + fray) discard;
-	// Slope of the layer's hills plus the print's own slope.
-	vec3 n = normalize(slope);
-	// The print's slope only inside a print (four more taps).
-	if (dent > 0.0) {
-		float e = 1.0 / trail_px_per_metre;
-		float gx = (dent_at(p + vec2(e, 0.0)) - dent_at(p - vec2(e, 0.0))) / (2.0 * e);
-		float gz = (dent_at(p + vec2(0.0, e)) - dent_at(p - vec2(0.0, e))) / (2.0 * e);
-		n = normalize(vec3(n.x + gx, n.y, n.z + gz));
-	}
 	vec3 key = normalize(key_dir);
 	float light = dot(n, key) - key.y;
 	float step_shade = light > light_thresholds.x ? light_steps.x : (light > light_thresholds.y ? light_steps.y : (light > light_thresholds.z ? light_steps.z : light_steps.w));
-	vec2 sp;
-	vec2 ground;
-	terrain_texel(p, sp, ground);
+	step_shade = mix(step_shade, wall_shade, wall);
 	if (crack_cut && ash_crack(ground, 0.0) < crack_width_metres * crack_cut_widths) discard;
-	vec3 colour = texture(ground_tile, fract(sp / tile_metres)).rgb;
+	// The seen cell's own ground texel.
+	vec3 colour = texture(ground_tile, fract((seen + 0.5) / TERRAIN_TEXELS / tile_metres)).rgb;
 	colour = mix(colour, vec3(dot(colour, LUMA)), grey);
-	float fresh = clamp(dent / dent_metres * 2.0, 0.0, 1.0);
+	float pressed = cell.x < 0.0 && mod(cell.y, trail_states) >= trail_pressed ? 1.0 : 0.0;
 	// The layer drawn in front of an actor's feet (bias below) lies against
 	// its body, in the light: no contact shadow on it.
 	float bias = actor_depth_bias(world_pos, view_yaw);
 	float shade = bias > 0.0 ? 1.0 : actor_shade(p, view_yaw);
-	ALBEDO = colour * tint * terrain_macro(ground) * step_shade * baked * shade * mix(vec3(1.0), dent_tint, step(0.5, fresh));
+	ALBEDO = colour * tint * terrain_macro(ground) * step_shade * baked * shade * mix(vec3(1.0), dent_tint, pressed);
 	// The foot shadow and height tint of the ground under the layer (W3).
 	ALBEDO *= edge_cue_foot_shadow(ground, ground_y, FRAGCOORD.xy) * edge_cue_tint(ground_y, CAMERA_POSITION_WORLD.y);
 	if (debug_flat) {

@@ -6,8 +6,12 @@ extends RefCounted
 ## in px (GroundCoverAtlas, "tones" overrides its nest tones), free ground,
 ## particle tones per GroundCoverField.PARTICLES kind and shader overrides
 ## (ground_cover.gdshader). A layer (GroundCoverLayer) has its depth, hills,
-## print refill ("drift_seconds") and depth ("print_depth") and its own
-## shader overrides ("layer_shader", ground_layer.gdshader). A "meadow" lays
+## the matter its prints are pressed into ("matter",
+## GroundCoverTrailCells.Matter), a print's full depth ("dent_metres",
+## GroundCoverTrail.DENT_METRES without) and a step's share of it
+## ("print_depth"), the time such a print takes to close again
+## ("drift_seconds") and its own shader
+## overrides ("layer_shader", ground_layer.gdshader). A "meadow" lays
 ## zones of short, middling and high cover, a "transition" thins and lowers
 ## it toward edges, rocks, water and bare ground (GroundCoverZones), and
 ## "spots" are the kinds a moss or trampled spot grows (TerrainBare.SPOTS,
@@ -57,15 +61,15 @@ const STYLES := {
 	# hills (look C: up to ~0.4 m, ~2 m across, fBm), prints that drift shut
 	# in 30 s, snow dust while walking and a burst thrown aside on landing;
 	# particles start above the layer's surface.
-	"snow":{"layer":true,"base_metres":0.14,"hill_metres":0.38,"hill_scale":2.2,"drift_seconds":30.0,"print_depth":0.9,
+	"snow":{"layer":true,"matter":GroundCoverTrailCells.Matter.SNOW,"base_metres":0.14,"hill_metres":0.38,"hill_scale":2.2,"drift_seconds":30.0,"print_depth":0.9,
 		"bits":["f6f9fe","e2eaf8"],"burst":["cbd8ee","a9bbdd"],"particle_lift":0.45,"layer_shader":{}},
 	# Desert (user 2026-09-29, look A): a thin sand layer (~5 cm, low waves
 	# up to ~12 cm over 4 m) the feet sink into a little, shallow prints
 	# shaded by their slope that drift shut in 30 s, sparse dry straw tufts
 	# in loose groups, sand grains kicked up while walking and a burst on
 	# landing.
-	"desert":{"layer":true,"base_metres":0.05,"hill_metres":0.12,"hill_scale":4.0,"drift_seconds":30.0,"print_depth":0.9,
-		"layer_shader":{"dent_metres":0.03,"edge_metres":0.01,"edge_fray":0.005,"dent_tint":Vector3(0.9,0.84,0.78)},
+	"desert":{"layer":true,"matter":GroundCoverTrailCells.Matter.SAND,"base_metres":0.05,"hill_metres":0.12,"hill_scale":4.0,"drift_seconds":30.0,"print_depth":0.9,"dent_metres":0.03,
+		"layer_shader":{"edge_metres":0.01,"edge_fray":0.005,"dent_tint":Vector3(0.9,0.84,0.78)},
 		"cell":Vector2i(18,16),"spacing":0.33,"tall_share":0.3,"clearing":0.6,"density":0.3,
 		"short":{"painter":"tuft","px":[3,4,5,6,7,8]},"tall":{"painter":"tuft","px":[9,10,11,12,14]},
 		# Heights and zones (user pick 2026-10-24).
@@ -93,8 +97,8 @@ const STYLES := {
 	# and scree patches, charred scrub in loose patches, every fifth piece
 	# glowing at its rim or tips; ash grains and rising sparks while
 	# walking, an ash cloud on landing.
-	"ash":{"tile":"stone","layer":true,"base_metres":0.04,"hill_metres":0.07,"hill_scale":3.0,"drift_seconds":30.0,"print_depth":0.9,"lava_clear_metres":1.0,
-		"layer_shader":{"dent_metres":0.03,"edge_metres":0.01,"edge_fray":0.008,"dent_tint":Vector3(0.55,0.55,0.6),
+	"ash":{"tile":"stone","layer":true,"matter":GroundCoverTrailCells.Matter.ASH,"base_metres":0.04,"hill_metres":0.07,"hill_scale":3.0,"drift_seconds":30.0,"print_depth":0.9,"dent_metres":0.03,"lava_clear_metres":1.0,
+		"layer_shader":{"edge_metres":0.01,"edge_fray":0.008,"dent_tint":Vector3(0.55,0.55,0.6),
 			"light_steps":Vector4(1.3,1.0,0.72,0.5),"tint":Vector3(0.5,0.48,0.54),"grey":1.0,"crack_cut":true},
 		"cell":Vector2i(18,16),"spacing":0.33,"tall_share":0.2,"density":0.7,"stray":0.1,
 		"short":{"painter":"slag","stiff":true,"px":[3,4,5,6],"on_tones":["5f5d69"],"patch":[4.0,0.7],

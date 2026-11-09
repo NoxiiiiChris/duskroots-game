@@ -139,10 +139,24 @@ func configure(owner_world: GeneratedWorld) -> void:
 	world.structures_changed.connect(_on_structures_changed)
 	GroundCover.tuft_materials()
 	GroundCover.layer_materials()
+	# A layer's prints close in its style's time (a full step's print).
+	for texture_set: String in GroundCover.STYLES:
+		if not GroundCover.has_layer(texture_set): continue
+		var style := GroundCover.style_of(texture_set)
+		GroundCover.trail().close_in(_matter(style),float(style.drift_seconds),float(style.print_depth)*_dent_metres(style))
 	_trail.resize(MAX_TRAIL)
 	_trail.fill(Vector4.ZERO)
 	_scars.resize(MAX_SCARS)
 	_scars.fill(Vector4.ZERO)
+
+func _enter_tree() -> void:
+	# Another world, or the overworld back from a cave: the one trail of
+	# every world starts without the prints of the space left behind.
+	GroundCover.trail().reset()
+
+func _exit_tree() -> void:
+	# The trail's tick on a worker is waited for before the world goes.
+	GroundCover.trail().settle()
 
 func _process(delta: float) -> void:
 	if world==null: return
@@ -207,7 +221,7 @@ func _process(delta: float) -> void:
 		var here := Vector2(feet.x,feet.z)
 		# Stamps scale with the push, so a small creature's trail stays closed.
 		var ratio := push/PUSH_METRES
-		if covered and GroundCover.has_layer(sets[1]): _press(actor,id,sets[1],ratio,now,in_air,falling)
+		if covered and GroundCover.has_layer(sets[1]): _press(actor,id,sets[1],ratio,in_air,falling)
 		else:
 			# A fall only counts while it ends in a layer.
 			_airborne.erase(id)
@@ -223,8 +237,7 @@ func _process(delta: float) -> void:
 	for per_actor: Dictionary in [_last_stamp,_last_print,_airborne,_print_side,_lifts]:
 		for id: int in per_actor.keys():
 			if not seen.has(id): per_actor.erase(id)
-	GroundCover.trail().flush(now,GroundCover.slowest_drift())
-	var ticks := GroundCoverTrail.now_ticks(now)
+	GroundCover.trail().flush(focus.x,focus.z)
 	var trail := PackedVector4Array(_trail)
 	var used := mini(actors.size(),MAX_ACTORS)
 	for caster: Node3D in _shadow_casters(focus,MAX_ACTORS-used):
@@ -242,7 +255,12 @@ func _process(delta: float) -> void:
 			material.set_shader_parameter("actor_depth_radius",radii)
 			material.set_shader_parameter("actor_depth_width",widths)
 	for material: ShaderMaterial in layers: material.set_shader_parameter("actor_sink",sinks)
-	for material: ShaderMaterial in layers: material.set_shader_parameter("now_ticks",ticks)
+	# The trail's tiles are written to two sets in turn: the layers draw
+	# from the one that holds them now.
+	var prints := GroundCover.trail()
+	for material: ShaderMaterial in layers:
+		material.set_shader_parameter("trail_cells",prints.cells)
+		material.set_shader_parameter("trail_table",prints.table)
 	var scars := PackedVector4Array(_scars)
 	for material: ShaderMaterial in tufts:
 		material.set_shader_parameter("trail",trail)
@@ -413,7 +431,7 @@ func footfall(at: Vector3, radius: float, heading: Vector2, burst: bool) -> void
 	if GroundCover.has_tufts(covered): _flatten(at,radius,now)
 	if not GroundCover.has_layer(covered): return
 	var style := GroundCover.style_of(covered)
-	GroundCover.trail().stamp(at.x,at.z,radius*FOOT_ACROSS,radius*FOOT_ALONG,heading,float(style.print_depth),now,float(style.drift_seconds))
+	GroundCover.trail().stamp(at.x,at.z,radius*FOOT_ACROSS,radius*FOOT_ALONG,heading,float(style.print_depth)*_dent_metres(style),_matter(style))
 	if burst and style.has("burst"): _burst(at,covered)
 
 ## The standing cover within `radius` m of `at` lies flat from `now` (s) for
@@ -442,22 +460,23 @@ func scar(at: Vector3, radius: float) -> void:
 		_next_scar = (_next_scar+1)%MAX_SCARS
 	if not GroundCover.has_layer(covered): return
 	var style := GroundCover.style_of(covered)
-	GroundCover.trail().stamp(at.x,at.z,radius,radius,Vector2.ZERO,float(style.print_depth),now,float(style.drift_seconds))
+	GroundCover.trail().stamp(at.x,at.z,radius,radius,Vector2.ZERO,float(style.print_depth)*_dent_metres(style),_matter(style))
 	if style.has("burst"): _burst(at,covered)
 
 ## Presses an actor's prints into a layer set (see PRINT_*) and, when it
 ## lands hard, a crater and a burst.
-func _press(actor: Node3D, id: int, texture_set: String, ratio: float, now: float, in_air: bool, falling: float) -> void:
+func _press(actor: Node3D, id: int, texture_set: String, ratio: float, in_air: bool, falling: float) -> void:
 	var style := GroundCover.style_of(texture_set)
 	var trail := GroundCover.trail()
-	var drift := float(style.drift_seconds)
+	var dent := _dent_metres(style)
+	var matter := _matter(style)
 	var feet := actor.global_position
 	var here := Vector2(feet.x,feet.z)
 	if in_air:
 		_airborne[id] = maxf(float(_airborne.get(id,0.0)),falling)
 		return
 	if float(_airborne.get(id,0.0))>LAND_SPEED:
-		trail.stamp(feet.x,feet.z,LAND_RADIUS*ratio,LAND_RADIUS*ratio,Vector2.ZERO,1.0,now,drift)
+		trail.stamp(feet.x,feet.z,LAND_RADIUS*ratio,LAND_RADIUS*ratio,Vector2.ZERO,dent,matter)
 		_burst(feet,texture_set)
 		_last_print[id] = here
 	_airborne.erase(id)
@@ -470,8 +489,16 @@ func _press(actor: Node3D, id: int, texture_set: String, ratio: float, now: floa
 	var side := 1.0 if int(_print_side.get(id,0))==0 else -1.0
 	_print_side[id] = 1-int(_print_side.get(id,0))
 	var aside := Vector2(-step.y,step.x).normalized()*PRINT_OFFSET*ratio*side
-	trail.stamp(feet.x+aside.x,feet.z+aside.y,PRINT_ACROSS*ratio,PRINT_ALONG*ratio,step,float(style.print_depth),now,drift)
+	trail.stamp(feet.x+aside.x,feet.z+aside.y,PRINT_ACROSS*ratio,PRINT_ALONG*ratio,step,float(style.print_depth)*dent,matter)
 	_last_print[id] = here
+
+## A print's full depth in a layered style's layer (m), and the matter its
+## layer is made of (GroundCoverTrailCells.Matter).
+static func _dent_metres(style: Dictionary) -> float:
+	return float(style.get("dent_metres",GroundCoverTrail.DENT_METRES))
+
+static func _matter(style: Dictionary) -> int:
+	return int(style.get("matter",GroundCoverTrailCells.Matter.NONE))
 
 ## An actor's body height: its collision capsule's (every actor stands in
 ## one), 0 without.
