@@ -855,7 +855,7 @@ func _totals(world: GeneratedWorld) -> void:
 	# A covered window or a locked screen draws nothing and the numbers look good
 	# (2026-11-01: 144.9 fps with no frame drawn).
 	_void = DisplayServer.get_name()!="headless" and not _flag("no-3d") and _drawn[count-1]-_drawn[0]<count/2
-	if _void: print("PLAY CHECK FAILED, the reading is void: %d frames drawn in %d rows" % [_drawn[count-1]-_drawn[0],count])
+	if _void: print("PLAY CHECK FAILED, the reading is void: %d frames drawn in %d rows (the window now: mode %d, focused %s, can draw %s)" % [_drawn[count-1]-_drawn[0],count,root.mode,str(root.has_focus()),str(DisplayServer.window_can_draw())])
 	print("PLAY fps: mean %.1f, 1 %% low %.1f, 0.1 %% low %.1f, minimum %.1f" % [1000.0*count/maxf(_at_ms[count-1],0.001),_low_fps(frames,LOW_SHARE),_low_fps(frames,LOWEST_SHARE),1000.0/maxf(_at(frames,1.0),0.001)])
 	print("PLAY frame ms: median %.2f, p95 %.2f, p99 %.2f, p99.9 %.2f, max %.1f; over %.2f ms %d (%.2f %%), over %.2f ms %d (%.2f %%)" % [_at(frames,0.5),_at(frames,0.95),_at(frames,0.99),_at(frames,0.999),_at(frames,1.0),
 		REFRESH_MS,_over(frames,REFRESH_MS),_percent(_over(frames,REFRESH_MS),count),TWO_REFRESHES_MS,_over(frames,TWO_REFRESHES_MS),_percent(_over(frames,TWO_REFRESHES_MS),count)])

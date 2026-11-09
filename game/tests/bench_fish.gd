@@ -471,12 +471,12 @@ func _path_ab(spawner: FishSpawner) -> bool:
 	for pair in range(PATH_PAIRS):
 		for data: bool in ([true,false] if pair%2==0 else [false,true]):
 			var block: Dictionary = await _path_block(spawner,planned,waiting,data)
+			# A covered window or a locked screen draws nothing: its frames say nothing.
+			if DisplayServer.get_name()!="headless" and int(block.drawn)<SPLIT_FRAMES/2:
+				print("BENCH FISH PATH: CHECK FAILED, a block drew too few frames, %d of %d (the window now: mode %d, focused %s, can draw %s; covered, minimized, on another space or the screen locked)" % [int(block.drawn),SPLIT_FRAMES,root.mode,str(root.has_focus()),str(DisplayServer.window_can_draw())])
+				return false
 			(blocks[data] as Array).append(block)
 			print("BENCH FISH PATH: pair %d %s: %d fish, swimming %.3f, still %.3f, gone %.3f ms a frame; by hand mind %.3f, body %.3f ms a tick (%.1f fish ticks a tick); yardstick %.3f" % [pair+1,"data" if data else "node",int(block.fish),block.swimming,block.still,block.gone,block.mind,block.swim,block.ticks,block.yard])
-	# A covered window or a locked screen draws nothing: its frames say nothing.
-	if DisplayServer.get_name()!="headless" and (blocks[true]+blocks[false]).any(func(block: Dictionary) -> bool: return int(block.drawn)<SPLIT_FRAMES/2):
-		print("BENCH FISH PATH: CHECK FAILED, a block drew too few frames (a covered window or a locked screen)")
-		return false
 	# All frozen (nothing ticked): no reading, not a gain.
 	if (blocks[true]+blocks[false]).any(func(block: Dictionary) -> bool: return float(block.ticks)<=0.0):
 		print("BENCH FISH PATH: CHECK FAILED, a block ran no fish tick")
