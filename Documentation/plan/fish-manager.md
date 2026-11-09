@@ -442,6 +442,52 @@ Open: the windowed reading, the captures
 on both paths and the user's play test (all need the user's release), then
 the node path's deletion.
 
+## Package 7 state and how to go on (2026-11-09)
+
+The user ended the measuring on the MacBook Air (2026-11-09): from
+2026-11-11 the work goes on at a stronger machine. Open, in order: the
+windowed A/B, a capture on both paths, the user's play test and acceptance
+(asked 2026-11-09: not played yet), the node path's deletion (usage check
+first; the table statics of `Fish` stay, `root_of`, `kinds`, `traits_of`,
+`band_of` and `look_profile`: the bodies, the spawner, the habitat and the
+stage read them), then the render probe (`performance.md` §10, the hitches of
+play, point 1).
+
+Two windows on the MacBook Air were void; nothing of them is a reading.
+2026-11-01: no frame was drawn from the start (the frame time stood at 6.9
+ms, the engine's sleep while no window can draw; `measure_play` read its
+window minimized; the machine was in use). 2026-11-09: four blocks drew, then
+none (at that moment a peer session's message started a turn in the Claude
+app and an input was read at the machine; which of the two took the window
+out of sight is not known). Since then a reading that draws too few frames
+fails by itself: `bench_fish --path-ab` ends at the first such block,
+`measure_play` ends with a failure, and both name the window's mode, its
+focus and whether it can draw (`61972a388`, `0a727c7bf`). For the next
+window: nobody at the machine, the Claude app not in a full screen space,
+and no message to peer sessions that invites an answer (an answer starts a
+turn here).
+
+The window's runs, each with the display awake, no input and no other Godot:
+
+- The A/B: `<release template> --path game --script
+  res://tests/bench_fish.gd -- --seed=7545589205182893680 --at=-56,72
+  --path-ab` (headless the same behind `--headless --fixed-fps 30`). It
+  compares inside one process, so a new machine needs no reading of the old
+  one.
+- The captures: `Godot --path game --script
+  res://tests/capture_fish_depth.gd -- --seed=1`, once so and once with
+  `--fish-nodes`; `artifacts/fish-depth/look_day.png` and `look_night.png` of
+  the two runs are compared pixel by pixel (the second run overwrites the
+  first: copy them away between the two).
+- The render probe: `DUSK_FRAME_PROBE=0.001` and a probe release template as
+  `DUSK_GODOT_RELEASE`, then `tools/perf/play/run_play.sh
+  render_<date>_probe_walk_<n> release --seed=7545589205182893680
+  --start=-56,72 --seconds=60` twice and once `--seconds=40 --stand`. The
+  probe is not in the repository (a throwaway diagnostic by decision): its
+  tools (`frame_probe.py on|off` and its readers) and the probe build are on
+  the MacBook Air only, under `~/godot-build/` (`readings/tools/`), and are
+  carried over before it can run elsewhere.
+
 ## Open
 
 - Settled 2026-10-29: a glowing fish's glow and halo were white

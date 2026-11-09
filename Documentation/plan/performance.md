@@ -1973,4 +1973,10 @@ scripts + flush + render + idle of row i+1, rows from 8 s on (`at_ms` >=
    (one process, release, headless, lake world, 120 fish; two runs of six
    pairs, data over node, medians): mind and body per fish tick 0.87 and
    0.92, the frame with them still 0.79 and 0.85, swimming 0.82 and 0.99 (the
-   pairs spread 0.76 to 1.37). The windowed reading is still owed.
+   pairs spread 0.76 to 1.37). The windowed reading is still owed, and so
+   is the render probe's reading with every frame printed (point 1): two
+   windows on the MacBook Air (2026-11-01, 2026-11-09) drew no frames and
+   were void (fish-manager.md, "Package 7 state and how to go on"; a
+   reading that draws too few frames now fails by itself). From 2026-11-11
+   the work goes on at a stronger machine (user 2026-11-09): readings of the
+   two machines do not compare.
