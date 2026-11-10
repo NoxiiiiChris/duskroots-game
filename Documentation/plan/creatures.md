@@ -102,7 +102,7 @@ twelve new creatures for water, sun, moon and the biomes without an animal of th
 Felsunke, Furchenassel, Ruinenkrebs, Schlickschnapper, Knollenkeiler, Regenstelzer, Schlackwühler, Glasstachler,
 Dämmermaki and Rankenschlund. All except the rooted Rankenschlund are catchable; caught hostile creatures become
 normal companions; of the Firnhauer only the calf is catchable, grows up and is planned as a mount. Of the twelve only
-the Firnhauer is built (pilot, `feature/firnhauer-pilot`, 2026-11): adult, juvenile and calf with every clip, their
+the Firnhauer is built (pilot, in `main` since 2026-11-10): adult, juvenile and calf with every clip, their
 effects and their light, in the game on a test stage alone (`--stage=firnhauer --play`; no mind, herd, drops or spawn
 before A7); looks, distance rules, Codex mockups and the open points are in
 [domains/entities/new-creatures-brief.md](../domains/entities/new-creatures-brief.md).
