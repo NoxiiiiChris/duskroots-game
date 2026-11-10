@@ -3,7 +3,7 @@ extends Node
 ## The Firnhauer's test stage (user 2026-10-31: the technique and a test stage first; nothing spawns in the world yet):
 ## the generator makes the snow biome everywhere, a round place is kept free of props, and a mother and her calf walk
 ## their gaits and play their clips on it round and round (FirnhauerTour), the player beside them. Never part of a
-## saved world. Opened by `--stage=firnhauer --play`, or by a script that sets `app.developer_stage =
+## saved world. The juvenile walks beside them. Opened by `--stage=firnhauer --play`, or by a script that sets `app.developer_stage =
 ## FirnhauerStage.ID` before `app.open_world(null)`.
 ## F9: next step. F10: they look an octant on. F11: the effects on stone or on snow.
 
@@ -13,13 +13,15 @@ const BIOME := "snow"
 const HALF_M := 40.0
 ## Their place, near this far screen-up of the stage's centre (m), kept free of props: the nearest cell whose
 ## FLAT_CELLS cells every way are on one level (TerrainSpots; a figure this large behind a 0.25 m step loses its legs),
-## searched within FLAT_RINGS cells. The calf stands this far from its mother.
+## searched within FLAT_RINGS cells. The calf and the juvenile stand this far either side of the mother, on smaller rounds.
 const SPOT_UP_M := 8.0
 const FLAT_CELLS := 3
 const FLAT_RINGS := 16
 const CLEARING_M := 16.0
 const CALF_APART_M := 5.0
 const CALF_ROUND_M := 4.0
+const JUVENILE_APART_M := -5.5
+const JUVENILE_ROUND_M := 5.0
 const NEXT_KEY := KEY_F9
 const TURN_KEY := KEY_F10
 const GROUND_KEY := KEY_F11
@@ -31,6 +33,7 @@ static var biome := BIOME
 var app: Node
 var mother: FirnhauerActor
 var calf: FirnhauerActor
+var juvenile: FirnhauerActor
 var tours: Array[FirnhauerTour] = []
 var _pending := false
 var _label: Label
@@ -83,16 +86,21 @@ func _on_loaded(kind: String) -> void:
 		push_warning("FirnhauerStage: the library of %s failed to load" % kind)
 		return
 	var centre := spot(app)
-	var adult := kind=="firnhauer"
-	var at := centre if adult else centre+CardinalFacing.screen_to_world(Vector2(CALF_APART_M,0.0))
+	var apart: float = {"firnhauer":0.0,"firnhauer_juvenile":JUVENILE_APART_M,"firnhauer_calf":CALF_APART_M}[kind]
+	var at := centre+CardinalFacing.screen_to_world(Vector2(apart,0.0))
 	var actor := FirnhauerActor.spawn(app,kind,at)
 	if actor==null:
 		push_warning("FirnhauerStage: no %s to show" % kind)
 		return
-	if adult: mother = actor
-	else: calf = actor
 	var tour := FirnhauerTour.new(actor,at)
-	if not adult: tour.round_radius_m = CALF_ROUND_M
+	match kind:
+		"firnhauer": mother = actor
+		"firnhauer_juvenile":
+			juvenile = actor
+			tour.round_radius_m = JUVENILE_ROUND_M
+		_:
+			calf = actor
+			tour.round_radius_m = CALF_ROUND_M
 	tours.append(tour)
 
 func _unhandled_key_input(event: InputEvent) -> void:

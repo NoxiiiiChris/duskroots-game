@@ -5,9 +5,9 @@ extends SceneTree
 ## coded page and palette, once from the same pixels decoded on the CPU into a page of colours. Prints the differing
 ## pixels of each cell and exits 1 on any, or on a cell that drew nothing (two empty pictures are equal too). `--out=<png>`
 ## saves the last cell's coded picture. Windowed, with the coord lock `measuring`.
-## Usage: Godot --path game --script res://tests/capture_firnhauer_pages.gd
+## Usage: Godot --path game --script res://tests/capture_firnhauer_pages.gd [-- --kind=firnhauer_juvenile] [--out=<png>]
 
-const ROOT := "res://assets/runtime/creatures/firnhauer/v1/"
+const KIND := "firnhauer"
 const TABLES: Array[String] = ["sheets.json","sheets_group_fight.json","sheets_set_stone.json"]
 const CELLS_A_TABLE := 12
 ## The largest canvas of the export's cells, its effects' (library.json fx.canvas_size), drawn one texel a pixel.
@@ -26,6 +26,10 @@ func _initialize() -> void:
 
 func run() -> void:
 	_rng.seed = SEED_VALUE
+	var kind := KIND
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--kind="): kind = argument.trim_prefix("--kind=")
+	var root_path := str(FirnhauerActor.KINDS[kind])
 	# A background window stops drawing on macOS: keep this one on top.
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
 	_stage()
@@ -34,14 +38,14 @@ func run() -> void:
 	var empty := 0
 	var last: Image = null
 	for file: String in TABLES:
-		var sheet: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ROOT+file))
+		var sheet: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(root_path+file))
 		var palettes := CreatureSheets.palettes(sheet)
 		var lit := CreatureSheets.lit_pages(sheet)
 		var cells: Array = _cells(sheet.cells)
 		for index in range(CELLS_A_TABLE):
 			var cell: Array = cells[_rng.randi_range(0,cells.size()-1)]
 			var page_index := int(cell[0])
-			var path: String = ROOT+str(sheet.pages[page_index].file)
+			var path: String = root_path+str(sheet.pages[page_index].file)
 			var page := load(path) as Texture2D
 			if index==0: print("%s: %s, imported as image format %d" % [file,path.get_file(),page.get_image().get_format()])
 			var raw := Image.load_from_file(ProjectSettings.globalize_path(path))
@@ -59,7 +63,7 @@ func run() -> void:
 			print("  %s page %d cell %s: %d opaque, %d pixels differ" % [file,page_index,str(region),seen,count])
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--out=") and last!=null: last.save_png(argument.trim_prefix("--out="))
-	print("FIRNHAUER PAGES: %d cells, %d drew nothing, %d pixels differ" % [drawn,empty,differing])
+	print("FIRNHAUER PAGES of %s: %d cells, %d drew nothing, %d pixels differ" % [kind,drawn,empty,differing])
 	quit(1 if differing>0 or empty>0 else 0)
 
 ## Every cell of a table's nested cells, the empty ones left out.

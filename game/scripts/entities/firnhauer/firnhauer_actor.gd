@@ -1,13 +1,14 @@
 class_name FirnhauerActor
 extends Creature
-## A Firnhauer or its calf in the world, without a mind yet (user 2026-10-31: the technique and a test stage; the herd,
+## A Firnhauer, its juvenile or its calf in the world, without a mind yet (user 2026-10-31: the technique and a test stage; the herd,
 ## its drops and its spawn come with phase A7): its body stands through ActorContact, walks by its gaits (GaitWalker,
 ## led by whoever leads it), each foot lands by itself (ActorFeet, Footfalls), and it plays a clip it is told to while
 ## it rests. Its load units are asked for when a clip wants them and owned until it lets go (let_go_of_unit).
 ## Spawned through `spawn`, its base unit loaded before (`when_loaded`). Fails closed: a library it cannot show leaves
 ## it inert.
 
-const KINDS := {"firnhauer":"res://assets/runtime/creatures/firnhauer/v1/","firnhauer_calf":"res://assets/runtime/creatures/firnhauer_calf/v1/"}
+const KINDS := {"firnhauer":"res://assets/runtime/creatures/firnhauer/v1/","firnhauer_juvenile":"res://assets/runtime/creatures/firnhauer_juvenile/v1/",
+	"firnhauer_calf":"res://assets/runtime/creatures/firnhauer_calf/v1/"}
 ## The role it owns its base and its units under (CreatureLibraries).
 const BASE_ROLE := "firnhauer"
 const UNIT_ROLE := "firnhauer:"

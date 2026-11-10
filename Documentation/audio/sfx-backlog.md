@@ -23,6 +23,8 @@ Also on 2026-10-23 (ults, the Dragon-Storm on `feature/spells-ults`: the impact'
 
 Also on 2026-10-10 (caves: finds, light islands, cave mobs: two rows listed, nothing generated; the user generates all cave sounds in one pass at the end of the cave work).
 
+Also on 2026-11-09 (the Firnhauer pilot on `feature/firnhauer-pilot`: adult, juvenile and calf on their test stage, nothing spawns in the world; one row listed as the user decided at the clips, nothing generated; today each foot plays the ground's own step sound through `Footfalls`, every clip is silent).
+
 ## 1. Waiting for their feature
 
 | Feature / phase | Sounds | Status | Notes |
@@ -70,6 +72,7 @@ Also on 2026-10-10 (caves: finds, light islands, cave mobs: two rows listed, not
 | More music from the user | playlist per context (menu, day, night, biome, caves) | todo | `MusicDirector.PHASE_THEMES` becomes lists; music is the user's own |
 | Animals exhausted (UI polish, 2026-10-15) | Moosling: a tired, breathy whimper as it sinks into exhaustion at 0 health; Fadenfuchs: short panting with a thin whine | new | User 2026-10-15: into the backlog, generated with a later audio package. Wire where `EnduringVitals.take` leaves the Entity exhausted (the animal's `take_hit`, through its `CreatureVoice`); recovering needs no sound of its own (not asked yet) |
 | A4.95 loading screen | a soft tone when a phase mark lights up teal; with it the open loading sounds of A4.95 (page turns, the planet flight, the ring) | new | User 2026-10-15: asked together with the A4.95 sounds; UI bus, warm style. Since 2026-10-24 the marks are the ring's notches: wire in `MedallionOrbit.advance` where the shown progress passes a border of `_borders` |
+| Firnhauer: adult, juvenile, calf (pilot, test stage 2026-11-01; herd and spawn with A7) | its own heavy footfall over the ground's step sound, the trumpet, the alarm call with its stamp, the calf's squeak call, grazing and chewing, the snow shower's blow, the scoop's shove and fling (clear_patch), the stomp's thud with the shockwave's crack, the ice spikes breaking out one by one, the frost breath's hiss, the charge's rumble, a tusk's impact, hurt, death (its fall), the exhausted groan, the thump of lying down, a quiet shimmer of the crystals, the trunk helicopter's whoosh | new | User at the clips (character.json `decisions.sounds`): into the backlog, nothing generated. The clips bring their moments (library.json `events`: `sound_ms`, `stamp_ms`, `impact_ms`, `breath_ms`, `shove_ms`, `fling_ms`, `down_ms`, `touch_ms`); wire in `FirnhauerActor` where a told clip passes one. Asked when they are generated: the voice's character (an own accent, §4.10) and whether the juvenile's voice lies between the calf's and the adult's |
 
 ## 2. Technical follow-ups
 

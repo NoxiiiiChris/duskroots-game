@@ -1105,6 +1105,48 @@ single frames, a kind whose pages are not released stays away. After packing eve
 its strip (`--check` repeats it). Measured: adult base 1.48 GiB, `group:fight` 0.52, `group:riding` 0.03, `set:stone`
 0.01, `depth` 1.97 (only for riding), 632 MB on disk; calf 0.20 GiB, 56 MB. The pages are in Git LFS.
 
+After Godot's import, `coded_sheets.py <id> --version v1 --pin-import` switches the editor's 3D detection off in every
+page's `.import` file and `--release "<gate>"` checks the pages against the archived strips and writes the release row
+(every unit's table and the library pinned, `game/data/creatures/sheet_release.json`). `--refresh-runtime` copies the
+character's `runtime` block and ground anchor into an export that is not released yet; a released one is refused (a new
+version instead).
+
+## Coded pages in the game (user 2026-11-01: the technique and a test stage; pilot: the Firnhauer)
+
+| Part | How |
+|---|---|
+| Texel reader | `dr_frame_texel.gdshaderinc` stays the one way a creature shader reads a frame: on a coded page (`frame_coded`) the texel's byte indexes the page's palette (`frame_palette`, 256 x 1, built by `CreatureSheets.palettes`); `frame_lit` marks a page whose codes from 128 up are pixels lit from inside, `dr_frame_lit_gain` gives such a pixel its flicker group's gain (`frame_group_gain[16]`). Chosen over unpacking the pages to RGBA at load (four times the memory) |
+| Measured | in a window (`tests/capture_firnhauer_pages.gd`, 2026-11-01): 36 cells of the base, `group:fight` and `set:stone` drawn from the coded page and from the same pixels decoded on the CPU, 0 pixels differ; the pages import as one byte a texel (L8) |
+| Load units | `LookContract.coded`: a clip lies in one unit (library.json `load_units`), each unit has its table (`sheets_<unit>.json`) and builds as a library of its own (`CreatureLibraries.part`); a coded export on single frames is refused (fails closed) |
+| Figure | `FirnhauerFigure` (a `LayeredFigure`): its looks hold a unit's frames like an Ancient's ground set (`hold_unit`, `CreatureLook.wear`) and swap them with the pose; a clip of a unit not held shows the rest pose. Each of the 16 flicker groups steps on its own every `runtime.glow.flicker_ms` to the calm or the threat gains (`threat_clips`). Its one real light stands at the crest and reaches `calm_range_m` / `threat_range_m` along the ground; its own sprites lie on a render layer the light leaves out |
+| Body | `FirnhauerActor` (a `Creature`): `ActorContact`, `GaitWalker`, `ActorFeet` with a cover slot per foot, `Footfalls`; `want_unit` asks for a load unit under the actor's name and `let_go_of_unit` lets `CreatureLibraries` release it. No mind yet: it walks where it is led and plays the clip it is told |
+| Stage | `--stage=firnhauer --play` (`FirnhauerStage`, `FirnhauerTour`): mother, juvenile and calf on flat snow walk every gait and play every clip, a load unit asked for before its first clip or gait and let go after its last. F9 next step, F10 an octant on, F11 the effects on stone. Review pictures: `tests/capture_firnhauer_stage.gd -- --out=<folder> [--biome=stone] [stand clips walk]` |
+| Runtime keys | character.json `runtime`: `body_radius_m`, `body_height_m`, `push_radius_m`, `depth_half_width_m`, `cover_sink_m`, `foot_radius_m`, `foot_step_gap_m`, `footfall_weight`, `footfall_surface_db`, `glow.halo_strength`; `fx_no_shadow` gives the FX layer `dr_creature_fx_glow.gdshader` (its pixels below the foot row lie under the ground plane and took the terrain's shadow); `light_lift_m` moves the body's lit pass that far along the view ray (the same fault on the legs of a long body). Both are switched on per export, today only the Firnhauer's (user 2026-11-01: Ancients and Elementals stay as approved until their own review) |
+| Decided | user 2026-11-01 on the stage: sink in snow 0.15 m (adult) and 0.10 m (calf), the light 3 m at strength 1.4 calm and 5 m at 1.6 in threat, the crystals' halo stays (0.35 and 0.2) |
+| Open | herd, drops and spawn come with phase A7; the adult fits no door or tunnel |
+
+## A creature on another's master (user 2026-11-01, approved 2026-11-10: the Firnhauer juvenile)
+
+The juvenile (1.8 m) is the adult's master, unchanged, rendered smaller as a creature of its own:
+`characters/firnhauer_juvenile/from_adult.py` writes its `character.json` (the adult's with what differs: no riding,
+the `runtime` block's paces and metres at its size, a small light of 2 m and 3.5 m) and its profile
+(`duskroot_pixel_firnhauer_juvenile_640`: the adult's lens widened by 2.6 / 1.8 on a 640 px frame, the ground centre
+on a whole pixel); `test_from_adult.py` holds both files to the adult's as it is now and, where both stances are
+rendered, the picture to that size round its anchor. Its `actions.py` hands on the adult's `travel`, which the export
+turns into game metres at its own size, so a planted foot stays planted. Every pose, effect, anchor and crystal number
+of the adult holds; nothing is keyed or measured again.
+
+`blender_render_rig.render_character` aims the camera by the character's profile at every render (before, only the FX
+pass did, and a body rendered through the lens its master was built with: the juvenile's first batch came out at 0.714
+instead of 0.692 with its anchor between two rows; for a creature on its own master nothing changes).
+
+Commands: `from_adult.py`, then `gait_preview.py firnhauer_juvenile render <clips>` (all 104 game clips; its batch
+driver ran detached, two clips a call), `creature_export.py firnhauer_juvenile --version v1 --layers --strips-to
+<archive>`, `coded_sheets.py` pack, `--check`, Godot's import, `--pin-import`, `--release`. Measured: base 0.74 GiB,
+`group:fight` 0.26, `set:stone` 0.01 if loaded, 292 pages, 241 MB on disk (Git LFS); strips in
+`~/Desktop/Duskroot_Archive/2026-11-09_firnhauer_juvenile_strips`. In a window its coded pages read as the adult's do
+(36 cells, 0 pixels differ, 2026-11-10).
+
 ## Mount readiness (decided 2026-10-27, pilot: the Firnhauer)
 
 Binding for every rideable kind (user 2026-10-27, `Documentation/plan/after-alpha.md` §1): a mount's clips are rendered once and the riding system (post-alpha) joins rider and saddle to them without a new render of the mount.

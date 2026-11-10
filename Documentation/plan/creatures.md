@@ -101,8 +101,10 @@ From a research on elemental toy creatures (generic animal archetypes only, neve
 twelve new creatures for water, sun, moon and the biomes without an animal of their own: Firnhauer, Fächerluchs,
 Felsunke, Furchenassel, Ruinenkrebs, Schlickschnapper, Knollenkeiler, Regenstelzer, Schlackwühler, Glasstachler,
 Dämmermaki and Rankenschlund. All except the rooted Rankenschlund are catchable; caught hostile creatures become
-normal companions; of the Firnhauer only the calf is catchable, grows up and is planned as a mount. Nothing is built
-yet; looks, distance rules, Codex mockups and the open points are in
+normal companions; of the Firnhauer only the calf is catchable, grows up and is planned as a mount. Of the twelve only
+the Firnhauer is built (pilot, `feature/firnhauer-pilot`, 2026-11): adult, juvenile and calf with every clip, their
+effects and their light, in the game on a test stage alone (`--stage=firnhauer --play`; no mind, herd, drops or spawn
+before A7); looks, distance rules, Codex mockups and the open points are in
 [domains/entities/new-creatures-brief.md](../domains/entities/new-creatures-brief.md).
 Their raw models come from Meshy (user 2026-10-20: image to 3D from the Codex mockups, `tools/meshy/`, skill
 `duskroot-meshy`), turned into the Duskroot look by the Blender pixel pipeline; the Firnhauer is the pilot. The cave

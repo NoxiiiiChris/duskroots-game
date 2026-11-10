@@ -60,3 +60,6 @@ id_ed25519*
 Claude outputs/
 visuals_v2_review/A_imagegen_candidates/
 tools/icon_concepts/
+
+# The Firnhauer masters pack their generated base texture in (firn_master.py): the files beside them are not versioned
+art/blender/creatures/firnhauer/textures/

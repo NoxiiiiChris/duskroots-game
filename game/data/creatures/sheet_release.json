@@ -103,6 +103,17 @@
 			"date": "2026-11-01",
 			"gate": "coded_sheets --check 0 faults; capture_firnhauer_pages 2026-11-01: 36 cells, 0 pixels differ"
 		},
+		"res://assets/runtime/creatures/firnhauer_juvenile/v1/": {
+			"sheets_sha256": "b56f65b10eb74ad8b0cb03476ddb82178176a66c52775f21b8df5052ca7669e0",
+			"tables": {
+				"": "b56f65b10eb74ad8b0cb03476ddb82178176a66c52775f21b8df5052ca7669e0",
+				"group:fight": "a856289234d20b892a58372fc57354ed9c5b5142cf81d3e9e94d2337dbd4d0a7",
+				"set:stone": "910d955c0a25ace4f1fa2619e24165392e59beddc49ad036396bea133acf01c6"
+			},
+			"library_sha256": "505776d80ed90544f39750b078c65fd1c5499d2c3677426f3862583658b02ae3",
+			"date": "2026-11-10",
+			"gate": "coded_sheets --check 0 faults; capture_firnhauer_pages 2026-11-10: 36 cells, 0 pixels differ; approved by the user on the stage 2026-11-10"
+		},
 		"res://assets/runtime/creatures/fish_bullhead/v1/": {
 			"sheets_sha256": "769c80ea80dd25ee4eeef7ea89d59255c191537c884d3874ffa57905f7e25ffc",
 			"library_sha256": "ee95ca85d8a135e564a466e61818c50da7b19da9fb0bd318ceea6ed90d8a564c",

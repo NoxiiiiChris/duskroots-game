@@ -52,3 +52,5 @@
 game/assets/runtime/creatures/firnhauer/**/sheets/**/*.png filter=lfs diff=lfs merge=lfs -text
 game/assets/runtime/creatures/firnhauer/**/sheets/*.png filter=lfs diff=lfs merge=lfs -text
 game/assets/runtime/creatures/firnhauer_calf/**/sheets/*.png filter=lfs diff=lfs merge=lfs -text
+game/assets/runtime/creatures/firnhauer_juvenile/**/sheets/**/*.png filter=lfs diff=lfs merge=lfs -text
+game/assets/runtime/creatures/firnhauer_juvenile/**/sheets/*.png filter=lfs diff=lfs merge=lfs -text

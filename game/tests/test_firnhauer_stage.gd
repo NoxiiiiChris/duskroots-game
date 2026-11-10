@@ -9,6 +9,7 @@ extends SceneTree
 
 const ROOT := "res://assets/runtime/creatures/firnhauer/v1/"
 const CALF_ROOT := "res://assets/runtime/creatures/firnhauer_calf/v1/"
+const JUVENILE_ROOT := "res://assets/runtime/creatures/firnhauer_juvenile/v1/"
 const FIGHT := "group:fight"
 const STONE := "set:stone"
 const LIT_FIRST := 128
@@ -36,6 +37,7 @@ func check(ok: bool, message: String) -> void:
 func run() -> void:
 	_check_units(ROOT)
 	_check_units(CALF_ROOT)
+	_check_units(JUVENILE_ROOT)
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ROOT+"library.json"))
 	var refused := CreatureLibraryBuilder.build_library_from(ROOT,data,LookContract.Backend.FRAMES)
 	check(not LookContract.loaded(refused),"an export of coded pages is refused on single frames (fails closed)")
@@ -43,11 +45,26 @@ func run() -> void:
 	_check_tour(data)
 	CreatureSheets.trial[ROOT] = true
 	CreatureSheets.trial[CALF_ROOT] = true
+	CreatureSheets.trial[JUVENILE_ROOT] = true
+	_check_juvenile(data)
 	_check_figure(ROOT,true)
 	_check_figure(CALF_ROOT,false)
+	_check_figure(JUVENILE_ROOT,true)
 	await _check_stage()
 	print("FIRNHAUER STAGE: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures>0 else 0)
+
+## The juvenile (user 2026-11-01): every clip of the adult's but riding, the same beat, its ways and its light scaled.
+func _check_juvenile(adult: Dictionary) -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(JUVENILE_ROOT+"library.json"))
+	var share := float(data.runtime.body_height_m)/float(adult.runtime.body_height_m)
+	check(not "group:riding" in CreatureSheets.units(data) and not "depth" in CreatureSheets.units(data) and not data.timing_ms.has("mount_up"),"the juvenile has no riding")
+	check(data.timing_ms.size()==adult.timing_ms.size()-2,"it has every other clip of the adult's")
+	for clip: String in data.timing_ms: check(data.timing_ms[clip]==adult.timing_ms[clip],"%s keeps the adult's beat" % clip)
+	for gait: String in data.runtime.gaits: check(absf(float(data.runtime.gaits[gait].speed_mps)/float(adult.runtime.gaits[gait].speed_mps)-share)<0.01,"its %s keeps pace with its size" % gait)
+	var stride := GaitMotion.clip_travel(data,"walk")/GaitMotion.clip_travel(adult,"walk")
+	check(absf(stride-share)<0.01,"a stride is its size's share of the adult's (%f)" % stride)
+	check(float(data.runtime.glow.light.calm_range_m)<float(adult.runtime.glow.light.calm_range_m),"its light is smaller")
 
 func _check_units(root_path: String) -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(root_path+"library.json"))
@@ -189,8 +206,8 @@ func _check_stage() -> void:
 	while not app.started and Time.get_ticks_msec()-waited<WAIT_MSEC: await process_frame
 	check(app.firnhauer_stage!=null and app.mobs.process_mode==Node.PROCESS_MODE_DISABLED,"the stage is attached and the mobs are off")
 	var stage: FirnhauerStage = app.firnhauer_stage
-	while (stage.mother==null or stage.calf==null) and Time.get_ticks_msec()-waited<WAIT_MSEC: await process_frame
-	check(stage.mother!=null and stage.calf!=null,"mother and calf come")
+	while (stage.mother==null or stage.calf==null or stage.juvenile==null) and Time.get_ticks_msec()-waited<WAIT_MSEC: await process_frame
+	check(stage.mother!=null and stage.calf!=null and stage.juvenile!=null,"mother, juvenile and calf come")
 	if stage.mother==null or stage.calf==null:
 		app.queue_free()
 		return

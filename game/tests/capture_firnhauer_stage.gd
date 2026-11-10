@@ -1,10 +1,12 @@
 extends SceneTree
-## Review captures of the Firnhauer and its calf on their test stage (FirnhauerStage; not headless: it reads back
+## Review captures of the Firnhauer, its juvenile and its calf on their test stage (FirnhauerStage; not headless: it reads back
 ## frames). One sprite texel is one screen pixel. Shots: `stand` the rest pose in all eight directions by day and by
-## night; `clips` a telling pose of each kind of clip, by day and by night where it glows; `walk` every gait as it
-## walks, a frame each 100 ms beat, the crystals stepping.
-##   Godot --path game --fixed-fps 60 --script res://tests/capture_firnhauer_stage.gd -- --out=<folder> [stand clips walk]
-## `--biome=stone` shows them on another ground. Writes <folder>/<shot>.png and <folder>/walk_<gait>/f_NNN.png. Windowed, with the coord lock `measuring`.
+## night; `clips` a telling pose of each kind of clip, by day and by night where it glows; `walk` every gait as the
+## mother walks it, a frame each 100 ms beat, the crystals stepping; `walk_juvenile` the same of the juvenile.
+##   Godot --path game --fixed-fps 60 --script res://tests/capture_firnhauer_stage.gd -- --out=<folder> [stand clips walk walk_juvenile]
+## `--biome=stone` shows them on another ground. Writes <folder>/<shot>.png and <folder>/<walk shot>_<gait>/f_NNN.png.
+## An export that is not released yet is read on trial (the review comes before its release). Windowed, with the
+## coord lock `measuring`.
 
 const VIEWPORT := Vector2i(1280,800)
 ## One texel a screen pixel (library.json pixel_size).
@@ -13,11 +15,12 @@ const NOON := 720
 const NIGHT := 1380
 const SETTLE_FRAMES := 12
 const FPS := 60
-## The player stands left of the mother, for scale; the calf beside her (m), she a little left of the middle.
-const PLAYER_LEFT_M := 4.2
-const PLAYER_BELOW_M := 0.6
-const CALF_RIGHT_M := 3.4
-const MOTHER_LEFT_M := 1.0
+## The mother in the middle, the calf and the juvenile either side, the player in front between the juvenile's and
+## the mother's effects, for scale (m).
+const PLAYER_LEFT_M := 0.6
+const PLAYER_BELOW_M := 2.4
+const CALF_RIGHT_M := 3.7
+const JUVENILE_LEFT_M := 3.7
 const LIFT_M := 0.5
 const START_WAIT_MSEC := 240000
 const UNIT_WAIT_MSEC := 120000
@@ -52,6 +55,11 @@ func run() -> void:
 		return
 	if shots.is_empty(): shots = PackedStringArray(["stand","clips","walk"])
 	DirAccess.make_dir_recursive_absolute(directory)
+	for kind: String in FirnhauerActor.KINDS:
+		var export_root := str(FirnhauerActor.KINDS[kind])
+		if CreatureSheets.holds(export_root): continue
+		CreatureSheets.trial[export_root] = true
+		print("%s is not released: read on trial" % kind)
 	root.size = VIEWPORT
 	# A background window stops drawing on macOS: keep this one on top.
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP,true)
@@ -75,12 +83,12 @@ func run() -> void:
 			node.process_mode = Node.PROCESS_MODE_DISABLED
 			node.visible = false
 	stage = app.firnhauer_stage
-	while (stage.mother==null or stage.calf==null) and Time.get_ticks_msec()-waiting<START_WAIT_MSEC: await process_frame
-	if stage.mother==null or stage.calf==null:
-		push_error("Mother and calf did not come")
+	while (stage.mother==null or stage.calf==null or stage.juvenile==null) and Time.get_ticks_msec()-waiting<START_WAIT_MSEC: await process_frame
+	if stage.mother==null or stage.calf==null or stage.juvenile==null:
+		push_error("Mother, juvenile and calf did not come")
 		quit(1)
 		return
-	print("Stage with mother and calf after %d ms" % (Time.get_ticks_msec()-waiting))
+	print("Stage with mother, juvenile and calf after %d ms" % (Time.get_ticks_msec()-waiting))
 	stage.tours.clear()
 	stage._label.visible = false
 	root.add_child(eye)
@@ -88,15 +96,19 @@ func run() -> void:
 	RenderingServer.frame_pre_draw.connect(_mirror)
 	var centre: Vector3 = stage.mother.global_position
 	look_at_point = centre+Vector3.UP
-	if "walk" in shots: await _walk(centre)
+	if "walk" in shots: await _walk(stage.mother,"walk")
+	if "walk_juvenile" in shots: await _walk(stage.juvenile,"walk_juvenile")
 	_set_apart(centre)
-	for actor: FirnhauerActor in [stage.mother,stage.calf]: actor.set_physics_process(false)
+	for actor: FirnhauerActor in [stage.mother,stage.calf,stage.juvenile]: actor.set_physics_process(false)
 	if "stand" in shots: await _stand()
 	if "clips" in shots: await _clips()
 	quit(0)
 
 func _set_apart(centre: Vector3) -> void:
-	stage.mother.global_position = centre+CardinalFacing.screen_to_world(Vector2(-MOTHER_LEFT_M,0.0))
+	stage.mother.global_position = centre
+	stage.juvenile.global_position = centre+CardinalFacing.screen_to_world(Vector2(-JUVENILE_LEFT_M,0.0))
+	stage.juvenile.global_position.y = centre.y
+	stage.juvenile.contact.reset()
 	stage.calf.global_position = centre+CardinalFacing.screen_to_world(Vector2(CALF_RIGHT_M,0.0))
 	stage.calf.global_position.y = centre.y
 	stage.mother.contact.reset()
@@ -110,6 +122,7 @@ func _stand() -> void:
 		for facing: String in OctantFacing.DIRECTIONS:
 			_show(stage.mother,"stance",0,facing)
 			_show(stage.calf,"stance",0,facing)
+			_show(stage.juvenile,"stance",0,facing)
 			await _save("stand_%s_%s" % [_tag(minute),facing],minute)
 
 func _clips() -> void:
@@ -121,6 +134,8 @@ func _clips() -> void:
 			continue
 		_show(stage.mother,clip,int(float(stage.mother.data.timing_ms[clip].size())*float(row[1])),"south-east")
 		_show(stage.calf,"stance",0,"south-east")
+		if stage.juvenile.data.timing_ms.has(clip) and await _held(stage.juvenile,clip): _show(stage.juvenile,clip,int(float(stage.juvenile.data.timing_ms[clip].size())*float(row[1])),"south-east")
+		else: _show(stage.juvenile,"stance",0,"south-east")
 		await _save("clip_%s" % clip,NOON)
 		if bool(row[2]): await _save("clip_%s_night" % clip,NIGHT)
 
@@ -137,28 +152,30 @@ func _show(actor: FirnhauerActor, clip: String, pose: int, facing: String) -> vo
 	actor.walker.facing = facing
 	actor._place_feet(actor.walker.heading())
 
-func _walk(centre: Vector3) -> void:
-	var mother := stage.mother
+## `mother` walks every gait of hers round where she stands, the camera on her.
+## `walking` walks every gait of its own round where it stands, the camera on it.
+func _walk(walking: FirnhauerActor, shot: String) -> void:
+	var centre := walking.global_position
 	app.zoom_target = CLOSE_ZOOM
 	app.camera.size = CLOSE_ZOOM
-	for gait: String in mother.data.runtime.gaits:
-		var folder := directory+"/walk_"+gait
+	for gait: String in walking.data.runtime.gaits:
+		var folder := directory+"/"+shot+"_"+gait
 		DirAccess.make_dir_recursive_absolute(folder)
 		app.session.world.state.minute = NOON
 		var unit_clip := gait
-		await _held(mother,unit_clip)
+		await _held(walking,unit_clip)
 		for frame in range(WALK_LEAD_FRAMES+WALK_SAVES*BEAT_FRAMES):
-			var out := mother.global_position-centre
+			var out := walking.global_position-centre
 			out.y = 0.0
 			var way := out.rotated(Vector3.UP,PI*0.5).normalized() if out.length()>0.1 else Vector3.RIGHT
-			mother.walker.lead(way-out.normalized()*0.1 if out.length()>0.1 else way,gait)
-			look_at_point = mother.global_position+Vector3.UP
+			walking.walker.lead(way-out.normalized()*0.1 if out.length()>0.1 else way,gait)
+			look_at_point = walking.global_position+Vector3.UP
 			await _frame()
 			if frame>=WALK_LEAD_FRAMES and (frame-WALK_LEAD_FRAMES)%BEAT_FRAMES==0:
 				await RenderingServer.frame_post_draw
 				root.get_texture().get_image().save_png(folder+"/f_%03d.png" % ((frame-WALK_LEAD_FRAMES)/BEAT_FRAMES))
-		mother.walker.lead(Vector3.ZERO,gait)
-		while not mother.walker.resting(): await _frame()
+		walking.walker.lead(Vector3.ZERO,gait)
+		while not walking.walker.resting(): await _frame()
 
 func _frame() -> void:
 	await process_frame

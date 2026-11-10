@@ -232,6 +232,9 @@ def render_character(character: str, animation: str | None, out_dir: Path, profi
     char = load_character(character)
     scene = bpy.context.scene
     apply_render_settings(scene, profile)
+    # The lens is the profile's, not the one the master was built with: a creature rendered from another's master on
+    # a profile of its own (the Firnhauer juvenile) frames as its profile says, as its FX pass always did.
+    aim_camera(scene.camera.data, profile)
     root = bpy.data.objects[char["direction_root"]]
     rig = bpy.data.objects.get(char["rig"])
     directions = directions or profile["direction_order"]

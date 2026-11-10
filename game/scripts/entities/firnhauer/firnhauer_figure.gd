@@ -1,10 +1,10 @@
 class_name FirnhauerFigure
 extends LayeredFigure
-## What a Firnhauer or its calf looks like (user 2026-10-31): a layered figure on coded pages
+## What a Firnhauer, its juvenile or its calf looks like (user 2026-10-31): a layered figure on coded pages
 ## (tools/blender_pixel/coded_sheets.py). Its crystals and tusks are lit from inside: their pixels keep their painted
 ## tones and each flicker group steps on its own (runtime.glow: flicker_ms, the calm and the threat gains; a clip of
-## threat_clips runs at threat strength). The adult has one real light at its crest in two states (runtime.glow.light);
-## the calf none. A clip lies in one load unit (LookContract.unit_of_key): a look shows the base's frames, or a unit's
+## threat_clips runs at threat strength). The adult and the juvenile have one real light at the crest in two states
+## (runtime.glow.light); the calf none. A clip lies in one load unit (LookContract.unit_of_key): a look shows the base's frames, or a unit's
 ## once its owner told the figure it is held (hold_unit), swapped at present with the pose, as an Ancient's ground set
 ## is (AncientFigure). A clip of a unit not held shows the rest pose (fails closed); so does a ground set not held.
 
