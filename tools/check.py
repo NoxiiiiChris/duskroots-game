@@ -415,6 +415,11 @@ commands = [
     # loses nothing, prints across tiles, the worker's tick, the map's reach,
     # a reset, the most that may wait, a world entering the tree.
     ('cover-cells-tests', ['--headless', '--script', 'res://tests/test_cover_cells.gd']),
+    # Where the ground cover's prints come from: every kind of kinds.json
+    # has its print way, an actor exactly one (nothing pressed twice),
+    # nothing in flight or mid-hop, a landing's crater once, an actor
+    # without a contact way noted.
+    ('cover-sources-tests', ['--headless', '--script', 'res://tests/test_cover_sources.gd']),
     # What a chunk brings from its generation task: the scatter's plan places
     # the props the live scatter places, and a chunk admitted with another
     # shadow step's walls gets its own.

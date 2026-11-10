@@ -198,7 +198,6 @@ func _ready() -> void:
 	set_meta(GroundCoverField.DEPTH_WIDTH_META,float(runtime.depth_half_width_m))
 	# Its whirl's contact is reported by itself (Footfalls), not by the way it covers.
 	set_meta(GroundCoverField.OWN_FOOTFALLS_META,true)
-	add_to_group(GroundCoverField.ACTOR_GROUP)
 	hands = ElementalHands.new(self)
 	# A cave's warden is named by its chamber; any other by its element and its
 	# spawn point in whole centimetres (user 2026-10-17: never by an instance

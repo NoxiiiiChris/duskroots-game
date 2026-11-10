@@ -28,9 +28,10 @@ const CONTACT_META := &"actor_contact"
 enum Air {NONE, WINDUP, JUMP, FALL}
 ## A rise ahead or a drop of at least STEP_MIN (m) is hopped or fallen (a
 ## rise as far as MobFooting lets the body climb). A smaller step is eased by
-## the sprite at EASE_M_PER_S: slower than a landing reads to the ground
-## cover (GroundCoverField.LAND_SPEED), so an eased step presses no crater. A
-## rise that was not hopped is eased over at most STEP_MIN; the rest snaps.
+## the sprite at EASE_M_PER_S and lands nowhere: only a hop or a fall
+## touches down, and the ground cover presses a crater for that alone
+## (Footfalls.follow). A rise that was not hopped is eased over at most
+## STEP_MIN; the rest snaps.
 const STEP_MIN := 0.4
 const EASE_M_PER_S := 1.5
 ## A hop looks this far beyond the body's edge (m), gathers for HOP_WINDUP_S,
@@ -81,6 +82,10 @@ var ground: Callable
 ## A flier off the ground: it follows the ground below without hops, falls
 ## or eased steps, and does not wade.
 var aloft := false
+## How heavily the body sets down (Footfalls weights, 1 the Rifthollow; set
+## by Footfalls.follow): the ground cover presses its prints and its furrow
+## as deep as that (GroundCoverPrints.depth_share).
+var weight := 1.0
 ## The grounds that do not slow this body (WATER, LAVA, SNOW): a creature at
 ## home in them (user 2026-10-09: a water slime in the shallows, a flame slime
 ## in lava, a frost slime on snow). Nobody's by default: the player's rule.
@@ -136,6 +141,9 @@ func _init(owner_body: CharacterBody3D, body_radius: float, ground_probe: Callab
 	ground = ground_probe
 	water = ActorWater.new(self)
 	body.add_to_group(GROUP)
+	# Whatever stands in the world stands in its ground cover (pushes it,
+	# leaves prints): no kind can forget to say so.
+	body.add_to_group(GroundCoverField.ACTOR_GROUP)
 	body.set_meta(RADIUS_META,radius)
 	body.set_meta(CONTACT_META,self)
 	PlacementWatch.follow(body,true)

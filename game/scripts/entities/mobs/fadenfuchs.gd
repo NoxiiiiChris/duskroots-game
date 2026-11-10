@@ -161,8 +161,6 @@ static func look_profile() -> CreatureLookProfile:
 	return profile
 
 func _ready() -> void:
-	# Stands in the ground cover (pushes and tramples it).
-	add_to_group(GroundCoverField.ACTOR_GROUP)
 	add_to_group(GaitWalker.GROUP)
 	collision_layer = PhysicsLayers.MOBS
 	collision_mask = PhysicsLayers.MOB_MASK

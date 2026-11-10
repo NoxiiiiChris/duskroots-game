@@ -70,6 +70,7 @@ func check(ok: bool, message: String) -> void:
 func run() -> void:
 	_grid()
 	_press()
+	_furrow()
 	_slide()
 	_full_cells()
 	_tiles()
@@ -132,6 +133,21 @@ func _press() -> void:
 		var again := Cells.press(bytes,REGION,_stamp(_middle(Vector2i.ZERO),FOOT_UNITS/3,matter))
 		check(_height(bytes,REGION,Vector2i.ZERO)==Cells.REST-FOOT_UNITS,"matter %d: a deeper print is kept" % matter)
 		check(int(again.removed)==0,"matter %d: a shallow step in a deep print presses nothing out" % matter)
+
+## A print that overlaps an older one lays no rim into it: a row of them is
+## a clean furrow, its rim along its sides and before it.
+func _furrow() -> void:
+	for matter: int in Cells.RULES:
+		var bytes := _region(REGION)
+		Cells.press(bytes,REGION,_stamp(_middle(Vector2i.ZERO),FOOT_UNITS,matter))
+		var first := bytes.duplicate()
+		var ahead := _middle(Vector2i.ZERO)+HEADING.normalized()*FOOT_ALONG
+		var second := Cells.press(bytes,REGION,_stamp(ahead,FOOT_UNITS,matter))
+		var raised := 0
+		for at in range(0,bytes.size(),Cells.BYTES):
+			if first[at]<Cells.REST and bytes[at]>first[at]: raised += 1
+		check(raised==0,"matter %d: a print's rim is not laid into the print behind it" % matter)
+		check(int(second.removed)>0 and int(second.laid)==int(second.removed)*int(Cells.RULES[matter].rim)/Cells.SHARES,"matter %d: its rim's share lies round the two all the same" % matter)
 
 func _slide() -> void:
 	for matter: int in Cells.RULES:

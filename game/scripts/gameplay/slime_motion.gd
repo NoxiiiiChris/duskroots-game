@@ -159,8 +159,6 @@ var capsule := CapsuleShape3D.new()
 var body_shape := CollisionShape3D.new()
 
 func _ready() -> void:
-	# Stands in the ground cover (pushes and tramples it).
-	add_to_group(GroundCoverField.ACTOR_GROUP)
 	add_to_group(GaitWalker.GROUP)
 	take_spec(KIND)
 	body_shape.shape = capsule
@@ -584,7 +582,14 @@ func _set_height(texels: float) -> void:
 		# A form's own landing sound is heard where its lunge lands alone (user 2026-10-09: with every hop it is too dense).
 		if state in LUNGES and form.land_sound()!=&"": _sfx(form.land_sound())
 		var falls := Footfalls.of(self)
-		if falls!=null: falls.land(global_position,footfall_weight(),0.0,walker.heading(),Footfalls.CREATURE_STEP_DB)
+		if falls!=null:
+			falls.land(global_position,footfall_weight(),0.0,walker.heading(),Footfalls.CREATURE_STEP_DB)
+			# Each hop's landing is its mark in a ground layer (its kind's print:
+			# "hop"). While its contact holds it in the air (a fall, a hop over a
+			# step) the clip's end is no landing: the touch-down brings the
+			# crater (Footfalls.follow).
+			if contact==null or not (contact.airborne() or contact.aloft):
+				falls.crater(global_position,float(get_meta(GroundCoverField.PUSH_RADIUS_META,body_radius))*GroundCoverPrints.LAND_SHARE,footfall_weight())
 
 ## The sound of the pose `pose` of its own clip beginning (POSE_SOUNDS).
 func _pose_sound(pose: int) -> void:

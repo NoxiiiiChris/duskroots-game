@@ -9,7 +9,9 @@ extends RefCounted
 ## the matter its prints are pressed into ("matter",
 ## GroundCoverTrailCells.Matter), a print's full depth ("dent_metres",
 ## GroundCoverTrail.DENT_METRES without) and a step's share of it
-## ("print_depth"), the time such a print takes to close again
+## ("print_depth"), the furrow a body ploughs through it where it is deep
+## ("furrow_depth", a share of a step's print; without: none,
+## GroundCoverPrints), the time such a print takes to close again
 ## ("drift_seconds") and its own shader
 ## overrides ("layer_shader", ground_layer.gdshader). A "meadow" lays
 ## zones of short, middling and high cover, a "transition" thins and lowers
@@ -59,9 +61,10 @@ const STYLES := {
 		"shader":{"glow_share":0.12,"glow_strength":0.4,"tip_glow":Vector3(0.79,0.72,1.0),"dry_share":0.0}},
 	# Snow (user 2026-09-29): a continuous layer (GroundCoverLayer) with small
 	# hills (look C: up to ~0.4 m, ~2 m across, fBm), prints that drift shut
-	# in 30 s, snow dust while walking and a burst thrown aside on landing;
+	# in 30 s, a furrow ploughed by whatever walks through it (user pick
+	# 2026-11-10), snow dust while walking and a burst thrown aside on landing;
 	# particles start above the layer's surface.
-	"snow":{"layer":true,"matter":GroundCoverTrailCells.Matter.SNOW,"base_metres":0.14,"hill_metres":0.38,"hill_scale":2.2,"drift_seconds":30.0,"print_depth":0.9,
+	"snow":{"layer":true,"matter":GroundCoverTrailCells.Matter.SNOW,"base_metres":0.14,"hill_metres":0.38,"hill_scale":2.2,"drift_seconds":30.0,"print_depth":0.9,"furrow_depth":0.6,
 		"bits":["f6f9fe","e2eaf8"],"burst":["cbd8ee","a9bbdd"],"particle_lift":0.45,"layer_shader":{}},
 	# Desert (user 2026-09-29, look A): a thin sand layer (~5 cm, low waves
 	# up to ~12 cm over 4 m) the feet sink into a little, shallow prints

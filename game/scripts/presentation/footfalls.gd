@@ -110,8 +110,16 @@ func land(at: Vector3, weight: float = 1.0, radius: float = 0.0, heading: Vector
 	if not silent: step_sound(crossed,at,volume_db)
 	_puff(at,weight,heading,puff,crossed)
 	var generated := world as GeneratedWorld
-	if generated!=null and generated.cover!=null and radius>0.0: generated.cover.footfall(at,radius,Vector2(heading.x,heading.z),heavy)
+	if generated!=null and generated.cover!=null and radius>0.0: generated.cover.footfall(at,radius,Vector2(heading.x,heading.z),heavy,weight)
 	if heavy and app.tremor!=null: app.tremor.kick(at,weight)
+
+## A body of `weight` touches down at `at` after a hop or a fall: the round
+## crater it presses into a ground layer, `radius` m wide, with what the
+## layer throws aside.
+func crater(at: Vector3, radius: float, weight: float) -> void:
+	# No app: a test's or a tool's footfalls, which stand in no world.
+	var generated := app.world_root as GeneratedWorld if app!=null else null
+	if generated!=null and generated.cover!=null and radius>0.0: generated.cover.footfall(at,radius,Vector2.ZERO,true,weight)
 
 ## What a foot or a blow of `weight` throws up at `at`: sparks out of lava, a
 ## splash and a water ring where the ground is waded, a puff in the ground's
@@ -191,10 +199,12 @@ func _wave(surface: Vector3, scale: float) -> void:
 ## through liquid is LiquidWake's.
 static func follow(body: Node3D, contact: ActorContact, weight: float) -> void:
 	LiquidWake.track(body,weight)
+	contact.weight = weight
 	contact.touched_down.connect(func(drop: float, _hopped: bool) -> void:
 		var falls := Footfalls.of(body)
 		if falls==null: return
 		falls.land(body.global_position,weight*(1.0+clampf(drop,0.0,DROP_MAX_M)*DROP_WEIGHT_PER_M),0.0,Vector3.ZERO,LAND_DB)
+		falls.crater(body.global_position,float(body.get_meta(GroundCoverField.PUSH_RADIUS_META,GroundCoverField.PUSH_METRES))*GroundCoverPrints.LAND_SHARE,weight)
 		falls.fall(body.global_position,drop))
 	contact.entered_water.connect(func() -> void:
 		var falls := Footfalls.of(body)

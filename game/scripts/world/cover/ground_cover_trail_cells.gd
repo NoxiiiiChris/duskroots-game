@@ -111,8 +111,10 @@ static func stamp_rect(stamp: Dictionary) -> Rect2i:
 ## one is kept), their matter is packed, and the rim's share of what was
 ## pressed out is laid on the ring round it, loose, to the unit: a full
 ## cell passes its share on to the ring's later cells, and what finds no
-## room there is thrown with the rest. {removed, laid}: the units pressed
-## out and the units laid on the rim.
+## room there is thrown with the rest. No rim is laid into a print (a cell
+## under its rest): a row of prints that overlap is a clean furrow, its rim
+## along its sides and before it. {removed, laid}: the units pressed out and
+## the units laid on the rim.
 static func press(bytes: PackedByteArray, rect: Rect2i, stamp: Dictionary) -> Dictionary:
 	var area := stamp_rect(stamp).intersection(rect)
 	if not area.has_area(): return {"removed":0,"laid":0}
@@ -147,7 +149,7 @@ static func press(bytes: PackedByteArray, rect: Rect2i, stamp: Dictionary) -> Di
 			var at := (row+u)*BYTES
 			if bytes[at+1]>=OFF: continue
 			if r>=1.0:
-				ring += _rim_weight(r,rim_edge)
+				if bytes[at]>=REST: ring += _rim_weight(r,rim_edge)
 				continue
 			var target := REST-roundi(units*(1.0 if r<=flat else (1.0-r)/(1.0-flat)))
 			if target>=bytes[at]: continue
@@ -166,7 +168,7 @@ static func press(bytes: PackedByteArray, rect: Rect2i, stamp: Dictionary) -> Di
 			var r := a*a+b*b
 			if r<1.0 or r>=rim_edge: continue
 			var at := (row+u)*BYTES
-			if bytes[at+1]>=OFF: continue
+			if bytes[at+1]>=OFF or bytes[at]<REST: continue
 			passed += _rim_weight(r,rim_edge)
 			# What the ring is owed up to here less what it got: a full
 			# cell's share goes on to the next ones.

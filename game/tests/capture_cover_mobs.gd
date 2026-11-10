@@ -22,11 +22,16 @@ extends SceneTree
 ## trail's tiles (tile), on the steepest hill of the layer near the stand
 ## (slope), and with COVER_PAVING across the paving's edge, where the layer
 ## ends (edge). Prints do not close while these are shot.
+## COVER_PLAYER=1 has the player walk up the screen and across it by held
+## input after that (its own feet and its furrow; user 2026-11-10: walking
+## through snow must show at play distance) and shoots it at the game's
+## default and nearest camera size and close, with the closing held.
 ## The trail's counts (GroundCoverTrail.stats: its ticks, the tiles written
 ## to the renderer and their time) are printed at the end.
-## Usage: COVER_BIOME=snow [COVER_KINDS=slime] [COVER_PAVING=1] [COVER_SHIFT=-5,0] [COVER_CELLS=rim,tile] Godot --path game --script res://tests/capture_cover_mobs.gd
+## Usage: COVER_BIOME=snow [COVER_KINDS=slime] [COVER_PAVING=1] [COVER_SHIFT=-5,0] [COVER_CELLS=rim,tile] [COVER_PLAYER=1] Godot --path game --script res://tests/capture_cover_mobs.gd
 ## Writes artifacts/cover-mobs/<biome>_<stand|walked>.png and, with
-## COVER_CELLS, <biome>_cells_<rim|tile|slope|edge>.png.
+## COVER_CELLS, <biome>_cells_<rim|tile|slope|edge>.png, with COVER_PLAYER
+## <biome>_player_<play|near|close>.png.
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
 const SETTLE_FRAMES := 90
@@ -72,6 +77,10 @@ const LEVEL_METRES := 0.01
 const HILL_METRES := 0.2
 ## A subject's crater keeps this far (m) from what was pressed before it.
 const CLEAR_METRES := 1.6
+## The player's own walk (COVER_PLAYER): the held actions of its legs in
+## turn and the physics ticks each is held.
+const PLAYER_LEGS: Array[String] = ["move_up","move_right"]
+const PLAYER_LEG_TICKS := 110
 ## The search outward from the paving for the layer: its reach and stride
 ## (m), and the depth (m) from which a subject's ground counts as layered.
 const EDGE_REACH := 3.0
@@ -195,8 +204,34 @@ func run() -> void:
 	await _shoot(prefix+"_walked.png")
 	var subjects := OS.get_environment("COVER_CELLS").split(",",false)
 	if not subjects.is_empty(): await _shoot_cells("%s/%s_cells" % [directory,biome],subjects,paving if paved else null)
+	if not OS.get_environment("COVER_PLAYER").is_empty(): await _shoot_player("%s/%s_player" % [directory,biome])
 	print("trail: %s" % str(GroundCover.trail().stats))
 	quit(0)
+
+## The player walks by held input, a leg up the screen and one across it,
+## and is shot where it stops: at the game's own camera sizes and close.
+func _shoot_player(prefix: String) -> void:
+	_hold_closing()
+	app.player.controls_enabled = true
+	for action: String in PLAYER_LEGS:
+		Input.action_press(action)
+		for tick in range(PLAYER_LEG_TICKS): await physics_frame
+		Input.action_release(action)
+	app.player.controls_enabled = false
+	var rest := Time.get_ticks_msec()+int(CRATER_SECONDS*MSEC_PER_SECOND)
+	while Time.get_ticks_msec()<rest: await process_frame
+	for view: Array in [["play",float(app.CAMERA_DEFAULT_SIZE)],["near",float(app.CAMERA_MIN_SIZE)],["close",ZOOM]]:
+		app.zoom_target = view[1]
+		app.camera.size = view[1]
+		await _shoot("%s_%s.png" % [prefix,view[0]])
+
+## The layers' prints stay open from here on: a shot shows how a print is
+## drawn, not how it closes (the trail closes a print's cells one by one
+## from its first second on).
+func _hold_closing() -> void:
+	for texture_set: String in GroundCover.STYLES:
+		if not GroundCover.has_layer(texture_set): continue
+		GroundCover.trail().close_in(GroundCoverField.matter_of(GroundCover.style_of(texture_set)),0.0,0.0)
 
 ## The cells' review subjects named in `subjects` (see the head): a crater
 ## each, in a close-up. `paving` is the paved disc's centre, null without one.
@@ -205,13 +240,7 @@ func _shoot_cells(prefix: String, subjects: PackedStringArray, paving: Variant) 
 	var down := CardinalFacing.screen_to_world(Vector2.DOWN)
 	app.zoom_target = CLOSE_ZOOM
 	app.camera.size = CLOSE_ZOOM
-	# The subjects show how a print is drawn, not how it closes (the trail
-	# closes a crater's cells one by one from its first second on): the
-	# layers' prints stay open for these shots.
-	for texture_set: String in GroundCover.STYLES:
-		if not GroundCover.has_layer(texture_set): continue
-		var style := GroundCover.style_of(texture_set)
-		GroundCover.trail().close_in(GroundCoverField._matter(style),0.0,0.0)
+	_hold_closing()
 	for subject: String in subjects:
 		var at: Variant = null
 		match subject:

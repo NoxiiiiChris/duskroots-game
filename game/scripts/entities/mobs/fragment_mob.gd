@@ -166,7 +166,6 @@ func _ready() -> void:
 	# At its home before its first state reads where it stands (the
 	# Glutkaefer's first leg, the Kiesel-Molch's first wander point).
 	if not global_position.is_equal_approx(home): global_position = home
-	add_to_group(GroundCoverField.ACTOR_GROUP)
 	collision_layer = PhysicsLayers.MOBS
 	collision_mask = PhysicsLayers.MOB_MASK
 	var library := Creature.library_of(data_root)

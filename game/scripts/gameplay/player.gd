@@ -154,8 +154,9 @@ var _moving := false
 static var _frames: SpriteFrames
 
 func _ready() -> void:
-	# Stands in the ground cover (pushes and tramples it).
+	# Stands in the ground cover (pushes and tramples it), by its own physics.
 	add_to_group(GroundCoverField.ACTOR_GROUP)
+	set_meta(GroundCoverPrints.PHYSICS_META,true)
 	set_meta(GroundCoverField.DEPTH_RADIUS_META,SPRITE_DEPTH_RADIUS)
 	# Sinks as deep as a layer is (only its feet, user 2026-09-29).
 	set_meta(GroundCoverField.SINK_META,0.0)

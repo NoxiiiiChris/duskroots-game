@@ -32,6 +32,9 @@ var throws: Array[String] = []
 ## The ground effect spec ids it leaves (GroundEffectSpec; what an effect
 ## leaves in turn is that effect's spec's, not its kind's).
 var leaves: Array[String] = []
+## The form of its prints in a ground layer where nothing is known of its
+## feet ("print", optional: a GroundCoverPrints.FORMS key; "": the plain one).
+var print_form := ""
 
 ## The spec of `kind_id` (null, said once, when it is missing or refused).
 static func of(kind_id: String) -> CreatureSpec:
@@ -79,4 +82,6 @@ func _read(entry: Dictionary, kind_id: String) -> PackedStringArray:
 	for spec_id: Variant in entry.get("leaves",[]):
 		if GroundEffectSpec.of(str(spec_id))==null: errors.append("leaves %s, no such ground effect" % str(spec_id))
 		else: leaves.append(str(spec_id))
+	print_form = str(entry.get("print",""))
+	if not print_form.is_empty() and not GroundCoverPrints.FORMS.has(print_form): errors.append("print %s, no such form" % print_form)
 	return errors

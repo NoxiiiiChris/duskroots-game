@@ -153,8 +153,6 @@ static func look_profile() -> CreatureLookProfile:
 	return profile
 
 func _ready() -> void:
-	# Stands in the ground cover (pushes and tramples it).
-	add_to_group(GroundCoverField.ACTOR_GROUP)
 	add_to_group(GaitWalker.GROUP)
 	set_meta(GroundCoverField.DEPTH_RADIUS_META,BODY_RADIUS)
 	set_meta(GroundCoverField.PUSH_RADIUS_META,PUSH_RADIUS)

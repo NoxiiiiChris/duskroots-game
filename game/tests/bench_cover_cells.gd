@@ -5,8 +5,9 @@ extends SceneTree
 ## the worker's run, the commit and the tiles handed to the renderer, each
 ## timed on its own).
 ##   * "field": `--actors` walkers cross the ground round the focus for
-##     `--seconds`, each pressing its prints as GroundCoverField does (a
-##     print every PRINT_STEP of its size, left and right in turn);
+##     `--seconds`, each pressing its prints as GroundCoverPrints does by
+##     the BODY way (a print a step of its size, left and right in turn)
+##     and, in a matter whose layer names one, its furrow;
 ##   * "blow": one round print of `--blow` m radius (a heavy blow's scar),
 ##     stepped until it rests;
 ##   * "print": one foot's print of the player's size, stepped until it
@@ -53,7 +54,8 @@ func run() -> void:
 	for matter: int in DEPTHS:
 		_report("field %s" % NAMES[matter],_field(matter,actors,seconds))
 		_report("blow  %s" % NAMES[matter],_blow(matter,blow,blow))
-		_report("print %s" % NAMES[matter],_blow(matter,GroundCoverField.PRINT_ACROSS,GroundCoverField.PRINT_ALONG))
+		var plain: Dictionary = GroundCoverPrints.FORMS[GroundCoverPrints.PLAIN_FORM]
+		_report("print %s" % NAMES[matter],_blow(matter,float(plain.across),float(plain.along)))
 	quit(0)
 
 ## Walkers pressing their prints for `seconds`: the readings of every tick.
@@ -66,13 +68,17 @@ func _field(matter: int, count: int, seconds: float) -> Dictionary:
 	var speeds := PackedFloat32Array()
 	var ratios := PackedFloat32Array()
 	var walked := PackedFloat32Array()
+	var ploughed := PackedFloat32Array()
 	var sides := PackedInt32Array()
+	var plain: Dictionary = GroundCoverPrints.FORMS[GroundCoverPrints.PLAIN_FORM]
+	var furrow := _furrow_share(matter)
 	for index in range(count):
 		places.append(Vector2.from_angle(random.randf()*TAU)*sqrt(random.randf())*FIELD_METRES)
 		headings.append(random.randf()*TAU)
 		speeds.append(random.randf_range(SPEEDS.x,SPEEDS.y))
 		ratios.append(random.randf_range(RATIOS.x,RATIOS.y))
 		walked.append(0.0)
+		ploughed.append(0.0)
 		sides.append(index%2)
 	var tick := GroundCoverTrail.TICK_MSEC/1000.0
 	var readings := _readings()
@@ -85,13 +91,27 @@ func _field(matter: int, count: int, seconds: float) -> Dictionary:
 			if places[index].length()>FIELD_METRES: headings[index] = (-places[index]).angle()
 			walked[index] += speeds[index]*tick
 			var ratio := ratios[index]
-			if walked[index]<GroundCoverField.PRINT_STEP*ratio: continue
+			# Its furrow where the matter's layer names one (GroundCoverPrints._plough).
+			ploughed[index] += speeds[index]*tick
+			var half := GroundCoverField.PUSH_METRES*ratio*GroundCoverPrints.FURROW_WIDTH
+			if furrow>0.0 and ploughed[index]>=half*GroundCoverPrints.FURROW_STEP:
+				ploughed[index] = 0.0
+				trail.stamp(places[index].x,places[index].y,half,half*GroundCoverPrints.FURROW_ALONG,way,float(DEPTHS[matter])*furrow,matter)
+			if walked[index]<float(plain.step)*ratio: continue
 			walked[index] = 0.0
 			sides[index] = 1-sides[index]
-			var aside := Vector2(-way.y,way.x)*GroundCoverField.PRINT_OFFSET*ratio*(1.0 if sides[index]==0 else -1.0)
-			trail.stamp(places[index].x+aside.x,places[index].y+aside.y,GroundCoverField.PRINT_ACROSS*ratio,GroundCoverField.PRINT_ALONG*ratio,way,float(DEPTHS[matter]),matter)
+			var aside := Vector2(-way.y,way.x)*float(plain.offset)*ratio*(1.0 if sides[index]==0 else -1.0)
+			trail.stamp(places[index].x+aside.x,places[index].y+aside.y,float(plain.across)*ratio,float(plain.along)*ratio,way,float(DEPTHS[matter]),matter)
 		_tick(trail,readings)
 	return readings
+
+## The furrow's share of a print's depth in the layered style of `matter`
+## (GroundCover.STYLES "furrow_depth"), 0 without one.
+static func _furrow_share(matter: int) -> float:
+	for texture_set: String in GroundCover.STYLES:
+		var style := GroundCover.style_of(texture_set)
+		if GroundCover.has_layer(texture_set) and GroundCoverField.matter_of(style)==matter: return float(style.get("furrow_depth",0.0))
+	return 0.0
 
 ## One print of `across` x `along` m half axes, stepped until it rests.
 func _blow(matter: int, across: float, along: float) -> Dictionary:

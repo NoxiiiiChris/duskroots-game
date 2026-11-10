@@ -10,7 +10,7 @@
 		"glimmfalter": {"aggression": "passive", "role": "", "control": "own", "allegiance": "wild", "throws": []},
 		"moosling": {"aggression": "passive", "role": "", "control": "own", "allegiance": "wild", "throws": []},
 		"fadenfuchs": {"aggression": "passive", "role": "", "control": "own", "allegiance": "wild", "throws": []},
-		"slime": {"aggression": "hostile", "role": "", "control": "own", "allegiance": "wild", "throws": ["gel_lump"], "leaves": ["slime_embers"]},
+		"slime": {"aggression": "hostile", "role": "", "control": "own", "allegiance": "wild", "throws": ["gel_lump"], "leaves": ["slime_embers"], "print": "hop"},
 		"elemental": {"aggression": "hostile", "role": "boss", "control": "own", "allegiance": "wild", "throws": ["elemental_splinter"],
 			"leaves": ["elemental_ember", "elemental_column", "elemental_ground_fire"]},
 		"ancient": {"aggression": "neutral", "role": "boss", "control": "own", "allegiance": "wild", "throws": []},
