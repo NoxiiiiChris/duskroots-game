@@ -2968,6 +2968,7 @@
     "glow_strength": 0.75,
     "halo_radius_px": 2,
     "halo_strength": 0.3,
+    "fx_no_shadow": true,
     "pulse_cue": "sfx_cr_sylv_crystal",
     "turns": {
       "turn_left_90": -2,

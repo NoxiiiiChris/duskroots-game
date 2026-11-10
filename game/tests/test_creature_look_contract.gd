@@ -438,8 +438,38 @@ func _layered() -> void:
 	check(fire.size()==3 and fire[0].shader==CreatureLookProfile.FIRE_SHADER and fire[2].shader==CreatureLookProfile.FIRE_FRINGE_SHADER and fire[0].next_pass==fire[1] and fire[1].next_pass==fire[2]
 		and int(fire[2].get_shader_parameter("fire_count"))==2 and (fire[0].get_shader_parameter("fire_heats") as PackedVector3Array).size()==CreatureLookProfile.FIRE_SHADER_HEATS
 		and fire[1].get_shader_parameter("fire_heats")==null,"a figure of fire: fire glow, halo, fringe, the heats on the fire passes only")
+	_no_shadow()
 	look.release()
 	owner.free()
+
+## An FX layer that takes no shadows (runtime fx_no_shadow; user 2026-11-01 and 2026-11-10): the crack glow's and the
+## fire pair's twins on the effects only, each reading the frame like the pass it stands for; and the exports that
+## carry the key, none of them with a lift (the user's picks from the review pictures).
+func _no_shadow() -> void:
+	var canvas := {"frame_size":[8,6]}
+	var cracked := {"glow_colour":[255,196,72],"pixel_size":0.01,"runtime":{CreatureLookProfile.FX_NO_SHADOW_KEY:true}}
+	var effects := CreatureLookProfile.layered(cracked,true).materials(canvas,0.5)
+	var body := CreatureLookProfile.layered(cracked,false).materials(canvas,0.5)
+	check(effects[0].shader==CreatureLookProfile.FX_SHADER and body[0].shader==CreatureLookProfile.CRACK_SHADER,"fx_no_shadow: the effects' lit pass takes no shadows, the body's does")
+	var burning := {"glow_colour":[255,196,72],"pixel_size":0.01,"runtime":{"fire_heats":[[1,2,3],[4,5,6]],"fire_glow":0.8,CreatureLookProfile.FX_NO_SHADOW_KEY:true}}
+	effects = CreatureLookProfile.layered(burning,true).materials(canvas,0.5)
+	body = CreatureLookProfile.layered(burning,false).materials(canvas,0.5)
+	check(effects.size()==3 and effects[0].shader==CreatureLookProfile.FIRE_FX_SHADER and effects[1].shader==CreatureLookProfile.HALO_SHADER and effects[2].shader==CreatureLookProfile.FIRE_FX_FRINGE_SHADER
+		and body[0].shader==CreatureLookProfile.FIRE_SHADER and body[2].shader==CreatureLookProfile.FIRE_FRINGE_SHADER,"fx_no_shadow on a figure of fire: the fire pair's twins on its effects, the pair on its body")
+	check(int(effects[2].get_shader_parameter("fire_count"))==2 and LookContract.chain_errors(effects[0]).is_empty(),"the twins carry the heats and read a sheet's frame")
+	for twin: Array in [[CreatureLookProfile.FX_SHADER,CreatureLookProfile.CRACK_SHADER],[CreatureLookProfile.FIRE_FX_SHADER,CreatureLookProfile.FIRE_SHADER],[CreatureLookProfile.FIRE_FX_FRINGE_SHADER,CreatureLookProfile.FIRE_FRINGE_SHADER]]:
+		var names := func(shader: Shader) -> Array:
+			var found: Array = shader.get_shader_uniform_list().map(func(entry: Dictionary) -> String: return str(entry.name))
+			found.sort()
+			return found
+		check(names.call(twin[0])==names.call(twin[1]) and not (names.call(twin[0]) as Array).is_empty(),"%s takes what %s takes" % [(twin[0] as Shader).resource_path.get_file(),(twin[1] as Shader).resource_path.get_file()])
+	check(CreatureLookProfile.FIRE_LIT_SHADERS.has(CreatureLookProfile.FIRE_FX_SHADER) and CreatureLookProfile.FIRE_LIT_SHADERS.has(CreatureLookProfile.FIRE_SHADER),"fire burns in the lit pass and in its twin")
+	# The Ancients' and the Elementals' exports in the versions the game shows.
+	for export_root: String in [AncientActor.data_root("sylvaroth"),AncientActor.data_root("gaiathyr"),ElementalActor.data_root("earth"),ElementalActor.data_root("flame")]:
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(export_root+"library.json"))
+		var runtime: Dictionary = parsed.get("runtime",{}) if parsed is Dictionary else {}
+		check(runtime.get(CreatureLookProfile.FX_NO_SHADOW_KEY)==true and not runtime.has(CreatureLookProfile.LIGHT_LIFT_KEY),"%s: its effects take no shadows, its body is not lifted" % export_root)
+		check(not CreatureLookProfile.layered(parsed,true).takes_shadow and CreatureLookProfile.layered(parsed,false).takes_shadow if parsed is Dictionary else false,"%s: the profile of its effects says so" % export_root)
 
 func run() -> void:
 	_channels()

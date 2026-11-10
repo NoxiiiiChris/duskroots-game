@@ -10,9 +10,9 @@
 				"set:desert": "b1a9b853f794ed09a879256e9f22bc2cd7287ea88f936b66a5ae4873ba4414af",
 				"set:swamp": "efc9071de5f7fd5b62a1e7faf70faa3dc2bdfdb191e6773cb7100c409a803332"
 			},
-			"library_sha256": "7d2e1f255417f61219c9c8d245fc0aa76c1e01dc2afd714b99a55e5258b77372",
-			"date": "2026-10-24",
-			"gate": "capture_layered_sheets 2026-10-24 after Codex's review (game zoom read once, the pieces' effect lights in one budget): lights dark 156 shots of four kinds identical in all three passes (pages/strips/pages); lights lit 154 identical, 2 earth shots 4 px off in the pages pass against itself as against the strips (the renderer's order of lights, as 2026-10-20); this one's: 9 scenes, 54 shots, every one identical (five ground sets)"
+			"library_sha256": "b08bc0aba3c5a950e309ce8f1d9dadcd6f59b2c718b5ba4b7467a184b5726e96",
+			"date": "2026-11-10",
+			"gate": "capture_layered_sheets 2026-10-24 after Codex's review (game zoom read once, the pieces' effect lights in one budget): lights dark 156 shots of four kinds identical in all three passes (pages/strips/pages); lights lit 154 identical, 2 earth shots 4 px off in the pages pass against itself as against the strips (the renderer's order of lights, as 2026-10-20); this one's: 9 scenes, 54 shots, every one identical (five ground sets); 2026-11-10: runtime.fx_no_shadow added to its library.json, pages and tables unchanged (capture_layered_light before and after on level ground, the user's pick from the review page); the library before it is kept in ~/Desktop/Duskroot_Archive/2026-11-10_library_json_before_fx_no_shadow"
 		},
 		"res://assets/runtime/ancients/sylvaroth/v3/": {
 			"sheets_sha256": "01377664554ed7c493e35f1f980cb798e2cfca669ecf1e683855c964c51fce63",
@@ -23,9 +23,9 @@
 				"set:desert": "0bf1d514655b28f0d4bf3ebecf6c4b09a604e8f916e39e619a6a4e5c76d28eed",
 				"set:swamp": "9477b213d75382d464be3ce6e574f2f831b37f8642270018a0e5fd1c7ece3904"
 			},
-			"library_sha256": "99e54428edc5606341c569e32d12cdff6b7c0dd764d3bb210df6d2b716044025",
-			"date": "2026-10-24",
-			"gate": "capture_layered_sheets 2026-10-24 after Codex's review (game zoom read once, the pieces' effect lights in one budget): lights dark 156 shots of four kinds identical in all three passes (pages/strips/pages); lights lit 154 identical, 2 earth shots 4 px off in the pages pass against itself as against the strips (the renderer's order of lights, as 2026-10-20); this one's: 9 scenes, 54 shots, every one identical (five ground sets)"
+			"library_sha256": "b081ef6075ba94fb2859d789b88dcc392d9845281e2c257869130c320c99d1c9",
+			"date": "2026-11-10",
+			"gate": "capture_layered_sheets 2026-10-24 after Codex's review (game zoom read once, the pieces' effect lights in one budget): lights dark 156 shots of four kinds identical in all three passes (pages/strips/pages); lights lit 154 identical, 2 earth shots 4 px off in the pages pass against itself as against the strips (the renderer's order of lights, as 2026-10-20); this one's: 9 scenes, 54 shots, every one identical (five ground sets); 2026-11-10: runtime.fx_no_shadow added to its library.json, pages and tables unchanged (capture_layered_light before and after on level ground, the user's pick from the review page); the library before it is kept in ~/Desktop/Duskroot_Archive/2026-11-10_library_json_before_fx_no_shadow"
 		},
 		"res://assets/runtime/creatures/eisschnepfe/v2/": {
 			"sheets_sha256": "25d366c5647f702d559244347b3ed5157e49659c533e67350f8238f2fdc6025c",
@@ -44,18 +44,18 @@
 			"tables": {
 				"": "e74da8ab10c31b0a11cfc9766acb831bb3d0f2ddd8f133141ba6d898014cfb92"
 			},
-			"library_sha256": "3b9d3cd344d8d9c8a1eda9caa8ab934d0f99bf7e48d9411a2e7cdb34d1e0181c",
-			"date": "2026-10-24",
-			"gate": "capture_layered_sheets 2026-10-24 after Codex's review (game zoom read once, the pieces' effect lights in one budget): lights dark 156 shots of four kinds identical in all three passes (pages/strips/pages); lights lit 154 identical, 2 earth shots 4 px off in the pages pass against itself as against the strips (the renderer's order of lights, as 2026-10-20); this one's: 4 scenes, 24 shots (body, hands, column, splinter)"
+			"library_sha256": "6154495bf85ed36c319503c42a603a4e3252e90de0f5097bae674eeecff90bb4",
+			"date": "2026-11-10",
+			"gate": "capture_layered_sheets 2026-10-24 after Codex's review (game zoom read once, the pieces' effect lights in one budget): lights dark 156 shots of four kinds identical in all three passes (pages/strips/pages); lights lit 154 identical, 2 earth shots 4 px off in the pages pass against itself as against the strips (the renderer's order of lights, as 2026-10-20); this one's: 4 scenes, 24 shots (body, hands, column, splinter); 2026-11-10: runtime.fx_no_shadow added to its library.json, pages and tables unchanged (capture_layered_light before and after on level ground, the user's pick from the review page); the library before it is kept in ~/Desktop/Duskroot_Archive/2026-11-10_library_json_before_fx_no_shadow"
 		},
 		"res://assets/runtime/creatures/elemental_flame/v2/": {
 			"sheets_sha256": "65b421a9bedf276428e05c1d0b0221091c0d491e6188507628158fdb5905e2c6",
 			"tables": {
 				"": "65b421a9bedf276428e05c1d0b0221091c0d491e6188507628158fdb5905e2c6"
 			},
-			"library_sha256": "616b79a039faa1538e2ed89409693dc38de99ab41a55ab99a0a3605001627af2",
-			"date": "2026-10-24",
-			"gate": "capture_layered_sheets 2026-10-24 after Codex's review (game zoom read once, the pieces' effect lights in one budget): lights dark 156 shots of four kinds identical in all three passes (pages/strips/pages); lights lit 154 identical, 2 earth shots 4 px off in the pages pass against itself as against the strips (the renderer's order of lights, as 2026-10-20); this one's: 4 scenes, 24 shots, every one identical (body, hands, splinter)"
+			"library_sha256": "b7b40fb1da8f7724c697b0d53866a3be603bbaece394f6c01f68189f7036901d",
+			"date": "2026-11-10",
+			"gate": "capture_layered_sheets 2026-10-24 after Codex's review (game zoom read once, the pieces' effect lights in one budget): lights dark 156 shots of four kinds identical in all three passes (pages/strips/pages); lights lit 154 identical, 2 earth shots 4 px off in the pages pass against itself as against the strips (the renderer's order of lights, as 2026-10-20); this one's: 4 scenes, 24 shots, every one identical (body, hands, splinter); 2026-11-10: runtime.fx_no_shadow added to its library.json, pages and tables unchanged (capture_layered_light before and after on level ground, the user's pick from the review page); the library before it is kept in ~/Desktop/Duskroot_Archive/2026-11-10_library_json_before_fx_no_shadow"
 		},
 		"res://assets/runtime/creatures/erzknacker/v1/": {
 			"sheets_sha256": "8e232c1d7f0419e80047295757fa17c2adb37613bc65d0694834660ab02df2fa",

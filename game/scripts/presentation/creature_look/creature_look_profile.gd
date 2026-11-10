@@ -16,8 +16,12 @@ const UNLIT_SHADER := preload("res://art/shaders/character/dr_creature_unlit.gds
 ## pass (the stage's F9 and the spells' flame impact read these constants).
 const FIRE_SHADER := preload("res://art/shaders/character/dr_creature_fire_glow.gdshader")
 const FIRE_FRINGE_SHADER := preload("res://art/shaders/character/dr_creature_fire_fringe.gdshader")
+## The fire pair of an FX layer that takes no shadows (FX_NO_SHADOW_KEY), and every shader fire burns in.
+const FIRE_FX_SHADER := preload("res://art/shaders/character/dr_creature_fire_fx_glow.gdshader")
+const FIRE_FX_FRINGE_SHADER := preload("res://art/shaders/character/dr_creature_fire_fx_fringe.gdshader")
+const FIRE_LIT_SHADERS: Array[Shader] = [FIRE_SHADER,FIRE_FX_SHADER]
 const FIRE_HEATS_KEY := "fire_heats"
-## A layered export whose FX layer takes no shadows (library.json runtime; FX_SHADER).
+## A layered export whose FX layer takes no shadows (library.json runtime; FX_SHADER, a figure of fire's FIRE_FX_SHADER).
 const FX_NO_SHADOW_KEY := "fx_no_shadow"
 ## How far a layered body's lit pass is moved along the view ray (library.json runtime; m; dr_creature_crack_glow).
 const LIGHT_LIFT_KEY := "light_lift_m"
@@ -55,7 +59,7 @@ var sun_shadow := true
 ## Whether its sprite casts a shadow of its own (false: a figure's FX layer,
 ## whose body alone casts the sun/moon shadow, user 2026-09-30).
 var casts_shadow := true
-## Whether its lit pass takes the sun's shadows (an FX layer below the ground plane must not: FX_SHADER).
+## Whether its lit pass takes the sun's shadows (an FX layer below the ground plane must not: FX_SHADER, FIRE_FX_SHADER).
 var takes_shadow := true
 ## A fixed frame anchor (texels from the canvas's left, its top) instead of
 ## the channel's pivot per direction; null: the pivot.
@@ -130,7 +134,7 @@ func materials(data: Dictionary, depth_radius: float) -> Array[ShaderMaterial]:
 		Shading.CRACK_HALO,Shading.CRACK: body.shader = CRACK_SHADER if takes_shadow else FX_SHADER
 		Shading.RAMP: body.shader = RAMP_SHADER
 		Shading.UNLIT: body.shader = UNLIT_SHADER
-		Shading.FIRE: body.shader = FIRE_SHADER
+		Shading.FIRE: body.shader = FIRE_SHADER if takes_shadow else FIRE_FX_SHADER
 	passes.append(body)
 	if shading==Shading.CRACK_HALO or shading==Shading.FIRE or halo_setup.is_valid():
 		var halo := ShaderMaterial.new()
@@ -139,7 +143,7 @@ func materials(data: Dictionary, depth_radius: float) -> Array[ShaderMaterial]:
 	if shading==Shading.FIRE:
 		# Its see-through rim heats come last, blended, with the lit pass's fire.
 		var fringe := ShaderMaterial.new()
-		fringe.shader = FIRE_FRINGE_SHADER
+		fringe.shader = FIRE_FRINGE_SHADER if takes_shadow else FIRE_FX_FRINGE_SHADER
 		passes.append(fringe)
 		var heats := fire_heats.duplicate()
 		heats.resize(FIRE_SHADER_HEATS)

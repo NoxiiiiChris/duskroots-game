@@ -46,7 +46,9 @@ const SETTLE_TICKS := FPS/3
 ## Every shader a creature is drawn with (CreatureLookProfile's sets).
 const TINT_SHADERS: Array[String] = ["res://art/shaders/character/dr_creature_crack_glow.gdshader","res://art/shaders/character/dr_creature_crack_halo.gdshader",
 	"res://art/shaders/character/dr_creature_palette_ramp.gdshader","res://art/shaders/character/dr_creature_unlit.gdshader",
-	"res://art/shaders/character/dr_creature_fire_glow.gdshader","res://art/shaders/character/dr_creature_fire_fringe.gdshader"]
+	"res://art/shaders/character/dr_creature_fire_glow.gdshader","res://art/shaders/character/dr_creature_fire_fringe.gdshader",
+	"res://art/shaders/character/dr_creature_fx_glow.gdshader","res://art/shaders/character/dr_creature_fire_fx_glow.gdshader",
+	"res://art/shaders/character/dr_creature_fire_fx_fringe.gdshader"]
 ## How close the float comes to its height (m).
 const FLOAT_TOLERANCE := 0.06
 ## Where in the lake a swimmer starts for the blocked-bank checks (m east of
