@@ -4,15 +4,15 @@ extends Node3D
 ## through it (user 2026-09-28): the nearest actors push the tufts aside and
 ## flatten them, their steps leave a trail that stands up again over a few
 ## seconds, and moving actors on covered ground kick up the odd blade bit
-## (the existing CPU particle system, like the tree leaves). Actors register
-## themselves in ACTOR_GROUP (player, slime, fox, moosling).
+## (GroundCoverParticles). Actors register themselves in ACTOR_GROUP (player,
+## slime, fox, moosling).
 ##
-## It also owns the build queue: one GroundCover build per chunk quadrant,
-## queued after a chunk's props (and after every edit swap), merged (a
-## quadrant queued again before it is built is built once) and run by
-## GeneratedWorld once the world is READY, only in frames without other jobs,
-## nearest quadrant to the focus first (the grass grows in right after the
-## start, user 2026-09-29). Each new cover replaces
+## It is also the way to the build queue (GroundCoverQueue): one GroundCover
+## build per chunk quadrant, queued after a chunk's props (and after every
+## edit swap), merged (a quadrant queued again before it is built is built
+## once) and run by GeneratedWorld once the world is READY, only in frames
+## without other jobs, nearest quadrant to the focus first (the grass grows
+## in right after the start, user 2026-09-29). Each new cover replaces
 ## the quadrant's old one in the same job, so the grass never blinks out
 ## (user 2026-09-28: no visible reloading).
 
@@ -86,33 +86,6 @@ const PRINT_ACROSS := 0.1
 const PRINT_ALONG := 0.16
 const LAND_SPEED := 2.0
 const LAND_RADIUS := 0.4
-## Particles: only above this speed, for at most this many actors.
-const PARTICLE_SPEED := 0.6
-const MAX_EMITTERS := 6
-## Emitters sit this high over the feet and spray from a sphere of this
-## radius, within this cone (degrees) round up.
-const EMIT_LIFT := 0.08
-const EMIT_RADIUS := 0.2
-const EMIT_SPREAD := 55.0
-## Particle kinds, each fed by the GroundCover.STYLES key of its name (its
-## tones): per emitter amount, lifetime (s), launch speed range, gravity
-## (m/s², negative rises), spin (degrees/s), texel size and whether it
-## glows (unshaded).
-## - bits: blade (snow: flake) bits that spin up and away;
-## - drops: low splashes that fall fast (wet sets, user 2026-09-29 swamp);
-## - sparks: slowly rising glowing motes (magic, user 2026-09-29);
-## - grains: low sand grains that fall back at once (desert);
-## - burst: one shot of snow or sand thrown aside on landing (snow, user
-##   2026-09-29), never emitted while walking.
-const PARTICLES := {
-	"bits":{"amount":3,"seconds":0.8,"speed":Vector2(0.6,1.3),"gravity":3.2,"spin":180.0,"px":Vector2(1,2),"glow":false},
-	"drops":{"amount":2,"seconds":0.5,"speed":Vector2(0.4,0.9),"gravity":6.0,"spin":0.0,"px":Vector2(1,2),"glow":false},
-	"sparks":{"amount":2,"seconds":1.2,"speed":Vector2(0.3,0.6),"gravity":-0.4,"spin":0.0,"px":Vector2(1,1),"glow":true},
-	"grains":{"amount":4,"seconds":0.45,"speed":Vector2(0.4,0.9),"gravity":5.0,"spin":0.0,"px":Vector2(1,1),"glow":false},
-	"burst":{"amount":16,"seconds":0.7,"speed":Vector2(1.2,2.4),"gravity":6.0,"spin":90.0,"px":Vector2(2,2),"glow":false,"one_shot":true},
-}
-## A burst sprays wider than the walking particles (degrees round up).
-const BURST_SPREAD := 75.0
 ## Cover is built per chunk quadrant.
 const QUADRANT_METRES := 8.0
 ## Chunk body meta (+ quadrant): GroundCoverInputs.signature of its built cover.
@@ -128,15 +101,18 @@ var _last_print: Dictionary = {}     # instance id -> Vector2 (last print in a l
 var _airborne: Dictionary = {}       # instance id -> fastest fall (m/s) while in the air
 var _lifts: Dictionary = {}          # instance id -> sprite lift last frame (m)
 var _print_side: Dictionary = {}     # instance id -> 0 left foot next, 1 right
-var _emitters: Dictionary = {}       # instance id -> {PARTICLES kind -> CPUParticles3D}
 ## The quadrants waiting for their cover and those growing on workers.
 var _builds := GroundCoverQueue.new()
-static var _particle_meshes: Dictionary = {}   # "set|kind" -> QuadMesh
+## What the cover throws up at the actors' feet and where something lands.
+var _particles := GroundCoverParticles.new()
+
+func _init() -> void:
+	add_child(_particles)
 
 func configure(owner_world: GeneratedWorld) -> void:
 	world = owner_world
 	_builds.world = owner_world
-	world.structures_changed.connect(_on_structures_changed)
+	world.structures_changed.connect(_builds.regrow)
 	GroundCover.tuft_materials()
 	GroundCover.layer_materials()
 	# A layer's prints close in its style's time (a full step's print).
@@ -218,7 +194,7 @@ func _process(delta: float) -> void:
 		if actor.has_method("set_cover_height"): actor.call("set_cover_height",GroundCover.cover_height(sets[1]) if covered else 0.0)
 		# Its own footfalls press the prints and the trail (footfall()).
 		if actor.has_meta(OWN_FOOTFALLS_META):
-			_particles(actor,id,sets[0],sets[1])
+			_particles.follow(actor,id,sets[0],sets[1])
 			continue
 		var here := Vector2(feet.x,feet.z)
 		# Stamps scale with the push, so a small creature's trail stays closed.
@@ -231,11 +207,8 @@ func _process(delta: float) -> void:
 		if covered and not in_air and GroundCover.has_tufts(sets[1]) and (not _last_stamp.has(id) or (_last_stamp[id] as Vector2).distance_to(here)>=TRAIL_STEP*ratio):
 			_last_stamp[id] = here
 			_flatten(feet,TRAIL_METRES*ratio,now)
-		_particles(actor,id,sets[0],sets[1])
-	for id: int in _emitters.keys():
-		if not seen.has(id):
-			for emitter: Node in (_emitters[id] as Dictionary).values(): emitter.queue_free()
-			_emitters.erase(id)
+		_particles.follow(actor,id,sets[0],sets[1])
+	_particles.keep(seen)
 	for per_actor: Dictionary in [_last_stamp,_last_print,_airborne,_print_side,_lifts]:
 		for id: int in per_actor.keys():
 			if not seen.has(id): per_actor.erase(id)
@@ -271,11 +244,6 @@ func _process(delta: float) -> void:
 		material.set_shader_parameter("trail_seconds",TRAIL_SECONDS)
 		material.set_shader_parameter("scar_seconds",SCAR_SECONDS)
 
-## Built or removed structures reshape the cover (user 2026-09-29: never
-## through pieces or floors): only the quadrants whose padded build area
-## (GroundCover.GRID_PAD) holds a touched column regrow; an undo regrows
-## its whole chunks and their borders. Data-only changes (a door swung, a
-## chest filled) leave the cover alone.
 ## The shadow casters near `focus` whose shadow shows, nearest first, at
 ## most `room` of them.
 func _shadow_casters(focus: Vector3, room: int) -> Array[Node3D]:
@@ -290,34 +258,6 @@ func _shadow_casters(focus: Vector3, room: int) -> Array[Node3D]:
 	casters.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_squared_to(focus)<b.global_position.distance_squared_to(focus))
 	return casters.slice(0,room)
 
-func _on_structures_changed(result: Dictionary) -> void:
-	var quadrants := {}   # quadrant grid coordinate -> true
-	var pad := Vector2.ONE*GroundCover.GRID_PAD
-	for column: Vector2i in world.structures.touched_columns(result,false):
-		var low := Vector2(column)*TerrainEdits.COLUMN_METRES-pad
-		var high := low+Vector2.ONE*TerrainEdits.COLUMN_METRES+pad*2.0
-		for qy in range(floori(low.y/QUADRANT_METRES),floori(high.y/QUADRANT_METRES)+1):
-			for qx in range(floori(low.x/QUADRANT_METRES),floori(high.x/QUADRANT_METRES)+1): quadrants[Vector2i(qx,qy)] = true
-	for chunk: Vector2i in result.get("chunks",[]):
-		for qy in range(chunk.y*2-1,chunk.y*2+3):
-			for qx in range(chunk.x*2-1,chunk.x*2+3): quadrants[Vector2i(qx,qy)] = true
-	var per_chunk := {}   # chunk -> [quadrant index]
-	for grid: Vector2i in quadrants:
-		var chunk := Vector2i(floori(grid.x/2.0),floori(grid.y/2.0))
-		if not per_chunk.has(chunk): per_chunk[chunk] = []
-		(per_chunk[chunk] as Array).append(grid.x-chunk.x*2+(grid.y-chunk.y*2)*2)
-	for chunk: Vector2i in per_chunk:
-		var coord := ChunkCoord.create(chunk.x,chunk.y)
-		var body := _resident_body(coord)
-		if body!=null: queue(body,coord,per_chunk[chunk])
-
-## A resident, attached chunk body, null otherwise.
-func _resident_body(coord: ChunkCoord) -> StaticBody3D:
-	var key := ChunkRuntimeCoordinator.key_for(coord)
-	if not world.terrain.has(key): return null
-	var body: StaticBody3D = world.terrain[key]
-	return null if body.get_meta("staging",true) else body
-
 ## Queues the cover of a chunk's quadrants (GroundCoverQueue.queue).
 func queue(body: StaticBody3D, coord: ChunkCoord, quadrants: Array = [0,1,2,3], when_changed: bool = false) -> void:
 	_builds.queue(body,coord,quadrants,when_changed)
@@ -326,24 +266,10 @@ func queue(body: StaticBody3D, coord: ChunkCoord, quadrants: Array = [0,1,2,3], 
 func forget(key: String) -> void:
 	_builds.forget(key)
 
-## A chunk's new props shape the cover next door too (stands cross chunk
-## borders): the resident neighbours' quadrants along the shared border are
-## rebuilt after this chunk's props.
+## A chunk's new props shape the cover next door too
+## (GroundCoverQueue.queue_neighbours).
 func queue_neighbours(coord: ChunkCoord) -> void:
-	for dy in range(-1,2):
-		for dx in range(-1,2):
-			if dx==0 and dy==0: continue
-			var neighbour := ChunkCoord.create(coord.x+dx,coord.y+dy)
-			var body := _resident_body(neighbour)
-			if body==null: continue
-			# Quadrant (qx, qy) of the neighbour borders this chunk when it
-			# lies on the side facing it.
-			var quadrants: Array = []
-			for quadrant in range(4):
-				var qx := quadrant%2
-				var qy := quadrant/2
-				if (dx==0 or qx==(0 if dx>0 else 1)) and (dy==0 or qy==(0 if dy>0 else 1)): quadrants.append(quadrant)
-			queue(body,neighbour,quadrants,true)
+	_builds.queue_neighbours(coord)
 
 ## Whether cover is still to come: queued, or growing on a worker.
 func has_queued() -> bool:
@@ -389,38 +315,6 @@ func ground_sets(position: Vector3) -> PackedStringArray:
 func _on_structure(position: Vector3, texture_set: String) -> bool:
 	return GroundCover.built_over(world.structures,position.x,position.z,position.y,GroundCover.cover_height(texture_set))
 
-## Particles at the feet of a moving actor: blade bits (and a style's
-## sparks) of the cover it walks in (`covered` set) and, on a wet set
-## (`ground` set, wading through its pools too), the odd water or mud drop.
-func _particles(actor: Node3D, id: int, ground: String, covered: String) -> void:
-	var pair: Dictionary = _emitters.get(id,{})
-	var speed := 0.0
-	if actor is CharacterBody3D: speed = Vector2((actor as CharacterBody3D).velocity.x,(actor as CharacterBody3D).velocity.z).length()
-	var moving := speed>=PARTICLE_SPEED
-	if not moving and pair.is_empty(): return
-	var wanted := {}
-	for kind: String in PARTICLES:
-		if bool(PARTICLES[kind].get("one_shot",false)): continue
-		var from_set := ground if kind=="drops" else covered
-		wanted[kind] = from_set if moving and not from_set.is_empty() and GroundCover.style_of(from_set).has(kind) else ""
-	if pair.is_empty():
-		if wanted.values().all(func(value: String) -> bool: return value.is_empty()): return
-		if _emitters.size()>=MAX_EMITTERS: return
-		_emitters[id] = pair
-	for kind: String in wanted:
-		var emitter: CPUParticles3D = pair.get(kind)
-		var from_set: String = wanted[kind]
-		if emitter==null:
-			if from_set.is_empty(): continue
-			emitter = _make_emitter(kind)
-			add_child(emitter)
-			pair[kind] = emitter
-		if not from_set.is_empty():
-			var mesh := _particle_mesh(from_set,kind)
-			if emitter.mesh!=mesh: emitter.mesh = mesh
-		if not from_set.is_empty(): emitter.global_position = actor.global_position+Vector3(0.0,_lift(from_set),0.0)
-		emitter.emitting = not from_set.is_empty()
-
 ## One foot set down at `at` (a foot of `radius` m, walking along `heading`
 ## on the ground plane): flattens the standing cover there for a while and
 ## presses its print into a layer; `burst` throws the layer's snow or sand
@@ -434,7 +328,7 @@ func footfall(at: Vector3, radius: float, heading: Vector2, burst: bool) -> void
 	if not GroundCover.has_layer(covered): return
 	var style := GroundCover.style_of(covered)
 	GroundCover.trail().stamp(at.x,at.z,radius*FOOT_ACROSS,radius*FOOT_ALONG,heading,float(style.print_depth)*_dent_metres(style),_matter(style))
-	if burst and style.has("burst"): _burst(at,covered)
+	if burst and style.has("burst"): _particles.burst(at,covered)
 
 ## The standing cover within `radius` m of `at` lies flat from `now` (s) for
 ## TRAIL_SECONDS: one stamp of the trail.
@@ -463,7 +357,7 @@ func scar(at: Vector3, radius: float) -> void:
 	if not GroundCover.has_layer(covered): return
 	var style := GroundCover.style_of(covered)
 	GroundCover.trail().stamp(at.x,at.z,radius,radius,Vector2.ZERO,float(style.print_depth)*_dent_metres(style),_matter(style))
-	if style.has("burst"): _burst(at,covered)
+	if style.has("burst"): _particles.burst(at,covered)
 
 ## Presses an actor's prints into a layer set (see PRINT_*) and, when it
 ## lands hard, a crater and a burst.
@@ -479,7 +373,7 @@ func _press(actor: Node3D, id: int, texture_set: String, ratio: float, in_air: b
 		return
 	if float(_airborne.get(id,0.0))>LAND_SPEED:
 		trail.stamp(feet.x,feet.z,LAND_RADIUS*ratio,LAND_RADIUS*ratio,Vector2.ZERO,dent,matter)
-		_burst(feet,texture_set)
+		_particles.burst(feet,texture_set)
 		_last_print[id] = here
 	_airborne.erase(id)
 	if actor.has_meta(OWN_PRINTS_META): return
@@ -519,73 +413,3 @@ static func _sprite_lift(actor: Node3D) -> float:
 	var parent := visual.get_parent() as Node3D
 	if parent==null: return visual.position.y
 	return visual.get_global_transform_interpolated().origin.y-parent.get_global_transform_interpolated().origin.y
-
-## One burst of a set's "burst" tones thrown aside
-## at `at`; the emitter frees itself when done.
-func _burst(at: Vector3, texture_set: String) -> void:
-	var emitter := _make_emitter("burst")
-	emitter.mesh = _particle_mesh(texture_set,"burst")
-	emitter.one_shot = true
-	emitter.explosiveness = 1.0
-	emitter.spread = BURST_SPREAD
-	add_child(emitter)
-	emitter.global_position = at+Vector3(0.0,_lift(texture_set),0.0)
-	emitter.finished.connect(emitter.queue_free)
-	emitter.emitting = true
-
-## How high over the feet a set's particles start: EMIT_LIFT, or the
-## style's "particle_lift" (above a layer's surface: snow, sand).
-static func _lift(texture_set: String) -> float:
-	return float(GroundCover.style_of(texture_set).get("particle_lift",EMIT_LIFT))
-
-## An emitter of one PARTICLES kind.
-func _make_emitter(kind: String) -> CPUParticles3D:
-	var spec: Dictionary = PARTICLES[kind]
-	var emitter := CPUParticles3D.new()
-	emitter.name = kind.capitalize()
-	# Its engine material cannot cut it: it goes whole with the views (CutawayPieces).
-	CutawayPieces.follow(emitter)
-	emitter.amount = spec.amount
-	emitter.lifetime = spec.seconds
-	emitter.randomness = 1.0
-	emitter.local_coords = false
-	emitter.emitting = false
-	emitter.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	emitter.emission_sphere_radius = EMIT_RADIUS
-	emitter.direction = Vector3.UP
-	emitter.spread = EMIT_SPREAD
-	emitter.initial_velocity_min = (spec.speed as Vector2).x
-	emitter.initial_velocity_max = (spec.speed as Vector2).y
-	emitter.gravity = Vector3(0.0,-float(spec.gravity),0.0)
-	emitter.angular_velocity_min = -float(spec.spin)
-	emitter.angular_velocity_max = float(spec.spin)
-	emitter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return emitter
-
-## A particle quad of one PARTICLES kind in a covered set's tones
-## (GroundCover.STYLES entry of the kind's name; one tone per texel row, the
-## props' pixel grid); glowing kinds are unshaded.
-static func _particle_mesh(texture_set: String, kind: String) -> QuadMesh:
-	var key := texture_set+"|"+kind
-	if _particle_meshes.has(key): return _particle_meshes[key]
-	var spec: Dictionary = PARTICLES[kind]
-	var px: Vector2 = spec.px
-	var tones: Array = GroundCover.style_of(texture_set)[kind]
-	var image := Image.create(int(px.x),int(px.y),false,Image.FORMAT_RGBA8)
-	for row in range(int(px.y)):
-		for column in range(int(px.x)): image.set_pixel(column,row,Color.html(str(tones[mini(row,tones.size()-1)])))
-	var bit := QuadMesh.new()
-	bit.size = px/GroundCover.PX_PER_METRE
-	var material := StandardMaterial3D.new()
-	material.albedo_texture = ImageTexture.create_from_image(image)
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	material.alpha_scissor_threshold = 0.5
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	material.vertex_color_use_as_albedo = true
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	# Glowing kinds ignore the light: full brightness day and night.
-	if bool(spec.glow): material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	bit.material = material
-	_particle_meshes[key] = bit
-	return bit

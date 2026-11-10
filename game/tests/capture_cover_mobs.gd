@@ -15,10 +15,18 @@ extends SceneTree
 ## break on it.
 ## COVER_SHIFT=<right>,<down> hops the stand that many metres along the
 ## screen first (clear ground beside a tree in the way of the walk).
+## COVER_CELLS=rim,tile,slope,edge shoots the cells' review subjects named
+## after the walk, each a crater pressed as a blow presses it
+## (GroundCoverField.scar) in a close-up beside the player: its rim before
+## the first creature's feet (rim), over the nearest corner of four of the
+## trail's tiles (tile), on the steepest hill of the layer near the stand
+## (slope), and with COVER_PAVING across the paving's edge, where the layer
+## ends (edge). Prints do not close while these are shot.
 ## The trail's counts (GroundCoverTrail.stats: its ticks, the tiles written
 ## to the renderer and their time) are printed at the end.
-## Usage: COVER_BIOME=snow [COVER_KINDS=slime] [COVER_PAVING=1] [COVER_SHIFT=-5,0] Godot --path game --script res://tests/capture_cover_mobs.gd
-## Writes artifacts/cover-mobs/<biome>_<stand|walked>.png.
+## Usage: COVER_BIOME=snow [COVER_KINDS=slime] [COVER_PAVING=1] [COVER_SHIFT=-5,0] [COVER_CELLS=rim,tile] Godot --path game --script res://tests/capture_cover_mobs.gd
+## Writes artifacts/cover-mobs/<biome>_<stand|walked>.png and, with
+## COVER_CELLS, <biome>_cells_<rim|tile|slope|edge>.png.
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
 const SETTLE_FRAMES := 90
@@ -47,6 +55,28 @@ const PAVING_THICKNESS := 0.02
 const PAVING_COLOUR := Color(0.5,0.5,0.56)
 const REGROW_SECONDS := 20.0
 const MSEC_PER_SECOND := 1000.0
+## The cells' subjects: a crater's radius (m), how far up and right of it on
+## the screen the player stands (m), the time its matter takes to come to
+## rest (s), and the search for the layer's steepest spot: its reach and
+## stride (m), the directions tried, the run its depth is read over (m),
+## how far the ground itself may differ over it (m) and the depth (m) from
+## which the layer counts as a hill.
+const CRATER_METRES := 0.45
+const CRATER_STAND := Vector2(0.9,1.5)
+const CRATER_SECONDS := 2.5
+const SLOPE_REACH := 10.0
+const SLOPE_STRIDE := 0.5
+const SLOPE_DIRECTIONS := 16
+const SLOPE_RUN := 0.5
+const LEVEL_METRES := 0.01
+const HILL_METRES := 0.2
+## A subject's crater keeps this far (m) from what was pressed before it.
+const CLEAR_METRES := 1.6
+## The search outward from the paving for the layer: its reach and stride
+## (m), and the depth (m) from which a subject's ground counts as layered.
+const EDGE_REACH := 3.0
+const EDGE_STRIDE := 0.1
+const LAYER_METRES := 0.1
 
 ## One creature on its walk: led by its own GaitWalker, its mind off.
 class Walk extends RefCounted:
@@ -62,6 +92,9 @@ var app: Node
 var world: GeneratedWorld
 var walks: Array[Walk] = []
 var _begun_msec := 0
+## Where the cells' subjects have pressed the ground so far (their craters
+## and the player's landings beside them).
+var _pressed: Array[Vector3] = []
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -106,6 +139,14 @@ func run() -> void:
 	app.session.time_frozen = true
 	app.session.world.state.minute = NOON
 	app.player.controls_enabled = false
+	# The tool leads the walk: no stray mouse or key input reaches the game
+	# (clicks into the window kept on top dug pits into a shot's ground,
+	# 2026-11-10), and the rift tool with its crystal stays out of it.
+	for node: Node in [app,app.tool]:
+		node.set_process_input(false)
+		node.set_process_unhandled_input(false)
+	app.tool.process_mode = Node.PROCESS_MODE_DISABLED
+	app.tool.visible = false
 	for layer: Node in root.find_children("*","CanvasLayer",true,false): (layer as CanvasLayer).visible = false
 	# Wild creatures stand still and out of the shot.
 	for actor: Node in get_nodes_in_group(GroundCoverField.ACTOR_GROUP):
@@ -124,7 +165,8 @@ func run() -> void:
 		walks.append(walk)
 	physics_frame.connect(_upkeep_slimes)
 	var paved := not OS.get_environment("COVER_PAVING").is_empty()
-	if paved: await _pave(feet+down*(AHEAD-WALK_METRES*0.5))
+	var paving := feet+down*(AHEAD-WALK_METRES*0.5)
+	if paved: await _pave(paving)
 	var zoom := CLOSE_ZOOM if kinds.size()==1 else ZOOM
 	app.zoom_target = zoom
 	app.camera.size = zoom
@@ -151,8 +193,98 @@ func run() -> void:
 	# The trails stay in view: the camera keeps its spot.
 	_stage("walked shot")
 	await _shoot(prefix+"_walked.png")
+	var subjects := OS.get_environment("COVER_CELLS").split(",",false)
+	if not subjects.is_empty(): await _shoot_cells("%s/%s_cells" % [directory,biome],subjects,paving if paved else null)
 	print("trail: %s" % str(GroundCover.trail().stats))
 	quit(0)
+
+## The cells' review subjects named in `subjects` (see the head): a crater
+## each, in a close-up. `paving` is the paved disc's centre, null without one.
+func _shoot_cells(prefix: String, subjects: PackedStringArray, paving: Variant) -> void:
+	var right := CardinalFacing.screen_to_world(Vector2.RIGHT)
+	var down := CardinalFacing.screen_to_world(Vector2.DOWN)
+	app.zoom_target = CLOSE_ZOOM
+	app.camera.size = CLOSE_ZOOM
+	# The subjects show how a print is drawn, not how it closes (the trail
+	# closes a crater's cells one by one from its first second on): the
+	# layers' prints stay open for these shots.
+	for texture_set: String in GroundCover.STYLES:
+		if not GroundCover.has_layer(texture_set): continue
+		var style := GroundCover.style_of(texture_set)
+		GroundCover.trail().close_in(GroundCoverField._matter(style),0.0,0.0)
+	for subject: String in subjects:
+		var at: Variant = null
+		match subject:
+			# Its far rim under the first creature's feet, its near rim before them.
+			"rim": at = walks[0].body.global_position+down*CRATER_METRES
+			"tile":
+				# The corner four tiles of the trail meet in.
+				var tile := float(GroundCoverTrailCells.TILE)
+				var corner := TerrainTexel.centre((TerrainTexel.texel(walks[0].start.x,walks[0].start.z)/tile).round()*tile-Vector2(0.5,0.5))
+				at = Vector3(corner.x,0.0,corner.y)
+			"slope": at = _slope_near(walks[0].start,down,paving)
+			"edge":
+				if paving!=null: at = _paving_edge(paving,right)
+			_: push_warning("COVER_CELLS knows no subject '%s'" % subject)
+		if at==null: push_warning("No place for the subject '%s': not shot" % subject)
+		else: await _crater("%s_%s.png" % [prefix,subject],at)
+
+## The spot nearest to the paved disc at `paving`, outward along `right`,
+## where the layer is LAYER_METRES deep: the layer's edge runs through a
+## crater pressed there.
+func _paving_edge(paving: Vector3, right: Vector3) -> Variant:
+	for step in range(1,int(EDGE_REACH/EDGE_STRIDE)+1):
+		var at := _ground(paving+right*(PAVING_RADIUS+step*EDGE_STRIDE))
+		if _layer_depth(at)>=LAYER_METRES: return at
+	return null
+
+## How deep the layer of the quadrant built at `at` lies there (m), 0
+## without one.
+func _layer_depth(at: Vector3) -> float:
+	var depth := 0.0
+	for built: Array in world.cover._builds._layers.values():
+		if not Rect2(built[0],Vector2.ONE*GroundCoverField.QUADRANT_METRES).has_point(Vector2(at.x,at.z)): continue
+		for layer: Dictionary in built[1]: depth = maxf(depth,GroundCoverLayer.depth_at(layer,at.x,at.z))
+	return depth
+
+## The player hops beside `at`, a blow presses a crater there and it is shot
+## once its matter has come to rest.
+func _crater(file: String, at: Vector3) -> void:
+	var spot := _ground(at)
+	var beside: Vector3 = CardinalFacing.screen_to_world(Vector2.RIGHT)*CRATER_STAND.x-CardinalFacing.screen_to_world(Vector2.DOWN)*CRATER_STAND.y
+	_pressed.append(spot)
+	_pressed.append(spot+beside)
+	await _travel(_ground(spot+beside))
+	if world.cover.cover_set(spot).is_empty(): push_warning("%s: no cover stands at %s, nothing is pressed" % [file.get_file(),str(spot)])
+	world.cover.scar(spot,CRATER_METRES)
+	_stage("crater at %s for %s" % [str(spot),file.get_file()])
+	var rest := Time.get_ticks_msec()+int(CRATER_SECONDS*MSEC_PER_SECOND)
+	while Time.get_ticks_msec()<rest: await process_frame
+	await _shoot(file)
+
+## The steepest spot of the layer on level ground round `around`: where
+## its depth changes most over SLOPE_RUN m toward the camera (`down`; the
+## layer's own hills, since a step of the ground is a rock face the layer
+## ends at), the layer HILL_METRES deep on both sides (a hill's flank, not
+## the layer running out at its edge) and CLEAR_METRES from what was pressed
+## before and from the paving at `paving` (null: none); null without one
+## within SLOPE_REACH.
+func _slope_near(around: Vector3, down: Vector3, paving: Variant) -> Variant:
+	var best: Variant = null
+	var steepest := 0.0
+	for ring in range(1,int(SLOPE_REACH/SLOPE_STRIDE)+1):
+		for turn in range(SLOPE_DIRECTIONS):
+			var far := _ground(around+Vector3.RIGHT.rotated(Vector3.UP,TAU*turn/SLOPE_DIRECTIONS)*ring*SLOPE_STRIDE)
+			var near := _ground(far+down*SLOPE_RUN)
+			var depths := Vector2(_layer_depth(far),_layer_depth(near))
+			if absf(near.y-far.y)>LEVEL_METRES or minf(depths.x,depths.y)<HILL_METRES or absf(depths.x-depths.y)<=steepest: continue
+			var middle := _ground((far+near)*0.5)
+			if paving!=null and middle.distance_to(paving)<PAVING_RADIUS+CLEAR_METRES: continue
+			if _pressed.any(func(spot: Vector3) -> bool: return spot.distance_to(middle)<CLEAR_METRES): continue
+			steepest = absf(depths.x-depths.y)
+			best = middle
+	if best!=null: _stage("the layer's depth changes by %.2f m over %.1f m there" % [steepest,SLOPE_RUN])
+	return best
 
 ## The player stands in `biome`'s climate: where the start put them, else on
 ## the nearest open ground of it (hopped to). False, with the reason, when

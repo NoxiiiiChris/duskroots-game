@@ -4,7 +4,7 @@ extends RefCounted
 ## the atlas cell (incl. the bend pad), tuft spacing (jittered grid), the
 ## tall-patch share of the ground, each variant kind's painter and heights
 ## in px (GroundCoverAtlas, "tones" overrides its nest tones), free ground,
-## particle tones per GroundCoverField.PARTICLES kind and shader overrides
+## particle tones per GroundCoverParticles.PARTICLES kind and shader overrides
 ## (ground_cover.gdshader). A layer (GroundCoverLayer) has its depth, hills,
 ## the matter its prints are pressed into ("matter",
 ## GroundCoverTrailCells.Matter), a print's full depth ("dent_metres",
@@ -69,7 +69,7 @@ const STYLES := {
 	# in loose groups, sand grains kicked up while walking and a burst on
 	# landing.
 	"desert":{"layer":true,"matter":GroundCoverTrailCells.Matter.SAND,"base_metres":0.05,"hill_metres":0.12,"hill_scale":4.0,"drift_seconds":30.0,"print_depth":0.9,"dent_metres":0.03,
-		"layer_shader":{"edge_metres":0.01,"edge_fray":0.005,"dent_tint":Vector3(0.9,0.84,0.78)},
+		"layer_shader":{"edge_metres":0.01,"edge_fray":0.005,"dent_tint":Vector3(0.9,0.84,0.78),"slope_rest":0.0},
 		"cell":Vector2i(18,16),"spacing":0.33,"tall_share":0.3,"clearing":0.6,"density":0.3,
 		"short":{"painter":"tuft","px":[3,4,5,6,7,8]},"tall":{"painter":"tuft","px":[9,10,11,12,14]},
 		# Heights and zones (user pick 2026-10-24).
@@ -98,7 +98,7 @@ const STYLES := {
 	# glowing at its rim or tips; ash grains and rising sparks while
 	# walking, an ash cloud on landing.
 	"ash":{"tile":"stone","layer":true,"matter":GroundCoverTrailCells.Matter.ASH,"base_metres":0.04,"hill_metres":0.07,"hill_scale":3.0,"drift_seconds":30.0,"print_depth":0.9,"dent_metres":0.03,"lava_clear_metres":1.0,
-		"layer_shader":{"edge_metres":0.01,"edge_fray":0.008,"dent_tint":Vector3(0.55,0.55,0.6),
+		"layer_shader":{"edge_metres":0.01,"edge_fray":0.008,"dent_tint":Vector3(0.55,0.55,0.6),"slope_rest":0.0,
 			"light_steps":Vector4(1.3,1.0,0.72,0.5),"tint":Vector3(0.5,0.48,0.54),"grey":1.0,"crack_cut":true},
 		"cell":Vector2i(18,16),"spacing":0.33,"tall_share":0.2,"density":0.7,"stray":0.1,
 		"short":{"painter":"slag","stiff":true,"px":[3,4,5,6],"on_tones":["5f5d69"],"patch":[4.0,0.7],

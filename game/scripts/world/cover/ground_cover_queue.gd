@@ -83,6 +83,59 @@ func forget(key: String) -> void:
 static func _id(key: String, quadrant: int) -> String:
 	return "%s|%d" % [key,quadrant]
 
+## Built or removed structures reshape the cover (user 2026-09-29: never
+## through pieces or floors): only the quadrants whose padded build area
+## (GroundCover.GRID_PAD) holds a touched column regrow; an undo regrows
+## its whole chunks and their borders. Data-only changes (a door swung, a
+## chest filled) leave the cover alone. `result` is the world's
+## structures_changed.
+func regrow(result: Dictionary) -> void:
+	var quadrants := {}   # quadrant grid coordinate -> true
+	var pad := Vector2.ONE*GroundCover.GRID_PAD
+	for column: Vector2i in world.structures.touched_columns(result,false):
+		var low := Vector2(column)*TerrainEdits.COLUMN_METRES-pad
+		var high := low+Vector2.ONE*TerrainEdits.COLUMN_METRES+pad*2.0
+		for qy in range(floori(low.y/QUADRANT_METRES),floori(high.y/QUADRANT_METRES)+1):
+			for qx in range(floori(low.x/QUADRANT_METRES),floori(high.x/QUADRANT_METRES)+1): quadrants[Vector2i(qx,qy)] = true
+	for chunk: Vector2i in result.get("chunks",[]):
+		for qy in range(chunk.y*2-1,chunk.y*2+3):
+			for qx in range(chunk.x*2-1,chunk.x*2+3): quadrants[Vector2i(qx,qy)] = true
+	var per_chunk := {}   # chunk -> [quadrant index]
+	for grid: Vector2i in quadrants:
+		var chunk := Vector2i(floori(grid.x/2.0),floori(grid.y/2.0))
+		if not per_chunk.has(chunk): per_chunk[chunk] = []
+		(per_chunk[chunk] as Array).append(grid.x-chunk.x*2+(grid.y-chunk.y*2)*2)
+	for chunk: Vector2i in per_chunk:
+		var coord := ChunkCoord.create(chunk.x,chunk.y)
+		var body := _resident_body(coord)
+		if body!=null: queue(body,coord,per_chunk[chunk])
+
+## A resident, attached chunk body, null otherwise.
+func _resident_body(coord: ChunkCoord) -> StaticBody3D:
+	var key := ChunkRuntimeCoordinator.key_for(coord)
+	if not world.terrain.has(key): return null
+	var body: StaticBody3D = world.terrain[key]
+	return null if body.get_meta("staging",true) else body
+
+## A chunk's new props shape the cover next door too (stands cross chunk
+## borders): the resident neighbours' quadrants along the shared border are
+## rebuilt after this chunk's props.
+func queue_neighbours(coord: ChunkCoord) -> void:
+	for dy in range(-1,2):
+		for dx in range(-1,2):
+			if dx==0 and dy==0: continue
+			var neighbour := ChunkCoord.create(coord.x+dx,coord.y+dy)
+			var body := _resident_body(neighbour)
+			if body==null: continue
+			# Quadrant (qx, qy) of the neighbour borders this chunk when it
+			# lies on the side facing it.
+			var quadrants: Array = []
+			for quadrant in range(4):
+				var qx := quadrant%2
+				var qy := quadrant/2
+				if (dx==0 or qx==(0 if dx>0 else 1)) and (dy==0 or qy==(0 if dy>0 else 1)): quadrants.append(quadrant)
+			queue(body,neighbour,quadrants,true)
+
 ## Whether cover is still to come: queued, being read, or growing on a
 ## worker.
 func has_queued() -> bool:
