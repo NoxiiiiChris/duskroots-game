@@ -78,6 +78,10 @@ const BLOW_RING_WEIGHT := 0.5
 ## An arc's blow sweeps the ground ahead of its origin: a circle of this
 ## share of its reach, as far ahead.
 const ARC_SWEEP_SHARE := 0.5
+## A light blow dents a ground layer by its weight's share of HEAVY (as deep
+## as a print by GroundCoverPrints.depth_share); an arc only brushes it:
+## ARC_DENT of that.
+const ARC_DENT := 0.3
 
 var app: Node
 var particles: PixelParticles
@@ -231,7 +235,7 @@ func _on_blow(blow: Dictionary, _report: Dictionary) -> void:
 	var centre := at+forward*radius if swept else at
 	var generated := world as GeneratedWorld
 	if weight<HEAVY:
-		if generated!=null and generated.cover!=null: generated.cover.sweep(centre,radius)
+		if generated!=null and generated.cover!=null: generated.cover.sweep(centre,radius,dent_share(weight,swept))
 		_puff(centre,weight,Vector3.ZERO,1.0,world.gait_at(centre) if world!=null else "")
 		return
 	if generated!=null and generated.cover!=null: generated.cover.scar(centre,radius)
@@ -240,6 +244,11 @@ func _on_blow(blow: Dictionary, _report: Dictionary) -> void:
 		var out := Vector3.RIGHT.rotated(Vector3.UP,TAU*float(index)/float(BLOW_RING))
 		var point := centre+out*radius*BLOW_RING_SHARE
 		_puff(point,weight*BLOW_RING_WEIGHT,-out,1.0,world.gait_at(point) if world!=null else "")
+
+## The share of a print's depth a light blow of `weight` dents a ground
+## layer by; `swept`: an arc that only brushes it.
+static func dent_share(weight: float, swept: bool) -> float:
+	return GroundCoverPrints.depth_share(weight/HEAVY)*(ARC_DENT if swept else 1.0)
 
 ## Props within `radius` m of `at` rock.
 func _shake_props(at: Vector3, radius: float) -> void:

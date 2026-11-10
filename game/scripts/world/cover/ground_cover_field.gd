@@ -68,6 +68,11 @@ const FOOT_ALONG := 1.2
 ## regenerates with time); the newest MAX_SCARS are kept.
 const MAX_SCARS := 12
 const SCAR_SECONDS := 40.0
+## A blow marks the cover only where it lands, on the ground under it: at
+## most BLOW_ABOVE_METRES over the terrain, read by a ray from BLOW_RAY_LIFT
+## above the blow.
+const BLOW_ABOVE_METRES := 0.6
+const BLOW_RAY_LIFT := 0.3
 ## Default push radius round a foot; a trail stamp in the standing cover
 ## stands up again over TRAIL_SECONDS.
 const PUSH_METRES := 0.5
@@ -303,7 +308,7 @@ func footfall(at: Vector3, radius: float, heading: Vector2, burst: bool, weight:
 	var round := heading.length()<=GroundCoverTrail.MIN_HEADING
 	GroundCover.trail().stamp(at.x,at.z,radius*(1.0 if round else FOOT_ACROSS),radius*(1.0 if round else FOOT_ALONG),heading,
 		float(style.print_depth)*dent_metres(style)*GroundCoverPrints.depth_share(weight),matter_of(style))
-	if burst and style.has("burst"): _particles.burst(at,covered)
+	if burst and style.has("burst"): self.burst(at,covered)
 
 ## The standing cover within `radius` m of `at` lies flat from `now` (s) for
 ## TRAIL_SECONDS: one stamp of the trail.
@@ -311,32 +316,67 @@ func flatten(at: Vector3, radius: float, now: float) -> void:
 	_trail[_next_trail] = Vector4(at.x,at.z,now,radius)
 	_next_trail = (_next_trail+1)%MAX_TRAIL
 
-## Something swept low over the ground round `at` (a slash, a gust): the
-## standing cover within `radius` m lies flat for a moment, like a trail.
-func sweep(at: Vector3, radius: float) -> void:
+## Something swept low over the ground round `at` (a slash, a gust) or
+## struck it lightly (a thrown lump breaking): the standing cover within
+## `radius` m lies flat for a moment, like a trail, and a layer takes a
+## round dent, `share` of a print's depth (0: none). Only where it lands on
+## the ground (landing), and there.
+func sweep(at: Vector3, radius: float, share: float = 0.0) -> void:
 	if world==null: return
-	var covered := ground_sets(at)[1]
-	if not covered.is_empty() and GroundCover.has_tufts(covered): flatten(at,radius,Time.get_ticks_msec()/1000.0)
+	var landed: Variant = landing(at)
+	if landed==null: return
+	var ground: Vector3 = landed
+	var covered := ground_sets(ground)[1]
+	if covered.is_empty(): return
+	if GroundCover.has_tufts(covered): flatten(ground,radius,Time.get_ticks_msec()/1000.0)
+	if share<=0.0 or not GroundCover.has_layer(covered): return
+	var style := GroundCover.style_of(covered)
+	GroundCover.trail().stamp(ground.x,ground.z,radius,radius,Vector2.ZERO,float(style.print_depth)*dent_metres(style)*share,matter_of(style))
 
 ## A blow struck the ground round `at` over `radius` m: the standing cover
 ## there lies flat for a while (a scar), a layer takes its round print and
-## throws its snow or sand aside.
+## throws its snow or sand aside. Only where it lands on the ground
+## (landing), and there.
 func scar(at: Vector3, radius: float) -> void:
 	if world==null: return
-	var covered := ground_sets(at)[1]
+	var landed: Variant = landing(at)
+	if landed==null: return
+	var ground: Vector3 = landed
+	var covered := ground_sets(ground)[1]
 	if covered.is_empty(): return
 	var now := Time.get_ticks_msec()/1000.0
 	if GroundCover.has_tufts(covered):
-		_scars[_next_scar] = Vector4(at.x,at.z,now,radius)
+		_scars[_next_scar] = Vector4(ground.x,ground.z,now,radius)
 		_next_scar = (_next_scar+1)%MAX_SCARS
 	if not GroundCover.has_layer(covered): return
 	var style := GroundCover.style_of(covered)
-	GroundCover.trail().stamp(at.x,at.z,radius,radius,Vector2.ZERO,float(style.print_depth)*dent_metres(style),matter_of(style))
-	if style.has("burst"): _particles.burst(at,covered)
+	GroundCover.trail().stamp(ground.x,ground.z,radius,radius,Vector2.ZERO,float(style.print_depth)*dent_metres(style),matter_of(style))
+	if style.has("burst"): burst(ground,covered)
 
-## One burst of a layered set's matter thrown aside at `at` (a landing).
+## The ground point a blow at `at` lands on (Vector3), null where it does
+## not land: higher over the terrain under it than BLOW_ABOVE_METRES (a
+## thrown lump that breaks on a wall or in the air marks no ground below
+## it), or with no terrain under it.
+func landing(at: Vector3) -> Variant:
+	var hit := world.terrain_ray(at.x,at.z,RID(),at.y+BLOW_RAY_LIFT)
+	if hit.is_empty() or not on_ground(at.y,(hit.position as Vector3).y): return null
+	return hit.position
+
+## Whether a blow at height `at_y` strikes ground at `ground_y`.
+static func on_ground(at_y: float, ground_y: float) -> bool:
+	return at_y-ground_y<=BLOW_ABOVE_METRES
+
+## One burst of a layered set's matter thrown aside at `at` on the ground (a
+## landing, a blow); it falls back onto the layer's surface there.
 func burst(at: Vector3, texture_set: String) -> void:
-	_particles.burst(at,texture_set)
+	_particles.burst(at,texture_set,surface_y(at))
+
+## The height of the layer's surface over the ground point `at` (world y;
+## a point on the terrain itself, as a foot's or landing's): the ground, the
+## built layer's depth there and what its cells stand over or under their
+## rest.
+func surface_y(at: Vector3) -> float:
+	return at.y+_builds.layer_depth(at.x,at.z)+GroundCover.trail().height_at(at.x,at.z)
 
 ## A print's full depth in a layered style's layer (m), and the matter its
 ## layer is made of (GroundCoverTrailCells.Matter).

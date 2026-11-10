@@ -10,7 +10,7 @@ extends Node3D
 ## (SHADER; user 2026-10-16): its custom data holds the height it was
 ## emitted at.
 ## Use: emit(preset, position, colours[, amount scale, direction]). Presets
-## live in PRESETS (chunks, dust, place, sparkle, footstep, stomp, splash, embers,
+## live in PRESETS (chunks, dust, place, sparkle, footstep, cover_burst, stomp, splash, embers,
 ## rime, ripple, wake, trail_ring, bow, displace, crust, puff, afterglow, wisp);
 ## new effects add a preset, not a new system. Spell presets step
 ## their look on the world's beat (spells improvement plan, user 2026-10-21:
@@ -37,6 +37,10 @@ const PRESETS := {
 	"place":{"count":8,"speed":[0.8,1.3],"up":[0.1,0.3],"gravity":1.0,"drag":4.0,"life":[0.25,0.45],"size":[2,4],"shade":0.25,"bounce":0.0},
 	"sparkle":{"count":14,"speed":[0.2,0.7],"up":[0.8,1.8],"gravity":-0.6,"drag":1.5,"life":[0.6,1.1],"size":[1,2],"shade":0.4},
 	"footstep":{"count":3,"speed":[0.25,0.5],"up":[0.15,0.35],"gravity":0.6,"drag":4.0,"life":[0.22,0.38],"size":[2,3],"shade":0.2,"bounce":0.0},
+	# What a ground layer throws aside where something lands or strikes it
+	# (GroundCoverParticles.burst; snow, user 2026-09-29): lumps up and out
+	# that fall back and lie where they land.
+	"cover_burst":{"count":16,"speed":[0.5,1.8],"up":[1.0,2.2],"gravity":6.0,"drag":0.8,"life":[0.5,0.7],"size":[2,2],"shade":0.0,"bounce":0.0},
 	# A heavy foot (Footfalls.HEAVY): earth thrown up and aside, falling back.
 	"stomp":{"count":5,"speed":[0.5,1.3],"up":[0.6,1.5],"gravity":6.0,"drag":1.6,"life":[0.4,0.75],"size":[2,4],"shade":0.1,"bounce":0.3},
 	"splash":{"count":6,"speed":[0.3,0.7],"up":[0.8,1.4],"gravity":7.0,"drag":1.0,"life":[0.3,0.5],"size":[1,2],"shade":0.3},
@@ -154,12 +158,15 @@ func _ready() -> void:
 ## Spawns one preset burst at `at`. `colours` are picked at random per
 ## particle; `scale` multiplies the count; `direction` biases the spread;
 ## `strength` scales the particles' life and size (at least one texel).
-func emit(preset: String, at: Vector3, colours: Array, scale: float = 1.0, direction: Vector3 = Vector3.ZERO, strength: float = 1.0) -> void:
+func emit(preset: String, at: Vector3, colours: Array, scale: float = 1.0, direction: Vector3 = Vector3.ZERO, strength: float = 1.0, floor: float = NAN) -> void:
 	var spec: Dictionary = PRESETS.get(preset,{})
 	if spec.is_empty() or colours.is_empty(): return
 	var count := maxi(1,roundi(float(spec.count)*scale))
 	var phase := _random.randf()*TAU
-	var landing := _floor_under(at) if spec.has("bounce") else NAN
+	# A landing preset's floor: the one given (what lies on the ground and
+	# is no body: a ground layer's surface), else the ground under it.
+	var landing := NAN
+	if spec.has("bounce"): landing = floor if not is_nan(floor) else _floor_under(at)
 	for i in range(count):
 		if active>=MAX_PARTICLES: return
 		var k := active

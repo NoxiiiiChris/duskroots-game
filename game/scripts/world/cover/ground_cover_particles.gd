@@ -2,9 +2,11 @@ class_name GroundCoverParticles
 extends Node3D
 ## What the ground cover throws up (split out of GroundCoverField,
 ## 2026-11-10): the odd blade bit, drop, spark or grain at the feet of the
-## actors that move through it, and the one burst of snow or sand a landing
-## or a blow throws aside (the existing CPU particle system, like the tree
-## leaves). GroundCoverField names the actors and the sets they stand in.
+## actors that move through it (the existing CPU particle system, like the
+## tree leaves), and the one burst of snow or sand a landing or a blow
+## throws aside (PixelParticles, the world's pixel particle pool: its lumps
+## land and lie). GroundCoverField names the actors and the sets they stand
+## in.
 
 ## Particles: only above this speed, for at most this many actors.
 const PARTICLE_SPEED := 0.6
@@ -21,18 +23,16 @@ const EMIT_SPREAD := 55.0
 ## - bits: blade (snow: flake) bits that spin up and away;
 ## - drops: low splashes that fall fast (wet sets, user 2026-09-29 swamp);
 ## - sparks: slowly rising glowing motes (magic, user 2026-09-29);
-## - grains: low sand grains that fall back at once (desert);
-## - burst: one shot of snow or sand thrown aside on landing (snow, user
-##   2026-09-29), never emitted while walking.
+## - grains: low sand grains that fall back at once (desert).
 const PARTICLES := {
 	"bits":{"amount":3,"seconds":0.8,"speed":Vector2(0.6,1.3),"gravity":3.2,"spin":180.0,"px":Vector2(1,2),"glow":false},
 	"drops":{"amount":2,"seconds":0.5,"speed":Vector2(0.4,0.9),"gravity":6.0,"spin":0.0,"px":Vector2(1,2),"glow":false},
 	"sparks":{"amount":2,"seconds":1.2,"speed":Vector2(0.3,0.6),"gravity":-0.4,"spin":0.0,"px":Vector2(1,1),"glow":true},
 	"grains":{"amount":4,"seconds":0.45,"speed":Vector2(0.4,0.9),"gravity":5.0,"spin":0.0,"px":Vector2(1,1),"glow":false},
-	"burst":{"amount":16,"seconds":0.7,"speed":Vector2(1.2,2.4),"gravity":6.0,"spin":90.0,"px":Vector2(2,2),"glow":false,"one_shot":true},
 }
-## A burst sprays wider than the walking particles (degrees round up).
-const BURST_SPREAD := 75.0
+## A burst (a style's "burst" tones; snow, user 2026-09-29): the pixel
+## particle preset it is thrown with.
+const BURST_PRESET := "cover_burst"
 
 var _emitters: Dictionary = {}       # instance id -> {PARTICLES kind -> CPUParticles3D}
 static var _particle_meshes: Dictionary = {}   # "set|kind" -> QuadMesh
@@ -51,7 +51,6 @@ func follow(actor: Node3D, id: int, ground: String, covered: String) -> void:
 	if not moving and pair.is_empty(): return
 	var wanted := {}
 	for kind: String in PARTICLES:
-		if bool(PARTICLES[kind].get("one_shot",false)): continue
 		var from_set := ground if kind=="drops" else covered
 		wanted[kind] = from_set if moving and not from_set.is_empty() and GroundCover.style_of(from_set).has(kind) else ""
 	if pair.is_empty():
@@ -80,18 +79,16 @@ func keep(seen: Dictionary) -> void:
 		for emitter: Node in (_emitters[id] as Dictionary).values(): emitter.queue_free()
 		_emitters.erase(id)
 
-## One burst of a set's "burst" tones thrown aside
-## at `at`; the emitter frees itself when done.
-func burst(at: Vector3, texture_set: String) -> void:
-	var emitter := _make_emitter("burst")
-	emitter.mesh = _particle_mesh(texture_set,"burst")
-	emitter.one_shot = true
-	emitter.explosiveness = 1.0
-	emitter.spread = BURST_SPREAD
-	add_child(emitter)
-	emitter.global_position = at+Vector3(0.0,_lift(texture_set),0.0)
-	emitter.finished.connect(emitter.queue_free)
-	emitter.emitting = true
+## One burst of a set's "burst" tones thrown aside at `at`, from the
+## world's pixel particle pool (none without one: a test, a tool); its
+## lumps fall back onto `floor` (world y: the layer's surface there, which
+## is a mesh and no body the pool could find).
+func burst(at: Vector3, texture_set: String, floor: float) -> void:
+	var falls := Footfalls.of(self)
+	if falls==null or falls.particles==null: return
+	var colours: Array = []
+	for tone: Variant in GroundCover.style_of(texture_set).get("burst",[]): colours.append(Color.html(str(tone)))
+	falls.particles.emit(BURST_PRESET,Vector3(at.x,maxf(at.y+_lift(texture_set),floor),at.z),colours,1.0,Vector3.ZERO,1.0,floor)
 
 ## How high over the feet a set's particles start: EMIT_LIFT, or the
 ## style's "particle_lift" (above a layer's surface: snow, sand).

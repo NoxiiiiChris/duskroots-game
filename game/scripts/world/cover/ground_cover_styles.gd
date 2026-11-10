@@ -4,7 +4,8 @@ extends RefCounted
 ## the atlas cell (incl. the bend pad), tuft spacing (jittered grid), the
 ## tall-patch share of the ground, each variant kind's painter and heights
 ## in px (GroundCoverAtlas, "tones" overrides its nest tones), free ground,
-## particle tones per GroundCoverParticles.PARTICLES kind and shader overrides
+## particle tones per GroundCoverParticles.PARTICLES kind, the tones of a
+## burst ("burst": what a layer throws aside) and shader overrides
 ## (ground_cover.gdshader). A layer (GroundCoverLayer) has its depth, hills,
 ## the matter its prints are pressed into ("matter",
 ## GroundCoverTrailCells.Matter), a print's full depth ("dent_metres",

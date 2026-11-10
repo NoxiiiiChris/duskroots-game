@@ -22,16 +22,20 @@ extends SceneTree
 ## trail's tiles (tile), on the steepest hill of the layer near the stand
 ## (slope), and with COVER_PAVING across the paving's edge, where the layer
 ## ends (edge). Prints do not close while these are shot.
+## COVER_BLOWS=1 strikes the ground with BLOWS beside the player (a thrown
+## lump, a dive, a slash, a stomp, through WorldImpacts) and shoots them the
+## same way.
 ## COVER_PLAYER=1 has the player walk up the screen and across it by held
 ## input after that (its own feet and its furrow; user 2026-11-10: walking
 ## through snow must show at play distance) and shoots it at the game's
 ## default and nearest camera size and close, with the closing held.
 ## The trail's counts (GroundCoverTrail.stats: its ticks, the tiles written
 ## to the renderer and their time) are printed at the end.
-## Usage: COVER_BIOME=snow [COVER_KINDS=slime] [COVER_PAVING=1] [COVER_SHIFT=-5,0] [COVER_CELLS=rim,tile] [COVER_PLAYER=1] Godot --path game --script res://tests/capture_cover_mobs.gd
+## Usage: COVER_BIOME=snow [COVER_KINDS=slime] [COVER_PAVING=1] [COVER_SHIFT=-5,0] [COVER_CELLS=rim,tile] [COVER_PLAYER=1] [COVER_BLOWS=1] Godot --path game --script res://tests/capture_cover_mobs.gd
 ## Writes artifacts/cover-mobs/<biome>_<stand|walked>.png and, with
 ## COVER_CELLS, <biome>_cells_<rim|tile|slope|edge>.png, with COVER_PLAYER
-## <biome>_player_<play|near|close>.png.
+## <biome>_player_<play|near|close>.png, with COVER_BLOWS
+## <biome>_blows_<play|near|close>.png.
 
 const CoverSpot := preload("res://tests/cover_spot.gd")
 const SETTLE_FRAMES := 90
@@ -77,6 +81,16 @@ const LEVEL_METRES := 0.01
 const HILL_METRES := 0.2
 ## A subject's crater keeps this far (m) from what was pressed before it.
 const CLEAR_METRES := 1.6
+## The blows struck for COVER_BLOWS (Footfalls weights, m) and where from
+## the player each lands (m to its right and down the screen): a thrown
+## lump breaking, a light body's dive, the player's slash (an arc swept to
+## the left), a heavy stomp.
+const BLOWS: Array[Dictionary] = [
+	{"weight":0.4,"reach":0.3,"at":Vector2(-1.6,-0.5)},
+	{"weight":1.0,"reach":0.8,"at":Vector2(-3.6,-0.6)},
+	{"weight":1.0,"reach":1.94,"arc":true,"at":Vector2(-3.4,1.6)},
+	{"weight":3.0,"reach":1.2,"at":Vector2(-1.9,2.3)},
+]
 ## The player's own walk (COVER_PLAYER): the held actions of its legs in
 ## turn and the physics ticks each is held.
 const PLAYER_LEGS: Array[String] = ["move_up","move_right"]
@@ -205,6 +219,7 @@ func run() -> void:
 	var subjects := OS.get_environment("COVER_CELLS").split(",",false)
 	if not subjects.is_empty(): await _shoot_cells("%s/%s_cells" % [directory,biome],subjects,paving if paved else null)
 	if not OS.get_environment("COVER_PLAYER").is_empty(): await _shoot_player("%s/%s_player" % [directory,biome])
+	if not OS.get_environment("COVER_BLOWS").is_empty(): await _shoot_blows("%s/%s_blows" % [directory,biome])
 	print("trail: %s" % str(GroundCover.trail().stats))
 	quit(0)
 
@@ -218,6 +233,33 @@ func _shoot_player(prefix: String) -> void:
 		for tick in range(PLAYER_LEG_TICKS): await physics_frame
 		Input.action_release(action)
 	app.player.controls_enabled = false
+	var rest := Time.get_ticks_msec()+int(CRATER_SECONDS*MSEC_PER_SECOND)
+	while Time.get_ticks_msec()<rest: await process_frame
+	for view: Array in [["play",float(app.CAMERA_DEFAULT_SIZE)],["near",float(app.CAMERA_MIN_SIZE)],["close",ZOOM]]:
+		app.zoom_target = view[1]
+		app.camera.size = view[1]
+		await _shoot("%s_%s.png" % [prefix,view[0]])
+
+## The blows of BLOWS strike the ground in a row to the player's right, as
+## WorldImpacts resolves them (the cover answers through Footfalls), and are
+## shot at the game's own camera sizes and close.
+func _shoot_blows(prefix: String) -> void:
+	_hold_closing()
+	var impacts := WorldImpacts.of(app.player)
+	if impacts==null:
+		push_warning("No world impacts: no blows")
+		return
+	var right := CardinalFacing.screen_to_world(Vector2.RIGHT)
+	var down := CardinalFacing.screen_to_world(Vector2.DOWN)
+	var feet: Vector3 = app.player.global_position
+	for spec: Dictionary in BLOWS:
+		var place: Vector2 = spec.at
+		var blow := {"at":_ground(feet+right*place.x+down*place.y),"reach":spec.reach,"source":null,"name":"capture","mobs":false,"player":false,
+			"weight":spec.weight,"ground":true}
+		if bool(spec.get("arc",false)):
+			blow["forward"] = -right
+			blow["arc_cos"] = 0.0
+		impacts.strike(blow)
 	var rest := Time.get_ticks_msec()+int(CRATER_SECONDS*MSEC_PER_SECOND)
 	while Time.get_ticks_msec()<rest: await process_frame
 	for view: Array in [["play",float(app.CAMERA_DEFAULT_SIZE)],["near",float(app.CAMERA_MIN_SIZE)],["close",ZOOM]]:
@@ -267,14 +309,9 @@ func _paving_edge(paving: Vector3, right: Vector3) -> Variant:
 		if _layer_depth(at)>=LAYER_METRES: return at
 	return null
 
-## How deep the layer of the quadrant built at `at` lies there (m), 0
-## without one.
+## How deep the built layer lies at `at` (m), 0 without one.
 func _layer_depth(at: Vector3) -> float:
-	var depth := 0.0
-	for built: Array in world.cover._builds._layers.values():
-		if not Rect2(built[0],Vector2.ONE*GroundCoverField.QUADRANT_METRES).has_point(Vector2(at.x,at.z)): continue
-		for layer: Dictionary in built[1]: depth = maxf(depth,GroundCoverLayer.depth_at(layer,at.x,at.z))
-	return depth
+	return world.cover._builds.layer_depth(at.x,at.z)
 
 ## The player hops beside `at`, a blow presses a crater there and it is shot
 ## once its matter has come to rest.

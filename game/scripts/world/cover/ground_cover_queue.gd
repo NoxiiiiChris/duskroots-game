@@ -320,6 +320,16 @@ func built(id: String, origin: Vector2, surfaces: Array[Dictionary]) -> void:
 	else: _layers[id] = [origin,surfaces]
 	GroundCover.trail().ground(origin,QUADRANT_METRES,surfaces)
 
+## How deep the built layer lies at world (x, z) (m), 0 without one: the
+## deepest of the layers of the quadrant built there.
+func layer_depth(x: float, z: float) -> float:
+	var depth := 0.0
+	var at := Vector2(x,z)
+	for built_layers: Array in _layers.values():
+		if not Rect2(built_layers[0],Vector2.ONE*QUADRANT_METRES).has_point(at): continue
+		for layer: Dictionary in built_layers[1]: depth = maxf(depth,GroundCoverLayer.depth_at(layer,x,z))
+	return depth
+
 ## Tells the trail every built quadrant's layers again (GroundCoverField,
 ## when its world enters the tree: the one trail of every world was reset
 ## for it, and a quadrant built before is not built again).

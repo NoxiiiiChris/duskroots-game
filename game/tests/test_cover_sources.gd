@@ -27,6 +27,13 @@ const CROWD := GroundCoverField.MAX_ACTORS+1
 const CROWD_GAP := 0.5
 const PACE := 2.0
 const HOP_PX := 4.0
+## A blow's radius (m) and a light one's weight (Footfalls weights).
+const BLOW_METRES := 0.5
+const LIGHT_BLOW := 0.4
+## A quadrant's side, its layer's depth and a crater's in it (m).
+const QUADRANT := GroundCoverField.QUADRANT_METRES
+const LAYER_METRES := 0.3
+const CRATER_METRES := 0.1
 ## Kinds that are no body on the ground (the fish: data in the water).
 const SWIMMERS := "fish_"
 ## Kinds whose feet report every footfall themselves, by the script that
@@ -37,6 +44,13 @@ const OWN_FOOTFALLS := {"elemental":"res://scripts/entities/elementals/elemental
 class GrassField extends GroundCoverField:
 	func ground_sets(_position: Vector3) -> PackedStringArray:
 		return PackedStringArray([GRASS,GRASS])
+
+## The cover field on a stub: every place is deep snow over ground at height 0.
+class SnowField extends GroundCoverField:
+	func ground_sets(_position: Vector3) -> PackedStringArray:
+		return PackedStringArray([FURROWED,FURROWED])
+	func landing(at: Vector3) -> Variant:
+		return Vector3(at.x,0.0,at.z) if GroundCoverField.on_ground(at.y,0.0) else null
 
 ## Footfalls that count the craters asked of them.
 class CraterLog extends Footfalls:
@@ -85,6 +99,7 @@ func run() -> void:
 	_landings()
 	_far()
 	_crowd()
+	_blows()
 	_unknown()
 	_forms()
 	await _kinds()
@@ -248,6 +263,59 @@ func _crowd() -> void:
 	grass.free()
 	world.free()
 
+## A blow marks a layer where it lands: a heavy one its crater, a light one
+## a dent by its weight, an arc a brush of it; none in the air; and what a
+## layer throws aside comes from the world's pixel particles.
+func _blows() -> void:
+	var snow := SnowField.new()
+	snow.world = GeneratedWorld.new()
+	root.add_child(snow)
+	var trail := GroundCover.trail()
+	trail.reset()
+	# The middle of a quadrant, so that its layer lies all round the blows.
+	var at := Vector3(400.0+QUADRANT*0.5,0.0,QUADRANT*0.5)
+	var before := int(trail.stats.stamps)
+	snow.sweep(at,BLOW_METRES)
+	_check(int(trail.stats.stamps)==before,"a gust that only sweeps the cover dents no layer")
+	snow.sweep(at,BLOW_METRES,Footfalls.dent_share(LIGHT_BLOW,false))
+	_check(int(trail.stats.stamps)==before+1,"a light blow that strikes a layer dents it")
+	snow.scar(at,BLOW_METRES)
+	_check(int(trail.stats.stamps)==before+2,"a heavy one presses its crater")
+	var above := at+Vector3.UP*(GroundCoverField.BLOW_ABOVE_METRES+0.5)
+	snow.sweep(above,BLOW_METRES,1.0)
+	snow.scar(above,BLOW_METRES)
+	_check(int(trail.stats.stamps)==before+2,"a blow that ends in the air marks no ground under it")
+	_check(GroundCoverField.on_ground(0.5,0.0) and not GroundCoverField.on_ground(1.0,0.2),"a blow lands within reach of the ground alone")
+	var light := Footfalls.dent_share(LIGHT_BLOW,false)
+	_check(light>0.0 and light<1.0 and Footfalls.dent_share(LIGHT_BLOW,true)<light and Footfalls.dent_share(Footfalls.HEAVY,false)==1.0,
+		"a blow dents by its weight, an arc brushes, a heavy one presses a full print")
+	var falls := Footfalls.new()
+	falls.add_to_group(Footfalls.GROUP)
+	falls.particles = PixelParticles.new()
+	falls.add_child(falls.particles)
+	root.add_child(falls)
+	var live := falls.particles.active
+	# The quadrant's layer lies LAYER_METRES deep there, a crater in it.
+	var origin := Vector2(floorf(at.x/QUADRANT)*QUADRANT,floorf(at.z/QUADRANT)*QUADRANT)
+	var layers: Array[Dictionary] = [_layer(origin,LAYER_METRES)]
+	snow._builds.built("chunk|0",origin,layers)
+	trail.stamp(at.x,at.z,BLOW_METRES,BLOW_METRES,Vector2.ZERO,CRATER_METRES,GroundCoverTrailCells.Matter.SNOW)
+	trail.step(at.x,at.z)
+	var floor := at.y+LAYER_METRES+trail.height_at(at.x,at.z)
+	_check(trail.height_at(at.x,at.z)<0.0 and is_equal_approx(snow.surface_y(at),floor),"the layer's surface is its ground, its depth and what its cells stand under their rest")
+	snow.burst(at,FURROWED)
+	_check(falls.particles.active>live,"what a layer throws aside are the world's pixel particles")
+	_check(is_equal_approx(falls.particles._floor[live],floor),"and they fall back onto the layer's surface, not through it to the ground")
+	# A blow that lands from a little above the ground (within its reach).
+	var marked := falls.particles.active
+	snow.scar(at+Vector3.UP*(GroundCoverField.BLOW_ABOVE_METRES*0.8),BLOW_METRES)
+	_check(falls.particles.active>marked and is_equal_approx(falls.particles._floor[marked],floor),"a blow from a little above the ground throws its lumps onto the same surface, not above it")
+	falls.free()
+	var world := snow.world
+	snow.free()
+	world.free()
+	trail.reset()
+
 ## An actor in the cover's group with no contact way is noted once, and
 ## still pressed by its body.
 func _unknown() -> void:
@@ -329,6 +397,16 @@ func _slime_lands() -> void:
 	slime.queue_free()
 	falls.queue_free()
 	await process_frame
+
+## A quadrant's layer at `origin`, `depth` m deep everywhere (a
+## GroundCoverLayer.surface's fields the trail and the queue read).
+static func _layer(origin: Vector2, depth: float) -> Dictionary:
+	var pad := GroundCoverLayer.VERTEX_PAD
+	var span := int(QUADRANT/GroundCoverLayer.STEP)+1+2*pad
+	var depths := PackedFloat32Array()
+	depths.resize(span*span)
+	depths.fill(depth)
+	return {"origin":origin,"span":span,"depths":depths}
 
 func _entity(kind: String, element: String) -> Entity:
 	return Entity.create("test@"+kind,kind,1,element,"wild",1000.0)
